@@ -943,298 +943,356 @@ p{color:#a9bbce;line-height:1.7}
 
 </main>
 
-<!-- CESIUM : vraie carte 3D de Val Thorens -->
+
+<!-- ==========================================
+     VAL THORENS 3D - VERSION CORRIGEE
+=========================================== -->
+
+<section id="valtho-3d">
+
+  <div class="valtho-heading">
+    <div>
+      <span class="valtho-eyebrow">VAL THORENS · ALPES</span>
+      <h2>EXPLORE LA STATION EN 3D</h2>
+      <p>Découvre Val Thorens et son environnement montagneux.</p>
+    </div>
+    <div class="valtho-live">
+      <span></span> CARTE 3D
+    </div>
+  </div>
+
+  <div id="valtho-map-wrapper">
+    <div id="valtho-map"></div>
+
+    <div class="valtho-map-controls">
+      <button type="button" id="vt-zoom-in">+</button>
+      <button type="button" id="vt-zoom-out">−</button>
+      <button type="button" id="vt-reset">REPOSITIONNER</button>
+      <button type="button" id="vt-2d">VUE 2D</button>
+    </div>
+
+    <div class="valtho-map-caption">
+      <span class="valtho-dot"></span>
+      VAL THORENS · FRANCE
+    </div>
+
+    <div id="vt-loading">Chargement de la carte 3D...</div>
+  </div>
+
+  <div class="valtho-map-footer">
+    <span>Relief · Bâtiments 3D · Paysages</span>
+    <span>© Maptoolkit · OpenStreetMap</span>
+  </div>
+
+</section>
+
+<!-- MAPLIBRE VERSION 5 : SCRIPT CLASSIQUE -->
 <link
   rel="stylesheet"
-  href="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Widgets/widgets.css"
-/>
+  href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css"
+>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 
 <style>
-#vtg-real-map {
-  position: relative;
-  width: 100%;
-  height: 720px;
-  min-height: 500px;
-  overflow: hidden;
-  border-radius: 20px;
-  border: 1px solid #24445c;
-  background: #071321;
+#valtho-3d {
+  width:100%;
+  margin:40px auto;
+  padding:24px;
+  box-sizing:border-box;
+  background:#071321;
+  color:#eaf6ff;
+  border:1px solid #203247;
+  border-radius:20px;
+  font-family:Arial,sans-serif;
 }
 
-#vtg-cesium-container {
-  width: 100%;
-  height: 100%;
+.valtho-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:22px;
 }
 
-#vtg-map-heading {
-  position: absolute;
-  z-index: 5;
-  top: 20px;
-  left: 22px;
-  pointer-events: none;
-  color: white;
-  text-shadow: 0 2px 8px #000;
+.valtho-eyebrow {
+  color:#38d8f5;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
 }
 
-#vtg-map-heading h2 {
-  margin: 0;
-  font-size: 25px;
-  letter-spacing: 3px;
+.valtho-heading h2 {
+  margin:8px 0;
+  font-size:27px;
+  font-weight:900;
 }
 
-#vtg-map-heading p {
-  margin-top: 6px;
-  color: #bdefff;
-  font-size: 11px;
-  letter-spacing: 2px;
+.valtho-heading p {
+  margin:0;
+  color:#a9bdce;
+  font-size:14px;
 }
 
-#vtg-map-buttons {
-  position: absolute;
-  z-index: 5;
-  right: 18px;
-  top: 18px;
-  display: flex;
-  gap: 8px;
+.valtho-live {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:11px;
+  font-weight:bold;
+  white-space:nowrap;
 }
 
-#vtg-map-buttons button {
-  background: #071b2be8;
-  color: white;
-  border: 1px solid #5b9ab2;
-  border-radius: 9px;
-  padding: 11px 15px;
-  cursor: pointer;
+.valtho-live span,
+.valtho-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#38d8a0;
+  display:inline-block;
 }
 
-#vtg-map-buttons button:hover {
-  background: #126080;
+#valtho-map-wrapper {
+  position:relative;
+  width:100%;
+  height:680px;
+  overflow:hidden;
+  border-radius:14px;
+  background:#172a38;
 }
 
-#vtg-map-status {
-  position: absolute;
-  z-index: 10;
-  inset: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #071321;
-  color: #dff8ff;
-  font-size: 14px;
-  text-align: center;
-  padding: 25px;
+#valtho-map {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
 }
 
-#vtg-map-status.error {
-  color: #ffb6b6;
+.valtho-map-controls {
+  position:absolute;
+  z-index:10;
+  right:16px;
+  bottom:18px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
 }
 
-@media(max-width:600px) {
-  #vtg-real-map { height: 580px; }
-  #vtg-map-heading h2 { font-size: 19px; }
-  #vtg-map-buttons {
-    top: 75px;
-    left: 15px;
-    right: auto;
+.valtho-map-controls button {
+  background:rgba(7,19,33,.95);
+  color:#eafaff;
+  border:1px solid #38d8f5;
+  border-radius:9px;
+  padding:11px 15px;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.valtho-map-controls button:hover {
+  background:#16435a;
+}
+
+.valtho-map-caption {
+  position:absolute;
+  left:15px;
+  bottom:18px;
+  z-index:5;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:rgba(7,19,33,.9);
+  border:1px solid #29475d;
+  border-radius:8px;
+  padding:9px 12px;
+  font-size:10px;
+  font-weight:bold;
+}
+
+#vt-loading {
+  position:absolute;
+  z-index:20;
+  top:15px;
+  left:15px;
+  padding:10px 14px;
+  border-radius:8px;
+  background:rgba(7,19,33,.9);
+  color:#dff8ff;
+  font-size:12px;
+}
+
+.valtho-map-footer {
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:12px;
+  color:#8298aa;
+  font-size:11px;
+}
+
+@media(max-width:650px) {
+  #valtho-3d {
+    padding:13px;
+  }
+
+  .valtho-heading h2 {
+    font-size:21px;
+  }
+
+  #valtho-map-wrapper {
+    height:560px;
+  }
+
+  .valtho-map-controls {
+    right:8px;
+    bottom:9px;
+    gap:5px;
+  }
+
+  .valtho-map-controls button {
+    padding:9px 10px;
+    font-size:10px;
+  }
+
+  .valtho-map-caption {
+    left:8px;
+    bottom:65px;
   }
 }
 </style>
 
-<section id="vtg-real-map">
-  <div id="vtg-cesium-container"></div>
-
-  <div id="vtg-map-heading">
-    <h2>VAL THORENS</h2>
-    <p>EXPLORE THE REAL RESORT IN 3D</p>
-  </div>
-
-  <div id="vtg-map-buttons">
-    <button id="vtg-map-center">Recentrer</button>
-    <button id="vtg-map-2d">Vue du dessus</button>
-  </div>
-
-  <div id="vtg-map-status">
-    Chargement du relief et des bâtiments de Val Thorens...
-  </div>
-</section>
-
 <script>
-window.CESIUM_BASE_URL =
-  "https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/";
-</script>
+(function () {
+  'use strict';
 
-<script src="https://cesium.com/downloads/cesiumjs/releases/1.147/Build/Cesium/Cesium.js"></script>
-
-<script>
-(async function () {
-  const status = document.getElementById("vtg-map-status");
-
-  Cesium.Ion.defaultAccessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjVkeVJGeGJBU2NaTlY5OWoiLCJqdGkiOiJhOGNiZjg0MS05ZDgyLTQ1MGQtYmM0OS1lMzZmNjI0ZGFhMzciLCJpZCI6NTYxMzI5LCJzdWIiOiJiYWNyZXN1bHRhdCIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJWYWxUaG9HYW1lIiwiaWF0IjoxNzk2MjI0NTA2fQ.MFXX7Z_24ERvDEFoKkR8tJofWVmaA8je8x3jH0O57Bk";
-
-  let viewer;
-
-  function showError(message) {
-    status.classList.add("error");
-    status.textContent = message;
+  // Empêche une double initialisation.
+  if (window.valthoMap) {
+    window.valthoMap.remove();
+    window.valthoMap = null;
   }
 
-  try {
-    viewer = new Cesium.Viewer("vtg-cesium-container", {
-      terrain: Cesium.Terrain.fromWorldTerrain({
-        requestVertexNormals: true
-      }),
+  const CENTER = [6.5800, 45.2975];
 
-      // Fond cartographique corrigé pour Cesium 1.147
-      baseLayer: new Cesium.ImageryLayer(
-        new Cesium.OpenStreetMapImageryProvider({
-          url: "https://tile.openstreetmap.org/"
-        })
-      ),
+  const loading = document.getElementById('vt-loading');
 
-      baseLayerPicker: false,
-      geocoder: false,
-      homeButton: false,
-      sceneModePicker: false,
-      navigationHelpButton: false,
-      animation: false,
-      timeline: false,
-      fullscreenButton: false,
-      infoBox: true,
-      selectionIndicator: true,
-      shouldAnimate: true
-    });
-
-    viewer.scene.globe.show = true;
-    viewer.scene.globe.enableLighting = true;
-    viewer.scene.globe.depthTestAgainstTerrain = true;
-    viewer.scene.verticalExaggeration = 1.05;
-
-    // Position réelle du centre de Val Thorens : Place Caron
-    const center = {
-      longitude: 6.5800,
-      latitude: 45.2975
-    };
-
-    function flyToStation(height = 4200, pitch = -45) {
-      viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(
-          center.longitude,
-          center.latitude,
-          height
-        ),
-        orientation: {
-          heading: Cesium.Math.toRadians(15),
-          pitch: Cesium.Math.toRadians(pitch),
-          roll: 0
-        },
-        duration: 2
-      });
+  function showStatus(message) {
+    if (loading) {
+      loading.style.display = 'block';
+      loading.textContent = message;
     }
-
-    flyToStation();
-
-    // Récupération des vrais bâtiments cartographiés en 3D
-    status.textContent =
-      "Chargement des bâtiments 3D de Val Thorens...";
-
-    const buildings = await Cesium.createOsmBuildingsAsync();
-
-    viewer.scene.primitives.add(buildings);
-
-    // Laisse la caméra centrée sur la station
-    flyToStation();
-
-    status.remove();
-
-    document
-      .getElementById("vtg-map-center")
-      .addEventListener("click", () => flyToStation());
-
-    document
-      .getElementById("vtg-map-2d")
-      .addEventListener("click", () => {
-        viewer.camera.flyTo({
-          destination: Cesium.Cartesian3.fromDegrees(
-            center.longitude,
-            center.latitude,
-            5000
-          ),
-          orientation: {
-            heading: 0,
-            pitch: Cesium.Math.toRadians(-90),
-            roll: 0
-          },
-          duration: 2
-        });
-      });
-
-    window.vtgCesiumViewer = viewer;
-
-  } catch (error) {
-    console.error("Erreur Cesium ValThoGame :", error);
-
-    showError(
-      "Impossible de charger la carte 3D. Vérifie ton token Cesium et consulte la console avec F12."
-    );
   }
-})();
-</script>
 
-<script>
-(function(){
-  const home=document.querySelector(".vtgx");
-  if(!home)return;
-  const items=home.querySelectorAll(".vtgx-rv");
-  if("IntersectionObserver" in window){
-    home.classList.add("is-ready");
-    const io=new IntersectionObserver(es=>{
-      es.forEach(e=>{
-        if(e.isIntersecting){
-          e.target.classList.add("show");
-          io.unobserve(e.target);
-        }
-      });
-    },{threshold:.12});
-    items.forEach(el=>io.observe(el));
+  if (!window.maplibregl) {
+    showStatus('Impossible de charger MapLibre.');
+    return;
   }
-  home.querySelectorAll("[data-vtgx-open]").forEach(b=>{
-    b.addEventListener("click",()=>{
-      document.getElementById("accountButton")?.click();
+
+  // Création de la carte.
+  const map = new maplibregl.Map({
+    container: 'valtho-map',
+
+    style: 'https://styles.maptoolkit.org/street-3d.json',
+
+    center: CENTER,
+    zoom: 14.7,
+    pitch: 70,
+    bearing: -20,
+
+    minZoom: 11,
+    maxZoom: 19,
+    maxPitch: 85,
+
+    renderWorldCopies: false,
+
+    attributionControl: {
+      compact: true
+    }
+  });
+
+  window.valthoMap = map;
+
+  // Navigation intégrée.
+  map.addControl(
+    new maplibregl.NavigationControl({
+      visualizePitch: true
+    }),
+    'top-right'
+  );
+
+  map.addControl(
+    new maplibregl.ScaleControl({
+      unit: 'metric'
+    }),
+    'bottom-left'
+  );
+
+  // Chargement terminé.
+  map.once('load', function () {
+    showStatus('Val Thorens 3D chargée');
+
+    setTimeout(function () {
+      if (loading) loading.style.display = 'none';
+    }, 2500);
+  });
+
+  // Gestion des erreurs.
+  map.on('error', function (event) {
+    console.error('Erreur Val Thorens 3D :', event.error);
+
+    if (event.error) {
+      showStatus('Erreur : ' + event.error.message);
+    }
+  });
+
+  // Zoom avant.
+  document.getElementById('vt-zoom-in').addEventListener('click', function () {
+    map.zoomIn({ duration: 400 });
+  });
+
+  // Zoom arrière.
+  document.getElementById('vt-zoom-out').addEventListener('click', function () {
+    map.zoomOut({ duration: 400 });
+  });
+
+  // Recentrage sur Val Thorens.
+  document.getElementById('vt-reset').addEventListener('click', function () {
+    map.flyTo({
+      center: CENTER,
+      zoom: 14.7,
+      pitch: 70,
+      bearing: -20,
+      duration: 1500
     });
   });
-})();
-</script>
 
-<script>
-(function(){
-  const home = document.querySelector(".vtg-home");
-  if (!home) return;
+  // Vue 2D / 3D.
+  let is3D = true;
 
-  const elements = home.querySelectorAll(".reveal");
+  document.getElementById('vt-2d').addEventListener('click', function () {
+    is3D = !is3D;
 
-  if (!("IntersectionObserver" in window)) {
-    elements.forEach(el => el.classList.add("show"));
-  } else {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("show");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-
-    elements.forEach(el => observer.observe(el));
-  }
-
-  const joinButton = home.querySelector("#vtgJoinButton");
-  if (joinButton) {
-    joinButton.addEventListener("click", () => {
-      document.getElementById("accountButton")?.click();
+    map.easeTo({
+      pitch: is3D ? 70 : 0,
+      duration: 800
     });
-  }
+
+    this.textContent = is3D ? 'VUE 2D' : 'VUE 3D';
+  });
+
+  // Ajustement de la taille.
+  window.addEventListener('resize', function () {
+    map.resize();
+  });
+
+  setTimeout(function () {
+    map.resize();
+  }, 800);
+
 })();
 </script>
+
+<!-- FIN CARTE 3D VAL THORENS -->
 
 
 
