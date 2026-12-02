@@ -945,271 +945,332 @@ p{color:#a9bbce;line-height:1.7}
 
 
 <!-- ==========================================
-     VALTHOGAME — CARTE 3D DE VAL THORENS
-     MapLibre + Maptoolkit — version gratuite
+     VALTHOGAME — CARTE 3D CESIUM
+     Relief Re:Earth + bâtiments 3D
 =========================================== -->
 
 <link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.css">
-
-<link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@maptoolkit/maplibre-logo-control@1.0.0/dist/maplibre-logo-control.css">
-
-<link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/npm/@maptoolkit/maplibre-scene3d-control@0.9.0/dist/maplibre-scene3d-control.css">
+href="https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/Widgets/widgets.css">
 
 <style>
-  #valtho-game-section {
-    position: relative;
-    width: 100%;
-    height: 720px;
-    min-height: 520px;
-    overflow: hidden;
-    background: #101923;
-    border-radius: 18px;
-    font-family: Arial, sans-serif;
+#valtho3d {
+  position: relative;
+  width: 100%;
+  height: 720px;
+  min-height: 480px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #101923;
+  font-family: Arial, sans-serif;
+}
+
+#valtho3d-viewer {
+  position: absolute;
+  inset: 0;
+}
+
+#valtho3d-top {
+  position: absolute;
+  z-index: 5;
+  top: 18px;
+  left: 18px;
+  padding: 14px 18px;
+  color: white;
+  background: rgba(12, 24, 36, .86);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 11px;
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+}
+
+#valtho3d-top h2 {
+  margin: 0 0 5px;
+  font-size: 21px;
+  letter-spacing: 1px;
+}
+
+#valtho3d-top p {
+  margin: 0;
+  color: #c3d4e4;
+  font-size: 12px;
+}
+
+#valtho3d-controls {
+  position: absolute;
+  z-index: 5;
+  right: 18px;
+  top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#valtho3d-controls button {
+  padding: 11px 14px;
+  color: white;
+  background: rgba(12, 24, 36, .9);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+#valtho3d-controls button:hover {
+  background: #176da5;
+}
+
+#valtho3d-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  color: white;
+  background: #101923;
+  text-align: center;
+  padding: 20px;
+}
+
+#valtho3d-loading.hidden {
+  display: none;
+}
+
+#valtho3d-loading small {
+  color: #a9bdce;
+}
+
+#valtho3d-error {
+  display: none;
+  color: #ffb8a8;
+  max-width: 500px;
+  font-size: 12px;
+}
+
+#valtho3d-credit {
+  position: absolute;
+  z-index: 5;
+  bottom: 5px;
+  left: 8px;
+  color: white;
+  font-size: 10px;
+  text-shadow: 0 1px 3px black;
+  pointer-events: none;
+}
+
+#valtho3d .cesium-viewer-bottom {
+  display: none;
+}
+
+@media(max-width:600px) {
+  #valtho3d {
+    height: 580px;
   }
 
-  #valtho-map {
-    width: 100%;
-    height: 100%;
+  #valtho3d-top {
+    top: 10px;
+    left: 10px;
+    padding: 10px 12px;
   }
 
-  #valtho-overlay {
-    position: absolute;
-    z-index: 5;
-    top: 20px;
-    left: 20px;
-    padding: 15px 19px;
-    color: white;
-    background: rgba(10, 20, 30, .82);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255,255,255,.15);
-    border-radius: 12px;
-    pointer-events: none;
+  #valtho3d-top h2 {
+    font-size: 16px;
   }
 
-  #valtho-overlay h2 {
-    margin: 0 0 5px;
-    font-size: 21px;
-    letter-spacing: 1px;
+  #valtho3d-controls {
+    top: 10px;
+    right: 10px;
   }
 
-  #valtho-overlay p {
-    margin: 0;
-    color: #b8c8d8;
-    font-size: 12px;
+  #valtho3d-controls button {
+    font-size: 11px;
+    padding: 9px;
   }
-
-  #valtho-actions {
-    position: absolute;
-    z-index: 5;
-    top: 20px;
-    right: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-  }
-
-  #valtho-actions button {
-    border: 1px solid rgba(255,255,255,.2);
-    background: rgba(10,20,30,.88);
-    color: white;
-    padding: 11px 15px;
-    border-radius: 9px;
-    cursor: pointer;
-    font-size: 13px;
-    backdrop-filter: blur(10px);
-    transition: .2s;
-  }
-
-  #valtho-actions button:hover {
-    background: #2377b8;
-  }
-
-  #valtho-loading {
-    position: absolute;
-    inset: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    background: #101923;
-    font-size: 15px;
-    transition: opacity .5s;
-  }
-
-  #valtho-loading.hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  @media(max-width: 600px) {
-    #valtho-game-section {
-      height: 600px;
-      min-height: 450px;
-      border-radius: 10px;
-    }
-
-    #valtho-overlay {
-      top: 12px;
-      left: 12px;
-      padding: 11px 13px;
-    }
-
-    #valtho-overlay h2 {
-      font-size: 16px;
-    }
-
-    #valtho-actions {
-      top: 12px;
-      right: 12px;
-    }
-
-    #valtho-actions button {
-      padding: 9px 11px;
-      font-size: 11px;
-    }
-  }
+}
 </style>
 
-<section id="valtho-game-section">
+<section id="valtho3d">
 
-  <div id="valtho-map"></div>
+  <div id="valtho3d-viewer"></div>
 
-  <div id="valtho-loading">
-    Chargement de Val Thorens en 3D...
-  </div>
-
-  <div id="valtho-overlay">
+  <div id="valtho3d-top">
     <h2>VAL THORENS</h2>
     <p>EXPLORE LA STATION EN 3D</p>
   </div>
 
-  <div id="valtho-actions">
-    <button id="valtho-reset">⌖ Vue initiale</button>
-    <button id="valtho-tilt">△ Changer l'inclinaison</button>
-    <button id="valtho-fullscreen">⛶ Plein écran</button>
+  <div id="valtho3d-controls">
+    <button id="valtho3d-home">⌖ Vue initiale</button>
+    <button id="valtho3d-zoom-in">＋ Zoom</button>
+    <button id="valtho3d-zoom-out">－ Dézoomer</button>
+    <button id="valtho3d-fullscreen">⛶ Plein écran</button>
+  </div>
+
+  <div id="valtho3d-loading">
+    <strong>Chargement de Val Thorens en 3D...</strong>
+    <small>Préparation du relief et des bâtiments</small>
+    <div id="valtho3d-error"></div>
+  </div>
+
+  <div id="valtho3d-credit">
+    Bâtiments © OpenStreetMap contributors, Overture Maps Foundation.
+    Terrain © Re:Earth Terrain. Imagerie © Esri.
   </div>
 
 </section>
 
-<script type="importmap">
-{
-  "imports": {
-    "maplibre-gl": "https://cdn.jsdelivr.net/npm/maplibre-gl@6.16.0/dist/maplibre-gl.mjs"
-  }
-}
+<script>
+window.CESIUM_BASE_URL =
+"https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/";
 </script>
 
-<script type="module">
-  import * as maplibregl from "maplibre-gl";
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.127/Build/Cesium/Cesium.js"></script>
 
-  import {
-    LogoControl
-  } from "https://cdn.jsdelivr.net/npm/@maptoolkit/maplibre-logo-control@1.0.0/+esm";
+<script>
+(async function () {
 
-  import {
-    Scene3dControl
-  } from "https://cdn.jsdelivr.net/npm/@maptoolkit/maplibre-scene3d-control@0.9.0/dist/maplibre-scene3d-control.standalone.js";
+  const container = document.getElementById("valtho3d-viewer");
+  const loading = document.getElementById("valtho3d-loading");
+  const errorBox = document.getElementById("valtho3d-error");
 
-  const initialView = {
-    center: [6.5800, 45.2975],
-    zoom: 15.2,
-    pitch: 68,
-    bearing: -25
+  if (!container || !window.Cesium) {
+    errorBox.style.display = "block";
+    errorBox.textContent = "Impossible de charger CesiumJS.";
+    return;
+  }
+
+  const C = window.Cesium;
+
+  const startPosition = {
+    longitude: 6.5800,
+    latitude: 45.2975,
+    height: 3900
   };
 
-  const map = new maplibregl.Map({
-    container: "valtho-map",
+  let viewer;
 
-    style: "https://styles.maptoolkit.org/street-3d.json",
+  try {
 
-    center: initialView.center,
-    zoom: initialView.zoom,
-    pitch: initialView.pitch,
-    bearing: initialView.bearing,
+    viewer = new C.Viewer(container, {
+      animation: false,
+      timeline: false,
+      geocoder: false,
+      homeButton: false,
+      sceneModePicker: false,
+      navigationHelpButton: false,
+      baseLayerPicker: false,
+      fullscreenButton: false,
+      infoBox: false,
+      selectionIndicator: false,
+      baseLayer: false,
+      requestRenderMode: false
+    });
 
-    minZoom: 10,
-    maxZoom: 19,
-    maxPitch: 85,
+    viewer.scene.globe.enableLighting = true;
+    viewer.scene.globe.depthTestAgainstTerrain = true;
+    viewer.scene.globe.showGroundAtmosphere = true;
 
-    attributionControl: {
-      customAttribution: "",
-      compact: false
-    },
+    viewer.scene.screenSpaceCameraController.enableCollisionDetection = false;
 
-    canvasContextAttributes: {
-      antialias: true
-    }
-  });
+    // Imagerie satellite
+    viewer.imageryLayers.addImageryProvider(
+      new C.UrlTemplateImageryProvider({
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        maximumLevel: 19,
+        credit: "Imagery © Esri"
+      })
+    );
 
-  map.addControl(
-    new maplibregl.NavigationControl({
-      visualizePitch: true
-    }),
-    "bottom-right"
-  );
-
-  map.addControl(new maplibregl.FullscreenControl());
-
-  map.addControl(new LogoControl());
-
-  map.addControl(new Scene3dControl());
-
-  map.on("load", () => {
-    document
-      .getElementById("valtho-loading")
-      .classList.add("hidden");
-
-    // Léger renforcement du relief
+    // Relief 3D
     try {
-      map.setTerrain({
-        source: "rgb-tiles",
-        exaggeration: 1.15
-      });
-    } catch (error) {
-      console.warn("Relief déjà configuré par le style :", error);
+      const terrain = await C.CesiumTerrainProvider.fromUrl(
+        "https://terrain.reearth.land/cesium-mesh/ellipsoid",
+        {
+          requestVertexNormals: true
+        }
+      );
+
+      viewer.terrainProvider = terrain;
+
+    } catch (terrainError) {
+      console.warn("Relief 3D indisponible :", terrainError);
     }
 
-    console.log("Carte 3D Val Thorens chargée.");
-  });
+    // Bâtiments 3D du monde entier
+    const buildings = await C.Cesium3DTileset.fromUrl(
+      "https://buildings.reearth.land/tileset.json"
+    );
 
-  map.on("error", (event) => {
-    console.error("Erreur carte Val Thorens :", event.error || event);
-  });
+    viewer.scene.primitives.add(buildings);
+
+    buildings.maximumScreenSpaceError = 2;
+
+    // Caméra de départ
+    viewer.camera.flyTo({
+      destination: C.Cartesian3.fromDegrees(
+        startPosition.longitude,
+        startPosition.latitude,
+        startPosition.height
+      ),
+      orientation: {
+        heading: C.Math.toRadians(15),
+        pitch: C.Math.toRadians(-42),
+        roll: 0
+      },
+      duration: 2
+    });
+
+    // Masquer le chargement après l'arrivée des données
+    loading.classList.add("hidden");
+
+    console.log("ValThoGame 3D : carte chargée.");
+
+  } catch (error) {
+
+    console.error("Erreur ValThoGame 3D :", error);
+
+    errorBox.style.display = "block";
+    errorBox.textContent =
+      "Erreur de chargement : " + (error.message || error);
+
+  }
 
   // Retour à la vue initiale
-  document
-    .getElementById("valtho-reset")
+  document.getElementById("valtho3d-home")
     .addEventListener("click", () => {
-      map.flyTo({
-        ...initialView,
-        duration: 1800,
-        essential: true
+      if (!viewer) return;
+
+      viewer.camera.flyTo({
+        destination: C.Cartesian3.fromDegrees(
+          startPosition.longitude,
+          startPosition.latitude,
+          startPosition.height
+        ),
+        orientation: {
+          heading: C.Math.toRadians(15),
+          pitch: C.Math.toRadians(-42),
+          roll: 0
+        },
+        duration: 1.5
       });
     });
 
-  // Modifier l'inclinaison
-  let tilted = true;
-
-  document
-    .getElementById("valtho-tilt")
+  // Zoom
+  document.getElementById("valtho3d-zoom-in")
     .addEventListener("click", () => {
-      tilted = !tilted;
+      if (viewer) viewer.camera.zoomIn(300);
+    });
 
-      map.easeTo({
-        pitch: tilted ? 68 : 25,
-        duration: 1000
-      });
+  document.getElementById("valtho3d-zoom-out")
+    .addEventListener("click", () => {
+      if (viewer) viewer.camera.zoomOut(300);
     });
 
   // Plein écran
-  document
-    .getElementById("valtho-fullscreen")
+  document.getElementById("valtho3d-fullscreen")
     .addEventListener("click", () => {
-      const section = document.getElementById("valtho-game-section");
+      const section = document.getElementById("valtho3d");
 
       if (!document.fullscreenElement) {
         section.requestFullscreen?.();
@@ -1218,10 +1279,7 @@ p{color:#a9bbce;line-height:1.7}
       }
     });
 
-  // Ajustement lorsque la taille change
-  window.addEventListener("resize", () => {
-    map.resize();
-  });
+})();
 </script>
 
 
