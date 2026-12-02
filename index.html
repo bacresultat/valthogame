@@ -179,7 +179,7 @@ p{color:#a9bbce;line-height:1.7}
   </div>
   <div class="field">
    <label>ADRESSE EMAIL</label>
-   <input type="email" id="registerEmail" required autocomplete="email">
+   <input type="email" id="registerEmail" name="new-register-email" required autocomplete="off" autocapitalize="none" spellcheck="false">
   </div>
   <div class="field">
    <label>MOT DE PASSE (8 CARACTÈRES MINIMUM)</label>
@@ -355,25 +355,29 @@ let supabaseClient = null;
 let currentUser = null;
 let currentProfile = null;
 
-
 const $ = id => document.getElementById(id);
 
 /* SAUVEGARDE AUTOMATIQUE DES FORMULAIRES
-   Aucun mot de passe n'est jamais enregistré dans le navigateur. */
+   Aucun mot de passe ni e-mail n'est enregistré dans le navigateur. */
+
 const REGISTER_DRAFT_KEY = "valthogame_register_draft_v1";
 const COMPLETE_DRAFT_PREFIX = "valthogame_complete_draft_v1_";
-const DRAFT_MAX_AGE = 7 * 24 * 60 * 60 * 1000;
+const DRAFT_MAX_AGE = 30 * 60 * 1000; // 30 minutes d'inactivité
 
 function readDraft(key){
  try{
   const raw=localStorage.getItem(key);
   if(!raw)return null;
+
   const draft=JSON.parse(raw);
+
   if(!draft.savedAt || Date.now()-draft.savedAt>DRAFT_MAX_AGE){
    localStorage.removeItem(key);
    return null;
   }
+
   return draft.values||null;
+
  }catch(error){
   console.warn("Lecture du brouillon impossible :",error);
   return null;
@@ -392,7 +396,9 @@ function writeDraft(key,values){
 }
 
 function clearDraft(key){
- try{localStorage.removeItem(key);}catch(error){}
+ try{
+  localStorage.removeItem(key);
+ }catch(error){}
 }
 
 function registerDraftValues(){
@@ -404,8 +410,7 @@ function registerDraftValues(){
   phone:$("phone").value,
   accountType:$("accountType").value,
   companyName:$("companyName").value,
-  companyId:$("companyId").value,
-  email:$("registerEmail").value
+  companyId:$("companyId").value
  };
 }
 
@@ -416,6 +421,7 @@ function saveRegisterDraft(){
 function restoreRegisterDraft(){
  const draft=readDraft(REGISTER_DRAFT_KEY);
  if(!draft)return;
+
  $("firstName").value=draft.firstName||"";
  $("lastName").value=draft.lastName||"";
  $("username").value=draft.username||"";
@@ -424,7 +430,10 @@ function restoreRegisterDraft(){
  $("accountType").value=draft.accountType==="seasonal"?"seasonal":"public";
  $("companyName").value=draft.companyName||"";
  $("companyId").value=draft.companyId||"";
- $("registerEmail").value=draft.email||"";
+
+ // Ne jamais restaurer une ancienne adresse e-mail depuis le brouillon.
+ $("registerEmail").value="";
+
  $("companyField").classList.toggle("hidden",$("accountType").value!=="seasonal");
 }
 
@@ -453,18 +462,22 @@ function saveCompleteDraft(){
 function restoreCompleteDraft(){
  const key=completeDraftKey();
  if(!key)return;
+
  const draft=readDraft(key);
  if(!draft)return;
+
  $("completeFirstName").value=draft.firstName||$("completeFirstName").value;
  $("completeLastName").value=draft.lastName||$("completeLastName").value;
  $("completeUsername").value=draft.username||$("completeUsername").value;
  $("completeBirthDate").value=draft.birthDate||$("completeBirthDate").value;
  $("completePhone").value=draft.phone||$("completePhone").value;
  $("completeAccountType").value=draft.accountType==="seasonal"?"seasonal":"public";
+
  completeCompanyAutocomplete.set(
   draft.companyName||"",
   draft.companyId||""
  );
+
  $("completeCompanyField").classList.toggle(
   "hidden",
   $("completeAccountType").value!=="seasonal"
@@ -472,7 +485,12 @@ function restoreCompleteDraft(){
 }
 
 function openRegisterView(){
+ // Chaque ouverture du formulaire repart avec une adresse et un mot de passe vierges.
+ $("registerEmail").value="";
+ $("registerPassword").value="";
+
  restoreRegisterDraft();
+
  showView("registerView");
 }
 
@@ -482,7 +500,6 @@ function installDraftAutosave(){
  $("completeForm").addEventListener("input",saveCompleteDraft);
  $("completeForm").addEventListener("change",saveCompleteDraft);
 }
-
 
 /* AFFICHAGE */
 
@@ -497,21 +514,27 @@ function showView(view){
  ].forEach(id=>{
   $(id).classList.toggle("hidden",id!==view);
  });
+
  message("");
 }
 
 async function openModal(){
  $("accountModal").classList.add("open");
+
  if(!await requireClient())return;
+
  try{
   const {data,error}=await supabaseClient.auth.getSession();
   if(error)throw error;
+
   currentUser=data.session?.user||null;
+
   if(currentUser){
    await loadProfile();
   }else{
    showView("choiceView");
   }
+
  }catch(error){
   console.error("Vérification de session :",error);
   showView("choiceView");
@@ -568,6 +591,7 @@ function setupCompanyAutocomplete(inputId,hiddenId,suggestionsId){
  input.addEventListener("input",()=>{
   hidden.value="";
   const term=input.value.trim();
+
   clearTimeout(searchTimer);
 
   if(term.length<2){
@@ -654,6 +678,7 @@ const completeCompanyAutocomplete=setupCompanyAutocomplete(
 
 $("accountType").onchange=()=>{
  const seasonal=$("accountType").value==="seasonal";
+
  $("companyField").classList.toggle("hidden",!seasonal);
 
  if(!seasonal){
@@ -663,6 +688,7 @@ $("accountType").onchange=()=>{
 
 $("completeAccountType").onchange=()=>{
  const seasonal=$("completeAccountType").value==="seasonal";
+
  $("completeCompanyField").classList.toggle("hidden",!seasonal);
 
  if(!seasonal){
@@ -727,6 +753,7 @@ async function requireClient(){
   message("Supabase n'est pas initialisé. Recharge la page.");
   return false;
  }
+
  return true;
 }
 
@@ -764,6 +791,7 @@ $("googleChoice").onclick=googleLogin;
 
 $("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  if(!await requireClient())return;
 
  const firstName=$("firstName").value.trim();
@@ -772,6 +800,7 @@ $("registerForm").addEventListener("submit",async e=>{
  const accountType=$("accountType").value;
  const companyName=$("companyName").value.trim();
  const companyId=$("companyId").value;
+
  saveRegisterDraft();
 
  if(accountType==="seasonal"&&(!companyName||!companyId)){
@@ -814,8 +843,15 @@ $("registerForm").addEventListener("submit",async e=>{
     company_name:accountType==="seasonal"?companyName:null
    });
 
+   $("registerForm").reset();
+   registerCompanyAutocomplete.reset();
+
   }else{
-   message("Compte créé ! Consulte ta boîte mail et clique sur le lien de confirmation. Tes informations sont sauvegardées sur cet appareil pendant 7 jours ; ne ferme pas/efface pas les données du navigateur si tu veux les retrouver.");
+   clearDraft(REGISTER_DRAFT_KEY);
+   $("registerForm").reset();
+   registerCompanyAutocomplete.reset();
+
+   message("Compte créé ! Consulte ta boîte mail et clique sur le lien de confirmation.");
   }
 
  }catch(error){
@@ -828,6 +864,7 @@ $("registerForm").addEventListener("submit",async e=>{
 
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  if(!await requireClient())return;
 
  message("Connexion en cours...");
@@ -952,8 +989,10 @@ async function saveProfile(profileData){
 
   currentProfile=updatedProfile;
   clearDraft(REGISTER_DRAFT_KEY);
+
   const completionKey=completeDraftKey();
   if(completionKey)clearDraft(completionKey);
+
   renderProfile(updatedProfile);
 
  }catch(error){
@@ -966,11 +1005,13 @@ async function saveProfile(profileData){
 
 $("completeForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  if(!currentUser)return;
 
  const accountType=$("completeAccountType").value;
  const companyName=$("completeCompany").value.trim();
  const companyId=$("completeCompanyId").value;
+
  saveCompleteDraft();
 
  if(accountType==="seasonal"&&(!companyName||!companyId)){
@@ -1070,6 +1111,7 @@ $("backToProfile").onclick=()=>{
   showView("choiceView");
   return;
  }
+
  renderProfile(currentProfile);
 };
 
@@ -1079,6 +1121,7 @@ $("editProfile").onclick=()=>showView("editView");
 
 $("editForm").addEventListener("submit",async e=>{
  e.preventDefault();
+
  if(!currentUser)return;
 
  await saveProfile({
