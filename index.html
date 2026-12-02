@@ -11,13 +11,83 @@
 body{margin:0;background:#07111e;color:white;font-family:Arial,sans-serif;min-height:100vh}
 button,input,select{font:inherit}
 button{cursor:pointer}
-header{height:85px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #203247}
-.logo{font-size:23px;font-weight:900;letter-spacing:2px}
-.logo span{color:#38d8f5}
-.account-btn{background:#38d8f5;color:#06111d;border:0;border-radius:7px;padding:14px 22px;font-weight:800}
+
+header{
+ height:88px;
+ padding:0 clamp(22px,5vw,76px);
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:clamp(22px,3vw,52px);
+ border-bottom:1px solid #203247;
+ background:rgba(7,17,30,.96);
+ position:relative;
+ z-index:5
+}
+.logo{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex:0 0 auto;
+ color:#f4f9ff;
+ font-size:25px;
+ font-weight:800;
+ letter-spacing:-.8px;
+ text-decoration:none;
+ white-space:nowrap
+}
+.logo-mark{width:30px;height:30px;display:block;flex:0 0 auto}
+.logo-text{color:#f4f9ff}
+.logo-text span{color:#38d8f5}
+
+.main-nav{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(22px,3.2vw,52px);
+ flex:1 1 auto
+}
+.nav-link{
+ color:#a9bbce;
+ font-size:14px;
+ font-weight:600;
+ text-decoration:none;
+ white-space:nowrap;
+ padding:10px 0;
+ position:relative;
+ transition:color .2s ease
+}
+.nav-link:hover,.nav-link.active{color:#fff}
+.nav-link.active:after{
+ content:"";
+ position:absolute;
+ left:0;right:0;bottom:1px;
+ height:2px;
+ border-radius:2px;
+ background:#38d8f5
+}
+.account-btn{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:9px;
+ flex:0 0 auto;
+ background:linear-gradient(135deg,#17364c,#10283b);
+ color:#eaf8ff;
+ border:1px solid #31546c;
+ border-radius:9px;
+ padding:11px 17px;
+ font-size:13px;
+ font-weight:700;
+ transition:border-color .2s ease,background .2s ease
+}
+.account-btn:hover{background:#1b4058;border-color:#38d8f5}
+.account-btn svg{width:16px;height:16px;color:#62dff7}
+
 main{max-width:900px;margin:100px auto;padding:25px;text-align:center}
 h1{font-size:48px;line-height:1.1}
 p{color:#a9bbce;line-height:1.7}
+
 .modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
 .modal.open{display:flex}
 .panel{background:#101e30;border:1px solid #29435d;border-radius:18px;padding:32px;width:100%;max-width:460px;position:relative;max-height:92vh;overflow:auto}
@@ -84,6 +154,29 @@ p{color:#a9bbce;line-height:1.7}
 .admin-welcome{color:#d8e7f5;font-size:14px;margin-bottom:20px}
 .admin-profile-badge{display:inline-block;background:#123b50;color:#38d8f5;padding:5px 9px;border-radius:5px;font-size:10px;font-weight:bold;margin-top:10px}
 
+@media(max-width:760px){
+ header{
+  height:auto;
+  min-height:76px;
+  padding:15px 20px;
+  flex-wrap:wrap;
+  row-gap:12px
+ }
+ .logo{font-size:22px}
+ .logo-mark{width:27px;height:27px}
+ .main-nav{
+  order:3;
+  flex:1 0 100%;
+  justify-content:flex-start;
+  gap:27px;
+  overflow-x:auto;
+  padding:2px 0 5px;
+  scrollbar-width:none
+ }
+ .main-nav::-webkit-scrollbar{display:none}
+ .nav-link{font-size:13px}
+ .account-btn{padding:10px 13px;font-size:12px}
+}
 @media(max-width:500px){
  h1{font-size:35px}
  .panel{padding:25px 20px}
@@ -96,11 +189,31 @@ p{color:#a9bbce;line-height:1.7}
 <body>
 
 <header>
- <div class="logo">VALTHO<span>GAME</span></div>
- <button class="account-btn" id="accountButton">MON COMPTE ↗</button>
+ <a class="logo" href="#accueil" aria-label="ValThoGame - Accueil">
+  <svg class="logo-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+   <path d="M3 32L15.2 11.5L22 22L26.1 15.8L37 32H3Z" stroke="#38d8f5" stroke-width="2.4" stroke-linejoin="round"/>
+   <path d="M10.8 32L19.1 18.2L27.4 32" stroke="#dff8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M12.1 16.7L15.2 11.5L18.3 16.2" stroke="#dff8ff" stroke-width="1.8" stroke-linejoin="round"/>
+  </svg>
+  <span class="logo-text">ValTho<span>Game</span></span>
+ </a>
+
+ <nav class="main-nav" aria-label="Navigation principale">
+  <a class="nav-link active" href="#accueil">Accueil</a>
+  <a class="nav-link" href="#defis">Carte des défis</a>
+  <a class="nav-link" href="#classement">Classement</a>
+  <a class="nav-link" href="#abonnement">Abonnement</a>
+ </nav>
+
+ <button class="account-btn" id="accountButton">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+   <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>
+  Mon compte
+ </button>
 </header>
 
-<main>
+<main id="accueil">
  <h1>MON COMPTE</h1>
  <p>Connecte-toi ou crée ton compte ValthoGame.</p>
  <button class="account-btn" id="mainAccountButton">ACCÉDER À MON COMPTE ↗</button>
@@ -362,7 +475,7 @@ const $ = id => document.getElementById(id);
 
 const REGISTER_DRAFT_KEY = "valthogame_register_draft_v1";
 const COMPLETE_DRAFT_PREFIX = "valthogame_complete_draft_v1_";
-const DRAFT_MAX_AGE = 30 * 60 * 1000; // 30 minutes d'inactivité
+const DRAFT_MAX_AGE = 30 * 60 * 1000;
 
 function readDraft(key){
  try{
@@ -431,7 +544,6 @@ function restoreRegisterDraft(){
  $("companyName").value=draft.companyName||"";
  $("companyId").value=draft.companyId||"";
 
- // Ne jamais restaurer une ancienne adresse e-mail depuis le brouillon.
  $("registerEmail").value="";
 
  $("companyField").classList.toggle("hidden",$("accountType").value!=="seasonal");
@@ -485,7 +597,6 @@ function restoreCompleteDraft(){
 }
 
 function openRegisterView(){
- // Chaque ouverture du formulaire repart avec une adresse et un mot de passe vierges.
  $("registerEmail").value="";
  $("registerPassword").value="";
 
