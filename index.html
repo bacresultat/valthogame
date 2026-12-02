@@ -945,7 +945,7 @@ p{color:#a9bbce;line-height:1.7}
 
 
 <!-- ==========================================
-     VAL THORENS 3D - VERSION CORRIGEE
+     VAL THORENS 3D - VERSION WORKER CORRIGEE
 =========================================== -->
 
 <section id="valtho-3d">
@@ -976,23 +976,21 @@ p{color:#a9bbce;line-height:1.7}
       VAL THORENS · FRANCE
     </div>
 
-    <div id="vt-loading">Chargement de la carte 3D...</div>
+    <div id="vt-loading">Chargement du monde 3D...</div>
   </div>
 
   <div class="valtho-map-footer">
-    <span>Relief · Bâtiments 3D · Paysages</span>
+    <span>Relief 3D · Bâtiments · Paysages</span>
     <span>© Maptoolkit · OpenStreetMap</span>
   </div>
 
 </section>
 
-<!-- MAPLIBRE VERSION 5 : SCRIPT CLASSIQUE -->
+<!-- MAPLIBRE 6 -->
 <link
   rel="stylesheet"
-  href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css"
+  href="https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.css"
 >
-
-<script src="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script>
 
 <style>
 #valtho-3d {
@@ -1162,16 +1160,12 @@ p{color:#a9bbce;line-height:1.7}
 }
 </style>
 
-<script>
-(function () {
-  'use strict';
+<!-- IMPORTANT : MODULE ES, PAS DE SCRIPT MAPLIBRE CLASSIQUE -->
+<script type="module">
+import * as maplibregl from
+  'https://unpkg.com/maplibre-gl@6.16.0/dist/maplibre-gl.mjs';
 
-  // Empêche une double initialisation.
-  if (window.valthoMap) {
-    window.valthoMap.remove();
-    window.valthoMap = null;
-  }
-
+(() => {
   const CENTER = [6.5800, 45.2975];
 
   const loading = document.getElementById('vt-loading');
@@ -1183,112 +1177,110 @@ p{color:#a9bbce;line-height:1.7}
     }
   }
 
-  if (!window.maplibregl) {
-    showStatus('Impossible de charger MapLibre.');
-    return;
-  }
-
-  // Création de la carte.
-  const map = new maplibregl.Map({
-    container: 'valtho-map',
-
-    style: 'https://styles.maptoolkit.org/street-3d.json',
-
-    center: CENTER,
-    zoom: 14.7,
-    pitch: 70,
-    bearing: -20,
-
-    minZoom: 11,
-    maxZoom: 19,
-    maxPitch: 85,
-
-    renderWorldCopies: false,
-
-    attributionControl: {
-      compact: true
+  try {
+    if (window.valthoMap) {
+      window.valthoMap.remove();
+      window.valthoMap = null;
     }
-  });
 
-  window.valthoMap = map;
+    const map = new maplibregl.Map({
+      container: 'valtho-map',
 
-  // Navigation intégrée.
-  map.addControl(
-    new maplibregl.NavigationControl({
-      visualizePitch: true
-    }),
-    'top-right'
-  );
+      style: 'https://styles.maptoolkit.org/street-3d.json',
 
-  map.addControl(
-    new maplibregl.ScaleControl({
-      unit: 'metric'
-    }),
-    'bottom-left'
-  );
-
-  // Chargement terminé.
-  map.once('load', function () {
-    showStatus('Val Thorens 3D chargée');
-
-    setTimeout(function () {
-      if (loading) loading.style.display = 'none';
-    }, 2500);
-  });
-
-  // Gestion des erreurs.
-  map.on('error', function (event) {
-    console.error('Erreur Val Thorens 3D :', event.error);
-
-    if (event.error) {
-      showStatus('Erreur : ' + event.error.message);
-    }
-  });
-
-  // Zoom avant.
-  document.getElementById('vt-zoom-in').addEventListener('click', function () {
-    map.zoomIn({ duration: 400 });
-  });
-
-  // Zoom arrière.
-  document.getElementById('vt-zoom-out').addEventListener('click', function () {
-    map.zoomOut({ duration: 400 });
-  });
-
-  // Recentrage sur Val Thorens.
-  document.getElementById('vt-reset').addEventListener('click', function () {
-    map.flyTo({
       center: CENTER,
       zoom: 14.7,
       pitch: 70,
       bearing: -20,
-      duration: 1500
-    });
-  });
 
-  // Vue 2D / 3D.
-  let is3D = true;
+      minZoom: 11,
+      maxZoom: 19,
+      maxPitch: 85,
 
-  document.getElementById('vt-2d').addEventListener('click', function () {
-    is3D = !is3D;
+      renderWorldCopies: false,
 
-    map.easeTo({
-      pitch: is3D ? 70 : 0,
-      duration: 800
+      attributionControl: {
+        compact: true
+      }
     });
 
-    this.textContent = is3D ? 'VUE 2D' : 'VUE 3D';
-  });
+    window.valthoMap = map;
 
-  // Ajustement de la taille.
-  window.addEventListener('resize', function () {
-    map.resize();
-  });
+    map.addControl(
+      new maplibregl.NavigationControl({
+        visualizePitch: true
+      }),
+      'top-right'
+    );
 
-  setTimeout(function () {
-    map.resize();
-  }, 800);
+    map.addControl(
+      new maplibregl.ScaleControl({
+        unit: 'metric'
+      }),
+      'bottom-left'
+    );
 
+    map.once('load', () => {
+      showStatus('Carte 3D chargée');
+
+      setTimeout(() => {
+        if (loading) loading.style.display = 'none';
+      }, 2500);
+    });
+
+    map.on('error', event => {
+      console.error('Erreur carte Val Thorens :', event.error);
+
+      if (event.error) {
+        showStatus('Erreur carte : ' + event.error.message);
+      }
+    });
+
+    document.getElementById('vt-zoom-in')
+      .addEventListener('click', () => {
+        map.zoomIn({ duration: 400 });
+      });
+
+    document.getElementById('vt-zoom-out')
+      .addEventListener('click', () => {
+        map.zoomOut({ duration: 400 });
+      });
+
+    document.getElementById('vt-reset')
+      .addEventListener('click', () => {
+        map.flyTo({
+          center: CENTER,
+          zoom: 14.7,
+          pitch: 70,
+          bearing: -20,
+          duration: 1500
+        });
+      });
+
+    let is3D = true;
+
+    document.getElementById('vt-2d')
+      .addEventListener('click', function () {
+        is3D = !is3D;
+
+        map.easeTo({
+          pitch: is3D ? 70 : 0,
+          duration: 800
+        });
+
+        this.textContent = is3D ? 'VUE 2D' : 'VUE 3D';
+      });
+
+    window.addEventListener('resize', () => {
+      map.resize();
+    });
+
+    setTimeout(() => map.resize(), 800);
+
+  } catch (error) {
+    console.error('Initialisation carte impossible :', error);
+    showStatus('Impossible de démarrer la carte : ' + error.message);
+  }
 })();
 </script>
 
