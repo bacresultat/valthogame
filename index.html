@@ -7,6 +7,73 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+
+/* CORRECTION LARGEUR VALTHOGAME */
+
+html, body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 100% !important;
+  overflow-x: hidden;
+}
+
+body {
+  max-width: none !important;
+}
+
+.vtg-home {
+  display: block;
+  width: 100vw !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.vtg-home .section {
+  width: 100%;
+  max-width: none;
+  padding-left: clamp(24px, 8vw, 130px);
+  padding-right: clamp(24px, 8vw, 130px);
+}
+
+.vtg-home .hero {
+  width: 100%;
+  min-height: 720px;
+  padding-left: clamp(24px, 9vw, 150px);
+  padding-right: clamp(24px, 9vw, 150px);
+}
+
+.vtg-home .concept {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.vtg-home .section-intro,
+.vtg-home .steps,
+.vtg-home .worlds {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.vtg-home .ending {
+  width: 100%;
+}
+
+@media(max-width: 760px) {
+  .vtg-home .hero {
+    min-height: 620px;
+  }
+
+  .vtg-home .section {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+}
+
 *{box-sizing:border-box}
 body{margin:0;background:#07111e;color:white;font-family:Arial,sans-serif;min-height:100vh}
 button,input,select{font:inherit}
@@ -213,11 +280,718 @@ p{color:#a9bbce;line-height:1.7}
  </button>
 </header>
 
-<main id="accueil">
- <h1>MON COMPTE</h1>
- <p>Connecte-toi ou crée ton compte ValthoGame.</p>
- <button class="account-btn" id="mainAccountButton">ACCÉDER À MON COMPTE ↗</button>
+
+<style>
+/* ===== VALTHOGAME - ACCUEIL ===== */
+
+.vtg-home {
+  --cyan: #45dafa;
+  background: #071321;
+  color: #fff;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+
+.vtg-home * { box-sizing: border-box; }
+
+.vtg-home .section {
+  padding: 90px 7%;
+}
+
+.vtg-home .eyebrow {
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.vtg-home h2 {
+  font-size: clamp(30px, 4vw, 48px);
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+  margin: 0 0 18px;
+}
+
+.vtg-home h2 span { color: var(--cyan); }
+
+.vtg-home p {
+  color: #b6c8d8;
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* HERO */
+
+.vtg-home .hero {
+  min-height: 680px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 90px 9%;
+  background:
+    linear-gradient(90deg, rgba(3,12,23,.88), rgba(3,12,23,.48) 65%, rgba(3,12,23,.15)),
+    linear-gradient(0deg, #071321 0%, transparent 35%),
+    url("images/val-thorens-hero.jpg") center 48% / cover no-repeat;
+}
+
+.vtg-home .hero-content {
+  max-width: 720px;
+  animation: vtgAppear .9s ease both;
+}
+
+.vtg-home .hero h1 {
+  font-size: clamp(43px, 7vw, 82px);
+  line-height: .99;
+  letter-spacing: -3px;
+  font-weight: 900;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.vtg-home .hero h1 span {
+  display: block;
+  color: var(--cyan);
+}
+
+.vtg-home .hero p {
+  color: #e0eaf2;
+  max-width: 510px;
+  margin: 25px 0 30px;
+  font-size: 16px;
+}
+
+.vtg-home .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px 23px;
+  background: var(--cyan);
+  color: #06121d;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+.vtg-home .cta:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 30px #45dafa44;
+}
+
+.vtg-home .hero-note {
+  position: absolute;
+  bottom: 25px;
+  left: 9%;
+  color: #d7e5ef;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* CONCEPT */
+
+.vtg-home .concept {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 55px;
+  align-items: center;
+}
+
+.vtg-home .concept-photo {
+  min-height: 390px;
+  border-radius: 10px;
+  background:
+    linear-gradient(0deg, #07132133, transparent),
+    url("images/val-thorens-ski.jpg") center / cover no-repeat;
+  border: 1px solid #29445c;
+}
+
+.vtg-home .concept-text {
+  max-width: 520px;
+}
+
+.vtg-home .concept-text p {
+  margin-bottom: 20px;
+}
+
+/* COMMENT ÇA MARCHE */
+
+.vtg-home .how {
+  background: #0c1d30;
+  border-top: 1px solid #20384d;
+  border-bottom: 1px solid #20384d;
+}
+
+.vtg-home .section-intro {
+  max-width: 600px;
+  margin-bottom: 38px;
+}
+
+.vtg-home .steps {
+  display: grid;
+  gap: 13px;
+}
+
+.vtg-home .step {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 19px;
+  border: 1px solid #29445c;
+  border-radius: 9px;
+  background: #10243a;
+  transition: .25s ease;
+}
+
+.vtg-home .step:hover {
+  transform: translateX(5px);
+  border-color: var(--cyan);
+}
+
+.vtg-home .step-number {
+  color: var(--cyan);
+  font-size: 23px;
+  font-weight: 900;
+  min-width: 36px;
+}
+
+.vtg-home .step h3 {
+  font-size: 16px;
+  margin: 0 0 5px;
+}
+
+.vtg-home .step p {
+  font-size: 13px;
+}
+
+/* UNIVERS */
+
+.vtg-home .worlds {
+  display: grid;
+  gap: 18px;
+}
+
+.vtg-home .world-card {
+  min-height: 250px;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid #29445c;
+  background: #10243a;
+}
+
+.vtg-home .world-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform .6s ease;
+}
+
+.vtg-home .world-card:hover::before {
+  transform: scale(1.04);
+}
+
+.vtg-home .world-public::before {
+  background-image:
+    linear-gradient(0deg, #061321 0%, #06132122 100%),
+    url("images/grand-public.jpg");
+}
+
+.vtg-home .world-season::before {
+  background-image:
+    linear-gradient(0deg, #061321 0%, #06132122 100%),
+    url("images/saisonniers.jpg");
+}
+
+.vtg-home .world-content {
+  position: relative;
+  z-index: 1;
+  padding: 28px;
+  max-width: 600px;
+}
+
+.vtg-home .world-content h3 {
+  font-size: 25px;
+  margin: 8px 0;
+}
+
+.vtg-home .world-content p {
+  color: #e0eaf2;
+  font-size: 13px;
+}
+
+.vtg-home .world-label {
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+/* FIN */
+
+.vtg-home .ending {
+  text-align: center;
+  padding: 95px 24px;
+  background:
+    radial-gradient(ellipse at center bottom, #16435a66, transparent 65%),
+    #071321;
+  border-top: 1px solid #20384d;
+}
+
+.vtg-home .ending h2 {
+  max-width: 750px;
+  margin: 0 auto 17px;
+}
+
+.vtg-home .ending p {
+  max-width: 460px;
+  margin: 0 auto 25px;
+}
+
+/* ANIMATIONS */
+
+.vtg-home .reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+
+.vtg-home .reveal.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes vtgAppear {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* MOBILE */
+
+@media(max-width: 760px) {
+  .vtg-home .section { padding: 65px 23px; }
+
+  .vtg-home .hero {
+    min-height: 630px;
+    padding: 65px 24px;
+    background-position: 58% center;
+  }
+
+  .vtg-home .hero h1 {
+    font-size: clamp(43px, 12vw, 65px);
+    letter-spacing: -2px;
+  }
+
+  .vtg-home .hero p { font-size: 14px; }
+
+  .vtg-home .hero-note { left: 24px; }
+
+  .vtg-home .concept {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .vtg-home .concept-photo { min-height: 270px; }
+
+  .vtg-home .step { gap: 13px; padding: 16px; }
+
+  .vtg-home .step p { font-size: 12px; }
+
+  .vtg-home .world-card { min-height: 235px; }
+
+  .vtg-home .world-content { padding: 21px; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .vtg-home .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+</style>
+
+<!-- ============================================================
+  VALTHOGAME — ACCUEIL v3 (télésiège animé)
+  Remplace : le <style> d'accueil, le <main id="accueil">…<footer class="vtgx-foot">
+    <div class="vtgx-wrap">
+      <a class="vtgx-flogo" href="#accueil" aria-label="ValThoGame - Accueil">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M3 32L15.2 11.5L22 22L26.1 15.8L37 32H3Z" stroke="#38d8f5" stroke-width="2.4" stroke-linejoin="round"/><path d="M10.8 32L19.1 18.2L27.4 32" stroke="#dff8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.1 16.7L15.2 11.5L18.3 16.2" stroke="#dff8ff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        ValTho<span>Game</span>
+      </a>
+      <p>Fais des défis. Gagne des forfaits. À Val Thorens.</p>
+      <nav class="vtgx-flinks" aria-label="Liens du pied de page">
+        <a href="#accueil">Accueil</a><a href="#defis">Carte des défis</a><a href="#classement">Classement</a><a href="#abonnement">Abonnement</a>
+      </nav>
+      <div class="vtgx-copy">© 2026 ValThoGame · Val Thorens, Savoie</div>
+    </div>
+  </footer>
+
 </main>
+  et le <script> d'animation juste après. Rien d'autre à toucher.
+============================================================ -->
+
+<style>
+/* ===== VALTHOGAME - ACCUEIL v3 ===== */
+.vtgx{
+  --c:#38d8f5;--ice:#dff8ff;--gl:#8fc7ff;--deep:#071321;--ink:#0b2236;
+  display:block;width:100%;max-width:none;margin:0;padding:0;text-align:center;
+  background:var(--deep);color:#fff;font-family:Arial,sans-serif;overflow:hidden;position:relative
+}
+.vtgx *,.vtgx *::before,.vtgx *::after{box-sizing:border-box}
+.vtgx h1,.vtgx h2,.vtgx h3{margin:0;font-weight:900;text-transform:uppercase}
+.vtgx p{margin:0;color:#b6c8d8;font-size:16px;line-height:1.7}
+.vtgx svg{display:block}
+.vtgx-wrap{width:100%;max-width:1160px;margin:0 auto;padding:0 clamp(20px,5vw,40px)}
+.vtgx-sec{padding:clamp(70px,9vw,110px) 0;position:relative}
+.vtgx-eye{color:var(--c);font-size:11px;font-weight:800;letter-spacing:3px;margin-bottom:14px}
+.vtgx-h2{font-size:clamp(32px,5vw,60px);line-height:1.03;letter-spacing:-.04em;margin-bottom:16px!important}
+.vtgx-h2 span{color:var(--c)}
+.vtgx-lead{max-width:540px;margin:0 auto}
+
+.vtgx-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:17px 32px;
+  background:var(--c);color:#06121d;border:0;border-radius:999px;font:900 13px Arial,sans-serif;
+  letter-spacing:.6px;text-decoration:none;cursor:pointer;
+  box-shadow:0 12px 36px rgba(56,216,245,.3);transition:transform .25s,box-shadow .25s
+}
+.vtgx-btn:hover{transform:translateY(-4px);box-shadow:0 18px 46px rgba(56,216,245,.5)}
+.vtgx-btn.ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.3);box-shadow:none}
+.vtgx-btn.ghost:hover{border-color:var(--c);background:rgba(56,216,245,.12)}
+
+/* ---------- HERO + TÉLÉSIÈGE ---------- */
+.vtgx-hero{
+  position:relative;overflow:hidden;display:flex;align-items:flex-start;justify-content:center;
+  min-height:clamp(700px,calc(100svh - 88px),900px);padding:clamp(48px,8vh,90px) 0 0;
+  background:
+    radial-gradient(ellipse at 85% 18%,rgba(255,255,255,.35),transparent 42%),
+    linear-gradient(180deg,#0a2a52 0%,#16538f 38%,#3f93d6 68%,#8cc8f0 100%)
+}
+.vtgx-snow{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.65;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 120px,#fff,transparent),radial-gradient(2.5px 2.5px at 160px 70px,#fff,transparent),radial-gradient(1.5px 1.5px at 230px 180px,#fff,transparent);
+  background-size:260px 220px;animation:vtgxSnow 14s linear infinite}
+@keyframes vtgxSnow{to{background-position:var(--sx,-40px) var(--sy,220px)}}
+.vtgx-snow.s2{--sx:-70px;--sy:300px;opacity:.95;animation-duration:9s;background-size:200px 300px;
+  background-image:radial-gradient(3.2px 3.2px at 40px 60px,#fff,transparent),radial-gradient(2.6px 2.6px at 130px 200px,#fff,transparent),radial-gradient(3px 3px at 90px 140px,#fff,transparent)}
+.vtgx-snow.s3{--sx:-20px;--sy:130px;opacity:.6;animation-duration:20s;background-size:110px 130px;
+  background-image:radial-gradient(1px 1px at 15px 25px,#fff,transparent),radial-gradient(1.2px 1.2px at 70px 90px,#fff,transparent),radial-gradient(1px 1px at 40px 60px,#fff,transparent)}
+.vtgx-hero-in{position:relative;z-index:3;animation:vtgxUp .9s ease both}
+.vtgx-hero h1{font-size:clamp(40px,8.4vw,120px);line-height:.94;letter-spacing:-.045em;text-wrap:balance;text-shadow:0 8px 50px rgba(0,0,0,.5)}
+.vtgx-hero h1 span{display:block;color:var(--c);text-shadow:0 0 40px rgba(56,216,245,.55)}
+.vtgx-hero .vtgx-eye{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+.vtgx-hero p{display:block;width:fit-content;max-width:min(560px,100%);margin:22px auto 30px;padding:14px 24px;border-radius:18px;background:rgba(7,19,33,.62);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:clamp(15px,1.6vw,18px);font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+
+.vtgx-scene{position:absolute;left:50%;bottom:-1px;translate:-50% 0;width:max(100%,1000px);height:auto;aspect-ratio:1440/560;z-index:2;pointer-events:none}
+.vtgx-ride{animation:vtgxRide 34s ease-in-out infinite alternate}
+@keyframes vtgxRide{to{transform:translate(870px,-130px)}}
+.vtgx-sway{transform-box:fill-box;transform-origin:50% 0;animation:vtgxSway 5s ease-in-out infinite}
+@keyframes vtgxSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+.vtgx-cloud{animation:vtgxDrift 40s ease-in-out infinite alternate}
+@keyframes vtgxDrift{to{transform:translateX(120px)}}
+
+.vtgx-board{position:absolute;z-index:4;left:50%;bottom:18px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:6px;
+  color:#e0eaf2;font-size:11px;font-weight:800;letter-spacing:3px;text-decoration:none}
+.vtgx-board i{font-style:normal;color:var(--c);font-size:18px;animation:vtgxBob 1.6s ease-in-out infinite}
+@keyframes vtgxBob{50%{transform:translateY(6px)}}
+
+/* ---------- ÉTAPES : SIÈGES SUSPENDUS ---------- */
+.vtgx-how{background:var(--deep);padding-bottom:clamp(90px,10vw,130px)}
+.vtgx-hangs{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:56px}
+.vtgx-hang{position:relative;padding-top:2px}
+.vtgx-hang::after{content:"";position:absolute;top:0;left:-12px;right:-12px;height:3px;border-radius:2px;background:linear-gradient(90deg,#38516a,#cfe9f5,#38516a)}
+.vtgx-sw{transform-origin:50% 0;animation:vtgxSwing 5s ease-in-out infinite;padding-top:46px;position:relative}
+.vtgx-hang:nth-child(2) .vtgx-sw{animation-delay:-1.2s}
+.vtgx-hang:nth-child(3) .vtgx-sw{animation-delay:-2.4s}
+.vtgx-hang:nth-child(4) .vtgx-sw{animation-delay:-3.6s}
+.vtgx-sw::before{content:"";position:absolute;top:0;left:50%;width:2px;height:46px;background:#a9bbce}
+@keyframes vtgxSwing{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+.vtgx-num{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 18px;border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#17435c,#0b1c2e 75%);border:2px solid var(--c);color:var(--c);
+  font-size:21px;font-weight:900;box-shadow:0 0 34px rgba(56,216,245,.35)}
+.vtgx-hang h3{font-size:17px;letter-spacing:-.02em;margin-bottom:8px}
+.vtgx-hang p{font-size:13.5px;max-width:220px;margin:0 auto}
+
+/* ---------- RÉCOMPENSES ---------- */
+.vtgx-rw{background:radial-gradient(ellipse at 50% 62%,rgba(56,216,245,.28),transparent 60%),var(--deep)}
+.vtgx-stage{position:relative;height:21em;margin:30px auto 10px;font-size:clamp(11px,2.2vw,17px)}
+.vtgx-pass{position:absolute;left:50%;top:2em;width:21em;height:13.2em;margin-left:-10.5em;filter:drop-shadow(0 1.4em 1.8em rgba(0,0,0,.5))}
+.vtgx-pass.back{transform:rotate(8deg) translate(2.4em,1.6em)}
+.vtgx-pass.front{transform:rotate(-6deg) translate(-1em,1em)}
+.pp-in{position:relative;width:100%;height:100%;border-radius:1em;padding:1.3em 1.5em;display:flex;flex-direction:column;justify-content:space-between;text-align:left;animation:vtgxFloat 6s ease-in-out infinite}
+.front .pp-in{background:linear-gradient(135deg,#fff,#e3f3fc 55%,#bfe3f7);color:#0b2a4a;box-shadow:inset 0 0 0 1px rgba(11,42,74,.18)}
+.back .pp-in{background:linear-gradient(135deg,#17506a,#0b2236);color:#fff;box-shadow:inset 0 0 0 1px rgba(56,216,245,.5);animation-delay:-3s;justify-content:flex-end;font-weight:900;letter-spacing:2px}
+.back small{font-size:.7em;color:var(--c);letter-spacing:2px}
+@keyframes vtgxFloat{0%,100%{translate:0 0}50%{translate:0 -.7em}}
+.pp-hole{position:absolute;top:.9em;right:1.2em;width:2.2em;height:.7em;border-radius:1em;background:#071321;opacity:.45}
+.pp-brand{display:flex;align-items:center;gap:.6em;font-weight:900;font-size:1.05em;letter-spacing:.5px}
+.pp-brand svg{width:2.6em;height:1.7em}
+.pp-title{font-size:2.3em;font-weight:900;line-height:1;letter-spacing:-.03em}
+.pp-title small{display:block;margin-top:.5em;font-size:.36em;letter-spacing:2.5px;color:#1d6fa5}
+.pp-foot{display:flex;align-items:center;gap:.8em}
+.pp-chip{width:2.4em;height:1.8em;border-radius:.35em;background:linear-gradient(135deg,#f3d78a,#c79a3b)}
+.pp-bar{flex:1;height:1.6em;background:repeating-linear-gradient(90deg,#0b2a4a 0 2px,transparent 2px 5px,#0b2a4a 5px 6px,transparent 6px 10px)}
+.pp-foot em{font-style:normal;font-weight:800;font-size:.9em}
+.vtgx-flow{font-size:clamp(12px,2vw,15px);font-weight:900;letter-spacing:2px;color:var(--c);margin:0 0 30px}
+.vtgx-flow em{font-style:normal;color:#fff;opacity:.5;margin:0 6px}
+
+/* ---------- UNIVERS ---------- */
+.vtgx-worlds{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:44px}
+.vtgx-w{position:relative;overflow:hidden;border-radius:26px;min-height:400px;display:flex;align-items:flex-end;justify-content:center;padding:34px 26px;border:1px solid rgba(143,199,255,.22);isolation:isolate}
+.vtgx-w::before{content:"";position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center;transition:transform .8s}
+.vtgx-w:hover::before{transform:scale(1.07)}
+.vtgx-w.pub::before{background-image:linear-gradient(0deg,#061321 5%,rgba(6,19,33,.35) 65%),url("images/cabine-cime-caron.jpg"),url("images/grand-public.jpg"),linear-gradient(160deg,#0d2b45,#12405c)}
+.vtgx-w.sea::before{background-image:linear-gradient(0deg,#061321 5%,rgba(6,19,33,.35) 65%),url("images/saisonniers.jpg"),linear-gradient(200deg,#0a1d33,#17435a)}
+.vtgx-w h3{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.04em;margin:6px 0 10px}
+.vtgx-w p{color:#e0eaf2;font-size:14.5px;max-width:380px;margin:0 auto 22px}
+.vtgx-lab{color:var(--c);font-size:10px;font-weight:900;letter-spacing:2.5px}
+
+/* ---------- FIN ---------- */
+.vtgx-end{padding:clamp(80px,10vw,130px) 0;background:radial-gradient(ellipse at 50% 100%,rgba(56,216,245,.3),transparent 65%),var(--deep)}
+.vtgx-end p{max-width:440px;margin:0 auto 30px}
+
+/* ---------- FOOTER ---------- */
+.vtgx-foot{background:#050e19;border-top:1px solid #203247;padding:56px 0 30px}
+.vtgx-flogo{display:inline-flex;align-items:center;gap:10px;color:#f4f9ff;font-size:25px;font-weight:800;letter-spacing:-.8px;text-decoration:none}
+.vtgx-flogo svg{width:30px;height:30px}
+.vtgx-flogo span{color:var(--c)}
+.vtgx-foot p{font-size:14px;margin:12px 0 26px}
+.vtgx-flinks{display:flex;flex-wrap:wrap;justify-content:center;gap:12px clamp(20px,4vw,44px);margin-bottom:34px}
+.vtgx-flinks a{color:#a9bbce;font-size:14px;font-weight:600;text-decoration:none;transition:color .2s}
+.vtgx-flinks a:hover{color:#fff}
+.vtgx-copy{border-top:1px solid #152538;padding-top:22px;color:#6f879d;font-size:12px}
+
+/* ---------- ANIMS / RESPONSIVE ---------- */
+.vtgx.is-ready .vtgx-rv{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .7s;transition-delay:var(--d,0s)}
+.vtgx.is-ready .vtgx-rv.show{opacity:1;transform:none}
+@keyframes vtgxUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@media(max-width:860px){
+  .vtgx-hangs{grid-template-columns:1fr 1fr;row-gap:36px}
+  .vtgx-worlds{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .vtgx-btn{width:100%;max-width:330px}
+  .vtgx-hero{min-height:740px}
+}
+@media(max-width:700px){.vtgx-scene{width:940px;translate:calc(-50% - 183px) 0}}
+@media(prefers-reduced-motion:reduce){
+  .vtgx *,.vtgx *::before{animation:none!important;transition:none!important}
+  .vtgx.is-ready .vtgx-rv{opacity:1;transform:none}
+}
+</style>
+
+<main class="vtgx" id="accueil">
+
+  <!-- HERO -->
+  <section class="vtgx-hero">
+    <div class="vtgx-snow" aria-hidden="true"></div>
+    <div class="vtgx-snow s2" aria-hidden="true"></div>
+    <div class="vtgx-snow s3" aria-hidden="true"></div>
+
+    <div class="vtgx-wrap vtgx-hero-in">
+      <div class="vtgx-eye">VAL THORENS · 2300 M</div>
+      <h1>FAIS DES DÉFIS.<span>GAGNE DES FORFAITS.</span></h1>
+      <p>Relève des challenges dans toute la station, cumule des points et tente de remporter des forfaits de ski.</p>
+      <button type="button" class="vtgx-btn" id="mainAccountButton">REJOINDRE L'AVENTURE <span aria-hidden="true">↗</span></button>
+    </div>
+
+    <!-- Téléphérique + station d'arrivée de la Cime Caron -->
+    <svg class="vtgx-scene" viewBox="0 0 1440 560" aria-hidden="true">
+      <defs>
+        <radialGradient id="vtgxSun"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="vtgxPk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfe5f6"/></linearGradient>
+        <linearGradient id="vtgxGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dca4"/><stop offset="1" stop-color="#7ea1b8"/></linearGradient>
+      </defs>
+      <circle cx="1300" cy="95" r="90" fill="url(#vtgxSun)"/>
+      <g class="vtgx-cloud" fill="#fff" opacity=".28"><ellipse cx="300" cy="150" rx="260" ry="9"/><ellipse cx="760" cy="95" rx="200" ry="7"/><ellipse cx="1080" cy="215" rx="240" ry="8"/></g>
+      <!-- sommets enneigés -->
+      <path d="M0 430L110 350 170 385 300 280 400 360 520 300 640 390 770 320 900 400 1040 310 1170 390 1300 340 1440 400V560H0Z" fill="#b9d7ee"/>
+      <path d="M0 470L150 380 230 430 380 330 520 440 660 360 800 450 960 350 1100 440 1250 380 1440 450V560H0Z" fill="url(#vtgxPk)"/>
+      <path d="M380 330L520 440 450 440ZM150 380L230 430 180 430ZM660 360L800 450 720 450Z" fill="#8fb6d6" opacity=".55"/>
+      <!-- sommet de la Cime Caron + pistes -->
+      <path d="M930 560L1030 336 1060 308H1290L1360 332 1440 380V560Z" fill="url(#vtgxPk)"/>
+      <path d="M930 560L1030 336 1060 308 1095 332 1020 560Z" fill="#8fb6d6" opacity=".6"/>
+      <g fill="none" stroke="#a9c8e2" stroke-width="2" opacity=".8"><path d="M1290 318C1240 370 1370 410 1300 480"/><path d="M1350 336C1410 385 1330 440 1410 490"/><path d="M1180 320C1150 380 1230 420 1190 490"/></g>
+      <g fill="#1d2f44"><circle cx="1262" cy="352" r="2.6"/><circle cx="1240" cy="392" r="2.6"/><circle cx="1200" cy="428" r="2.6"/><circle cx="1360" cy="358" r="2.6"/><circle cx="1318" cy="442" r="2.6"/><circle cx="1410" cy="462" r="2.6"/><circle cx="1160" cy="400" r="2.6"/></g>
+      <circle cx="1300" cy="378" r="3" fill="#e8453c"/><circle cx="1385" cy="430" r="3" fill="#f5a623"/><circle cx="1220" cy="360" r="3" fill="#38d8f5"/>
+      <!-- station d'arrivée -->
+      <path d="M1076 324H1256" stroke="#e8453c" stroke-width="3" stroke-dasharray="3 6"/>
+      <rect x="1076" y="252" width="180" height="56" fill="#3b444e"/>
+      <rect x="1086" y="262" width="160" height="30" fill="url(#vtgxGlass)"/>
+      <path d="M1112 262V292M1139 262V292M1166 262V292M1193 262V292M1220 262V292" stroke="#3b444e" stroke-width="3"/>
+      <rect x="1060" y="240" width="210" height="12" rx="2" fill="#56616d"/>
+      <rect x="1060" y="236" width="210" height="6" rx="3" fill="#fff"/>
+      <rect x="1110" y="198" width="86" height="42" fill="#47525d"/>
+      <rect x="1120" y="210" width="66" height="16" fill="url(#vtgxGlass)" opacity=".85"/>
+      <rect x="1104" y="190" width="98" height="9" rx="2" fill="#6a7683"/>
+      <rect x="1104" y="186" width="98" height="6" rx="3" fill="#fff"/>
+
+      <!-- pylônes treillis -->
+      <g stroke="#34495e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M588 314L572 480M612 314L628 480"/>
+        <path d="M586 340L614 362 580 392 618 414 576 446 622 470"/>
+        <path d="M570 308H630" stroke-width="5"/>
+        <path d="M994 254L976 405M1024 254L1046 372"/>
+        <path d="M992 282L1026 300 986 330 1032 346 980 376"/>
+        <path d="M974 248H1048" stroke-width="5"/>
+      </g>
+      <!-- câbles -->
+      <path d="M-60 374L1110 199" stroke="#1c2d40" stroke-width="2.5"/>
+      <path d="M-60 410L1082 240" stroke="#1c2d40" stroke-width="3"/>
+      <!-- cabine -->
+      <g transform="translate(60 392)"><g class="vtgx-ride"><g class="vtgx-sway"><g transform="scale(1.25)">
+        <rect x="-10" y="-5" width="20" height="10" rx="3" fill="#e4ebf2"/><circle cx="-5" cy="-5" r="3" fill="#9aa8b6"/><circle cx="5" cy="-5" r="3" fill="#9aa8b6"/>
+        <path d="M-3 5L-34 46M3 5L34 46M-34 46H34M-13 18H13M-22 30H22" stroke="#e4ebf2" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="-64" y="46" width="128" height="54" rx="9" fill="#b9262f"/>
+        <rect x="-64" y="86" width="128" height="14" rx="6" fill="#f4eef0"/>
+        <rect x="-56" y="54" width="112" height="26" rx="4" fill="#102235"/>
+        <path d="M-28 54V80M0 54V80M28 54V80" stroke="#b9262f" stroke-width="3"/>
+        <circle cx="0" cy="67" r="9" fill="#f4eef0"/><path d="M-5 71L0 62 5 71Z" fill="#b9262f"/>
+        <text x="0" y="96.5" text-anchor="middle" fill="#b9262f" font-size="10" font-weight="900" letter-spacing="1.6" font-family="Arial,sans-serif">CIME CARON</text>
+      </g></g></g></g>
+      <!-- pente au premier plan -->
+      <path d="M0 560V500L180 478 380 504 600 482 820 506 1040 480 1240 504 1440 484V560Z" fill="#071321"/>
+      <path d="M0 500L180 478 380 504 600 482 820 506 1040 480 1240 504 1440 484" stroke="#dff8ff" stroke-opacity=".65" stroke-width="3" fill="none"/>
+    </svg>
+
+    <a class="vtgx-board" href="#vtgx-etapes">MONTE À BORD <i aria-hidden="true">↓</i></a>
+  </section>
+
+  <!-- COMMENT ÇA MARCHE : sièges suspendus -->
+  <section class="vtgx-sec vtgx-how" id="vtgx-etapes">
+    <div class="vtgx-wrap">
+      <div class="vtgx-rv">
+        <div class="vtgx-eye">COMMENT ÇA MARCHE ?</div>
+        <h2 class="vtgx-h2">QUATRE ÉTAPES<br><span>POUR MONTER EN HAUT.</span></h2>
+      </div>
+      <div class="vtgx-hangs">
+        <div class="vtgx-hang vtgx-rv"><div class="vtgx-sw"><div class="vtgx-num">1</div><h3>Choisis un défi</h3><p>Découvre les challenges de la station.</p></div></div>
+        <div class="vtgx-hang vtgx-rv" style="--d:.1s"><div class="vtgx-sw"><div class="vtgx-num">2</div><h3>Réalise-le</h3><p>Relève le défi et valide ta participation.</p></div></div>
+        <div class="vtgx-hang vtgx-rv" style="--d:.2s"><div class="vtgx-sw"><div class="vtgx-num">3</div><h3>Gagne des points</h3><p>Chaque défi réussi te rapporte des points.</p></div></div>
+        <div class="vtgx-hang vtgx-rv" style="--d:.3s"><div class="vtgx-sw"><div class="vtgx-num">4</div><h3>Remporte des récompenses</h3><p>Grimpe au classement, vise les forfaits.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RÉCOMPENSES -->
+  <section class="vtgx-sec vtgx-rw">
+    <div class="vtgx-wrap">
+      <div class="vtgx-rv">
+        <div class="vtgx-eye">LES RÉCOMPENSES</div>
+        <h2 class="vtgx-h2">TES POINTS<br><span>DEVIENNENT DES FORFAITS.</span></h2>
+      </div>
+      <div class="vtgx-stage vtgx-rv" style="--d:.1s" aria-hidden="true">
+        <div class="vtgx-pass back"><div class="pp-in"><span class="pp-hole"></span><span>VAL THORENS</span><small>VALTHOGAME</small></div></div>
+        <div class="vtgx-pass front"><div class="pp-in">
+          <span class="pp-hole"></span>
+          <div class="pp-brand"><svg viewBox="0 0 48 32"><path d="M0 32L14 8 24 24 30 14 48 32Z" fill="#38d8f5"/><path d="M8 32L24 4 40 32Z" fill="#0b2a4a"/></svg>LES 3 VALLÉES</div>
+          <div class="pp-title">7 JOURS<small>FORFAIT · VAL THORENS</small></div>
+          <div class="pp-foot"><i class="pp-chip"></i><i class="pp-bar"></i><em>ValThoGame</em></div>
+        </div></div>
+      </div>
+      <div class="vtgx-flow vtgx-rv">DÉFIS<em>→</em>POINTS<em>→</em>CLASSEMENT<em>→</em>FORFAITS</div>
+      <button type="button" class="vtgx-btn vtgx-rv" data-vtgx-open>JE TENTE MA CHANCE <span aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+
+  <!-- DEUX UNIVERS -->
+  <section class="vtgx-sec" id="vtgx-univers">
+    <div class="vtgx-wrap">
+      <div class="vtgx-rv">
+        <div class="vtgx-eye">DEUX UNIVERS</div>
+        <h2 class="vtgx-h2">CHOISIS <span>TON CAMP.</span></h2>
+      </div>
+      <div class="vtgx-worlds">
+        <article class="vtgx-w pub vtgx-rv">
+          <div>
+            <div class="vtgx-lab">POUR TOUS</div>
+            <h3>GRAND PUBLIC</h3>
+            <p>Vacanciers, amis, familles ou joueurs solo : relève des défis et vise les forfaits.</p>
+            <button type="button" class="vtgx-btn" data-vtgx-open>JOUER <span aria-hidden="true">↗</span></button>
+          </div>
+        </article>
+        <article class="vtgx-w sea vtgx-rv" style="--d:.12s">
+          <div>
+            <div class="vtgx-lab">POUR LES SAISONNIERS</div>
+            <h3>TEAM SAISON</h3>
+            <p>Représente ton entreprise et affronte les autres équipes de la station.</p>
+            <button type="button" class="vtgx-btn ghost" data-vtgx-open>REJOINDRE MON ÉQUIPE <span aria-hidden="true">↗</span></button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPEL À L'ACTION -->
+  <section class="vtgx-end">
+    <div class="vtgx-wrap vtgx-rv">
+      <h2 class="vtgx-h2">PRÊT À RELEVER<br><span>LE DÉFI ?</span></h2>
+      <p>Crée ton compte et lance ton premier défi.</p>
+      <button type="button" class="vtgx-btn" id="vtgJoinButton" data-vtgx-open>CRÉER MON COMPTE <span aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  const home=document.querySelector(".vtgx");
+  if(!home)return;
+  const items=home.querySelectorAll(".vtgx-rv");
+  if("IntersectionObserver" in window){
+    home.classList.add("is-ready");
+    const io=new IntersectionObserver(es=>{
+      es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("show");io.unobserve(e.target);}});
+    },{threshold:.12});
+    items.forEach(el=>io.observe(el));
+  }
+  home.querySelectorAll("[data-vtgx-open]").forEach(b=>{
+    b.addEventListener("click",()=>document.getElementById("accountButton")?.click());
+  });
+})();
+</script>
+
+<script>
+(function(){
+  const home = document.querySelector(".vtg-home");
+  if (!home) return;
+
+  const elements = home.querySelectorAll(".reveal");
+
+  if (!("IntersectionObserver" in window)) {
+    elements.forEach(el => el.classList.add("show"));
+  } else {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("show");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    elements.forEach(el => observer.observe(el));
+  }
+
+  const joinButton = home.querySelector("#vtgJoinButton");
+  if (joinButton) {
+    joinButton.addEventListener("click", () => {
+      document.getElementById("accountButton")?.click();
+    });
+  }
+})();
+</script>
+
 
 <div class="modal" id="accountModal">
 <div class="panel">
@@ -1277,4 +2051,5 @@ installDraftAutosave();
 initializeSupabase();
 </script>
 </body>
+
 </html>
