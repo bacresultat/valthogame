@@ -267,7 +267,7 @@ p{color:#a9bbce;line-height:1.7}
 
  <nav class="main-nav" aria-label="Navigation principale">
   <a class="nav-link active" href="#accueil">Accueil</a>
-  <a class="nav-link" href="#defis">Carte des défis</a>
+  <a class="nav-link" href="#carte-defis">Carte des défis</a>
   <a class="nav-link" href="#classement">Classement</a>
   <a class="nav-link" href="#abonnement">Abonnement</a>
  </nav>
@@ -2005,6 +2005,163 @@ installDraftAutosave();
 initializeSupabase();
 </script>
 
+<section id="carte-defis" class="challenges-coming">
+  <style>
+    .challenges-coming {
+      position: relative;
+      overflow: hidden;
+      padding: 100px 20px 85px;
+      text-align: center;
+      color: #172033;
+      background: linear-gradient(180deg,#edf5ff 0%,#fff 100%);
+      font-family: inherit;
+    }
+
+    .challenges-coming .challenge-content {
+      max-width: 760px;
+      margin: auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    .challenges-coming .challenge-tag {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 30px;
+      background: #e2efff;
+      color: #286bc4;
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: 1.4px;
+      margin-bottom: 25px;
+    }
+
+    .challenges-coming h2 {
+      font-size: clamp(36px,7vw,62px);
+      font-weight: 950;
+      letter-spacing: 2px;
+      margin: 0 0 17px;
+    }
+
+    .challenges-coming .challenge-description {
+      font-size: 17px;
+      color: #718096;
+      line-height: 1.7;
+      margin: 0 auto 35px;
+      max-width: 520px;
+    }
+
+    .challenge-loader {
+      width: 100%;
+      max-width: 330px;
+      height: 7px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      background: #dce8f5;
+      overflow: hidden;
+    }
+
+    .challenge-loader span {
+      display: block;
+      width: 38%;
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg,#4c91e9,#83b8f5);
+      animation: challengeLoading 2.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes challengeLoading {
+      from { transform: translateX(0); }
+      to { transform: translateX(165%); }
+    }
+
+    .challenge-progress-text {
+      color: #91a0b3;
+      font-size: 11px;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+
+    .challenge-ticker {
+      margin-top: 65px;
+      overflow: hidden;
+      border-top: 1px solid #e5edf6;
+      border-bottom: 1px solid #e5edf6;
+      padding: 17px 0;
+      background: rgba(255,255,255,.7);
+    }
+
+    .challenge-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: challengeScroll 24s linear infinite;
+    }
+
+    .challenge-ticker-track span {
+      padding: 0 30px;
+      color: #8594a8;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    @keyframes challengeScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      .challenge-loader span,
+      .challenge-ticker-track {
+        animation: none;
+      }
+    }
+
+    @media(max-width:550px) {
+      .challenges-coming { padding: 75px 17px; }
+      .challenges-coming .challenge-description { font-size: 15px; }
+      .challenge-ticker { margin-top: 45px; }
+    }
+  </style>
+
+  <div class="challenge-content">
+    <div class="challenge-tag">● EN COURS DE DÉVELOPPEMENT</div>
+
+    <h2>CARTE DES DÉFIS</h2>
+
+    <p class="challenge-description">
+      Une nouvelle expérience arrive bientôt.
+      Prépare-toi à découvrir les défis et à repousser tes limites !
+    </p>
+
+    <div class="challenge-loader">
+      <span></span>
+    </div>
+
+    <div class="challenge-progress-text">
+      PRÉPARATION DE LA FONCTIONNALITÉ...
+    </div>
+  </div>
+
+  <div class="challenge-ticker">
+    <div class="challenge-ticker-track">
+      <span>LES DÉFIS ARRIVENT BIENTÔT</span>
+      <span>•</span>
+      <span>PRÉPARE-TOI À RELEVER LE DÉFI</span>
+      <span>•</span>
+      <span>BIENTÔT SUR VALTHOGAME</span>
+      <span>•</span>
+      <span>LES DÉFIS ARRIVENT BIENTÔT</span>
+      <span>•</span>
+      <span>PRÉPARE-TOI À RELEVER LE DÉFI</span>
+      <span>•</span>
+      <span>BIENTÔT SUR VALTHOGAME</span>
+      <span>•</span>
+    </div>
+  </div>
+</section>
+
 <!-- ===== VALTHOGAME : CLASSEMENT ===== -->
 
 <section id="classement" class="leaderboard-section">
@@ -2164,9 +2321,7 @@ initializeSupabase();
       <div class="leaderboard-empty">Chargement...</div>
     </div>
 
-    <div class="leaderboard-status" id="leaderboardStatus">
-      Actualisation automatique toutes les 5 secondes
-    </div>
+    
   </div>
 
   <script>
