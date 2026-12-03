@@ -1580,7 +1580,20 @@ body {
     display: flex !important;
   }
 }
+@media (max-width: 760px) {
+  header > .account-btn {
+    display: none !important;
+  }
 
+  .main-nav .account-btn {
+    display: flex !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 15px 0 0 !important;
+    transform: none !important;
+    justify-content: center !important;
+  }
+}
 </style>
 
 <main class="vtgx" id="accueil">
