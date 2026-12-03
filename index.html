@@ -2231,19 +2231,26 @@ async function reviewChallenge(id, status) {
 
 /* INTEGRATION DANS L'ESPACE ADMIN */
 
+/* INTEGRATION DANS L'ESPACE ADMIN */
+
 const originalOpenAdminPanel = openAdminPanel;
 
 openAdminPanel = async function() {
   await originalOpenAdminPanel();
 
-  if (
-    currentProfile &&
-    String(currentProfile.role).toLowerCase() === "admin"
-  ) {
-    await loadChallengeSubmissions();
+  if (!$("adminView").classList.contains("hidden")) {
+    if (!currentProfile) {
+      await loadProfile();
+    }
+
+    if (
+      currentProfile &&
+      String(currentProfile.role).trim().toLowerCase() === "admin"
+    ) {
+      await loadChallengeSubmissions();
+    }
   }
 };
-
 /* DEMARRAGE */
 
 installDraftAutosave();
