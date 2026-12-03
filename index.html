@@ -2027,6 +2027,223 @@ async function logout(){
 $("logoutButton").onclick=logout;
 $("adminLogout").onclick=logout;
 
+/* ==========================================
+   VALTHOGAME - ADMINISTRATION DES DEFIS
+========================================== */
+
+async function loadChallengeSubmissions() {
+  if (
+    !currentUser ||
+    !currentProfile ||
+    String(currentProfile.role).toLowerCase() !== "admin"
+  ) return;
+
+  let container = $("challengeAdminList");
+
+  if (!container) {
+    const panel = document.createElement("section");
+    panel.id = "challengeAdminPanel";
+    panel.style.cssText = `
+      margin:30px 0;
+      padding:25px;
+      background:#f4f7fc;
+      border-radius:18px;
+      color:#172033;
+    `;
+
+    panel.innerHTML = `
+      <h2>Validation des défis</h2>
+      <p>Consulte les preuves envoyées par les joueurs.</p>
+      <div id="challengeAdminList">Chargement...</div>
+    `;
+
+    $("adminView").appendChild(panel);
+    container = $("challengeAdminList");
+  }
+
+  container.innerHTML = "Chargement des preuves...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("challenge_submissions")
+      .select(`
+        id,
+        user_id,
+        image_path,
+        comment,
+        status,
+        submitted_at,
+        challenge_attempts (
+          challenge_id,
+          challenges (
+            title,
+            points
+          )
+        )
+      `)
+      .order("submitted_at", { ascending: false });
+
+    if (error) throw error;
+
+    const pending = (data || []).filter(
+      item => item.status === "pending"
+    );
+
+    if (!pending.length) {
+      container.innerHTML =
+        "<p>Aucune preuve en attente de validation.</p>";
+      return;
+    }
+
+    const userIds = [...new Set(pending.map(item => item.user_id))];
+
+    const { data: profiles, error: profileError } =
+      await supabaseClient
+        .from("profiles")
+        .select("id,username")
+        .in("id", userIds);
+
+    if (profileError) throw profileError;
+
+    const profileMap = Object.fromEntries(
+      (profiles || []).map(p => [p.id, p.username])
+    );
+
+    const cards = await Promise.all(pending.map(async item => {
+      const { data: imageData, error: imageError } =
+        await supabaseClient.storage
+          .from("challenge-proofs")
+          .createSignedUrl(item.image_path, 3600);
+
+      if (imageError) console.error(imageError);
+
+      const challenge = item.challenge_attempts?.challenges;
+      const imageUrl = imageData?.signedUrl;
+
+      return `
+        <article style="
+          background:white;
+          padding:20px;
+          border-radius:14px;
+          margin:18px 0;
+          border:1px solid #e1e8f0;
+        ">
+          <h3>${escapeHTML(challenge?.title || "Défi")}</h3>
+
+          <p>Joueur :
+            <strong>${escapeHTML(profileMap[item.user_id] || "Joueur")}</strong>
+          </p>
+
+          <p>Récompense : ${Number(challenge?.points || 0)} points</p>
+
+          <p>Envoyé le :
+            ${new Date(item.submitted_at).toLocaleString("fr-FR")}
+          </p>
+
+          ${
+            imageUrl
+              ? `<a href="${imageUrl}" target="_blank" rel="noopener">
+                   <img src="${imageUrl}" alt="Preuve du joueur"
+                     style="width:100%;max-width:420px;border-radius:12px;margin:12px 0;">
+                 </a>`
+              : "<p>Photo indisponible.</p>"
+          }
+
+          <p>${escapeHTML(item.comment || "Aucun commentaire")}</p>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button"
+              onclick="reviewChallenge('${item.id}','approved')"
+              style="background:#16834a;color:white;padding:12px 18px;border:0;border-radius:9px;cursor:pointer;">
+              Valider
+            </button>
+
+            <button type="button"
+              onclick="reviewChallenge('${item.id}','rejected')"
+              style="background:#c43d3d;color:white;padding:12px 18px;border:0;border-radius:9px;cursor:pointer;">
+              Refuser
+            </button>
+          </div>
+        </article>
+      `;
+    }));
+
+    container.innerHTML = cards.join("");
+
+  } catch (error) {
+    console.error(error);
+    container.textContent =
+      "Erreur de chargement : " + error.message;
+  }
+}
+
+/* VALIDATION OU REFUS */
+
+async function reviewChallenge(id, status) {
+  if (
+    !currentUser ||
+    !currentProfile ||
+    String(currentProfile.role).toLowerCase() !== "admin"
+  ) {
+    alert("Accès refusé.");
+    return;
+  }
+
+  let adminComment = "";
+
+  if (status === "rejected") {
+    adminComment = prompt("Pourquoi refuses-tu cette preuve ?");
+    if (adminComment === null) return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("challenge_submissions")
+      .update({
+        status,
+        admin_comment: adminComment,
+        reviewed_at: new Date().toISOString()
+      })
+      .eq("id", id)
+      .eq("status", "pending")
+      .select("id");
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      alert("Cette preuve a déjà été traitée ou tu n'as pas les droits.");
+      return;
+    }
+
+    alert(
+      status === "approved"
+        ? "Défi validé ! Les points ont été attribués."
+        : "Preuve refusée."
+    );
+
+    await loadChallengeSubmissions();
+
+  } catch (error) {
+    console.error(error);
+    alert("Erreur : " + error.message);
+  }
+}
+
+/* INTEGRATION DANS L'ESPACE ADMIN */
+
+const originalOpenAdminPanel = openAdminPanel;
+
+openAdminPanel = async function() {
+  await originalOpenAdminPanel();
+
+  if (
+    currentProfile &&
+    String(currentProfile.role).toLowerCase() === "admin"
+  ) {
+    await loadChallengeSubmissions();
+  }
+};
+
 /* DEMARRAGE */
 
 installDraftAutosave();
@@ -2472,6 +2689,380 @@ document.addEventListener("DOMContentLoaded", () => {
   updateMenu();
 });
 </script>
+
+<section id="abonnement" class="mountain-pricing">
+<style>
+.mountain-pricing {
+  padding: 85px 20px 100px;
+  background: linear-gradient(180deg,#edf5ff,#ffffff 85%);
+  color: #17243a;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.mountain-pricing * { box-sizing:border-box; }
+
+.pricing-heading {
+  text-align:center;
+  margin-bottom:55px;
+}
+
+.pricing-heading h2 {
+  font-size:clamp(35px,6vw,55px);
+  font-weight:950;
+  letter-spacing:2px;
+  margin:0 0 12px;
+}
+
+.pricing-heading p {
+  color:#77869b;
+  font-size:16px;
+  margin:0;
+}
+
+.mountain-scene {
+  max-width:1100px;
+  height:790px;
+  margin:auto;
+  position:relative;
+}
+
+.mountain-art {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+
+.pricing-card {
+  position:absolute;
+  width:280px;
+  padding:25px;
+  background:rgba(255,255,255,.96);
+  border:1px solid #e1eaf4;
+  border-radius:20px;
+  box-shadow:0 12px 35px rgba(34,66,110,.13);
+  z-index:2;
+  transition:transform .25s, box-shadow .25s;
+}
+
+.pricing-card:hover {
+  transform:translateY(-7px);
+  box-shadow:0 18px 42px rgba(34,66,110,.19);
+}
+
+.pricing-card.explorer {
+  left:2%;
+  bottom:25px;
+}
+
+.pricing-card.adventurer {
+  right:2%;
+  top:285px;
+  border:2px solid #8bb9f1;
+}
+
+.pricing-card.legend {
+  left:50%;
+  top:15px;
+  transform:translateX(-50%);
+  border:2px solid #e4b85c;
+  box-shadow:0 15px 45px rgba(176,132,48,.20);
+}
+
+.pricing-card.legend:hover {
+  transform:translateX(-50%) translateY(-7px);
+}
+
+.plan-level {
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.6px;
+  color:#8494a9;
+  margin-bottom:9px;
+}
+
+.plan-name {
+  font-size:23px;
+  font-weight:950;
+  margin-bottom:8px;
+}
+
+.plan-price {
+  font-size:34px;
+  font-weight:950;
+  color:#286bc4;
+  letter-spacing:-1px;
+}
+
+.plan-price small {
+  font-size:13px;
+  font-weight:600;
+  color:#8a97a9;
+  letter-spacing:0;
+}
+
+.plan-description {
+  color:#8491a4;
+  font-size:12px;
+  line-height:1.5;
+  margin:8px 0 18px;
+  min-height:36px;
+}
+
+.plan-features {
+  list-style:none;
+  padding:0;
+  margin:0 0 20px;
+}
+
+.plan-features li {
+  font-size:12px;
+  color:#526177;
+  padding:7px 0;
+  border-bottom:1px solid #edf1f6;
+}
+
+.plan-features li::before {
+  content:"✓";
+  color:#3986d9;
+  font-weight:900;
+  margin-right:8px;
+}
+
+.plan-button {
+  display:block;
+  text-align:center;
+  padding:13px 10px;
+  border-radius:11px;
+  background:#eaf3ff;
+  color:#286bc4;
+  text-decoration:none;
+  font-size:13px;
+  font-weight:900;
+  transition:.2s;
+}
+
+.plan-button:hover {
+  background:#286bc4;
+  color:white;
+}
+
+.adventurer .plan-button {
+  background:#347bd0;
+  color:white;
+}
+
+.adventurer .plan-button:hover {
+  background:#205da8;
+}
+
+.legend .plan-button {
+  background:#dcae4d;
+  color:#fff;
+}
+
+.legend .plan-button:hover {
+  background:#bb8930;
+}
+
+.legend-tag {
+  display:inline-block;
+  background:#fff3d9;
+  color:#a97822;
+  border-radius:30px;
+  padding:6px 11px;
+  font-size:10px;
+  font-weight:900;
+  margin-bottom:12px;
+  letter-spacing:1px;
+}
+
+.mountain-label {
+  position:absolute;
+  z-index:1;
+  color:#fff;
+  text-shadow:0 2px 8px rgba(30,60,90,.5);
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+
+.mountain-label.top {
+  top:225px;
+  left:52%;
+}
+
+.mountain-label.middle {
+  top:545px;
+  left:55%;
+}
+
+.pricing-footer {
+  text-align:center;
+  color:#8996a9;
+  font-size:12px;
+  margin-top:30px;
+}
+
+@media(max-width:760px) {
+  .mountain-pricing {padding:65px 16px;}
+  .pricing-heading {margin-bottom:35px;}
+
+  .mountain-scene {
+    height:auto;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:22px;
+  }
+
+  .mountain-art {display:none;}
+
+  .pricing-card,
+  .pricing-card.explorer,
+  .pricing-card.adventurer,
+  .pricing-card.legend {
+    position:relative;
+    top:auto;
+    bottom:auto;
+    left:auto;
+    right:auto;
+    width:100%;
+    max-width:390px;
+    transform:none;
+  }
+
+  .pricing-card.legend {order:1;}
+  .pricing-card.adventurer {order:2;}
+  .pricing-card.explorer {order:3;}
+
+  .pricing-card.legend:hover {
+    transform:translateY(-5px);
+  }
+}
+</style>
+
+<div class="pricing-heading">
+  <h2>CHOISIS TON ASCENSION</h2>
+  <p>Plus tu montes, plus l'expérience VALTHOGAME devient intense.</p>
+</div>
+
+<div class="mountain-scene">
+
+  <!-- Illustration de la montagne -->
+  <svg class="mountain-art" viewBox="0 0 1100 790"
+       preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <linearGradient id="mountainRock" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#b5cce4"/>
+        <stop offset="100%" stop-color="#6486a9"/>
+      </linearGradient>
+      <linearGradient id="mountainSnow" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="100%" stop-color="#dceaf8"/>
+      </linearGradient>
+    </defs>
+
+    <!-- Montagne principale -->
+    <path d="M70 790 L550 55 L1030 790 Z"
+          fill="url(#mountainRock)"/>
+
+    <!-- Versant enneigé -->
+    <path d="M550 55 L405 285 L470 265 L520 335
+             L550 300 L590 350 L640 275 L700 315 Z"
+          fill="url(#mountainSnow)"/>
+
+    <!-- Neige sur les pentes -->
+    <path d="M550 55 L70 790 L310 790 L490 440
+             L550 355 L610 440 L790 790 L1030 790 Z"
+          fill="#dbe8f5" opacity=".48"/>
+
+    <path d="M550 355 L430 530 L485 510 L550 575
+             L620 510 L680 535 Z"
+          fill="#f8fbff" opacity=".9"/>
+
+    <path d="M310 790 L440 600 L475 615 L350 790 Z"
+          fill="#ffffff" opacity=".65"/>
+
+    <!-- Sommet -->
+    <path d="M550 55 L520 105 L545 95 L565 120 L580 90 Z"
+          fill="#fff"/>
+
+    <!-- Sentier de l'ascension -->
+    <path d="M200 760 Q390 680 430 600
+             T570 430 Q700 320 550 240"
+          fill="none" stroke="#fff" stroke-width="5"
+          stroke-dasharray="9 12" opacity=".85"/>
+
+    <!-- Soleil -->
+    <circle cx="900" cy="115" r="43" fill="#f5d994" opacity=".65"/>
+  </svg>
+
+  <!-- Offre Legend au sommet -->
+  <div class="pricing-card legend">
+    <div class="legend-tag">★ OFFRE ULTIME</div>
+    <div class="plan-level">NIVEAU 03 · SOMMET</div>
+    <div class="plan-name">LEGEND</div>
+    <div class="plan-price">29,99 € <small>/ mois</small></div>
+    <p class="plan-description">
+      L'expérience complète pour les joueurs les plus ambitieux.
+    </p>
+    <ul class="plan-features">
+      <li>10 défis par jour</li>
+      <li>Tous les défis exclusifs</li>
+      <li>Défis VIP</li>
+      <li>Missions spéciales hebdomadaires</li>
+      <li>Statistiques complètes</li>
+      <li>Accès prioritaire aux événements</li>
+      <li>Récompenses exclusives</li>
+    </ul>
+    <a href="#inscription" class="plan-button">ATTEINDRE LE SOMMET</a>
+  </div>
+
+  <!-- Offre intermédiaire -->
+  <div class="pricing-card adventurer">
+    <div class="plan-level">NIVEAU 02 · ASCENSION</div>
+    <div class="plan-name">ADVENTURER</div>
+    <div class="plan-price">19,99 € <small>/ mois</small></div>
+    <p class="plan-description">
+      Pour ceux qui veulent aller plus loin.
+    </p>
+    <ul class="plan-features">
+      <li>6 défis par jour</li>
+      <li>Défis classiques et exclusifs</li>
+      <li>Missions hebdomadaires</li>
+      <li>Statistiques détaillées</li>
+      <li>Badges exclusifs</li>
+    </ul>
+    <a href="#inscription" class="plan-button">POURSUIVRE L'ASCENSION</a>
+  </div>
+
+  <!-- Offre de base -->
+  <div class="pricing-card explorer">
+    <div class="plan-level">NIVEAU 01 · AU PIED DE LA MONTAGNE</div>
+    <div class="plan-name">EXPLORER</div>
+    <div class="plan-price">9,99 € <small>/ mois</small></div>
+    <p class="plan-description">
+      Pour commencer l'aventure et découvrir plus de défis.
+    </p>
+    <ul class="plan-features">
+      <li>3 défis par jour</li>
+      <li>Défis classiques</li>
+      <li>Classement général</li>
+      <li>Historique des défis</li>
+      <li>Badges de progression</li>
+    </ul>
+    <a href="#inscription" class="plan-button">COMMENCER L'AVENTURE</a>
+  </div>
+
+</div>
+
+<p class="pricing-footer">
+  Tous les abonnements sont mensuels. Les points gagnés par défi sont identiques pour tous les joueurs.
+</p>
+</section>
 
 <footer class="site-footer">
   <style>
