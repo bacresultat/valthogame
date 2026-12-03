@@ -39,7 +39,7 @@ body {
 
 header {
   height: var(--header-height);
-  padding: 0 clamp(22px,5vw,76px);
+  padding: 0 clamp(12px, 2vw, 30px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -657,6 +657,11 @@ main[id] {
   </svg>
   <span class="logo-text">ValTho<span>Game</span></span>
  </a>
+ <button class="mobile-menu-btn" id="mobileMenuButton" type="button" aria-label="Ouvrir le menu" aria-expanded="false">
+  <span></span>
+  <span></span>
+  <span></span>
+</button>
 
  <nav class="main-nav" aria-label="Navigation principale">
   <a class="nav-link active" href="#accueil">Accueil</a>
@@ -1013,6 +1018,35 @@ main[id] {
     transition: none;
   }
 }
+.account-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 25px !important;
+  min-height: 50px;
+  border: 1px solid #244c6a !important;
+  border-radius: 50px !important;
+  background: #123451 !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: .2px;
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.account-btn svg {
+  width: 20px;
+  height: 20px;
+  color: #65d8f2;
+}
+
+.account-btn:hover {
+  background: #19486b !important;
+  border-color: #3c9fc2 !important;
+  transform: translateY(-2px);
+}
 
 </style>
 
@@ -1214,6 +1248,300 @@ body {
   margin: 0 auto !important;
   max-height: calc(100vh - 50px) !important;
   overflow-y: auto !important;
+}
+
+/* =========================================
+   VALTHOGAME — OPTIMISATION MOBILE
+========================================= */
+
+@media (max-width: 760px) {
+
+  /* HEADER */
+  header {
+    height: 125px !important;
+    min-height: 125px !important;
+    padding: 12px 15px !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+    align-content: center;
+  }
+
+  .logo {
+    font-size: 21px !important;
+    gap: 7px !important;
+  }
+
+  .logo-mark {
+    width: 25px !important;
+    height: 25px !important;
+  }
+
+  .account-btn {
+    min-height: 40px !important;
+    padding: 9px 13px !important;
+    font-size: 12px !important;
+  }
+
+  /* Navigation actuelle : défilement horizontal */
+  .main-nav {
+    order: 3 !important;
+    display: flex !important;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+    gap: 25px !important;
+    overflow-x: auto !important;
+    padding: 5px 0 8px !important;
+  }
+
+  .main-nav .nav-link {
+    font-size: 12px !important;
+    flex-shrink: 0;
+  }
+
+  /* ACCUEIL */
+  .vtgx-hero {
+    min-height: 790px !important;
+    padding: 42px 0 0 !important;
+    align-items: flex-start !important;
+  }
+
+  .vtgx-wrap {
+    padding-left: 17px !important;
+    padding-right: 17px !important;
+  }
+
+  .vtgx-hero-in {
+    width: 100% !important;
+    z-index: 4 !important;
+  }
+
+  .vtgx-eye {
+    font-size: 10px !important;
+    letter-spacing: 2px !important;
+  }
+
+  .vtgx-hero h1 {
+    font-size: clamp(32px, 9vw, 43px) !important;
+    line-height: 1.02 !important;
+    letter-spacing: -1.5px !important;
+  }
+
+  .vtgx-hero p {
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 20px auto !important;
+    padding: 13px 15px !important;
+    font-size: 14px !important;
+    line-height: 1.55 !important;
+  }
+
+  .vtgx-hero .vtgx-btn {
+    width: 100% !important;
+    max-width: 310px !important;
+    padding: 15px 18px !important;
+    font-size: 12px !important;
+  }
+
+  /* MONTAGNE ET TÉLÉSIÈGE */
+  .vtgx-scene {
+    width: 900px !important;
+    max-width: none !important;
+    height: auto !important;
+    left: 50% !important;
+    bottom: 35px !important;
+    translate: calc(-50% - 145px) 0 !important;
+    z-index: 2 !important;
+  }
+
+  /* BOUTON MONTE À BORD */
+  .vtgx-board {
+    z-index: 6 !important;
+    bottom: 12px !important;
+    padding: 10px 18px !important;
+    border-radius: 30px !important;
+    background: rgba(7, 19, 33, .85) !important;
+    border: 1px solid rgba(255,255,255,.35) !important;
+    font-size: 10px !important;
+    letter-spacing: 2px !important;
+    white-space: nowrap;
+  }
+
+  /* SECTIONS */
+  .vtgx-sec {
+    padding: 65px 0 !important;
+  }
+
+  .vtgx-h2 {
+    font-size: clamp(29px, 8vw, 40px) !important;
+    line-height: 1.08 !important;
+  }
+
+  /* ÉTAPES */
+  .vtgx-hangs {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 30px 15px !important;
+    margin-top: 38px !important;
+  }
+
+  .vtgx-hang h3 {
+    font-size: 14px !important;
+  }
+
+  .vtgx-hang p {
+    font-size: 12px !important;
+  }
+
+  .vtgx-num {
+    width: 55px !important;
+    height: 55px !important;
+  }
+
+  /* FORFAIT */
+  .vtgx-stage {
+    font-size: 11px !important;
+    height: 19em !important;
+  }
+
+  /* UNIVERS */
+  .vtgx-worlds {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+
+  .vtgx-w {
+    min-height: 330px !important;
+    padding: 25px 17px !important;
+    border-radius: 18px !important;
+  }
+
+  .vtgx-w h3 {
+    font-size: 28px !important;
+  }
+
+  .vtgx-w p {
+    font-size: 13px !important;
+  }
+
+  /* BOUTONS */
+  .vtgx-btn {
+    max-width: 100%;
+    font-size: 11px !important;
+  }
+
+  /* FOOTER */
+  .vtgx-foot {
+    padding: 40px 0 25px !important;
+  }
+
+  .vtgx-flinks {
+    gap: 17px !important;
+  }
+
+}
+
+/* TRÈS PETITS TÉLÉPHONES */
+@media (max-width: 380px) {
+
+  .vtgx-hero {
+    min-height: 760px !important;
+  }
+
+  .vtgx-hero h1 {
+    font-size: 31px !important;
+  }
+
+  .vtgx-hangs {
+    grid-template-columns: 1fr !important;
+  }
+
+  .vtgx-scene {
+    width: 820px !important;
+    translate: calc(-50% - 130px) 0 !important;
+  }
+
+}
+.mobile-menu-btn {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  :root { --header-height: 76px; }
+
+  body { padding-top: 76px !important; }
+
+  header {
+    height: 76px !important;
+    min-height: 76px !important;
+    flex-wrap: nowrap !important;
+    align-content: normal !important;
+    gap: 8px !important;
+    padding: 0 12px !important;
+  }
+
+  .logo { font-size: 18px !important; gap: 5px !important; }
+  .logo-mark { width: 23px !important; height: 23px !important; }
+
+  .account-btn {
+    padding: 8px 9px !important;
+    min-height: 38px !important;
+    font-size: 11px !important;
+    gap: 5px !important;
+  }
+
+  .account-btn svg { width: 16px !important; height: 16px !important; }
+
+  .mobile-menu-btn {
+    display: flex !important;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #31516c;
+    border-radius: 11px;
+    background: #123451;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .mobile-menu-btn span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: white;
+    border-radius: 2px;
+  }
+
+  .main-nav {
+    display: none !important;
+    position: absolute !important;
+    top: 76px !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    padding: 10px 18px 18px !important;
+    background: #0b192a !important;
+    border-bottom: 1px solid #29435d !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+    overflow: visible !important;
+    z-index: 99998 !important;
+  }
+
+  .main-nav.open { display: flex !important; }
+
+  .main-nav .nav-link {
+    padding: 14px 5px !important;
+    font-size: 14px !important;
+    text-align: left !important;
+    border-bottom: 1px solid #203247 !important;
+  }
+
+  .main-nav .nav-link::after { display: none; }
 }
 </style>
 
@@ -2685,6 +3013,27 @@ $("adminButton").onclick = openAdminPanel;
 
 installDraftAutosave();
 initializeSupabase();
+const mobileMenuButton = document.getElementById("mobileMenuButton");
+const mainNav = document.querySelector(".main-nav");
+
+if (mobileMenuButton && mainNav) {
+  mobileMenuButton.addEventListener("click", () => {
+    const isOpen = mainNav.classList.toggle("open");
+    mobileMenuButton.setAttribute("aria-expanded", String(isOpen));
+    mobileMenuButton.setAttribute(
+      "aria-label",
+      isOpen ? "Fermer le menu" : "Ouvrir le menu"
+    );
+  });
+
+  mainNav.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+      mainNav.classList.remove("open");
+      mobileMenuButton.setAttribute("aria-expanded", "false");
+      mobileMenuButton.setAttribute("aria-label", "Ouvrir le menu");
+    });
+  });
+}
 </script>
 
 <section id="carte-defis" class="challenges-coming">
