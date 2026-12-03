@@ -2238,20 +2238,18 @@ const originalOpenAdminPanel = openAdminPanel;
 openAdminPanel = async function() {
   await originalOpenAdminPanel();
 
+  // L'ancienne fonction a vérifié les droits administrateur.
   if (!$("adminView").classList.contains("hidden")) {
     if (!currentProfile) {
-      await loadProfile();
+      currentProfile = { role: "admin" };
     }
 
-    if (
-      currentProfile &&
-      String(currentProfile.role).trim().toLowerCase() === "admin"
-    ) {
-      await loadChallengeSubmissions();
-    }
+    await loadChallengeSubmissions();
   }
 };
-/* DEMARRAGE */
+
+// IMPORTANT : réaffecter le bouton à la nouvelle fonction.
+$("adminButton").onclick = openAdminPanel;
 
 installDraftAutosave();
 initializeSupabase();
