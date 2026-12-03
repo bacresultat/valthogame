@@ -2004,6 +2004,160 @@ $("adminLogout").onclick=logout;
 installDraftAutosave();
 initializeSupabase();
 </script>
+
+<!-- ===== VALTHOGAME : CLASSEMENT ===== -->
+
+<style>
+#classement {
+  min-height:100vh;
+  padding:110px 6% 80px;
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(180deg,#edf7fd 0%,#fff 48%,#f5faff 100%);
+  color:#183247;
+  scroll-margin-top:90px;
+}
+#classement *{box-sizing:border-box}
+#classement .cl-wrap{position:relative;z-index:2;max-width:1050px;margin:auto}
+#classement .cl-heading{text-align:center;margin-bottom:45px}
+#classement .cl-heading small{letter-spacing:4px;color:#6495b5;font-weight:800}
+#classement h2{font-size:clamp(42px,7vw,72px);margin:15px 0;color:#17364d;font-weight:900;letter-spacing:-2px}
+#classement .cl-heading p{color:#71899a}
+#classement .cl-mountains{position:absolute;inset:0 0 auto;height:340px;pointer-events:none}
+#classement .cl-podium{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;align-items:end;max-width:760px;margin:0 auto 40px}
+#classement .cl-podium-card{background:rgba(255,255,255,.94);border:1px solid #e1edf4;border-radius:20px;padding:25px 10px;text-align:center;box-shadow:0 12px 30px #244b6410}
+#classement .cl-podium-card.first{padding-top:40px;padding-bottom:40px;border-color:#e8c86e}
+#classement .cl-medal{font-size:34px}
+#classement .cl-name{font-weight:800;margin-top:10px;overflow-wrap:anywhere}
+#classement .cl-score{color:#6390ad;font-size:13px;margin-top:6px}
+#classement .cl-search{display:block;width:100%;max-width:430px;margin:0 auto 22px;padding:14px 17px;border:1px solid #dce8ef;border-radius:12px;font-size:15px;outline:none}
+#classement .cl-search:focus{border-color:#6495b5}
+#classement .cl-list{background:#fff;border:1px solid #e5edf2;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px #244b640c}
+#classement .cl-list-title{padding:21px 24px;font-weight:800;border-bottom:1px solid #edf2f5}
+#classement .cl-row{display:grid;grid-template-columns:55px 1fr auto;gap:12px;align-items:center;padding:17px 24px;border-bottom:1px solid #f0f3f5}
+#classement .cl-row:last-child{border:0}
+#classement .cl-rank{color:#91a5b4;font-weight:800}
+#classement .cl-player{font-weight:700}
+#classement .cl-points{color:#4d85a9;font-weight:800}
+#classement .cl-message{text-align:center;padding:28px;color:#758b9a}
+#classement .cl-count{text-align:center;color:#8195a3;font-size:13px;margin-top:20px}
+@media(max-width:600px){
+ #classement{padding:85px 15px 55px}
+ #classement .cl-podium{gap:7px}
+ #classement .cl-podium-card{padding:19px 5px}
+ #classement .cl-podium-card.first{padding:28px 5px}
+ #classement .cl-name{font-size:13px}
+ #classement .cl-score{font-size:11px}
+ #classement .cl-row{padding:15px 12px}
+}
+</style>
+
+<section id="classement">
+  <div class="cl-mountains" aria-hidden="true">
+    <svg viewBox="0 0 1440 340" width="100%" height="100%" preserveAspectRatio="none">
+      <path d="M0 245L180 55 260 145 430 15 610 230 780 75 940 220 1110 30 1280 200 1380 95 1440 165V340H0Z" fill="#dcecf6"/>
+      <path d="M180 55L145 100 180 85 215 115 260 145 220 90Z" fill="#fff"/>
+      <path d="M430 15L390 75 430 57 470 92 500 125 460 55Z" fill="#fff"/>
+      <path d="M780 75L745 125 780 108 820 145 850 165 815 105Z" fill="#fff"/>
+      <path d="M1110 30L1070 90 1110 72 1150 108 1180 135 1140 70Z" fill="#fff"/>
+      <path d="M0 275Q350 210 700 275T1440 255V340H0Z" fill="#f8fcff"/>
+    </svg>
+  </div>
+
+  <div class="cl-wrap">
+    <div class="cl-heading">
+      <small>VAL THORENS · 2300 M</small>
+      <h2>CLASSEMENT</h2>
+      <p>Relève les défis, gagne des points et grimpe au sommet.</p>
+    </div>
+
+    <div class="cl-podium" id="cl-podium"></div>
+
+    <input class="cl-search" id="cl-search" type="search" placeholder="Rechercher un pseudo...">
+
+    <div class="cl-list">
+      <div class="cl-list-title">Classement général</div>
+      <div id="cl-rows">
+        <div class="cl-message">Chargement du classement...</div>
+      </div>
+    </div>
+
+    <div class="cl-count" id="cl-count"></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(async function(){
+  const SUPABASE_URL = "https://qlnxqmvlvlviqjgpetpt.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_SXVwp09CpybRw1n6kwe4nA__qW1HqlS";
+
+  const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+  const podium = document.getElementById("cl-podium");
+  const rows = document.getElementById("cl-rows");
+  const search = document.getElementById("cl-search");
+  const count = document.getElementById("cl-count");
+
+  let joueurs = [];
+
+  function safe(value){
+    return String(value ?? "").replace(/[&<>"']/g,c=>({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+  }
+
+  function render(){
+    const sorted = [...joueurs].sort((a,b)=>Number(b.points)-Number(a.points));
+
+    const top = [sorted[1],sorted[0],sorted[2]];
+    const medals = ["🥈","🥇","🥉"];
+
+    podium.innerHTML = top.map((j,i)=>j?`
+      <div class="cl-podium-card ${i===1?"first":""}">
+        <div class="cl-medal">${medals[i]}</div>
+        <div class="cl-name">${safe(j.username)}</div>
+        <div class="cl-score">${Number(j.points)||0} points</div>
+      </div>`:"").join("");
+
+    const filtered = sorted.filter(j=>
+      String(j.username).toLowerCase().includes(search.value.toLowerCase())
+    );
+
+    rows.innerHTML = filtered.length ? filtered.map(j=>`
+      <div class="cl-row">
+        <div class="cl-rank">#${sorted.indexOf(j)+1}</div>
+        <div class="cl-player">${safe(j.username)}</div>
+        <div class="cl-points">${Number(j.points)||0} pts</div>
+      </div>`).join("") :
+      '<div class="cl-message">Aucun joueur trouvé.</div>';
+
+    count.textContent=sorted.length+" joueurs classés";
+  }
+
+  async function load(){
+    const {data,error}=await db
+      .from("leaderboard")
+      .select("username, points")
+      .order("points",{ascending:false});
+
+    if(error){
+      console.error(error);
+      rows.innerHTML='<div class="cl-message">Impossible de charger le classement. Vérifie les autorisations Supabase.</div>';
+      return;
+    }
+
+    joueurs=data||[];
+    render();
+  }
+
+  search.addEventListener("input",render);
+  await load();
+})();
+</script>
+
+<!-- ===== FIN CLASSEMENT ===== -->
+
 </body>
 
 </html>
