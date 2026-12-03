@@ -259,6 +259,25 @@ header {
   box-sizing: border-box;
   
 }
+.nav-link {
+  position: relative;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: -7px;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: #3478db;
+  border-radius: 5px;
+  transition: width 0.25s ease;
+}
+
+.nav-link.active::after {
+  width: 100%;
+}
 </style>
 </head>
 
@@ -2416,6 +2435,165 @@ initializeSupabase();
 </section>
 
 <!-- ===== FIN CLASSEMENT ===== -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const links = document.querySelectorAll(".main-nav .nav-link");
+
+  const sections = [...links].map(link => ({
+    link,
+    section: document.querySelector(link.getAttribute("href"))
+  })).filter(item => item.section);
+
+  function updateMenu() {
+    const point = window.scrollY + 200;
+    let active = sections[0];
+
+    for (const item of sections) {
+      if (item.section.offsetTop <= point) {
+        active = item;
+      }
+    }
+
+    links.forEach(link => link.classList.remove("active"));
+    active.link.classList.add("active");
+  }
+
+  window.addEventListener("scroll", updateMenu);
+  window.addEventListener("resize", updateMenu);
+  window.addEventListener("load", updateMenu);
+
+  links.forEach(link => {
+    link.addEventListener("click", () => {
+      links.forEach(l => l.classList.remove("active"));
+      link.classList.add("active");
+    });
+  });
+
+  updateMenu();
+});
+</script>
+
+<footer class="site-footer">
+  <style>
+    .site-footer {
+      background: #101c30;
+      color: white;
+      padding: 45px 25px 20px;
+      font-family: inherit;
+    }
+
+    .footer-container {
+      max-width: 1150px;
+      margin: auto;
+    }
+
+    .footer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 35px;
+      padding-bottom: 35px;
+    }
+
+    .footer-brand {
+      max-width: 350px;
+    }
+
+    .footer-logo {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    .footer-logo span {
+      color: #63a5ff;
+    }
+
+    .footer-description {
+      color: #aab8ca;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .footer-links h3 {
+      font-size: 13px;
+      letter-spacing: 1px;
+      margin: 0 0 17px;
+      color: #fff;
+    }
+
+    .footer-links a {
+      display: block;
+      color: #aab8ca;
+      text-decoration: none;
+      font-size: 14px;
+      margin: 11px 0;
+      transition: color .2s;
+    }
+
+    .footer-links a:hover {
+      color: #63a5ff;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.12);
+      padding-top: 20px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #8493a8;
+      font-size: 12px;
+    }
+
+    @media(max-width:600px) {
+      .footer-top {
+        flex-direction: column;
+        gap: 25px;
+      }
+
+      .footer-bottom {
+        flex-direction: column;
+      }
+    }
+  </style>
+
+  <div class="footer-container">
+    <div class="footer-top">
+
+      <div class="footer-brand">
+        <div class="footer-logo">VALTHO<span>GAME</span></div>
+        <p class="footer-description">
+          Relève des défis, accumule des points et découvre
+          Val Thorens autrement.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <h3>NAVIGATION</h3>
+        <a href="#accueil">Accueil</a>
+        <a href="#carte-defis">Carte des défis</a>
+        <a href="#classement">Classement</a>
+        <a href="#abonnement">Abonnement</a>
+      </div>
+
+      <div class="footer-links">
+        <h3>INFORMATIONS</h3>
+        <a href="mailto:contact@valthogame.com">Nous contacter</a>
+        <a href="/mentions-legales">Mentions légales</a>
+        <a href="/confidentialite">Politique de confidentialité</a>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 VALTHOGAME — Tous droits réservés.</span>
+      <span>Une nouvelle façon de découvrir la montagne.</span>
+    </div>
+  </div>
+</footer>
 
 </body>
 
