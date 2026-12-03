@@ -668,14 +668,11 @@ main[id] {
   <a class="nav-link" href="#carte-defis">Carte des défis</a>
   <a class="nav-link" href="#classement">Classement</a>
   <a class="nav-link" href="#abonnement">Abonnement</a>
+  
  </nav>
+ <button class="account-btn" id="accountButton">Mon Compte</button>
 
- <button class="account-btn" id="accountButton">
-  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-   <path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-  </svg>
-  Mon compte
- </button>
+
 </header>
 
 
@@ -1543,6 +1540,47 @@ body {
 
   .main-nav .nav-link::after { display: none; }
 }
+/* MENU PC : LOGO À GAUCHE, LIENS CENTRÉS, COMPTE À DROITE */
+@media (min-width: 761px) {
+  header {
+    position: fixed !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+  }
+
+  .main-nav {
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    display: flex !important;
+    width: max-content !important;
+    flex: none !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 35px !important;
+  }
+
+  header > .account-btn {
+    display: inline-flex !important;
+    position: relative !important;
+    margin-left: auto !important;
+    z-index: 10 !important;
+  }
+}
+
+/* MENU MOBILE */
+@media (max-width: 760px) {
+  header > .account-btn {
+    display: none !important;
+  }
+
+  .main-nav .account-btn {
+    display: flex !important;
+  }
+}
+
 </style>
 
 <main class="vtgx" id="accueil">
