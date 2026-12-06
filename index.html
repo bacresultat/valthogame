@@ -25,6 +25,15 @@ body {
   font-family: Arial, sans-serif;
   min-height: 100vh;
 }
+/* Curseur sur les boutons cliquables */
+button,
+a,
+[role="button"],
+.account-btn,
+.login-btn,
+.signup-btn {
+    cursor: pointer !important;
+}
 
 * {
   box-sizing: border-box;
@@ -1585,6 +1594,25 @@ body {
 .mobile-menu-btn {
   display: none;
 }
+/* TRANSITION RÉCOMPENSES → DEUX UNIVERS */
+.vtgx-rw {
+    position: relative;
+    padding-bottom: 150px !important;
+    background: linear-gradient(
+        180deg,
+        #0b192a 0%,
+        #10243a 55%,
+        #142b43 85%,
+        #172f49 100%
+    ) !important;
+}
+
+#vtgx-univers {
+    position: relative;
+    margin-top: -1px !important;
+    padding-top: 100px !important;
+    background: #172f49 !important;
+}
 
 @media (max-width: 760px) {
   :root { --header-height: 76px; }
@@ -1663,6 +1691,7 @@ body {
   }
 
   .main-nav .nav-link::after { display: none; }
+  
 }
 
 </style>
