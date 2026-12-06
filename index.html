@@ -1479,8 +1479,9 @@ body {
     max-width: none !important;
     height: auto !important;
     left: 50% !important;
-    bottom: 35px !important;
-    translate: calc(-50% - 145px) 0 !important;
+    bottom: -1px !important;
+    /* le décalage ne dépasse jamais ce que la scène peut absorber : plus de vide sur les côtés */
+    translate: calc(-50% - min(145px, (900px - 100vw) / 2)) 0 !important;
     z-index: 2 !important;
   }
 
@@ -1587,7 +1588,8 @@ body {
 
   .vtgx-scene {
     width: 820px !important;
-    translate: calc(-50% - 130px) 0 !important;
+    bottom: -1px !important;
+    translate: calc(-50% - min(130px, (820px - 100vw) / 2)) 0 !important;
   }
 
 }
@@ -1597,6 +1599,7 @@ body {
 /* TRANSITION RÉCOMPENSES → DEUX UNIVERS */
 .vtgx-rw {
     position: relative;
+    z-index: 2; /* le halo du bouton déborde par-dessus la section suivante */
     padding-bottom: 150px !important;
     background: linear-gradient(
         180deg,
@@ -1612,6 +1615,31 @@ body {
     margin-top: -1px !important;
     padding-top: 100px !important;
     background: #172f49 !important;
+}
+
+/* TABLETTE : "MONTE À BORD" reste lisible sur la neige */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .vtgx-board {
+    z-index: 6;
+    bottom: 14px;
+    padding: 10px 20px;
+    border-radius: 30px;
+    background: rgba(7, 19, 33, .85);
+    border: 1px solid rgba(255,255,255,.35);
+    white-space: nowrap;
+  }
+}
+
+/* MOBILE : récompenses + univers plus compacts (moins de défilement) */
+@media (max-width: 760px) {
+  .vtgx-rw { padding: 44px 0 70px !important; }
+  .vtgx-rw .vtgx-stage { height: 19em !important; font-size: 9.5px !important; margin: 6px auto 0 !important; }
+  .vtgx-rw .vtgx-flow { margin: 0 0 18px !important; font-size: 11px !important; letter-spacing: 1px !important; }
+  #vtgx-univers { padding: 30px 0 48px !important; }
+  #vtgx-univers .vtgx-worlds { margin-top: 20px !important; gap: 12px !important; }
+  #vtgx-univers .vtgx-w { min-height: 0 !important; padding: 26px 18px 22px !important; }
+  #vtgx-univers .vtgx-w h3 { font-size: 24px !important; margin: 4px 0 8px !important; }
+  #vtgx-univers .vtgx-w p { font-size: 13px !important; margin: 0 auto 16px !important; }
 }
 
 @media (max-width: 760px) {
@@ -1838,14 +1866,6 @@ body {
     </div>
   </section>
 
-  <!-- APPEL À L'ACTION -->
-  <section class="vtgx-end">
-    <div class="vtgx-wrap vtgx-rv">
-      <h2 class="vtgx-h2">PRÊT À RELEVER<br><span>LE DÉFI ?</span></h2>
-      <p>Crée ton compte et lance ton premier défi.</p>
-      <button type="button" class="vtgx-btn" id="vtgJoinButton" data-vtgx-open>CRÉER MON COMPTE <span aria-hidden="true">↗</span></button>
-    </div>
-  </section>
 
 </main>
 
@@ -1853,6 +1873,32 @@ body {
 
 
 
+<style>
+.ux-card{grid-column:1/-1}
+.ux-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.ux-stats>div{background:rgba(127,127,127,.12);border-radius:14px;padding:12px;text-align:center}
+.ux-stats small{display:block;opacity:.7;font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.ux-stats strong{font-size:22px}
+.ux-bar{height:8px;border-radius:8px;background:rgba(127,127,127,.2);overflow:hidden}
+.ux-bar i{display:block;height:100%;width:0;background:#38d8f5;transition:width .4s}
+.ux-hint{font-size:13px;opacity:.8;margin:10px 0 0}
+.ux-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ux-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(127,127,127,.1);border-radius:12px;padding:11px 13px;font-size:14px}
+.ux-item small{display:block;opacity:.7}
+.ux-pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px;white-space:nowrap}
+.ux-pill.pending{background:#fff1c9;color:#7a5a00}.ux-pill.approved{background:#d3f5df;color:#146c3a}.ux-pill.rejected{background:#fbd9d9;color:#9b2c2c}
+.ux-tabs{display:flex;gap:6px;margin:14px 0}
+.ux-tabs button{flex:1;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;padding:11px;border-radius:12px;background:rgba(127,127,127,.15);color:inherit}
+.ux-tabs button.on{background:#38d8f5;color:#071321}
+.ux-form{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.ux-form input,.ux-form textarea,.ux-form select,.ux-search{font:inherit;padding:11px;border-radius:10px;border:1px solid rgba(127,127,127,.35);width:100%;box-sizing:border-box}
+.ux-row{display:flex;gap:8px}.ux-row>*{flex:1;min-width:0}
+.ux-search{margin-bottom:6px}
+.ux-item select,.ux-item button{font:inherit;font-size:13px;padding:7px 10px;border-radius:9px;border:1px solid rgba(127,127,127,.35);cursor:pointer}
+#challengeAdminList article{display:grid;grid-template-columns:1fr;gap:4px}
+#challengeAdminList article img{max-width:100%!important;max-height:320px;object-fit:cover}
+@media(max-width:600px){.ux-row{flex-direction:column}}
+</style>
 <div class="modal" id="accountModal">
 <div class="panel">
 <button class="close" id="closeModal">×</button>
@@ -2015,6 +2061,23 @@ body {
       <div id="profileDetails" class="profile-details-grid"></div>
     </div>
 
+    <div class="dashboard-card ux-card">
+      <span class="card-eyebrow">MA PROGRESSION</span>
+      <div class="ux-stats">
+        <div><small>Points</small><strong id="uxPoints">–</strong></div>
+        <div><small>Classement</small><strong id="uxRank">–</strong></div>
+        <div><small>Défis aujourd'hui</small><strong id="uxToday">–</strong></div>
+      </div>
+      <div class="ux-bar"><i id="uxBar"></i></div>
+      <p class="ux-hint" id="uxPlanHint"></p>
+    </div>
+
+    <div class="dashboard-card ux-card">
+      <span class="card-eyebrow">MES DÉFIS</span>
+      <h3>Suivi de mes preuves</h3>
+      <div id="uxMine" class="ux-list">Chargement…</div>
+    </div>
+
     <div class="dashboard-card player-actions-card">
       <span class="card-eyebrow">GESTION DU COMPTE</span>
       <h3>Mes paramètres</h3>
@@ -2091,20 +2154,46 @@ body {
     <div class="admin-account-icon">⚙</div>
   </div>
 
-  <div class="admin-section-heading">
-    <div>
-      <span class="dashboard-eyebrow">GESTION DES JOUEURS</span>
-      <h3>Validation des défis</h3>
-      <p>Vérifie les preuves avant d'attribuer les points.</p>
-    </div>
-    <span class="admin-review-label">MODÉRATION</span>
+  <div class="ux-stats ux-admstats">
+    <div><small>À valider</small><strong id="admPending">–</strong></div>
+    <div><small>Joueurs</small><strong id="admPlayers">–</strong></div>
+    <div><small>Défis actifs</small><strong id="admActive">–</strong></div>
   </div>
 
-  <section id="challengeAdminPanel" class="admin-validation-panel">
-    <div id="challengeAdminList">
-      Chargement des preuves...
-    </div>
-  </section>
+  <div class="ux-tabs">
+    <button type="button" class="on" data-adm="validate">À valider</button>
+    <button type="button" data-adm="challenges">Défis</button>
+    <button type="button" data-adm="players">Joueurs</button>
+  </div>
+
+  <div id="admValidate" class="ux-pane">
+    <section id="challengeAdminPanel" class="admin-validation-panel">
+      <div id="challengeAdminList">Chargement des preuves...</div>
+    </section>
+  </div>
+
+  <div id="admChallenges" class="ux-pane hidden">
+    <form id="admChForm" class="ux-form">
+      <input id="chTitle" placeholder="Titre du défi" required>
+      <textarea id="chDesc" placeholder="Description (ce que le joueur doit faire)" rows="2"></textarea>
+      <div class="ux-row">
+        <input id="chPoints" type="number" min="1" placeholder="Points" required>
+        <select id="chKind"><option value="site">Sur place (Val Thorens)</option><option value="anywhere">Partout</option><option value="station">Dans sa station</option></select>
+        <select id="chTier"><option value="classic">Classique</option><option value="exclusive">Exclusif</option><option value="vip">VIP</option></select>
+      </div>
+      <div class="ux-row" id="chGeo">
+        <input id="chLat" type="number" step="any" placeholder="Latitude (sur place)">
+        <input id="chLng" type="number" step="any" placeholder="Longitude (sur place)">
+      </div>
+      <button class="primary" type="submit">AJOUTER LE DÉFI</button>
+    </form>
+    <div id="admChList" class="ux-list">Chargement…</div>
+  </div>
+
+  <div id="admPlayersPane" class="ux-pane hidden">
+    <input id="plSearch" class="ux-search" placeholder="Rechercher un joueur (pseudo, nom)…">
+    <div id="plList" class="ux-list">Chargement…</div>
+  </div>
 
   <div class="admin-bottom-actions">
     <button class="admin-back" id="backToProfile">
@@ -2338,6 +2427,52 @@ $("goLogin").onclick=()=>showView("loginView");
 $("backChoice").onclick=()=>showView("choiceView");
 $("backChoice2").onclick=()=>showView("choiceView");
 $("backProfile").onclick=()=>loadProfile();
+
+/* ===== Boutons de la page d'accueil (créer mon compte / je tente ma chance) ===== */
+function showToast(text){
+ let t=document.getElementById("vtgToast");
+ if(!t){
+  t=document.createElement("div");
+  t.id="vtgToast";
+  t.style.cssText="position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#0b2a4a;color:#fff;padding:14px 22px;border-radius:14px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:99999;opacity:0;transition:.3s;max-width:90vw;text-align:center";
+  document.body.appendChild(t);
+ }
+ t.textContent=text;
+ requestAnimationFrame(()=>{t.style.opacity="1";t.style.transform="translateX(-50%) translateY(0)";});
+ clearTimeout(t._h);
+ t._h=setTimeout(()=>{t.style.opacity="0";t.style.transform="translateX(-50%) translateY(20px)";},3200);
+}
+
+async function getLoggedUser(){
+ try{
+  if(!await requireClient())return null;
+  const {data,error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  return data.session?.user||null;
+ }catch(e){
+  console.error("Vérification de session :",e);
+  return null;
+ }
+}
+
+function openRegisterModal(){
+ /* Pas connecté : on propose "Créer un compte" ou "Me connecter" */
+ $("accountModal").classList.add("open");
+ showView("choiceView");
+}
+
+/* JE TENTE MA CHANCE / JOUER / REJOINDRE MON ÉQUIPE : défis si connecté, sinon inscription */
+document.querySelectorAll("[data-vtgx-open]").forEach(btn=>{
+ btn.addEventListener("click",async ()=>{
+  const user=await getLoggedUser();
+  if(user){
+   currentUser=user;
+   document.getElementById("carte-defis")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }else{
+   openRegisterModal();
+  }
+ });
+});
 
 /* RECHERCHE D'ENTREPRISES DANS SUPABASE */
 
@@ -2810,6 +2945,32 @@ $("completeForm").addEventListener("submit",async e=>{
 
 /* AFFICHAGE PROFIL */
 
+/* ===== ABONNEMENTS : règles par formule (les points par défi restent identiques pour tous) ===== */
+const PLANS={
+ free:      {label:"Sans abonnement",perDay:1, content:"Défis classiques"},
+ explorer:  {label:"Explorer",       perDay:3, content:"Défis classiques"},
+ adventurer:{label:"Adventurer",     perDay:6, content:"Défis classiques et exclusifs"},
+ legend:    {label:"Legend",         perDay:10,content:"Tous les défis, VIP compris"}
+};
+function planInfo(key){return PLANS[key]||PLANS.free;}
+
+async function showPlanRow(){
+ let key="free";
+ try{
+  const {data,error}=await supabaseClient.from("profiles").select("plan").eq("id",currentUser.id).maybeSingle();
+  if(!error&&data&&data.plan)key=data.plan;
+ }catch(e){console.warn("Abonnement non lu :",e);}
+ const info=planInfo(key);
+ const box=$("profileDetails");
+ if(!box)return;
+ box.querySelector("[data-plan-row]")?.remove();
+ const el=document.createElement("div");
+ el.className="profile-line";
+ el.setAttribute("data-plan-row","");
+ el.innerHTML=`<small>Abonnement</small><strong>${escapeHTML(info.label)} · ${info.perDay} défi${info.perDay>1?"s":""} par jour</strong>`;
+ box.insertBefore(el,box.firstChild);
+}
+
 function renderProfile(data){
  const rows=[
   ["Prénom",data.first_name],
@@ -2831,6 +2992,7 @@ function renderProfile(data){
     <strong>${escapeHTML(value)}</strong>
    </div>`
   ).join("");
+ loadPlayerSpace(data);
 
  $("editFirstName").value=data.first_name||"";
  $("editLastName").value=data.last_name||"";
@@ -3162,6 +3324,106 @@ openAdminPanel = async function() {
 // IMPORTANT : réaffecter le bouton à la nouvelle fonction.
 $("adminButton").onclick = openAdminPanel;
 
+/* ===== ESPACE JOUEUR ===== */
+async function loadPlayerSpace(data){
+ await showPlanRow();
+ let key="free";
+ try{const r=await supabaseClient.from("profiles").select("plan").eq("id",currentUser.id).maybeSingle();key=r.data?.plan||"free";}catch(e){}
+ const info=planInfo(key);
+ try{
+  const lb=await supabaseClient.from("leaderboard").select("username,points").order("points",{ascending:false}).limit(1000);
+  const list=lb.data||[],i=list.findIndex(x=>x.username===data.username);
+  $("uxPoints").textContent=i>=0?list[i].points:0;
+  $("uxRank").textContent=i>=0?"#"+(i+1):"–";
+ }catch(e){$("uxPoints").textContent="–";}
+ try{
+  const {data:subs,error}=await supabaseClient.from("challenge_submissions")
+   .select("id,status,submitted_at,admin_comment,challenge_attempts(challenges(title,points))")
+   .eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(30);
+  if(error)throw error;
+  const t0=new Date();t0.setHours(0,0,0,0);
+  const today=subs.filter(x=>new Date(x.submitted_at)>=t0&&x.status!=="rejected").length;
+  $("uxToday").textContent=today+" / "+info.perDay;
+  $("uxBar").style.width=Math.min(100,today/info.perDay*100)+"%";
+  $("uxPlanHint").textContent=today>=info.perDay?"Limite atteinte pour aujourd'hui. Passe à une formule supérieure pour en faire plus.":(info.perDay-today)+" défi(s) restant(s) aujourd'hui avec la formule "+info.label+".";
+  const lab={pending:"En vérification",approved:"Validé",rejected:"Refusé"};
+  $("uxMine").innerHTML=subs.length?subs.map(x=>{const c=x.challenge_attempts?.challenges;
+   return `<div class="ux-item"><div><strong>${escapeHTML(c?.title||"Défi")}</strong><small>${new Date(x.submitted_at).toLocaleDateString("fr-FR")}${x.status==="rejected"&&x.admin_comment?" · "+escapeHTML(x.admin_comment):""}</small></div><span class="ux-pill ${x.status}">${lab[x.status]||x.status}</span></div>`}).join(""):"<p class='ux-hint'>Aucun défi envoyé pour l'instant.</p>";
+ }catch(e){console.warn(e);$("uxMine").textContent="Impossible de charger tes défis.";}
+}
+
+/* ===== ADMIN : onglets, stats, défis, joueurs ===== */
+function admTab(n){
+ document.querySelectorAll(".ux-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.adm===n));
+ ["admValidate","admChallenges","admPlayersPane"].forEach(id=>$(id).classList.add("hidden"));
+ $({validate:"admValidate",challenges:"admChallenges",players:"admPlayersPane"}[n]).classList.remove("hidden");
+ if(n==="challenges")loadAdminChallenges();
+ if(n==="players")loadAdminPlayers();
+}
+document.querySelectorAll(".ux-tabs button").forEach(b=>b.onclick=()=>admTab(b.dataset.adm));
+
+async function updateAdminStats(){
+ try{
+  const c=(q)=>q.then(r=>r.count??"–");
+  $("admPending").textContent=await c(supabaseClient.from("challenge_submissions").select("id",{count:"exact",head:true}).eq("status","pending"));
+  $("admPlayers").textContent=await c(supabaseClient.from("profiles").select("id",{count:"exact",head:true}));
+  $("admActive").textContent=await c(supabaseClient.from("challenges").select("id",{count:"exact",head:true}).eq("active",true));
+ }catch(e){console.warn(e);}
+}
+const _loadSubs=loadChallengeSubmissions;
+loadChallengeSubmissions=async function(){await _loadSubs();updateAdminStats();};
+
+async function loadAdminChallenges(){
+ const box=$("admChList");
+ const {data,error}=await supabaseClient.from("challenges").select("*").order("title");
+ if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé admin.sql ?)";return;}
+ const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};
+ box.innerHTML=(data||[]).map(c=>`<div class="ux-item"><div><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.tier||"classic"}</small></div><button type="button" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button></div>`).join("")||"<p class='ux-hint'>Aucun défi pour l'instant.</p>";
+}
+async function toggleChallenge(id,on){
+ const {error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id);
+ if(error)return alert("Erreur : "+error.message);
+ loadAdminChallenges();updateAdminStats();
+}
+$("admChForm").onsubmit=async e=>{
+ e.preventDefault();
+ const row={title:$("chTitle").value.trim(),description:$("chDesc").value.trim(),points:+$("chPoints").value,kind:$("chKind").value,tier:$("chTier").value,active:true};
+ if(row.kind==="site"){row.lat=parseFloat($("chLat").value)||null;row.lng=parseFloat($("chLng").value)||null;}
+ const {error}=await supabaseClient.from("challenges").insert(row);
+ if(error)return alert("Erreur : "+error.message);
+ e.target.reset();loadAdminChallenges();updateAdminStats();
+};
+$("chKind").onchange=()=>{$("chGeo").classList.toggle("hidden",$("chKind").value!=="site")};
+
+let _players=[];
+async function loadAdminPlayers(){
+ const box=$("plList");
+ const [p,lb]=await Promise.all([
+  supabaseClient.from("profiles").select("id,username,first_name,last_name,plan,role").order("username").limit(500),
+  supabaseClient.from("leaderboard").select("username,points")
+ ]);
+ if(p.error){box.textContent="Erreur : "+p.error.message;return;}
+ const pts=Object.fromEntries((lb.data||[]).map(x=>[x.username,x.points]));
+ _players=(p.data||[]).map(x=>({...x,points:pts[x.username]||0}));
+ renderPlayers2();
+}
+function renderPlayers2(){
+ const q=($("plSearch").value||"").toLowerCase();
+ $("plList").innerHTML=_players.filter(x=>(x.username+" "+x.first_name+" "+x.last_name).toLowerCase().includes(q)).map(x=>
+  `<div class="ux-item"><div><strong>${escapeHTML(x.username||"–")}</strong><small>${escapeHTML((x.first_name||"")+" "+(x.last_name||""))} · ${x.points} pts</small></div>
+   <select onchange="setPlan('${x.id}',this.value)">${Object.entries(PLANS).map(([k,v])=>`<option value="${k}"${(x.plan||"free")===k?" selected":""}>${v.label}</option>`).join("")}</select></div>`).join("")||"<p class='ux-hint'>Aucun joueur.</p>";
+}
+$("plSearch").oninput=renderPlayers2;
+async function setPlan(id,plan){
+ const {error}=await supabaseClient.from("profiles").update({plan}).eq("id",id);
+ if(error){alert("Erreur : "+error.message);loadAdminPlayers();}
+}
+
+const _openAdmin2=openAdminPanel;
+openAdminPanel=async function(){await _openAdmin2();if(!$("adminView").classList.contains("hidden")){admTab("validate");updateAdminStats();}};
+$("adminButton").onclick=openAdminPanel;
+
+
 installDraftAutosave();
 initializeSupabase();
 const mobileMenuButton = document.getElementById("mobileMenuButton");
@@ -3187,161 +3449,285 @@ if (mobileMenuButton && mainNav) {
 }
 </script>
 
-<section id="carte-defis" class="challenges-coming">
-  <style>
-    .challenges-coming {
-      position: relative;
-      overflow: hidden;
-      padding: 100px 20px 85px;
-      text-align: center;
-      color: #172033;
-      background: linear-gradient(180deg,#edf5ff 0%,#fff 100%);
-      font-family: inherit;
-    }
-
-    .challenges-coming .challenge-content {
-      max-width: 760px;
-      margin: auto;
-      position: relative;
-      z-index: 2;
-    }
-
-    .challenges-coming .challenge-tag {
-      display: inline-block;
-      padding: 9px 16px;
-      border-radius: 30px;
-      background: #e2efff;
-      color: #286bc4;
-      font-size: 11px;
-      font-weight: 850;
-      letter-spacing: 1.4px;
-      margin-bottom: 25px;
-    }
-
-    .challenges-coming h2 {
-      font-size: clamp(36px,7vw,62px);
-      font-weight: 950;
-      letter-spacing: 2px;
-      margin: 0 0 17px;
-    }
-
-    .challenges-coming .challenge-description {
-      font-size: 17px;
-      color: #718096;
-      line-height: 1.7;
-      margin: 0 auto 35px;
-      max-width: 520px;
-    }
-
-    .challenge-loader {
-      width: 100%;
-      max-width: 330px;
-      height: 7px;
-      margin: 0 auto 14px;
-      border-radius: 20px;
-      background: #dce8f5;
-      overflow: hidden;
-    }
-
-    .challenge-loader span {
-      display: block;
-      width: 38%;
-      height: 100%;
-      border-radius: 20px;
-      background: linear-gradient(90deg,#4c91e9,#83b8f5);
-      animation: challengeLoading 2.2s ease-in-out infinite alternate;
-    }
-
-    @keyframes challengeLoading {
-      from { transform: translateX(0); }
-      to { transform: translateX(165%); }
-    }
-
-    .challenge-progress-text {
-      color: #91a0b3;
-      font-size: 11px;
-      letter-spacing: 1px;
-      font-weight: 700;
-    }
-
-    .challenge-ticker {
-      margin-top: 65px;
-      overflow: hidden;
-      border-top: 1px solid #e5edf6;
-      border-bottom: 1px solid #e5edf6;
-      padding: 17px 0;
-      background: rgba(255,255,255,.7);
-    }
-
-    .challenge-ticker-track {
-      display: flex;
-      width: max-content;
-      animation: challengeScroll 24s linear infinite;
-    }
-
-    .challenge-ticker-track span {
-      padding: 0 30px;
-      color: #8594a8;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      white-space: nowrap;
-    }
-
-    @keyframes challengeScroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-
-    @media(prefers-reduced-motion:reduce) {
-      .challenge-loader span,
-      .challenge-ticker-track {
-        animation: none;
-      }
-    }
-
-    @media(max-width:550px) {
-      .challenges-coming { padding: 75px 17px; }
-      .challenges-coming .challenge-description { font-size: 15px; }
-      .challenge-ticker { margin-top: 45px; }
-    }
-  </style>
-
-  <div class="challenge-content">
-    <div class="challenge-tag">● EN COURS DE DÉVELOPPEMENT</div>
-
-    <h2>CARTE DES DÉFIS</h2>
-
-    <p class="challenge-description">
-      Une nouvelle expérience arrive bientôt.
-      Prépare-toi à découvrir les défis et à repousser tes limites !
-    </p>
-
-    <div class="challenge-loader">
-      <span></span>
-    </div>
-
-    <div class="challenge-progress-text">
-      PRÉPARATION DE LA FONCTIONNALITÉ...
-    </div>
+<section id="carte-defis" class="dm">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+.dm{padding:80px 20px 70px;text-align:center;color:#0b2236;background:linear-gradient(180deg,#edf5ff,#fff)}
+.dm-in{max-width:1100px;margin:0 auto}
+.dm-tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:3px;color:#0a8fb0;margin-bottom:10px}
+.dm h2{font-size:clamp(30px,6vw,52px);letter-spacing:-.03em;margin:0 0 10px}
+.dm-sub{max-width:560px;margin:0 auto 26px;color:#46607a;font-size:15px}
+.dm-switch{display:inline-flex;gap:6px;padding:6px;border-radius:40px;background:#fff;border:1px solid #cfe3f3;box-shadow:0 8px 24px rgba(11,34,54,.08)}
+.dm-switch button{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;padding:12px 22px;border-radius:30px;background:transparent;color:#46607a;transition:.2s}
+.dm-switch button.on{background:#0b2a4a;color:#fff}
+.dm-hide{display:none!important}
+.dm-ask{max-width:520px;margin:26px auto 0;padding:22px;background:#fff;border:1px solid #cfe3f3;border-radius:20px;box-shadow:0 8px 24px rgba(11,34,54,.08)}
+.dm-ask h3{margin:0 0 12px;font-size:18px}
+.dm-ask form{display:flex;gap:8px}
+.dm-ask input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid #bcd3e6}
+.dm-btn{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;padding:12px 18px;border-radius:12px;background:#38d8f5;color:#071321}
+.dm-btn.ghost{background:#eaf3fb;color:#0b2a4a;margin-top:10px;width:100%}
+.dm-err{margin:10px 0 0;font-size:13px;color:#c0392b;min-height:1em}
+.dm-stage{margin-top:28px;text-align:left}
+.dm-place{margin:0 0 12px;font-weight:800;font-size:15px}
+#dmMap{background:#dbe9f4;height:420px;border-radius:22px;border:1px solid #cfe3f3;box-shadow:0 14px 40px rgba(11,34,54,.14);z-index:1}
+.dm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.dm-empty{margin-top:18px;text-align:center;color:#46607a;font-size:14px}
+.dm-card{background:#fff;border:1px solid #d6e6f3;border-radius:18px;padding:18px}
+.dm-sw{position:relative;flex:1;min-width:0}.dm-sw input{width:100%;box-sizing:border-box}
+.dm-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #cfe3f3;border-radius:14px;box-shadow:0 12px 30px rgba(11,34,54,.18);z-index:20;text-align:left}
+.dm-sug li{padding:10px 12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:700}.dm-sug li:hover{background:#eaf7fc}
+.dm-sug small{display:block;font-weight:500;color:#6b8199}
+.dm-card{display:flex;flex-direction:column;gap:8px}.dm-card p{margin:0;font-size:13.5px;color:#46607a;flex:1}
+.dm-card .dm-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.dm-badge{font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:12px;background:#eaf3fb;color:#0b2a4a}
+.dm-badge.vip{background:#fff1c9;color:#7a5a00}
+.dm-go{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:12px;padding:10px 14px;border-radius:20px;background:#38d8f5;color:#071321}
+.dm-modal{position:fixed;inset:0;background:rgba(7,19,33,.7);display:none;align-items:center;justify-content:center;z-index:9998;padding:16px}
+.dm-modal.open{display:flex}
+.dm-box{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:440px;text-align:left;color:#0b2236}
+.dm-box h3{margin:0 0 4px}.dm-box p{margin:0 0 12px;color:#46607a;font-size:14px}
+.dm-box input[type=file],.dm-box textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #bcd3e6;border-radius:12px;margin-bottom:10px}
+.dm-prev{max-width:100%;max-height:220px;border-radius:12px;margin-bottom:10px;display:none}
+.dm-msg{min-height:1.2em;font-size:13px;margin:6px 0;color:#c0392b}.dm-msg.ok{color:#146c3a}
+@media(max-width:600px){#dmMap{height:340px}.dm-switch{display:flex}.dm-switch button{flex:1;padding:12px 8px;font-size:12px}.dm{padding:60px 16px 50px}.dm-ask form{flex-direction:column}}
+</style>
+<div class="dm-in">
+  <div class="dm-tag">● DÉFIS</div>
+  <h2>CARTE DES DÉFIS</h2>
+  <p class="dm-sub">Dis-nous où tu te trouves pour afficher la carte et les défis autour de toi.</p>
+  <div class="dm-switch">
+    <button type="button" data-dm="site">Je suis à Val Thorens</button>
+    <button type="button" data-dm="away">Je suis ailleurs</button>
   </div>
 
-  <div class="challenge-ticker">
-    <div class="challenge-ticker-track">
-      <span>LES DÉFIS ARRIVENT BIENTÔT</span>
-      <span>•</span>
-      <span>PRÉPARE-TOI À RELEVER LE DÉFI</span>
-      <span>•</span>
-      <span>BIENTÔT SUR VALTHOGAME</span>
-      <span>•</span>
-      <span>LES DÉFIS ARRIVENT BIENTÔT</span>
-      <span>•</span>
-      <span>PRÉPARE-TOI À RELEVER LE DÉFI</span>
-      <span>•</span>
-      <span>BIENTÔT SUR VALTHOGAME</span>
-      <span>•</span>
-    </div>
+  <div class="dm-ask dm-hide" id="dmAsk">
+    <h3>Où es-tu ?</h3>
+    <form id="dmForm"><div class="dm-sw"><input id="dmPlace" type="text" placeholder="Ville ou station (ex : Lyon, Tignes…)" autocomplete="off"><ul id="dmSug" class="dm-sug dm-hide"></ul></div><button class="dm-btn" type="submit">Voir la carte</button></form>
+    <button type="button" class="dm-btn ghost" id="dmGeo">Utiliser ma position</button>
+    <div class="dm-err" id="dmErr"></div>
   </div>
+
+  <div class="dm-stage dm-hide" id="dmStage">
+    <p class="dm-place" id="dmPlaceName"></p>
+    <div id="dmMap"></div>
+    <div class="dm-grid" id="dmList"></div>
+    <div class="dm-empty" id="dmEmpty">Les défis arrivent bientôt.</div>
+  </div>
+</div>
+
+<div class="dm-modal" id="dmProof"><div class="dm-box">
+  <h3 id="dmpTitle"></h3><p id="dmpInfo"></p>
+  <input type="file" id="dmpFile" accept="image/*">
+  <img id="dmpPrev" class="dm-prev" alt="">
+  <textarea id="dmpComment" rows="2" placeholder="Commentaire (facultatif)"></textarea>
+  <div class="dm-msg" id="dmpMsg"></div>
+  <button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button>
+  <button class="dm-btn ghost" type="button" id="dmpCancel">Annuler</button>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+  var VT={lat:45.2979,lng:6.5806},$=function(i){return document.getElementById(i)};
+  var challenges=[],last=null,cur=null;
+  function loadChallenges(){
+    if(typeof requireClient!=="function")return;
+    requireClient().then(function(ok){
+      if(!ok)return;
+      return supabaseClient.from("challenges").select("*").eq("active",true);
+    }).then(function(r){
+      if(!r||r.error)return;
+      challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",lat:c.lat,lng:c.lng}});
+      if(last)show.apply(null,last);
+    }).catch(function(e){console.warn("Défis non chargés",e)});
+  }
+  setTimeout(loadChallenges,600);
+  var map=null,layer=null;
+
+  function toast(t){if(typeof showToast==="function")showToast(t)}
+  function show(lat,lng,name,zoom){
+    last=[lat,lng,name,zoom];
+    $("dmAsk").classList.add("dm-hide");
+    $("dmStage").classList.remove("dm-hide");
+    $("dmPlaceName").textContent=name;
+    if(typeof L==="undefined"){$("dmMap").textContent="Carte indisponible";return;}
+    if(!map){
+      map=L.map("dmMap",{scrollWheelZoom:false});
+      var esri="https://server.arcgisonline.com/ArcGIS/rest/services/";
+      var sat=L.layerGroup([
+        L.tileLayer(esri+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Imagerie © Esri, Maxar, Earthstar Geographics"}),
+        L.tileLayer(esri+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:18})
+      ]);
+      var relief=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:16,attribution:"© OpenStreetMap, © OpenTopoMap"});
+      sat.addTo(map);
+      L.control.layers({"Satellite":sat,"Relief":relief},null,{collapsed:false,position:"topright"}).addTo(map);
+      layer=L.layerGroup().addTo(map);
+    }
+    layer.clearLayers();
+    map.setView([lat,lng],zoom);
+    setTimeout(function(){map.invalidateSize();map.setView([lat,lng],zoom)},60);
+    var near=challenges.filter(function(c){return c.kind==="site"&&c.lat!=null&&Math.abs(c.lat-lat)<.5&&Math.abs(c.lng-lng)<.7});
+    var remote=challenges.filter(function(c){return c.kind!=="site"});
+    near.forEach(function(c){L.circleMarker([c.lat,c.lng],{radius:11,color:"#0b2a4a",weight:3,fillColor:"#38d8f5",fillOpacity:1}).addTo(layer).bindPopup("<b>"+esc(c.n)+"</b><br>+"+c.p+" pts")});
+    var all=near.concat(remote);
+    $("dmList").innerHTML=all.map(function(c){
+      var b=c.tier==="vip"?'<span class="dm-badge vip">VIP</span>':c.tier==="exclusive"?'<span class="dm-badge">EXCLUSIF</span>':"";
+      return '<div class="dm-card"><div class="dm-top"><b>'+esc(c.n)+'</b>'+b+'</div><p>'+esc(c.d)+'</p><div class="dm-top"><b>+'+c.p+' pts</b><button type="button" class="dm-go" data-id="'+esc(c.id)+'">Je relève le défi</button></div></div>';
+    }).join("");
+    $("dmEmpty").classList.toggle("dm-hide",all.length>0);
+  }
+  function setMode(m){
+    document.querySelectorAll(".dm-switch button").forEach(function(b){b.classList.toggle("on",b.dataset.dm===m)});
+    $("dmErr").textContent="";
+    if(m==="site"){show(VT.lat,VT.lng,"Val Thorens",13);}
+    else{$("dmStage").classList.add("dm-hide");$("dmAsk").classList.remove("dm-hide");$("dmPlace").focus();}
+  }
+  document.querySelectorAll(".dm-switch button").forEach(function(b){b.onclick=function(){setMode(b.dataset.dm)}});
+
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  var LOCAL=[["Paris","France",48.8566,2.3522],["Lyon","France",45.764,4.8357],["Marseille","France",43.2965,5.3698],["Toulouse","France",43.6047,1.4442],["Nice","France",43.7102,7.262],["Nantes","France",47.2184,-1.5536],["Strasbourg","France",48.5734,7.7521],["Montpellier","France",43.6108,3.8767],["Bordeaux","France",44.8378,-0.5792],["Lille","France",50.6292,3.0573],["Rennes","France",48.1173,-1.6778],["Grenoble","France",45.1885,5.7245],["Annecy","France",45.8992,6.1294],["Chambéry","France",45.5646,5.9178],["Dijon","France",47.322,5.0415],["Reims","France",49.2583,4.0317],["Rouen","France",49.4432,1.0993],["Le Havre","France",49.4944,0.1079],["Toulon","France",43.1242,5.928],["Saint-Étienne","France",45.4397,4.3872],["Clermont-Ferrand","France",45.7772,3.087],["Metz","France",49.1193,6.1757],["Nancy","France",48.6921,6.1844],["Tours","France",47.3941,0.6848],["Angers","France",47.4784,-0.5632],["Brest","France",48.3904,-4.4861],["Limoges","France",45.8336,1.2611],["Perpignan","France",42.6887,2.8948],["Avignon","France",43.9493,4.8055],["Genève","Suisse",46.2044,6.1432],["Lausanne","Suisse",46.5197,6.6323],["Bruxelles","Belgique",50.8503,4.3517],["Londres","Royaume-Uni",51.5072,-0.1276],["Milan","Italie",45.4642,9.19],["Turin","Italie",45.0703,7.6869],["Barcelone","Espagne",41.3874,2.1686],["Madrid","Espagne",40.4168,-3.7038],["Berlin","Allemagne",52.52,13.405],["Amsterdam","Pays-Bas",52.3676,4.9041],["Luxembourg","Luxembourg",49.6116,6.1319],
+["Val Thorens","Station · Savoie",45.2979,6.5806],["Les Menuires","Station · Savoie",45.3239,6.5372],["Méribel","Station · Savoie",45.3967,6.5656],["Courchevel","Station · Savoie",45.4147,6.6347],["La Tania","Station · Savoie",45.4297,6.5978],["Les Arcs","Station · Savoie",45.5714,6.8289],["La Plagne","Station · Savoie",45.5069,6.6773],["Tignes","Station · Savoie",45.4683,6.9065],["Val d'Isère","Station · Savoie",45.4486,6.9803],["La Rosière","Station · Savoie",45.6286,6.8506],["Les Saisies","Station · Savoie",45.7586,6.5333],["Valmorel","Station · Savoie",45.4608,6.4394],["La Toussuire","Station · Savoie",45.2589,6.2661],["Les Deux Alpes","Station · Isère",45.0167,6.1232],["Alpe d'Huez","Station · Isère",45.0905,6.0692],["Chamonix","Station · Haute-Savoie",45.9237,6.8694],["Megève","Station · Haute-Savoie",45.8567,6.6173],["Les Gets","Station · Haute-Savoie",46.1583,6.6702],["Avoriaz","Station · Haute-Savoie",46.1922,6.7733],["Morzine","Station · Haute-Savoie",46.1792,6.7089],["La Clusaz","Station · Haute-Savoie",45.9045,6.4242],["Le Grand-Bornand","Station · Haute-Savoie",45.9422,6.4297],["Flaine","Station · Haute-Savoie",46.0053,6.6892],["Serre Chevalier","Station · Hautes-Alpes",44.9443,6.5586],["Montgenèvre","Station · Hautes-Alpes",44.9334,6.7219],["Risoul","Station · Hautes-Alpes",44.6431,6.6322],["Vars","Station · Hautes-Alpes",44.5944,6.6944],["Orcières","Station · Hautes-Alpes",44.6836,6.3319],["Isola 2000","Station · Alpes-Maritimes",44.1883,7.1531],["Auron","Station · Alpes-Maritimes",44.2186,6.9372],["Font-Romeu","Station · Pyrénées",42.5083,2.0417],["Saint-Lary","Station · Pyrénées",42.8167,0.3217],["Cauterets","Station · Pyrénées",42.8886,-0.1097],["La Mongie","Station · Pyrénées",42.9167,0.1833],["Le Lioran","Station · Cantal",45.0833,2.75],["La Bresse","Station · Vosges",47.9983,6.9],["Les Rousses","Station · Jura",46.4833,6.0667],["Zermatt","Station · Suisse",46.0207,7.7491],["Verbier","Station · Suisse",46.0961,7.2286],["Cervinia","Station · Italie",45.9339,7.6311],["Saint-Anton","Station · Autriche",47.1286,10.2653]].map(function(a){return{name:a[0],sub:a[1],lat:a[2],lng:a[3]}});
+  function norm(t){return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+  function localSearch(q){
+    var n=norm(q);if(!n)return[];
+    var hits=LOCAL.filter(function(x){return norm(x.name).indexOf(n)>-1});
+    hits.sort(function(x,y){return (norm(x.name).indexOf(n)===0?0:1)-(norm(y.name).indexOf(n)===0?0:1)});
+    return hits.slice(0,6);
+  }
+  function merge(base,net){
+    var out=base.slice();
+    net.forEach(function(x){
+      var dup=out.some(function(y){return norm(y.name)===norm(x.name)&&Math.abs(y.lat-x.lat)<.25&&Math.abs(y.lng-x.lng)<.25});
+      if(!dup)out.push(x);
+    });
+    return out.slice(0,8);
+  }
+  var sugs=[],timer=null,seq=0;
+  function photon(q){
+    return fetch("https://photon.komoot.io/api/?limit=6&lang=fr&q="+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      return (d.features||[]).map(function(f){var pr=f.properties||{};
+        return{name:pr.name||pr.city||"",sub:[pr.city&&pr.city!==pr.name?pr.city:"",pr.state,pr.country].filter(Boolean).join(", "),lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0]};
+      }).filter(function(x){return x.name});
+    });
+  }
+  function nominatim(q){
+    return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=6&accept-language=fr&q="+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      return d.map(function(x){var p=x.display_name.split(", ");return{name:p[0],sub:p.slice(1).join(", "),lat:+x.lat,lng:+x.lon}});
+    });
+  }
+  function gouv(q){
+    return fetch("https://geo.api.gouv.fr/communes?fields=nom,centre,departement&boost=population&limit=8&nom="+encodeURIComponent(q)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+      return d.filter(function(c){return c.centre}).map(function(c){return{name:c.nom,sub:(c.departement?c.departement.nom+", ":"")+"France",lat:c.centre.coordinates[1],lng:c.centre.coordinates[0]}});
+    });
+  }
+  function search(q){
+    var fails=0;
+    function safe(f){return f(q).catch(function(){fails++;return[]})}
+    return Promise.all([safe(gouv),safe(photon)]).then(function(r){
+      var out=merge([],r[0]);out=merge(out,r[1]);
+      if(out.length||fails<2)return out;
+      return nominatim(q);
+    });
+  }
+  function hideSug(){$("dmSug").classList.add("dm-hide");}
+  function pick(x){hideSug();$("dmErr").textContent="";$("dmPlace").value=x.name;show(x.lat,x.lng,x.name,12);}
+  function renderSug(list){
+    sugs=list;
+    var ul=$("dmSug");
+    if(!list.length){hideSug();return;}
+    ul.innerHTML=list.map(function(x,k){return '<li data-k="'+k+'">'+esc(x.name)+'<small>'+esc(x.sub)+'</small></li>'}).join("");
+    ul.classList.remove("dm-hide");
+  }
+  $("dmSug").addEventListener("mousedown",function(e){
+    var li=e.target.closest("li");if(!li)return;
+    e.preventDefault();pick(sugs[+li.dataset.k]);
+  });
+  $("dmPlace").addEventListener("input",function(){
+    var q=this.value.trim(),my=++seq;
+    clearTimeout(timer);$("dmErr").textContent="";
+    if(q.length<2){hideSug();return;}
+    var loc=localSearch(q);
+    renderSug(loc);
+    timer=setTimeout(function(){
+      search(q).then(function(net){if(my===seq)renderSug(merge(localSearch(q),net))}).catch(function(){});
+    },300);
+  });
+  $("dmPlace").addEventListener("blur",function(){setTimeout(hideSug,150)});
+  $("dmForm").onsubmit=function(e){
+    e.preventDefault();
+    var q=$("dmPlace").value.trim();
+    if(!q){$("dmErr").textContent="Écris une ville ou une station.";return;}
+    var loc=localSearch(q);
+    if(loc.length){pick(loc[0]);return;}
+    $("dmErr").textContent="Recherche…";
+    search(q).then(function(l){
+      if(!l.length){$("dmErr").textContent="Lieu introuvable, essaie une grande ville ou une station.";return;}
+      pick(l[0]);
+    }).catch(function(){$("dmErr").textContent="Lieu introuvable dans la liste, et la recherche en ligne est indisponible.";});
+  };
+  
+  /* ===== Envoi de preuve ===== */
+  function msg(t,ok){var m=$("dmpMsg");m.textContent=t;m.className="dm-msg"+(ok?" ok":"")}
+  function compress(file){
+    return new Promise(function(res,rej){
+      var img=new Image(),u=URL.createObjectURL(file);
+      img.onload=function(){
+        var k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+        c.width=img.width*k;c.height=img.height*k;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error("Image illisible"))},"image/jpeg",.82);
+      };
+      img.onerror=function(){rej(new Error("Image illisible"))};img.src=u;
+    });
+  }
+  function openProof(c){
+    cur=c;$("dmpTitle").textContent=c.n;$("dmpInfo").textContent=(c.d||"Envoie une photo comme preuve.")+" · +"+c.p+" pts";
+    $("dmpFile").value="";$("dmpComment").value="";$("dmpPrev").style.display="none";msg("");
+    $("dmProof").classList.add("open");
+  }
+  $("dmList").addEventListener("click",async function(e){
+    var b=e.target.closest(".dm-go");if(!b)return;
+    var c=challenges.filter(function(x){return String(x.id)===b.dataset.id})[0];if(!c)return;
+    var u=(typeof getLoggedUser==="function")?await getLoggedUser():null;
+    if(!u){if(typeof openRegisterModal==="function")openRegisterModal();return;}
+    openProof(c);
+  });
+  $("dmpCancel").onclick=function(){$("dmProof").classList.remove("open")};
+  $("dmpFile").onchange=function(){
+    var f=this.files[0],p=$("dmpPrev");
+    if(f){p.src=URL.createObjectURL(f);p.style.display="block";}else p.style.display="none";
+  };
+  $("dmpSend").onclick=async function(){
+    var f=$("dmpFile").files[0];
+    if(!f){msg("Ajoute une photo.");return;}
+    var btn=this;btn.disabled=true;msg("Envoi en cours…",true);
+    var path=null;
+    try{
+      var u=await getLoggedUser();if(!u)throw new Error("Connecte-toi d'abord.");
+      var blob=await compress(f);
+      path=u.id+"/"+Date.now()+".jpg";
+      var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:"image/jpeg"});
+      if(up.error)throw up.error;
+      var r=await supabaseClient.rpc("submit_challenge",{p_challenge:String(cur.id),p_image_path:path,p_comment:$("dmpComment").value.trim()||null});
+      if(r.error){await supabaseClient.storage.from("challenge-proofs").remove([path]);throw r.error;}
+      $("dmProof").classList.remove("open");toast("Preuve envoyée ! Elle sera vérifiée bientôt ✓");
+    }catch(err){
+      var t=String(err.message||err);
+      msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui. Passe à une formule supérieure pour en faire plus.":
+          /FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":
+          /DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
+    }
+    btn.disabled=false;
+  };
+  $("dmGeo").onclick=function(){
+    if(!navigator.geolocation){$("dmErr").textContent="Géolocalisation indisponible.";return;}
+    $("dmErr").textContent="Localisation…";
+    navigator.geolocation.getCurrentPosition(function(p){
+      $("dmErr").textContent="";
+      show(p.coords.latitude,p.coords.longitude,"Ta position",12);
+    },function(){$("dmErr").textContent="Position refusée : écris ton lieu ci-dessus.";},{timeout:8000});
+  };
+})();
+</script>
 </section>
 
 <!-- ===== VALTHOGAME : CLASSEMENT ===== -->
