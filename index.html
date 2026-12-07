@@ -1873,32 +1873,6 @@ body {
 
 
 
-<style>
-.ux-card{grid-column:1/-1}
-.ux-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
-.ux-stats>div{background:rgba(127,127,127,.12);border-radius:14px;padding:12px;text-align:center}
-.ux-stats small{display:block;opacity:.7;font-size:11px;letter-spacing:1px;text-transform:uppercase}
-.ux-stats strong{font-size:22px}
-.ux-bar{height:8px;border-radius:8px;background:rgba(127,127,127,.2);overflow:hidden}
-.ux-bar i{display:block;height:100%;width:0;background:#38d8f5;transition:width .4s}
-.ux-hint{font-size:13px;opacity:.8;margin:10px 0 0}
-.ux-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.ux-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(127,127,127,.1);border-radius:12px;padding:11px 13px;font-size:14px}
-.ux-item small{display:block;opacity:.7}
-.ux-pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px;white-space:nowrap}
-.ux-pill.pending{background:#fff1c9;color:#7a5a00}.ux-pill.approved{background:#d3f5df;color:#146c3a}.ux-pill.rejected{background:#fbd9d9;color:#9b2c2c}
-.ux-tabs{display:flex;gap:6px;margin:14px 0}
-.ux-tabs button{flex:1;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;padding:11px;border-radius:12px;background:rgba(127,127,127,.15);color:inherit}
-.ux-tabs button.on{background:#38d8f5;color:#071321}
-.ux-form{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.ux-form input,.ux-form textarea,.ux-form select,.ux-search{font:inherit;padding:11px;border-radius:10px;border:1px solid rgba(127,127,127,.35);width:100%;box-sizing:border-box}
-.ux-row{display:flex;gap:8px}.ux-row>*{flex:1;min-width:0}
-.ux-search{margin-bottom:6px}
-.ux-item select,.ux-item button{font:inherit;font-size:13px;padding:7px 10px;border-radius:9px;border:1px solid rgba(127,127,127,.35);cursor:pointer}
-#challengeAdminList article{display:grid;grid-template-columns:1fr;gap:4px}
-#challengeAdminList article img{max-width:100%!important;max-height:320px;object-fit:cover}
-@media(max-width:600px){.ux-row{flex-direction:column}}
-</style>
 <div class="modal" id="accountModal">
 <div class="panel">
 <button class="close" id="closeModal">×</button>
@@ -2034,70 +2008,36 @@ body {
 </section>
 
 
-<section id="profileView" class="hidden dashboard-view">
-
-  <div class="dashboard-header">
-    <div>
-      <span class="dashboard-eyebrow">ESPACE PERSONNEL</span>
-      <h2>Mon espace</h2>
-      <p>Retrouve tes informations et gère ton compte VALTHOGAME.</p>
-    </div>
-    <div class="dashboard-avatar">
-      <span>👤</span>
-    </div>
+<section id="profileView" class="hidden">
+  <div class="sp-hero">
+    <label class="sp-avatar" for="avatarInput" title="Changer ma photo">
+      <img id="spImg" alt="" hidden>
+      <span id="spInit">?</span>
+      <i class="sp-plus">+</i>
+    </label>
+    <input type="file" id="avatarInput" accept="image/*" hidden>
+    <h2 id="spName">Joueur</h2>
+    <a class="sp-plan" id="spPlanBadge" href="#abonnement">Sans abonnement</a>
   </div>
 
-  <div class="player-dashboard">
+  <div class="sp-stats">
+    <div><strong id="uxPoints">–</strong><small>Points</small></div>
+    <div><strong id="uxRank">–</strong><small>Classement</small></div>
+    <div><strong id="uxToday">–</strong><small>Défis aujourd'hui</small></div>
+  </div>
+  <div class="sp-bar"><i id="uxBar"></i></div>
+  <p class="sp-hint" id="uxPlanHint"></p>
 
-    <div class="dashboard-card player-main-card">
-      <div class="card-heading">
-        <div>
-          <span class="card-eyebrow">MON COMPTE</span>
-          <h3>Informations personnelles</h3>
-        </div>
-        <span class="status-pill">Compte actif</span>
-      </div>
+  <h3 class="sp-title">Mes défis</h3>
+  <div id="uxMine" class="sp-list">Chargement…</div>
 
-      <div id="profileDetails" class="profile-details-grid"></div>
-    </div>
+  <h3 class="sp-title">Mes informations</h3>
+  <div id="profileDetails" class="sp-info"></div>
 
-    <div class="dashboard-card ux-card">
-      <span class="card-eyebrow">MA PROGRESSION</span>
-      <div class="ux-stats">
-        <div><small>Points</small><strong id="uxPoints">–</strong></div>
-        <div><small>Classement</small><strong id="uxRank">–</strong></div>
-        <div><small>Défis aujourd'hui</small><strong id="uxToday">–</strong></div>
-      </div>
-      <div class="ux-bar"><i id="uxBar"></i></div>
-      <p class="ux-hint" id="uxPlanHint"></p>
-    </div>
-
-    <div class="dashboard-card ux-card">
-      <span class="card-eyebrow">MES DÉFIS</span>
-      <h3>Suivi de mes preuves</h3>
-      <div id="uxMine" class="ux-list">Chargement…</div>
-    </div>
-
-    <div class="dashboard-card player-actions-card">
-      <span class="card-eyebrow">GESTION DU COMPTE</span>
-      <h3>Mes paramètres</h3>
-      <p>Modifie tes informations ou déconnecte-toi de ton compte.</p>
-
-      <div class="dashboard-buttons">
-        <button class="primary hidden" id="adminButton">
-          ACCÉDER À L'ADMINISTRATION ↗
-        </button>
-
-        <button class="secondary" id="editProfile">
-          MODIFIER MON PROFIL
-        </button>
-
-        <button class="secondary logout-action" id="logoutButton">
-          ME DÉCONNECTER
-        </button>
-      </div>
-    </div>
-
+  <div class="sp-actions">
+    <button class="sp-btn main hidden" id="adminButton">Administration</button>
+    <button class="sp-btn" id="editProfile">Modifier mon profil</button>
+    <button class="sp-btn ghost" id="logoutButton">Me déconnecter</button>
   </div>
 </section>
 
@@ -2131,80 +2071,56 @@ body {
 </section>
 
 
-<section id="adminView" class="hidden dashboard-view">
-
-  <div class="dashboard-header admin-dashboard-header">
-    <div>
-      <span class="dashboard-eyebrow">CONTROL CENTER</span>
-      <h2>Administration</h2>
-      <p>Gère les défis et les preuves envoyées par les joueurs.</p>
-    </div>
-
-    <div class="admin-status">
-      <span class="admin-status-dot"></span>
-      ADMINISTRATEUR
-    </div>
+<section id="adminView" class="hidden">
+  <div class="sp-hero ad-hero">
+    <span class="ad-tag">ADMINISTRATION</span>
+    <h2>Tableau de bord</h2>
+    <small id="adminEmail" class="ad-mail"></small>
   </div>
 
-  <div class="admin-account-banner">
-    <div>
-      <span>CONNECTÉ EN TANT QUE</span>
-      <strong id="adminEmail"></strong>
-    </div>
-    <div class="admin-account-icon">⚙</div>
+  <div class="sp-stats">
+    <div><strong id="admPending">–</strong><small>À valider</small></div>
+    <div><strong id="admPlayers">–</strong><small>Joueurs</small></div>
+    <div><strong id="admActive">–</strong><small>Défis actifs</small></div>
   </div>
 
-  <div class="ux-stats ux-admstats">
-    <div><small>À valider</small><strong id="admPending">–</strong></div>
-    <div><small>Joueurs</small><strong id="admPlayers">–</strong></div>
-    <div><small>Défis actifs</small><strong id="admActive">–</strong></div>
-  </div>
-
-  <div class="ux-tabs">
+  <div class="ad-tabs">
     <button type="button" class="on" data-adm="validate">À valider</button>
     <button type="button" data-adm="challenges">Défis</button>
     <button type="button" data-adm="players">Joueurs</button>
   </div>
 
-  <div id="admValidate" class="ux-pane">
-    <section id="challengeAdminPanel" class="admin-validation-panel">
-      <div id="challengeAdminList">Chargement des preuves...</div>
-    </section>
+  <div id="admValidate" class="ad-pane">
+    <section id="challengeAdminPanel"><div id="challengeAdminList">Chargement des preuves...</div></section>
   </div>
 
-  <div id="admChallenges" class="ux-pane hidden">
-    <form id="admChForm" class="ux-form">
+  <div id="admChallenges" class="ad-pane hidden">
+    <form id="admChForm" class="ad-form">
       <input id="chTitle" placeholder="Titre du défi" required>
-      <textarea id="chDesc" placeholder="Description (ce que le joueur doit faire)" rows="2"></textarea>
-      <div class="ux-row">
+      <textarea id="chDesc" placeholder="Description" rows="2"></textarea>
+      <div class="ad-row">
         <input id="chPoints" type="number" min="1" placeholder="Points" required>
-        <select id="chKind"><option value="site">Sur place (Val Thorens)</option><option value="anywhere">Partout</option><option value="station">Dans sa station</option></select>
+        <select id="chKind"><option value="site">Sur place</option><option value="anywhere">Partout</option><option value="station">Dans sa station</option></select>
         <select id="chTier"><option value="classic">Classique</option><option value="exclusive">Exclusif</option><option value="vip">VIP</option></select>
       </div>
-      <div class="ux-row" id="chGeo">
-        <input id="chLat" type="number" step="any" placeholder="Latitude (sur place)">
-        <input id="chLng" type="number" step="any" placeholder="Longitude (sur place)">
+      <div class="ad-row" id="chGeo">
+        <input id="chLat" type="number" step="any" placeholder="Latitude">
+        <input id="chLng" type="number" step="any" placeholder="Longitude">
       </div>
-      <button class="primary" type="submit">AJOUTER LE DÉFI</button>
+      <button class="sp-btn main" type="submit">Ajouter le défi</button>
     </form>
-    <div id="admChList" class="ux-list">Chargement…</div>
+    <div id="admChList" class="sp-list">Chargement…</div>
   </div>
 
-  <div id="admPlayersPane" class="ux-pane hidden">
-    <input id="plSearch" class="ux-search" placeholder="Rechercher un joueur (pseudo, nom)…">
-    <div id="plList" class="ux-list">Chargement…</div>
+  <div id="admPlayersPane" class="ad-pane hidden">
+    <input id="plSearch" class="ad-search" placeholder="Rechercher un joueur…">
+    <div id="plList" class="sp-list">Chargement…</div>
   </div>
 
-  <div class="admin-bottom-actions">
-    <button class="admin-back" id="backToProfile">
-      ← RETOUR À MON PROFIL
-    </button>
-
-    <button class="admin-logout" id="adminLogout">
-      SE DÉCONNECTER
-    </button>
+  <div class="sp-actions">
+    <button class="sp-btn" id="backToProfile">← Retour à mon profil</button>
+    <button class="sp-btn ghost" id="adminLogout">Me déconnecter</button>
   </div>
-
 </section>
 
 
@@ -2961,14 +2877,8 @@ async function showPlanRow(){
   if(!error&&data&&data.plan)key=data.plan;
  }catch(e){console.warn("Abonnement non lu :",e);}
  const info=planInfo(key);
- const box=$("profileDetails");
- if(!box)return;
- box.querySelector("[data-plan-row]")?.remove();
- const el=document.createElement("div");
- el.className="profile-line";
- el.setAttribute("data-plan-row","");
- el.innerHTML=`<small>Abonnement</small><strong>${escapeHTML(info.label)} · ${info.perDay} défi${info.perDay>1?"s":""} par jour</strong>`;
- box.insertBefore(el,box.firstChild);
+ const badge=$("spPlanBadge");
+ if(badge){badge.textContent=info.label+" · "+info.perDay+" défi"+(info.perDay>1?"s":"")+"/jour";badge.dataset.plan=key;}
 }
 
 function renderProfile(data){
@@ -3194,48 +3104,19 @@ async function loadChallengeSubmissions() {
       const imageUrl = imageData?.signedUrl;
 
       return `
-        <article style="
-          background:white;
-          padding:20px;
-          border-radius:14px;
-          margin:18px 0;
-          border:1px solid #e1e8f0;
-        ">
-          <h3>${escapeHTML(challenge?.title || "Défi")}</h3>
-
-          <p>Joueur :
-            <strong>${escapeHTML(profileMap[item.user_id] || "Joueur")}</strong>
-          </p>
-
-          <p>Récompense : ${Number(challenge?.points || 0)} points</p>
-
-          <p>Envoyé le :
-            ${new Date(item.submitted_at).toLocaleString("fr-FR")}
-          </p>
-
-          ${
-            imageUrl
-              ? `<a href="${imageUrl}" target="_blank" rel="noopener">
-                   <img src="${imageUrl}" alt="Preuve du joueur"
-                     style="width:100%;max-width:420px;border-radius:12px;margin:12px 0;">
-                 </a>`
-              : "<p>Photo indisponible.</p>"
-          }
-
-          <p>${escapeHTML(item.comment || "Aucun commentaire")}</p>
-
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button"
-              onclick="reviewChallenge('${item.id}','approved')"
-              style="background:#16834a;color:white;padding:12px 18px;border:0;border-radius:9px;cursor:pointer;">
-              Valider
-            </button>
-
-            <button type="button"
-              onclick="reviewChallenge('${item.id}','rejected')"
-              style="background:#c43d3d;color:white;padding:12px 18px;border:0;border-radius:9px;cursor:pointer;">
-              Refuser
-            </button>
+        <article class="ad-proof">
+          ${imageUrl
+            ? `<a href="${imageUrl}" target="_blank" rel="noopener"><img src="${imageUrl}" alt="Preuve du joueur"></a>`
+            : `<div class="ad-noimg">Photo indisponible</div>`}
+          <div class="ad-info">
+            <h4>${escapeHTML(challenge?.title || "Défi")}</h4>
+            <p><strong>${escapeHTML(profileMap[item.user_id] || "Joueur")}</strong> · ${Number(challenge?.points || 0)} pts</p>
+            <small>${new Date(item.submitted_at).toLocaleString("fr-FR")}</small>
+            <p class="ad-com">${escapeHTML(item.comment || "Aucun commentaire")}</p>
+            <div class="ad-btns">
+              <button type="button" class="ok" onclick="reviewChallenge('${item.id}','approved')">Valider</button>
+              <button type="button" class="no" onclick="reviewChallenge('${item.id}','rejected')">Refuser</button>
+            </div>
           </div>
         </article>
       `;
@@ -3324,9 +3205,53 @@ openAdminPanel = async function() {
 // IMPORTANT : réaffecter le bouton à la nouvelle fonction.
 $("adminButton").onclick = openAdminPanel;
 
+
+/* ===== PHOTO DE PROFIL ===== */
+function setAvatar(url){
+ const img=$("spImg");
+ if(url){img.src=url;img.hidden=false;$("spInit").hidden=true;}
+ else{img.hidden=true;$("spInit").hidden=false;}
+}
+async function loadAvatar(){
+ setAvatar(null);
+ try{
+  const {data,error}=await supabaseClient.from("profiles").select("avatar_url").eq("id",currentUser.id).maybeSingle();
+  if(!error&&data?.avatar_url)setAvatar(data.avatar_url);
+ }catch(e){}
+}
+function squareJpeg(file,size){
+ return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{
+   const m=Math.min(img.width,img.height),c=document.createElement("canvas");
+   c.width=c.height=size;
+   c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,size,size);
+   URL.revokeObjectURL(u);
+   c.toBlob(b=>b?res(b):rej(new Error("Image illisible")),"image/jpeg",.85);
+  };
+  img.onerror=()=>rej(new Error("Image illisible"));
+  img.src=u;
+ });
+}
+$("avatarInput").onchange=async function(){
+ const f=this.files[0];if(!f)return;
+ try{
+  const blob=await squareJpeg(f,400),path=currentUser.id+"/avatar.jpg";
+  const up=await supabaseClient.storage.from("avatars").upload(path,blob,{contentType:"image/jpeg",upsert:true});
+  if(up.error)throw up.error;
+  const url=supabaseClient.storage.from("avatars").getPublicUrl(path).data.publicUrl+"?v="+Date.now();
+  const {error}=await supabaseClient.from("profiles").update({avatar_url:url}).eq("id",currentUser.id);
+  if(error)throw error;
+  setAvatar(url);
+ }catch(e){alert("Photo impossible : "+(e.message||e)+" (as-tu lancé profil.sql ?)");}
+ this.value="";
+};
 /* ===== ESPACE JOUEUR ===== */
 async function loadPlayerSpace(data){
  await showPlanRow();
+ $("spName").textContent=data.username||data.first_name||"Joueur";
+ $("spInit").textContent=(data.username||data.first_name||"?").charAt(0).toUpperCase();
+ loadAvatar();
  let key="free";
  try{const r=await supabaseClient.from("profiles").select("plan").eq("id",currentUser.id).maybeSingle();key=r.data?.plan||"free";}catch(e){}
  const info=planInfo(key);
@@ -3348,19 +3273,19 @@ async function loadPlayerSpace(data){
   $("uxPlanHint").textContent=today>=info.perDay?"Limite atteinte pour aujourd'hui. Passe à une formule supérieure pour en faire plus.":(info.perDay-today)+" défi(s) restant(s) aujourd'hui avec la formule "+info.label+".";
   const lab={pending:"En vérification",approved:"Validé",rejected:"Refusé"};
   $("uxMine").innerHTML=subs.length?subs.map(x=>{const c=x.challenge_attempts?.challenges;
-   return `<div class="ux-item"><div><strong>${escapeHTML(c?.title||"Défi")}</strong><small>${new Date(x.submitted_at).toLocaleDateString("fr-FR")}${x.status==="rejected"&&x.admin_comment?" · "+escapeHTML(x.admin_comment):""}</small></div><span class="ux-pill ${x.status}">${lab[x.status]||x.status}</span></div>`}).join(""):"<p class='ux-hint'>Aucun défi envoyé pour l'instant.</p>";
+   return `<div class="sp-item"><div><strong>${escapeHTML(c?.title||"Défi")}</strong><small>${new Date(x.submitted_at).toLocaleDateString("fr-FR")}${x.status==="rejected"&&x.admin_comment?" · "+escapeHTML(x.admin_comment):""}</small></div><span class="sp-pill ${x.status}">${lab[x.status]||x.status}</span></div>`}).join(""):"<p class='sp-hint'>Aucun défi envoyé pour l'instant.</p>";
  }catch(e){console.warn(e);$("uxMine").textContent="Impossible de charger tes défis.";}
 }
 
 /* ===== ADMIN : onglets, stats, défis, joueurs ===== */
 function admTab(n){
- document.querySelectorAll(".ux-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.adm===n));
+ document.querySelectorAll(".ad-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.adm===n));
  ["admValidate","admChallenges","admPlayersPane"].forEach(id=>$(id).classList.add("hidden"));
  $({validate:"admValidate",challenges:"admChallenges",players:"admPlayersPane"}[n]).classList.remove("hidden");
  if(n==="challenges")loadAdminChallenges();
  if(n==="players")loadAdminPlayers();
 }
-document.querySelectorAll(".ux-tabs button").forEach(b=>b.onclick=()=>admTab(b.dataset.adm));
+document.querySelectorAll(".ad-tabs button").forEach(b=>b.onclick=()=>admTab(b.dataset.adm));
 
 async function updateAdminStats(){
  try{
@@ -3378,7 +3303,7 @@ async function loadAdminChallenges(){
  const {data,error}=await supabaseClient.from("challenges").select("*").order("title");
  if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé admin.sql ?)";return;}
  const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};
- box.innerHTML=(data||[]).map(c=>`<div class="ux-item"><div><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.tier||"classic"}</small></div><button type="button" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button></div>`).join("")||"<p class='ux-hint'>Aucun défi pour l'instant.</p>";
+ box.innerHTML=(data||[]).map(c=>`<div class="sp-item"><div><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.tier||"classic"}</small></div><button type="button" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
 }
 async function toggleChallenge(id,on){
  const {error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id);
@@ -3410,8 +3335,8 @@ async function loadAdminPlayers(){
 function renderPlayers2(){
  const q=($("plSearch").value||"").toLowerCase();
  $("plList").innerHTML=_players.filter(x=>(x.username+" "+x.first_name+" "+x.last_name).toLowerCase().includes(q)).map(x=>
-  `<div class="ux-item"><div><strong>${escapeHTML(x.username||"–")}</strong><small>${escapeHTML((x.first_name||"")+" "+(x.last_name||""))} · ${x.points} pts</small></div>
-   <select onchange="setPlan('${x.id}',this.value)">${Object.entries(PLANS).map(([k,v])=>`<option value="${k}"${(x.plan||"free")===k?" selected":""}>${v.label}</option>`).join("")}</select></div>`).join("")||"<p class='ux-hint'>Aucun joueur.</p>";
+  `<div class="sp-item"><div><strong>${escapeHTML(x.username||"–")}</strong><small>${escapeHTML((x.first_name||"")+" "+(x.last_name||""))} · ${x.points} pts</small></div>
+   <select onchange="setPlan('${x.id}',this.value)">${Object.entries(PLANS).map(([k,v])=>`<option value="${k}"${(x.plan||"free")===k?" selected":""}>${v.label}</option>`).join("")}</select></div>`).join("")||"<p class='sp-hint'>Aucun joueur.</p>";
 }
 $("plSearch").oninput=renderPlayers2;
 async function setPlan(id,plan){
@@ -4840,6 +4765,83 @@ document.addEventListener("DOMContentLoaded", () => {
   </div>
 </footer>
 
+<style id="spStyle">
+#accountModal:has(#profileView:not(.hidden)) .panel,
+#accountModal:has(#adminView:not(.hidden)) .panel{
+  width:min(640px,100%)!important;max-width:640px!important;padding:34px 28px 30px!important;
+  background:linear-gradient(165deg,#10294a 0%,#0a1727 60%)!important;
+  border:1px solid rgba(56,216,245,.25)!important;border-radius:26px!important;
+  color:#eaf4ff!important;box-shadow:0 30px 80px rgba(0,0,0,.55)!important;
+}
+#profileView,#adminView{color:#eaf4ff;text-align:center}
+#profileView *,#adminView *{box-sizing:border-box}
+.sp-hero{display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:22px}
+.sp-hero h2{margin:6px 0 0!important;font-size:28px!important;letter-spacing:-.02em;color:#fff}
+.sp-avatar{position:relative;width:104px;height:104px;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:linear-gradient(135deg,#38d8f5,#2a7fd6);box-shadow:0 0 0 4px rgba(56,216,245,.25),0 12px 30px rgba(0,0,0,.4)}
+.sp-avatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.sp-avatar img[hidden],.sp-avatar span[hidden]{display:none}
+.sp-avatar span{font-size:42px;font-weight:900;color:#071321}
+.sp-plus{position:absolute;right:2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:#fff;color:#0b2a4a;font-style:normal;font-weight:900;font-size:20px;line-height:30px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.sp-plan{display:inline-block;padding:7px 16px;border-radius:30px;font-size:12px;font-weight:800;letter-spacing:.5px;color:#38d8f5;background:rgba(56,216,245,.12);border:1px solid rgba(56,216,245,.35);text-decoration:none}
+.sp-plan[data-plan="adventurer"]{color:#ffd166;border-color:rgba(255,209,102,.45);background:rgba(255,209,102,.12)}
+.sp-plan[data-plan="legend"]{color:#ff9bd2;border-color:rgba(255,155,210,.5);background:rgba(255,155,210,.12)}
+.sp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sp-stats>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 8px}
+.sp-stats strong{display:block;font-size:26px;color:#fff;line-height:1.1}
+.sp-stats small{display:block;margin-top:5px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#9db6cf}
+.sp-bar{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:14px}
+.sp-bar i{display:block;height:100%;width:0;border-radius:8px;background:linear-gradient(90deg,#38d8f5,#7be3ff);transition:width .5s}
+.sp-hint{margin:10px 0 0;font-size:13px;color:#9db6cf}
+.sp-title{margin:28px 0 10px!important;font-size:12px!important;letter-spacing:2px;text-transform:uppercase;color:#38d8f5!important;text-align:left}
+.sp-list{display:flex;flex-direction:column;gap:8px;text-align:left}
+.sp-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px 14px;font-size:14px;color:#eaf4ff}
+.sp-item small{display:block;color:#9db6cf;font-size:12px;margin-top:2px}
+.sp-item select,.sp-item button{font:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0d2038;color:#fff;cursor:pointer}
+.sp-pill{font-size:11px;font-weight:800;padding:5px 11px;border-radius:20px;white-space:nowrap}
+.sp-pill.pending{background:#ffe9a8;color:#6b4e00}.sp-pill.approved{background:#b8f0cf;color:#0d5a2e}.sp-pill.rejected{background:#fbc9c9;color:#8a2020}
+.sp-info{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left}
+.sp-info .profile-line{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:12px!important;padding:10px 12px!important;margin:0!important}
+.sp-info .profile-line small{display:block;color:#9db6cf!important;font-size:11px!important}
+.sp-info .profile-line strong{color:#fff!important;font-size:14px!important;word-break:break-word}
+.sp-actions{display:flex;flex-direction:column;gap:10px;margin-top:28px}
+.sp-btn{width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:.2s}
+.sp-btn:hover{background:rgba(255,255,255,.14)}
+.sp-btn.main{background:#38d8f5;color:#06111d;border:0}.sp-btn.main:hover{background:#6fe6ff}
+.sp-btn.ghost{background:transparent;color:#ff9b9b;border-color:rgba(255,155,155,.35)}
+.sp-btn.hidden{display:none}
+.ad-tag{font-size:11px;font-weight:800;letter-spacing:3px;color:#38d8f5}
+.ad-mail{color:#9db6cf}
+.ad-tabs{display:flex;gap:6px;margin:20px 0 14px;padding:5px;background:rgba(255,255,255,.06);border-radius:16px}
+.ad-tabs button{flex:1;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;padding:11px;border-radius:12px;background:transparent;color:#9db6cf}
+.ad-tabs button.on{background:#38d8f5;color:#06111d}
+.ad-pane{text-align:left}.ad-pane.hidden{display:none}
+.ad-proof{display:flex;gap:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px;margin-bottom:12px;text-align:left}
+.ad-proof img{width:150px;height:150px;object-fit:cover;border-radius:12px;display:block}
+.ad-noimg{width:150px;height:150px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#9db6cf;font-size:12px;text-align:center}
+.ad-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.ad-info h4{margin:0;font-size:16px;color:#fff}.ad-info p{margin:0;font-size:14px;color:#dbe8f5}
+.ad-info small{color:#9db6cf}.ad-com{font-style:italic;color:#9db6cf!important}
+.ad-btns{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.ad-btns button{flex:1;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:800;cursor:pointer;color:#fff}
+.ad-btns .ok{background:#1f9d5c}.ad-btns .no{background:#c43d3d}
+.ad-form{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.ad-form input,.ad-form textarea,.ad-form select,.ad-search{width:100%;font:inherit;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff}
+.ad-form select option{color:#000}
+.ad-search{margin-bottom:10px}
+.ad-row{display:flex;gap:8px}.ad-row>*{flex:1;min-width:0}.ad-row.hidden{display:none}
+@media(max-width:600px){
+  #accountModal:has(#profileView:not(.hidden)) .panel,#accountModal:has(#adminView:not(.hidden)) .panel{padding:28px 16px 24px!important;border-radius:22px!important}
+  .sp-info{grid-template-columns:1fr}.ad-proof{flex-direction:column}.ad-proof img,.ad-noimg{width:100%;height:210px}.ad-row{flex-direction:column}
+  .sp-stats strong{font-size:22px}
+}
+#challengeAdminPanel,#challengeAdminList{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;color:#dbe8f5!important}
+#challengeAdminList>article.ad-proof{display:flex!important;gap:14px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:16px!important;padding:12px!important;margin:0 0 12px!important;box-shadow:none!important;color:#eaf4ff!important}
+#challengeAdminList>article.ad-proof img{width:150px!important;height:150px!important;max-width:none!important;max-height:none!important;border-radius:12px!important;margin:0!important}
+#challengeAdminList>article.ad-proof h4{color:#fff!important;margin:0!important}
+#challengeAdminList>article.ad-proof button{width:auto!important;margin:0!important;padding:11px!important;border-radius:10px!important;color:#fff!important}
+@media(max-width:600px){#challengeAdminList>article.ad-proof{flex-direction:column!important}#challengeAdminList>article.ad-proof img{width:100%!important;height:210px!important}}
+#challengeAdminList>p{text-align:center;color:#9db6cf;padding:24px 0}
+</style>
 </body>
 
 </html>
