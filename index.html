@@ -4201,7 +4201,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   <!-- Illustration de la montagne -->
   <svg class="mountain-art" viewBox="0 0 1100 790"
-       preserveAspectRatio="xMidYMid meet">
+       preserveAspectRatio="xMidYMax slice">
     <defs>
       <linearGradient id="mountainRock" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#b5cce4"/>
@@ -4841,6 +4841,42 @@ document.addEventListener("DOMContentLoaded", () => {
 #challengeAdminList>article.ad-proof button{width:auto!important;margin:0!important;padding:11px!important;border-radius:10px!important;color:#fff!important}
 @media(max-width:600px){#challengeAdminList>article.ad-proof{flex-direction:column!important}#challengeAdminList>article.ad-proof img{width:100%!important;height:210px!important}}
 #challengeAdminList>p{text-align:center;color:#9db6cf;padding:24px 0}
+</style>
+<style id="pricingCompact">
+/* ABONNEMENTS : rangée compacte "en escalier", tout visible d'un coup */
+@media(min-width:761px){
+  .mountain-pricing{padding:46px 20px 50px!important}
+  .pricing-heading{margin-bottom:24px!important}
+  .pricing-heading h2{font-size:clamp(28px,3.6vw,42px)!important;margin:0 0 6px!important}
+  .pricing-heading p{font-size:15px!important}
+  .mountain-scene{height:auto!important;max-width:1060px!important;display:grid!important;grid-template-columns:repeat(3,1fr);gap:18px;align-items:end}
+  .mountain-art{opacity:.3}
+  .mountain-label{display:none!important}
+  .mountain-scene .pricing-card,.mountain-scene .pricing-card.explorer,.mountain-scene .pricing-card.adventurer,.mountain-scene .pricing-card.legend{
+    position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+    width:auto!important;transform:none!important;padding:20px!important}
+  .mountain-scene .pricing-card.explorer{order:1;margin-bottom:0}
+  .mountain-scene .pricing-card.adventurer{order:2;margin-bottom:30px}
+  .mountain-scene .pricing-card.legend{order:3;margin-bottom:60px}
+  .mountain-scene .pricing-card:hover,.mountain-scene .pricing-card.legend:hover{transform:translateY(-6px)!important}
+  .mountain-pricing{padding:30px 20px 34px!important}
+  .pricing-heading{margin-bottom:16px!important}
+  .pricing-heading h2{font-size:clamp(26px,3vw,36px)!important}
+  .pricing-heading p{font-size:14px!important}
+  .mountain-scene .plan-level{margin-bottom:5px!important}
+  .mountain-scene .plan-name{font-size:20px!important;margin-bottom:4px!important}
+  .mountain-scene .plan-price{font-size:28px!important}
+  .mountain-scene .plan-description{margin:4px 0 8px!important;min-height:0!important;font-size:12px!important;line-height:1.4!important}
+  .mountain-scene .plan-features{margin:0 0 12px!important}
+  .mountain-scene .plan-features li{padding:4px 0!important;font-size:12px!important}
+  .mountain-scene .plan-button{padding:11px 8px!important;font-size:12px!important}
+  .pricing-footer{margin-top:12px!important}
+}
+@media(min-width:761px) and (max-width:960px){
+  .mountain-scene{gap:10px}
+  .mountain-scene .pricing-card{padding:14px!important}
+  .mountain-scene .plan-button{font-size:11px!important;padding:11px 6px!important}
+}
 </style>
 </body>
 
