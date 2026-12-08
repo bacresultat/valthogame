@@ -2037,6 +2037,7 @@ body {
   <div class="sp-actions">
     <button class="sp-btn main hidden" id="adminButton">Administration</button>
     <button class="sp-btn" id="editProfile">Modifier mon profil</button>
+    <button class="sp-btn ghost hidden" id="cancelPlan">Résilier mon abonnement</button>
     <button class="sp-btn ghost" id="logoutButton">Me déconnecter</button>
   </div>
 </section>
@@ -2870,15 +2871,22 @@ const PLANS={
 };
 function planInfo(key){return PLANS[key]||PLANS.free;}
 
-async function showPlanRow(){
- let key="free";
+async function getMyPlan(){
  try{
-  const {data,error}=await supabaseClient.from("profiles").select("plan").eq("id",currentUser.id).maybeSingle();
-  if(!error&&data&&data.plan)key=data.plan;
- }catch(e){console.warn("Abonnement non lu :",e);}
+  const r=await supabaseClient.rpc("my_plan");
+  if(!r.error&&r.data)return r.data;
+ }catch(e){}
+ try{
+  const {data}=await supabaseClient.from("profiles").select("plan").eq("id",currentUser.id).maybeSingle();
+  return data?.plan||"free";
+ }catch(e){return "free";}
+}
+async function showPlanRow(){
+ const key=await getMyPlan();
  const info=planInfo(key);
  const badge=$("spPlanBadge");
  if(badge){badge.textContent=info.label+" · "+info.perDay+" défi"+(info.perDay>1?"s":"")+"/jour";badge.dataset.plan=key;}
+ $("cancelPlan")?.classList.toggle("hidden",key==="free");
 }
 
 function renderProfile(data){
@@ -3206,6 +3214,39 @@ openAdminPanel = async function() {
 $("adminButton").onclick = openAdminPanel;
 
 
+
+/* ===== PAIEMENT (Mollie) ===== */
+document.querySelectorAll(".plan-button[data-plan]").forEach(btn=>{
+ btn.addEventListener("click",async e=>{
+  e.preventDefault();
+  const user=await getLoggedUser();
+  if(!user){openRegisterModal();return;}
+  btn.style.pointerEvents="none";
+  const old=btn.textContent;btn.textContent="REDIRECTION…";
+  try{
+   const {data,error}=await supabaseClient.functions.invoke("mollie-checkout",{body:{plan:btn.dataset.plan}});
+   if(error)throw error;
+   if(data?.error)throw new Error(data.error);
+   window.location.href=data.url;
+  }catch(err){
+   showToast("Paiement impossible pour l'instant : "+(err.message||err));
+   btn.textContent=old;btn.style.pointerEvents="";
+  }
+ });
+});
+$("cancelPlan").onclick=async()=>{
+ if(!confirm("Résilier ton abonnement ? Tu gardes ta formule jusqu'à la fin de la période déjà payée."))return;
+ try{
+  const {data,error}=await supabaseClient.functions.invoke("mollie-cancel");
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  showToast("Abonnement résilié. Tu gardes ta formule jusqu'à la fin de la période payée.");
+ }catch(err){showToast("Résiliation impossible : "+(err.message||err));}
+};
+if(new URLSearchParams(location.search).get("paiement")==="ok"){
+ setTimeout(()=>showToast("Merci ! Ton paiement est reçu, ta formule s'active dans quelques instants."),800);
+ history.replaceState(null,"",location.pathname+"#abonnement");
+}
 /* ===== PHOTO DE PROFIL ===== */
 function setAvatar(url){
  const img=$("spImg");
@@ -3252,9 +3293,7 @@ async function loadPlayerSpace(data){
  $("spName").textContent=data.username||data.first_name||"Joueur";
  $("spInit").textContent=(data.username||data.first_name||"?").charAt(0).toUpperCase();
  loadAvatar();
- let key="free";
- try{const r=await supabaseClient.from("profiles").select("plan").eq("id",currentUser.id).maybeSingle();key=r.data?.plan||"free";}catch(e){}
- const info=planInfo(key);
+ const info=planInfo(await getMyPlan());
  try{
   const lb=await supabaseClient.from("leaderboard").select("username,points").order("points",{ascending:false}).limit(1000);
   const list=lb.data||[],i=list.findIndex(x=>x.username===data.username);
@@ -4266,7 +4305,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <li>Accès prioritaire aux événements</li>
       <li>Récompenses exclusives</li>
     </ul>
-    <a href="#inscription" class="plan-button">ATTEINDRE LE SOMMET</a>
+    <a href="#abonnement" class="plan-button" data-plan="legend">ATTEINDRE LE SOMMET</a>
   </div>
 
   <!-- Offre intermédiaire -->
@@ -4284,7 +4323,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <li>Statistiques détaillées</li>
       <li>Badges exclusifs</li>
     </ul>
-    <a href="#inscription" class="plan-button">POURSUIVRE L'ASCENSION</a>
+    <a href="#abonnement" class="plan-button" data-plan="adventurer">POURSUIVRE L'ASCENSION</a>
   </div>
 
   <!-- Offre de base -->
@@ -4302,7 +4341,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <li>Historique des défis</li>
       <li>Badges de progression</li>
     </ul>
-    <a href="#inscription" class="plan-button">COMMENCER L'AVENTURE</a>
+    <a href="#abonnement" class="plan-button" data-plan="explorer">COMMENCER L'AVENTURE</a>
   </div>
 
 </div>
