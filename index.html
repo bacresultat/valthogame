@@ -3216,15 +3216,19 @@ $("adminButton").onclick = openAdminPanel;
 
 
 /* ===== PAIEMENT (Mollie) ===== */
+console.log("[ValThoGame] version paiement v2 chargée");
 document.addEventListener("click",async e=>{
  const btn=e.target.closest(".plan-button[data-plan]");
  if(!btn)return;
  e.preventDefault();
  if(btn.dataset.busy)return;
- const user=await getLoggedUser();
- if(!user){openRegisterModal();return;}
  btn.dataset.busy="1";
- const old=btn.textContent;btn.textContent="REDIRECTION…";
+ const old=btn.textContent;btn.textContent="UN INSTANT…";
+ console.log("[ValThoGame] clic sur la formule",btn.dataset.plan);
+ let user=null;
+ try{user=await getLoggedUser();}catch(err){console.error(err);}
+ if(!user){btn.textContent=old;delete btn.dataset.busy;openRegisterModal();return;}
+ btn.textContent="REDIRECTION…";
  try{
   const {data,error}=await supabaseClient.functions.invoke("mollie-checkout",{body:{plan:btn.dataset.plan}});
   if(error)throw error;
@@ -3868,7 +3872,8 @@ if (mobileMenuButton && mainNav) {
       // Réutilise le client Supabase déjà créé sur le site.
       const db = window.supabase.createClient(
         "https://qlnxqmvlvlviqjgpetpt.supabase.co",
-        "sb_publishable_SXVwp09CpybRw1n6kwe4nA__qW1HqlS"
+        "sb_publishable_SXVwp09CpybRw1n6kwe4nA__qW1HqlS",
+        { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }
       );
 
       let players = [];
