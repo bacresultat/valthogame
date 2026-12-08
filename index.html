@@ -3216,23 +3216,24 @@ $("adminButton").onclick = openAdminPanel;
 
 
 /* ===== PAIEMENT (Mollie) ===== */
-document.querySelectorAll(".plan-button[data-plan]").forEach(btn=>{
- btn.addEventListener("click",async e=>{
-  e.preventDefault();
-  const user=await getLoggedUser();
-  if(!user){openRegisterModal();return;}
-  btn.style.pointerEvents="none";
-  const old=btn.textContent;btn.textContent="REDIRECTION…";
-  try{
-   const {data,error}=await supabaseClient.functions.invoke("mollie-checkout",{body:{plan:btn.dataset.plan}});
-   if(error)throw error;
-   if(data?.error)throw new Error(data.error);
-   window.location.href=data.url;
-  }catch(err){
-   showToast("Paiement impossible pour l'instant : "+(err.message||err));
-   btn.textContent=old;btn.style.pointerEvents="";
-  }
- });
+document.addEventListener("click",async e=>{
+ const btn=e.target.closest(".plan-button[data-plan]");
+ if(!btn)return;
+ e.preventDefault();
+ if(btn.dataset.busy)return;
+ const user=await getLoggedUser();
+ if(!user){openRegisterModal();return;}
+ btn.dataset.busy="1";
+ const old=btn.textContent;btn.textContent="REDIRECTION…";
+ try{
+  const {data,error}=await supabaseClient.functions.invoke("mollie-checkout",{body:{plan:btn.dataset.plan}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  window.location.href=data.url;
+ }catch(err){
+  showToast("Paiement impossible pour l'instant : "+(err.message||err));
+  btn.textContent=old;delete btn.dataset.busy;
+ }
 });
 $("cancelPlan").onclick=async()=>{
  if(!confirm("Résilier ton abonnement ? Tu gardes ta formule jusqu'à la fin de la période déjà payée."))return;
