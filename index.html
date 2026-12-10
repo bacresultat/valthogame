@@ -2302,6 +2302,7 @@ function showView(view){
 }
 
 async function openModal(){
+ if(!currentUser)rememberReturn(null);
  $("accountModal").classList.add("open");
 
  if(!await requireClient())return;
@@ -2372,7 +2373,29 @@ async function getLoggedUser(){
  }
 }
 
+/* ===== RETOUR AU BON ENDROIT APRÈS CONNEXION ===== */
+function rememberReturn(pending){
+ try{localStorage.setItem("vtg_return",JSON.stringify({y:window.scrollY,pending:pending||null,ts:Date.now()}));}catch(e){}
+}
+function applyReturn(){
+ let r=null;
+ try{r=JSON.parse(localStorage.getItem("vtg_return")||"null");}catch(e){}
+ try{localStorage.removeItem("vtg_return");}catch(e){}
+ if(!r||Date.now()-r.ts>30*60*1000)return;           // trop ancien : on ignore
+ closeModal();
+ setTimeout(()=>{
+  const p=r.pending;
+  if(p&&p.type==="plan"){
+   applyTerm(p.term||1);
+   const btn=document.querySelector('.plan-button[data-plan="'+p.plan+'"]');
+   if(btn){btn.scrollIntoView({block:"center"});setTimeout(()=>btn.click(),500);return;}  // on reprend le paiement là où il s'était arrêté
+  }
+  window.scrollTo({top:r.y,behavior:"auto"});
+ },150);
+}
+
 function openRegisterModal(){
+ rememberReturn(window.vtgPending);window.vtgPending=null;
  /* Pas connecté : on propose "Créer un compte" ou "Me connecter" */
  $("accountModal").classList.add("open");
  showView("choiceView");
@@ -2559,6 +2582,7 @@ async function initializeSupabase(){
    if(["SIGNED_IN","INITIAL_SESSION","USER_UPDATED"].includes(event)){
     if(currentUser){
      Promise.resolve().then(()=>loadProfile());
+     if(event==="SIGNED_IN")setTimeout(applyReturn,300);
     }
    }
   });
@@ -3265,7 +3289,7 @@ document.addEventListener("click",async e=>{
  try{
   let user=(typeof currentUser!=="undefined"&&currentUser)||null;
   if(!user){try{user=await withTimeout(getLoggedUser(),8000,"Vérification de la connexion");}catch(err){console.error(err);}}
-  if(!user){reset();openRegisterModal();return;}
+  if(!user){reset();window.vtgPending={type:"plan",plan:btn.dataset.plan,term:vtgTerm};openRegisterModal();return;}
   try{
    const b=await supabaseClient.from("profiles").select("mollie_last_payment").eq("id",user.id).maybeSingle();
    sessionStorage.setItem("vtg_pay_before",b.data?.mollie_last_payment||"");
@@ -3317,6 +3341,7 @@ async function confirmPayment(){
 }
 if(new URLSearchParams(location.search).get("paiement")==="ok"){
  history.replaceState(null,"",location.pathname+"#abonnement");
+ setTimeout(()=>document.getElementById("abonnement")?.scrollIntoView(),400);
  confirmPayment();
 }
 /* ===== PHOTO DE PROFIL ===== */
