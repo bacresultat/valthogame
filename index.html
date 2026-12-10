@@ -3,7 +3,7 @@
 <head>
   <link rel="icon" type="image/png" sizes="512x512" href="favicon-v4-512.png">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">c
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ValThoGame</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -660,7 +660,7 @@ main[id] {
 
 <header>
  <a class="logo" href="#accueil" aria-label="ValThoGame - Accueil">
- 
+ <img class="logo-img" src="favicon-v4-512.png" alt="" width="40" height="40">
   <span class="logo-text">ValTho<span>Game</span></span>
  </a>
  
@@ -687,7 +687,19 @@ main[id] {
 
 <style>
 /* ===== ValThoGame - ACCUEIL ===== */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: -10px; /* ajuste la valeur : -5px, -15px... */
+}
 
+.logo-img {
+  width: 33px;
+  height: 33px;
+  flex-shrink: 0;
+  display: block;
+}
 .vtg-home {
   --cyan: #45dafa;
   background: #071321;
