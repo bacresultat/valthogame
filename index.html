@@ -3266,6 +3266,10 @@ document.addEventListener("click",async e=>{
   let user=(typeof currentUser!=="undefined"&&currentUser)||null;
   if(!user){try{user=await withTimeout(getLoggedUser(),8000,"Vérification de la connexion");}catch(err){console.error(err);}}
   if(!user){reset();openRegisterModal();return;}
+  try{
+   const b=await supabaseClient.from("profiles").select("mollie_last_payment").eq("id",user.id).maybeSingle();
+   sessionStorage.setItem("vtg_pay_before",b.data?.mollie_last_payment||"");
+  }catch(_){sessionStorage.setItem("vtg_pay_before","");}
   const res=await withTimeout(supabaseClient.functions.invoke("mollie-checkout",{body:{plan:btn.dataset.plan,term:vtgTerm}}),20000,"Création du paiement");
   if(res.error){
    let detail=res.error.message||String(res.error);
@@ -3290,9 +3294,30 @@ $("cancelPlan").onclick=async()=>{
   showToast("Abonnement résilié. Tu gardes ta formule jusqu'à la fin de la période payée.");
  }catch(err){showToast("Résiliation impossible : "+(err.message||err));}
 };
+/* Retour de la page Mollie : on vérifie que le paiement a vraiment été confirmé */
+async function confirmPayment(){
+ const before=sessionStorage.getItem("vtg_pay_before");
+ if(before===null)return;                         // aucun paiement lancé depuis cet onglet
+ for(let i=0;i<10;i++){                           // on vérifie pendant ~20 secondes
+  await new Promise(r=>setTimeout(r,2000));
+  try{
+   const user=await getLoggedUser();
+   if(!user)continue;
+   const {data}=await supabaseClient.from("profiles").select("mollie_last_payment").eq("id",user.id).maybeSingle();
+   if(data&&(data.mollie_last_payment||"")!==before){
+    sessionStorage.removeItem("vtg_pay_before");
+    const key=await getMyPlan();
+    showToast("Paiement validé : formule "+planInfo(key).label+" activée.");
+    return;
+   }
+  }catch(e){console.warn(e);}
+ }
+ sessionStorage.removeItem("vtg_pay_before");
+ showToast("Paiement non confirmé pour l'instant. S'il a abouti, ta formule s'activera dans quelques minutes.");
+}
 if(new URLSearchParams(location.search).get("paiement")==="ok"){
- setTimeout(()=>showToast("Merci ! Ton paiement est reçu, ta formule s'active dans quelques instants."),800);
  history.replaceState(null,"",location.pathname+"#abonnement");
+ confirmPayment();
 }
 /* ===== PHOTO DE PROFIL ===== */
 function setAvatar(url){
