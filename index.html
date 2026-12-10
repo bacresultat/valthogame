@@ -686,7 +686,7 @@ main[id] {
 
 
 <style>
-/* ===== VALTHOGAME - ACCUEIL ===== */
+/* ===== ValThoGame - ACCUEIL ===== */
 
 .vtg-home {
   --cyan: #45dafa;
@@ -1181,7 +1181,7 @@ main[id] {
 </style>
 
 <!-- ============================================================
-  VALTHOGAME — ACCUEIL v3 (télésiège animé)
+  ValThoGame — ACCUEIL v3 (télésiège animé)
   Remplace : le <style> d'accueil, le <main id="accueil">…<footer class="vtgx-foot">
     <div class="vtgx-wrap">
       <a class="vtgx-flogo" href="#accueil" aria-label="ValThoGame - Accueil">
@@ -1201,7 +1201,7 @@ main[id] {
 ============================================================ -->
 
 <style>
-/* ===== VALTHOGAME - ACCUEIL v3 ===== */
+/* ===== ValThoGame - ACCUEIL v3 ===== */
 .vtgx{
   --c:#38d8f5;--ice:#dff8ff;--gl:#8fc7ff;--deep:#071321;--ink:#0b2236;
   display:block;width:100%;max-width:none;margin:0;padding:0;text-align:center;
@@ -1381,7 +1381,7 @@ body {
 }
 
 /* =========================================
-   VALTHOGAME — OPTIMISATION MOBILE
+   ValThoGame — OPTIMISATION MOBILE
 ========================================= */
 
 @media (max-width: 760px) {
@@ -1825,7 +1825,7 @@ body {
         <h2 class="vtgx-h2">TES POINTS<br><span>DEVIENNENT DES FORFAITS.</span></h2>
       </div>
       <div class="vtgx-stage vtgx-rv" style="--d:.1s" aria-hidden="true">
-        <div class="vtgx-pass back"><div class="pp-in"><span class="pp-hole"></span><span>VAL THORENS</span><small>VALTHOGAME</small></div></div>
+        <div class="vtgx-pass back"><div class="pp-in"><span class="pp-hole"></span><span>VAL THORENS</span><small>ValThoGame</small></div></div>
         <div class="vtgx-pass front"><div class="pp-in">
           <span class="pp-hole"></span>
           <div class="pp-brand"><svg viewBox="0 0 48 32"><path d="M0 32L14 8 24 24 30 14 48 32Z" fill="#38d8f5"/><path d="M8 32L24 4 40 32Z" fill="#0b2a4a"/></svg>LES 3 VALLÉES</div>
@@ -1879,7 +1879,7 @@ body {
 
 <section id="choiceView">
  <h2>Bienvenue !</h2>
- <p class="subtitle">Accède à ton espace ValthoGame.</p>
+ <p class="subtitle">Accède à ton espace ValThoGame.</p>
  <button class="primary" id="showLogin">ME CONNECTER</button>
  <button class="secondary" id="showRegister">CRÉER UN COMPTE</button>
  <button class="google" id="googleChoice"><span>G</span> CONTINUER AVEC GOOGLE</button>
@@ -1887,7 +1887,7 @@ body {
 
 <section id="loginView" class="hidden">
  <h2>Connexion</h2>
- <p class="subtitle">Retrouve ton compte ValthoGame.</p>
+ <p class="subtitle">Retrouve ton compte ValThoGame.</p>
  <form id="loginForm">
   <div class="field">
    <label>ADRESSE EMAIL</label>
@@ -1906,7 +1906,7 @@ body {
 
 <section id="registerView" class="hidden">
  <h2>Créer un compte</h2>
- <p class="subtitle">Rejoins l'aventure ValthoGame.</p>
+ <p class="subtitle">Rejoins l'aventure ValThoGame.</p>
  <form id="registerForm">
   <div class="field">
    <label>PRÉNOM</label>
@@ -1959,7 +1959,7 @@ body {
 </section>
 
 <section id="completeView" class="hidden">
- <h2>Bienvenue sur ValthoGame !</h2>
+ <h2>Bienvenue sur ValThoGame !</h2>
  <p class="subtitle">Complète ton profil pour accéder à ton espace personnel.</p>
  <form id="completeForm">
   <div class="field">
@@ -2445,7 +2445,7 @@ function setupCompanyAutocomplete(inputId,hiddenId,suggestionsId){
     if(input.value.trim()!==term)return;
 
     if(!data||data.length===0){
-     suggestions.innerHTML='<div class="company-empty">Aucune entreprise trouvée. Vérifie l’orthographe ou demande son ajout à l’équipe ValthoGame.</div>';
+     suggestions.innerHTML='<div class="company-empty">Aucune entreprise trouvée. Vérifie l’orthographe ou demande son ajout à l’équipe ValThoGame.</div>';
      suggestions.classList.remove("hidden");
      return;
     }
@@ -3019,7 +3019,7 @@ $("logoutButton").onclick=logout;
 $("adminLogout").onclick=logout;
 
 /* ==========================================
-   VALTHOGAME - ADMINISTRATION DES DEFIS
+   ValThoGame - ADMINISTRATION DES DEFIS
 ========================================== */
 
 async function loadChallengeSubmissions() {
@@ -3215,6 +3215,22 @@ $("adminButton").onclick = openAdminPanel;
 
 
 
+
+/* ===== DURÉES D'ENGAGEMENT (prix par mois) ===== */
+const TERM_PRICES={explorer:{1:9.99,3:8.99,12:7.99},adventurer:{1:19.99,3:17.99,12:15.99},legend:{1:29.99,3:26.99,12:23.99}};
+let vtgTerm=1;
+const eur=n=>n.toFixed(2).replace(".",",");
+function applyTerm(t){
+ vtgTerm=t;
+ document.querySelectorAll("#termSwitch button").forEach(b=>b.classList.toggle("on",+b.dataset.term===t));
+ Object.keys(TERM_PRICES).forEach(plan=>{
+  const m=TERM_PRICES[plan][t];
+  document.querySelectorAll('.pp[data-for="'+plan+'"]').forEach(e=>e.textContent=eur(m));
+  document.querySelectorAll('.plan-term[data-for="'+plan+'"]').forEach(e=>e.textContent=t===1?"Sans engagement · résiliable à tout moment":"Engagement "+t+" mois · "+eur(m*t)+" € au total");
+ });
+}
+document.addEventListener("click",e=>{const b=e.target.closest("#termSwitch button");if(b)applyTerm(+b.dataset.term);});
+applyTerm(1);
 /* ===== PAIEMENT (Mollie) ===== */
 console.log("[ValThoGame] version paiement v4 chargée");
 function withTimeout(promise,ms,label){
@@ -3226,7 +3242,7 @@ function payStatus(text,isError){
   el=document.createElement("p");
   el.id="payStatus";
   el.style.cssText="max-width:760px;margin:18px auto 0;padding:12px 16px;border-radius:12px;font-weight:700;font-size:14px;text-align:center;";
-  const anchor=document.querySelector("#abonnement .pricing-footer")||document.querySelector("#abonnement");
+  const anchor=document.querySelector("#abonnement .mountain-scene")||document.querySelector("#abonnement");
   anchor.parentNode.insertBefore(el,anchor.nextSibling?anchor.nextSibling:null);
   if(!el.parentNode)anchor.appendChild(el);
  }
@@ -3234,24 +3250,23 @@ function payStatus(text,isError){
  el.style.background=isError?"#fde8e8":"#e6f7ff";
  el.style.color=isError?"#9b2c2c":"#0b4a66";
 }
+const FLAKE='<svg class="vtg-flake" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-label="Chargement"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 5l-2.5-2M12 5l2.5-2M12 19l-2.5 2M12 19l2.5 2"/></svg>';
 document.addEventListener("click",async e=>{
  const btn=e.target.closest(".plan-button[data-plan]");
  if(!btn)return;
  e.preventDefault();
  if(btn.dataset.busy)return;
+ document.getElementById("payStatus")?.remove();
+ const oldHTML=btn.innerHTML,w=btn.offsetWidth,h=btn.offsetHeight;   // taille mesurée avant tout changement
+ btn.style.width=w+"px";btn.style.height=h+"px";                     // le bouton garde sa taille
  btn.dataset.busy="1";
- const old=btn.textContent;
- const reset=()=>{btn.textContent=old;delete btn.dataset.busy;};
- btn.textContent="UN INSTANT…";
- payStatus("Étape 1/3 : vérification de ta connexion…");
+ btn.innerHTML=FLAKE;                               // flocon qui tourne à la place du texte
+ const reset=()=>{btn.innerHTML=oldHTML;btn.style.width="";btn.style.height="";delete btn.dataset.busy;};
  try{
   let user=(typeof currentUser!=="undefined"&&currentUser)||null;
   if(!user){try{user=await withTimeout(getLoggedUser(),8000,"Vérification de la connexion");}catch(err){console.error(err);}}
-  if(!user){reset();payStatus("Tu n'es pas connecté : connecte-toi d'abord.",true);openRegisterModal();return;}
-  payStatus("Étape 2/3 : création du paiement… (jusqu'à 20 s)");
-  btn.textContent="REDIRECTION…";
-  const res=await withTimeout(supabaseClient.functions.invoke("mollie-checkout",{body:{plan:btn.dataset.plan}}),20000,"Création du paiement");
-  console.log("[ValThoGame] réponse mollie-checkout",res);
+  if(!user){reset();openRegisterModal();return;}
+  const res=await withTimeout(supabaseClient.functions.invoke("mollie-checkout",{body:{plan:btn.dataset.plan,term:vtgTerm}}),20000,"Création du paiement");
   if(res.error){
    let detail=res.error.message||String(res.error);
    try{const j=await res.error.context?.json?.();if(j?.error)detail=j.error;}catch(_){}
@@ -3259,7 +3274,6 @@ document.addEventListener("click",async e=>{
   }
   if(res.data?.error)throw new Error(res.data.error);
   if(!res.data?.url)throw new Error("Aucune adresse de paiement reçue");
-  payStatus("Étape 3/3 : redirection vers la page de paiement Mollie…");
   window.location.href=res.data.url;
  }catch(err){
   console.error("[ValThoGame] paiement impossible",err);
@@ -3727,7 +3741,7 @@ if (mobileMenuButton && mainNav) {
 </script>
 </section>
 
-<!-- ===== VALTHOGAME : CLASSEMENT ===== -->
+<!-- ===== ValThoGame : CLASSEMENT ===== -->
 
 <section id="classement" class="leaderboard-section">
   <style>
@@ -3889,6 +3903,40 @@ if (mobileMenuButton && mainNav) {
     
   </div>
 
+<style>
+.leaderboard-player{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.leaderboard-player:hover,.leaderboard-player:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(11,34,54,.14);outline:none}
+.lp-modal{position:fixed;inset:0;background:rgba(5,12,22,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:9997}
+.lp-modal.open{display:flex}
+.lp-box{position:relative;width:min(440px,100%);max-height:92vh;overflow:auto;padding:30px 22px 24px;border-radius:24px;text-align:center;color:#eaf4ff;background:linear-gradient(165deg,#10294a,#0a1727 65%);border:1px solid rgba(56,216,245,.25);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.lp-x{position:absolute;top:12px;right:14px;border:0;background:none;color:#9db6cf;font-size:26px;cursor:pointer;line-height:1}
+.lp-av{width:92px;height:92px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#38d8f5,#2a7fd6);box-shadow:0 0 0 4px rgba(56,216,245,.25);font-size:38px;font-weight:900;color:#071321}
+.lp-av img{width:100%;height:100%;object-fit:cover}
+.lp-name{margin:0;font-size:26px;color:#fff;letter-spacing:-.02em}
+.lp-plan{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:30px;font-size:12px;font-weight:800;color:#38d8f5;background:rgba(56,216,245,.12);border:1px solid rgba(56,216,245,.35)}
+.lp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 6px}
+.lp-stats div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 6px}
+.lp-stats strong{display:block;font-size:24px;color:#fff;line-height:1.1}
+.lp-stats small{display:block;margin-top:4px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9db6cf}
+.lp-h{margin:22px 0 8px;text-align:left;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#38d8f5}
+.lp-item{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px;text-align:left}
+.lp-item small{display:block;color:#9db6cf;font-size:12px}.lp-item b{color:#38d8f5;white-space:nowrap}
+.lp-empty{color:#9db6cf;font-size:14px;text-align:left}
+</style>
+<div class="lp-modal" id="lpModal" aria-hidden="true"><div class="lp-box" role="dialog" aria-modal="true" aria-label="Profil du joueur">
+  <button class="lp-x" id="lpClose" aria-label="Fermer">×</button>
+  <div class="lp-av" id="lpAv"></div>
+  <h3 class="lp-name" id="lpName"></h3>
+  <span class="lp-plan" id="lpPlan"></span>
+  <div class="lp-stats">
+    <div><strong id="lpPts">–</strong><small>Points</small></div>
+    <div><strong id="lpRank">–</strong><small>Classement</small></div>
+    <div><strong id="lpDone">–</strong><small>Défis validés</small></div>
+  </div>
+  <div class="lp-h">Derniers défis validés</div>
+  <div id="lpRecent"><p class="lp-empty">Chargement…</p></div>
+</div></div>
+
   <script>
     (() => {
       const container = document.getElementById("leaderboardPlayers");
@@ -3926,7 +3974,7 @@ if (mobileMenuButton && mainNav) {
           const rank = players.indexOf(player) + 1;
 
           return `
-            <div class="leaderboard-player">
+            <div class="leaderboard-player" role="button" tabindex="0" data-user="${escapeHTML(player.username)}" title="Voir le profil">
               <div class="player-rank">${rank}</div>
               <div class="player-name">${escapeHTML(player.username)}</div>
               <div class="player-points">
@@ -3965,6 +4013,52 @@ if (mobileMenuButton && mainNav) {
       }
 
       search.addEventListener("input", renderPlayers);
+
+      /* ===== Profil public d'un joueur ===== */
+      const $m = id => document.getElementById(id);
+      function closeProfile(){ $m("lpModal").classList.remove("open"); }
+      async function openProfile(username){
+        $m("lpModal").classList.add("open");
+        $m("lpName").textContent = username;
+        $m("lpPlan").textContent = "";
+        $m("lpPts").textContent = $m("lpRank").textContent = $m("lpDone").textContent = "–";
+        $m("lpRecent").innerHTML = '<p class="lp-empty">Chargement…</p>';
+        const av = $m("lpAv");
+        av.textContent = (username || "?").charAt(0).toUpperCase();
+        const { data, error } = await db.rpc("public_player", { p_username: username });
+        if (error || !data) {
+          $m("lpRecent").innerHTML = '<p class="lp-empty">Profil indisponible pour l\'instant.</p>';
+          console.error("Profil joueur :", error);
+          return;
+        }
+        $m("lpName").textContent = data.username || username;
+        $m("lpPlan").textContent = data.plan || "Sans abonnement";
+        $m("lpPts").textContent = data.points ?? 0;
+        $m("lpRank").textContent = data.rank ? "#" + data.rank : "–";
+        $m("lpDone").textContent = data.validated ?? 0;
+        if (data.avatar_url && /^https:\/\//.test(data.avatar_url)) {
+          const img = new Image();
+          img.alt = "";
+          img.onload = () => { av.textContent = ""; av.appendChild(img); };
+          img.src = data.avatar_url;
+        }
+        const recent = data.recent || [];
+        $m("lpRecent").innerHTML = recent.length
+          ? recent.map(r => `<div class="lp-item"><div>${escapeHTML(r.title || "Défi")}<small>${r.date ? new Date(r.date).toLocaleDateString("fr-FR") : ""}</small></div><b>+${Number(r.points) || 0} pts</b></div>`).join("")
+          : '<p class="lp-empty">Aucun défi validé pour l\'instant.</p>';
+      }
+      container.addEventListener("click", e => {
+        const row = e.target.closest(".leaderboard-player[data-user]");
+        if (row) openProfile(row.dataset.user);
+      });
+      container.addEventListener("keydown", e => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const row = e.target.closest(".leaderboard-player[data-user]");
+        if (row) { e.preventDefault(); openProfile(row.dataset.user); }
+      });
+      $m("lpClose").onclick = closeProfile;
+      $m("lpModal").addEventListener("click", e => { if (e.target.id === "lpModal") closeProfile(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeProfile(); });
 
       loadLeaderboard();
       setInterval(loadLeaderboard, 5000);
@@ -4267,9 +4361,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <div class="pricing-heading">
   <h2>CHOISIS TON ASCENSION</h2>
-  <p>Plus tu montes, plus l'expérience VALTHOGAME devient intense.</p>
+  <p>Plus tu montes, plus l'expérience ValThoGame devient intense.</p>
 </div>
 
+<div id="termSwitch" role="tablist" aria-label="Durée d'engagement">
+  <button type="button" class="on" data-term="1">Sans engagement</button>
+  <button type="button" data-term="3">3 mois <i>-10 %</i></button>
+  <button type="button" data-term="12">12 mois <i>-20 %</i></button>
+</div>
+<style>
+#termSwitch{display:flex;justify-content:center;gap:6px;width:max-content;max-width:100%;margin:0 auto 22px;padding:5px;border-radius:40px;background:#fff;border:1px solid #cfe3f3;box-shadow:0 8px 24px rgba(11,34,54,.08);position:relative;z-index:3}
+#termSwitch button{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;padding:11px 18px;border-radius:30px;background:transparent;color:#46607a}
+#termSwitch button.on{background:#0b2a4a;color:#fff}
+#termSwitch i{font-style:normal;font-size:11px;color:#1f9d5c;margin-left:4px}#termSwitch button.on i{color:#7be3a8}
+.plan-term{font-size:12px;color:#51667d;margin:-2px 0 6px;min-height:15px}
+@media(max-width:600px){#termSwitch{width:100%}#termSwitch button{flex:1;padding:11px 6px;font-size:12px}#termSwitch i{display:none}}
+</style>
 <div class="mountain-scene">
 
   <!-- Illustration de la montagne -->
@@ -4326,7 +4433,8 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="legend-tag">★ OFFRE ULTIME</div>
     <div class="plan-level">NIVEAU 03 · SOMMET</div>
     <div class="plan-name">LEGEND</div>
-    <div class="plan-price">29,99 € <small>/ mois</small></div>
+    <div class="plan-price"><span class="pp" data-for="legend">29,99</span> € <small>/ mois</small></div>
+    <div class="plan-term" data-for="legend"></div>
     <p class="plan-description">
       L'expérience complète pour les joueurs les plus ambitieux.
     </p>
@@ -4346,7 +4454,8 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="pricing-card adventurer">
     <div class="plan-level">NIVEAU 02 · ASCENSION</div>
     <div class="plan-name">ADVENTURER</div>
-    <div class="plan-price">19,99 € <small>/ mois</small></div>
+    <div class="plan-price"><span class="pp" data-for="adventurer">19,99</span> € <small>/ mois</small></div>
+    <div class="plan-term" data-for="adventurer"></div>
     <p class="plan-description">
       Pour ceux qui veulent aller plus loin.
     </p>
@@ -4364,7 +4473,8 @@ document.addEventListener("DOMContentLoaded", () => {
   <div class="pricing-card explorer">
     <div class="plan-level">NIVEAU 01 · AU PIED DE LA MONTAGNE</div>
     <div class="plan-name">EXPLORER</div>
-    <div class="plan-price">9,99 € <small>/ mois</small></div>
+    <div class="plan-price"><span class="pp" data-for="explorer">9,99</span> € <small>/ mois</small></div>
+    <div class="plan-term" data-for="explorer"></div>
     <p class="plan-description">
       Pour commencer l'aventure et découvrir plus de défis.
     </p>
@@ -4380,9 +4490,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 </div>
 
-<p class="pricing-footer">
-  Tous les abonnements sont mensuels. Les points gagnés par défi sont identiques pour tous les joueurs.
-</p>
 </section>
 
 <footer class="site-footer">
@@ -4472,7 +4579,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 /* ==================================
-   DASHBOARDS VALTHOGAME
+   DASHBOARDS ValThoGame
 ================================== */
 
 #accountModal:has(#profileView:not(.hidden)) .panel,
@@ -4807,7 +4914,7 @@ document.addEventListener("DOMContentLoaded", () => {
     <div class="footer-top">
 
       <div class="footer-brand">
-        <div class="footer-logo">VALTHO<span>GAME</span></div>
+        <div class="footer-logo">ValTho<span>Game</span></div>
         <p class="footer-description">
           Relève des défis, accumule des points et découvre
           Val Thorens autrement.
@@ -4825,14 +4932,16 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="footer-links">
         <h3>INFORMATIONS</h3>
         <a href="mailto:contact@valthogame.com">Nous contacter</a>
-        <a href="/mentions-legales">Mentions légales</a>
-        <a href="/confidentialite">Politique de confidentialité</a>
+        <a href="mentions-legales.html">Mentions légales</a>
+        <a href="cgv.html">Conditions générales de vente</a>
+        <a href="reglement.html">Règlement du jeu</a>
+        <a href="confidentialite.html">Politique de confidentialité</a>
       </div>
 
     </div>
 
     <div class="footer-bottom">
-      <span>© 2026 VALTHOGAME — Tous droits réservés.</span>
+      <span>© 2026 ValThoGame — Tous droits réservés.</span>
       <span>Une nouvelle façon de découvrir la montagne.</span>
     </div>
   </div>
@@ -4950,6 +5059,11 @@ document.addEventListener("DOMContentLoaded", () => {
   .mountain-scene .pricing-card{padding:14px!important}
   .mountain-scene .plan-button{font-size:11px!important;padding:11px 6px!important}
 }
+</style>
+<style id="flakeStyle">
+.vtg-flake{animation:vtgspin 1.1s linear infinite;vertical-align:middle;display:inline-block}
+@keyframes vtgspin{to{transform:rotate(360deg)}}
+.plan-button[data-busy]{pointer-events:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
 </style>
 </body>
 
