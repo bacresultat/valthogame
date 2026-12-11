@@ -3340,7 +3340,7 @@ $("adminButton").onclick = openAdminPanel;
 
 
 /* ===== DURÉES D'ENGAGEMENT (prix par mois) ===== */
-const TERM_PRICES={explorer:{1:9.99,3:8.99,12:7.99},adventurer:{1:19.99,3:17.99,12:15.99},legend:{1:29.99,3:26.99,12:23.99}};
+const TERM_PRICES={explorer:{1:9.99,3:7.99,12:4.99},adventurer:{1:19.99,3:15.99,12:9.99},legend:{1:29.99,3:23.99,12:14.99}};
 let vtgTerm=1;
 const eur=n=>n.toFixed(2).replace(".",",");
 function applyTerm(t){
@@ -4538,8 +4538,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
 <div id="termSwitch" role="tablist" aria-label="Durée d'engagement">
   <button type="button" class="on" data-term="1">Sans engagement</button>
-  <button type="button" data-term="3">3 mois <i>-10 %</i></button>
-  <button type="button" data-term="12">12 mois <i>-20 %</i></button>
+  <button type="button" data-term="3">3 mois <i>-20 %</i></button>
+  <button type="button" data-term="12">12 mois <i>-50 %</i></button>
 </div>
 <style>
 #termSwitch{display:flex;justify-content:center;gap:6px;width:max-content;max-width:100%;margin:0 auto 22px;padding:5px;border-radius:40px;background:#fff;border:1px solid #cfe3f3;box-shadow:0 8px 24px rgba(11,34,54,.08);position:relative;z-index:3}
@@ -5104,10 +5104,10 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="footer-links">
         <h3>INFORMATIONS</h3>
         <a href="mailto:contact@valthogame.com">Nous contacter</a>
-        <a href="mentions-legales.html">Mentions légales</a>
-        <a href="cgv.html">Conditions générales de vente</a>
-        <a href="reglement.html">Règlement du jeu</a>
-        <a href="confidentialite.html">Politique de confidentialité</a>
+        <a href="#mentions-legales">Mentions légales</a>
+        <a href="#cgv">Conditions générales de vente</a>
+        <a href="#reglement">Règlement du jeu</a>
+        <a href="#confidentialite">Politique de confidentialité</a>
       </div>
 
     </div>
@@ -5295,6 +5295,146 @@ body{padding-bottom:46px}
 .sp-del:hover{color:#ff9b9b}
 #spCommit{display:block;max-width:420px;margin:6px auto 0}
 </style>
+
+<!-- ===== PAGES LÉGALES (affichées dans le site, ouvertes par les liens du pied de page) ===== -->
+<style>
+.lg-ov{position:fixed;inset:0;z-index:99995;background:rgba(5,12,22,.78);display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}
+.lg-ov.open{display:flex}
+.lg-box{position:relative;width:min(820px,100%);background:#fff;color:#14263a;border-radius:22px;padding:30px 28px 34px;box-shadow:0 30px 80px rgba(0,0,0,.5);line-height:1.65;font-size:16px}
+.lg-x{position:sticky;top:0;float:right;margin:-14px -10px 0 0;border:0;background:#eaf3fb;color:#14263a;width:38px;height:38px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer}
+.lg-box h1{margin:0 0 4px;font-size:clamp(24px,5vw,32px);letter-spacing:-.02em}
+.lg-up{color:#51667d;font-size:14px;margin:0 0 18px}
+.lg-box h2{font-size:18px;margin:26px 0 8px;color:#0a8fb0}
+.lg-box p,.lg-box li{margin:8px 0}.lg-box ul{padding-left:22px}
+.lg-box a{color:#0a8fb0}
+.lg-box mark{background:#ffe9a8;color:#5a4300;padding:1px 6px;border-radius:6px;font-weight:700}
+.lg-nav{margin-top:24px;padding-top:16px;border-top:1px solid #d6e4f0;text-align:center;font-size:14px}
+.lg-nav a{margin:0 8px}
+@media(max-width:600px){.lg-box{padding:24px 18px 28px}}
+</style>
+<div class="lg-ov" id="lgOv" aria-hidden="true">
+  <div class="lg-box" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
+    <button class="lg-x" id="lgX" aria-label="Fermer">×</button>
+    <h1 id="lgTitle"></h1><p class="lg-up" id="lgUp"></p>
+    <div id="lgBody"></div>
+    <div class="lg-nav"><a href="#mentions-legales">Mentions légales</a><a href="#cgv">CGV</a><a href="#reglement">Règlement du jeu</a><a href="#confidentialite">Confidentialité</a></div>
+  </div>
+</div>
+<template id="legal-mentions-legales" data-title="Mentions légales" data-up="Dernière mise à jour : 9 décembre 2026">
+<h2>Éditeur du site</h2>
+<p>Le site valthogame.com est édité par <mark>[À COMPLÉTER : Prénom NOM]</mark>, entrepreneur individuel (micro-entreprise), SIRET <mark>[À COMPLÉTER : numéro SIRET]</mark>.</p>
+<p>Adresse : <mark>[À COMPLÉTER : adresse postale professionnelle]</mark>.<br>Email : <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
+<p>Directeur de la publication : <mark>[À COMPLÉTER : Prénom NOM]</mark>.</p>
+<p>TVA : <mark>[À COMPLÉTER : « TVA non applicable, article 293 B du CGI » si tu es en franchise en base, sinon ton numéro de TVA]</mark>.</p>
+<h2>Hébergement</h2>
+<p>Site hébergé par <mark>[À COMPLÉTER : nom, adresse et site de ton hébergeur]</mark>. Données, comptes et fichiers hébergés par Supabase Inc. (<mark>[À COMPLÉTER : région du serveur, ex. UE]</mark>).</p>
+<h2>Paiement</h2>
+<p>Les paiements sont traités par Mollie B.V. (Keizersgracht 126, 1015 CW Amsterdam, Pays-Bas). ValThoGame ne conserve aucune donnée de carte bancaire.</p>
+<h2>Propriété intellectuelle</h2>
+<p>Les contenus du site (textes, logos, graphismes, code) sont protégés. Toute reproduction sans autorisation est interdite. Les contenus envoyés par les joueurs (photos de preuve) restent leur propriété ; ils nous accordent le droit de les utiliser pour le fonctionnement du jeu.</p>
+<h2>Cartographie</h2>
+<p>Les fonds de carte proviennent d'OpenStreetMap, OpenTopoMap et Esri.</p>
+<h2>Contact</h2><p>Pour toute question : <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
+</template>
+<template id="legal-cgv" data-title="Conditions générales de vente et d'utilisation" data-up="Dernière mise à jour : 9 décembre 2026">
+<h2>1. Vendeur</h2>
+<p>Les présentes conditions lient <mark>[À COMPLÉTER : Prénom NOM]</mark>, entrepreneur individuel, SIRET <mark>[À COMPLÉTER : SIRET]</mark>, exploitant le site valthogame.com (« ValThoGame »), et toute personne créant un compte (« le Joueur »).</p>
+<h2>2. Service</h2>
+<p>ValThoGame est une plateforme en ligne de défis liés à la station de Val Thorens : le Joueur relève des défis, envoie une preuve (photo), qui est vérifiée manuellement, gagne des points et progresse dans un classement. Le service est numérique, aucun produit n'est expédié.</p>
+<h2>3. Compte et accès</h2>
+<p>La création d'un compte est gratuite. Le Joueur garantit l'exactitude de ses informations. Le service est réservé aux personnes de <mark>[À COMPLÉTER : âge minimum, ex. 16 ans ; accord parental pour les mineurs]</mark>. Sans abonnement, le Joueur peut relever 1 défi par jour.</p>
+<h2>4. Formules payantes et prix</h2>
+<p>Trois formules, avec 1, 3 ou 12 mois d'engagement. Prix par mois, en euros, <mark>[À COMPLÉTER : toutes taxes comprises / TVA non applicable art. 293 B du CGI]</mark> :</p>
+<ul>
+<li><b>Explorer</b> (3 défis par jour) : 9,99 € sans engagement ; 7,99 € par mois avec 3 mois d'engagement (-20 %) ; 4,99 € par mois avec 12 mois d'engagement (-50 %) ;</li>
+<li><b>Adventurer</b> (6 défis par jour, défis exclusifs) : 19,99 € sans engagement ; 15,99 € par mois avec 3 mois d'engagement (-20 %) ; 9,99 € par mois avec 12 mois d'engagement (-50 %) ;</li>
+<li><b>Legend</b> (10 défis par jour, défis exclusifs et VIP) : 29,99 € sans engagement ; 23,99 € par mois avec 3 mois d'engagement (-20 %) ; 14,99 € par mois avec 12 mois d'engagement (-50 %) ;</li></ul>
+<p>Les points gagnés par défi sont identiques quelle que soit la formule : l'abonnement augmente le nombre de défis par jour, sans garantir aucun gain.</p>
+<h2>5. Paiement et durée</h2>
+<p>Le paiement s'effectue en ligne par Mollie (carte bancaire, prélèvement SEPA). Le premier mois est payé à la souscription, puis le prix est prélevé chaque mois.</p>
+<ul><li><b>Sans engagement</b> : l'abonnement est renouvelé automatiquement chaque mois jusqu'à résiliation.</li>
+<li><b>Avec engagement de 3 ou 12 mois</b> : le Joueur s'engage pour la durée choisie et est prélevé chaque mois pendant cette durée ; l'abonnement s'arrête ensuite automatiquement, sans renouvellement. Le total à payer est affiché avant la commande.</li></ul>
+<p>En cas d'échec de prélèvement, la formule n'est pas prolongée et le compte revient à l'accès gratuit.</p>
+<h2>6. Résiliation</h2>
+<p><b>Sans engagement</b> : résiliation à tout moment depuis le profil (bouton « Résilier mon abonnement »). Elle arrête les prélèvements suivants ; la formule reste active jusqu'à la fin de la période déjà payée, sans remboursement du mois entamé.</p>
+<p><b>Avec engagement</b> : l'abonnement ne peut pas être résilié avant la fin de la durée choisie, sauf motif légitime prévu par la loi ; il s'arrête de lui-même à l'échéance.</p>
+<h2>7. Droit de rétractation</h2>
+<p>Le consommateur dispose de 14 jours pour se rétracter d'un contrat à distance. Le Joueur qui demande, avant la fin de ce délai, l'accès immédiat au service (case cochée avant le paiement) reconnaît que, s'il se rétracte, il devra payer le montant correspondant au service déjà fourni jusqu'à la rétractation. Pour se rétracter : <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
+<h2>8. Règles du jeu et comportement</h2>
+<p>Les preuves doivent être authentiques et prises par le Joueur. Toute fraude, triche, usurpation ou comportement dangereux (notamment sur les pistes) entraîne le refus des points, voire la suspension du compte sans remboursement. Le Joueur reste seul responsable de sa sécurité : aucun défi ne justifie de prendre un risque. Le concours est régi par le <a href="#reglement">règlement du jeu</a>.</p>
+<h2>9. Responsabilité</h2>
+<p>ValThoGame s'efforce d'assurer l'accès continu au service sans garantie d'absence d'interruption. Sa responsabilité ne peut être engagée pour un dommage indirect ou lié à un défi réalisé en station.</p>
+<h2>10. Données personnelles</h2><p>Voir la <a href="#confidentialite">politique de confidentialité</a>.</p>
+<h2>11. Médiation et droit applicable</h2>
+<p>Les présentes conditions sont soumises au droit français. En cas de litige, le consommateur peut contacter gratuitement le médiateur de la consommation : <mark>[À COMPLÉTER : nom, adresse et site du médiateur auquel tu adhères, obligatoire]</mark>. Il peut aussi utiliser la plateforme européenne de règlement en ligne des litiges.</p>
+<h2>12. Modification</h2><p>Ces conditions peuvent évoluer ; la version applicable est celle en vigueur à la date de la commande.</p>
+</template>
+<template id="legal-reglement" data-title="Règlement du jeu" data-up="Dernière mise à jour : 9 décembre 2026">
+<h2>1. Organisateur</h2>
+<p>Le jeu « ValThoGame » est organisé par <mark>[À COMPLÉTER : Prénom NOM]</mark>, SIRET <mark>[À COMPLÉTER : SIRET]</mark> (« l'Organisateur »). Il n'est <mark>[À COMPLÉTER : ni organisé, ni parrainé, ni administré par la station de Val Thorens, sauf accord à confirmer]</mark>.</p>
+<h2>2. Participation gratuite</h2>
+<p>Le jeu est ouvert à toute personne de <mark>[À COMPLÉTER : âge minimum]</mark> ayant créé un compte gratuit, <b>sans obligation d'achat</b> : le compte gratuit permet de relever 1 défi par jour et de figurer au classement. Les abonnements payants permettent de réaliser plus de défis par jour mais ne garantissent aucun gain.</p>
+<h2>3. Durée</h2><p>Du <mark>[À COMPLÉTER : date de début]</mark> au <mark>[À COMPLÉTER : date de fin, ou « jusqu'à nouvel ordre »]</mark>. Les classements sont arrêtés <mark>[À COMPLÉTER : périodicité : chaque mois / chaque saison]</mark>.</p>
+<h2>4. Principe : un concours d'habileté</h2>
+<p>Les participants relèvent des défis et envoient une preuve (photo). L'Organisateur valide ou refuse chaque preuve manuellement selon des critères objectifs : conformité au défi, lieu, authenticité. Chaque défi validé rapporte un nombre de points fixé à l'avance et identique pour tous les participants.</p>
+<h2>5. Désignation des gagnants</h2>
+<p><b>Aucun tirage au sort n'intervient.</b> Les gagnants sont les participants ayant cumulé le plus de points à la clôture, dans l'ordre du classement. En cas d'égalité, le participant ayant atteint son score le premier est classé devant.</p>
+<h2>6. Dotations</h2>
+<p><mark>[À COMPLÉTER : nature, nombre et valeur commerciale TTC des lots, ex. « 3 forfaits 7 jours Les 3 Vallées, valeur unitaire … € »]</mark>. Les dotations ne sont ni échangeables, ni remboursables en argent. <mark>[À COMPLÉTER : précise leur origine : achetés, offerts par un partenaire…]</mark></p>
+<h2>7. Remise des lots</h2><p>Les gagnants sont prévenus par email à l'adresse de leur compte et disposent de <mark>[À COMPLÉTER : délai, ex. 30 jours]</mark> pour répondre. Sans réponse, le lot est attribué au participant suivant.</p>
+<h2>8. Fraude et exclusion</h2><p>Toute fraude (photo non prise par le participant, comptes multiples, falsification) entraîne l'annulation des points et l'exclusion. Les décisions de validation sont prises par l'Organisateur.</p>
+<h2>9. Sécurité</h2><p>Les participants ne doivent prendre aucun risque pour réaliser un défi et respectent les règles de la station et des pistes. L'Organisateur décline toute responsabilité en cas d'accident.</p>
+<h2>10. Données personnelles</h2><p>Voir la <a href="#confidentialite">politique de confidentialité</a>.</p>
+<h2>11. Dépôt et consultation</h2><p>Le règlement est <mark>[À COMPLÉTER : déposé chez un commissaire de justice (nom, ville), à confirmer avec un conseil juridique]</mark>. Il est consultable gratuitement sur le site, et peut être modifié ; la version en ligne fait foi.</p>
+<h2>12. Droit applicable</h2><p>Droit français. Toute contestation doit être adressée à <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
+</template>
+<template id="legal-confidentialite" data-title="Politique de confidentialité" data-up="Dernière mise à jour : 9 décembre 2026">
+<h2>1. Responsable du traitement</h2>
+<p><mark>[À COMPLÉTER : Prénom NOM]</mark>, entrepreneur individuel (« ValThoGame »), joignable à <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
+<h2>2. Données collectées</h2>
+<ul><li><b>Compte</b> : prénom, nom, pseudo, date de naissance, adresse email, type de compte ;</li><li><b>Jeu</b> : photos de preuve envoyées, commentaires, points, classement, historique des défis ;</li><li><b>Profil</b> : photo de profil facultative ;</li><li><b>Abonnement</b> : formule, dates, identifiants de client Mollie. Les données de carte bancaire sont traitées uniquement par Mollie, jamais par nous ;</li><li><b>Localisation</b> : seulement si tu cliques sur « Utiliser ma position » ; elle sert à centrer la carte et n'est pas enregistrée.</li></ul>
+<h2>3. Finalités et bases légales</h2>
+<ul><li>Gérer ton compte et le jeu (exécution du contrat) ;</li><li>Encaisser et gérer les abonnements (exécution du contrat, obligations comptables) ;</li><li>Vérifier les preuves, éviter la fraude (intérêt légitime) ;</li><li>Te contacter pour la remise d'un lot (exécution du règlement du jeu).</li></ul>
+<h2>4. Destinataires</h2>
+<p>Supabase (hébergement des données et fichiers), Mollie (paiements), <mark>[À COMPLÉTER : ton hébergeur]</mark>. Les fonds de carte sont chargés depuis OpenStreetMap, OpenTopoMap et Esri, qui reçoivent ton adresse IP pour afficher la carte. <mark>[À COMPLÉTER : Indique si des données sont transférées hors de l'Union européenne.]</mark></p>
+<h2>5. Durées de conservation</h2>
+<p>Données du compte : tant que le compte est actif, puis <mark>[À COMPLÉTER : ex. 3 ans]</mark> après la dernière activité. Données de facturation : 10 ans (obligation comptable). Preuves photo : <mark>[À COMPLÉTER : ex. 12 mois]</mark> après validation.</p>
+<h2>6. Tes droits</h2>
+<p>Tu peux demander l'accès, la rectification, l'effacement, la limitation, la portabilité de tes données et t'opposer à leur traitement, en écrivant à <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>. Tu peux aussi saisir la CNIL (cnil.fr).</p>
+<h2>7. Mineurs</h2><p><mark>[À COMPLÉTER : Âge minimum et conditions d'accord parental à préciser avec un conseil juridique.]</mark></p>
+<h2>8. Cookies et stockage</h2>
+<p>Le site utilise uniquement le stockage technique de ton navigateur, nécessaire à la connexion à ton compte. Il n'utilise ni publicité, ni suivi publicitaire.</p>
+</template>
+<script>
+(function(){
+  var LEGAL_READY=false;   // passe à true quand tes textes sont remplis : les liens du pied de page ouvriront alors les pages
+  var IDS=["mentions-legales","cgv","reglement","confidentialite"],ov=document.getElementById("lgOv");
+  function open(id){
+    if(!LEGAL_READY){if(typeof showToast==="function")showToast("Ce document sera bientôt disponible.");return;}
+    var t=document.getElementById("legal-"+id);if(!t)return;
+    document.getElementById("lgTitle").textContent=t.dataset.title;
+    document.getElementById("lgUp").textContent=t.dataset.up;
+    document.getElementById("lgBody").innerHTML=t.innerHTML;
+    ov.classList.add("open");ov.scrollTop=0;
+    if(location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+  }
+  function close(){
+    if(!ov.classList.contains("open"))return;
+    ov.classList.remove("open");
+    if(IDS.indexOf(location.hash.slice(1))>-1)history.replaceState(null,"",location.pathname+location.search);
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest("a[href^='#']");if(!a)return;
+    var id=a.getAttribute("href").slice(1);
+    if(IDS.indexOf(id)>-1){e.preventDefault();open(id);}
+  });
+  document.getElementById("lgX").onclick=close;
+  ov.addEventListener("click",function(e){if(e.target===ov)close();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  window.addEventListener("hashchange",function(){var id=location.hash.slice(1);if(IDS.indexOf(id)>-1)open(id);});
+  var first=location.hash.slice(1);if(IDS.indexOf(first)>-1)setTimeout(function(){open(first)},50);
+})();
+</script>
 </body>
 
 </html>
