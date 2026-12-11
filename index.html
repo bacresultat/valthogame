@@ -1871,7 +1871,7 @@ body {
             <div class="vtgx-lab">POUR LES SAISONNIERS</div>
             <h3>TEAM SAISON</h3>
             <p>Représente ton entreprise et affronte les autres équipes de la station.</p>
-            <button type="button" class="vtgx-btn ghost" data-vtgx-open>REJOINDRE MON ÉQUIPE <span aria-hidden="true">↗</span></button>
+            <button type="button" class="vtgx-btn ghost" data-vtgx-open="team">REJOINDRE MON ÉQUIPE <span aria-hidden="true">↗</span></button>
           </div>
         </article>
       </div>
@@ -2368,6 +2368,13 @@ function closeModal(){
  $("accountModal").classList.remove("open");
 }
 
+/* Le menu du haut reste cliquable : un clic ferme l'espace compte et va à la section */
+document.querySelectorAll("header .nav-link, header .logo").forEach(a=>{
+ a.addEventListener("click",()=>{
+  if($("accountModal").classList.contains("open"))closeModal();
+ });
+});
+
 $("accountButton").onclick=openModal;
 $("mainAccountButton").onclick=openModal;
 $("closeModal").onclick=closeModal;
@@ -2423,6 +2430,7 @@ function applyReturn(){
  closeModal();
  setTimeout(()=>{
   const p=r.pending;
+  if(p&&p.type==="team"&&window.vtgGoTeam){window.vtgGoTeam();return;}
   if(p&&p.type==="plan"){
    applyTerm(p.term||1);
    const btn=document.querySelector('.plan-button[data-plan="'+p.plan+'"]');
@@ -2442,12 +2450,16 @@ function openRegisterModal(){
 /* JE TENTE MA CHANCE / JOUER / REJOINDRE MON ÉQUIPE : défis si connecté, sinon inscription */
 document.querySelectorAll("[data-vtgx-open]").forEach(btn=>{
  btn.addEventListener("click",async ()=>{
+  const wantsTeam=btn.dataset.vtgxOpen==="team";
   const user=await getLoggedUser();
   if(user){
    currentUser=user;
+   if(wantsTeam&&window.vtgGoTeam){window.vtgGoTeam();return;}   /* connecté : direct à la saisie du code */
    document.getElementById("carte-defis")?.scrollIntoView({behavior:"smooth",block:"start"});
   }else{
+   if(wantsTeam)window.vtgPending={type:"team"};                 /* pas connecté : connexion puis page du code */
    openRegisterModal();
+   if(wantsTeam)showView("loginView");
   }
  });
 });
@@ -5257,6 +5269,13 @@ document.addEventListener("DOMContentLoaded", () => {
   .mountain-scene .plan-button{font-size:11px!important;padding:11px 6px!important}
 }
 </style>
+<style id="modalUnderHeader">
+/* L'espace compte passe SOUS le menu : le menu reste visible et cliquable */
+#accountModal{top:var(--header-height);z-index:99998}
+#accountModal .panel,
+#accountModal:has(#profileView:not(.hidden)) .panel,
+#accountModal:has(#adminView:not(.hidden)) .panel{max-height:calc(100vh - var(--header-height) - 24px)!important}
+</style>
 <style id="flakeStyle">
 .vtg-flake{animation:vtgspin 1.1s linear infinite;vertical-align:middle;display:inline-block}
 @keyframes vtgspin{to{transform:rotate(360deg)}}
@@ -5684,7 +5703,7 @@ body{padding-bottom:46px}
    ===================================================================== */
 (function(){
 const BUCKET="team-proofs";
-const TM={ov:null,osig:"",sig:"",poll:null,tick:0,busy:false};
+const TM={ov:null,osig:"",sig:"",poll:null,tick:0,busy:false,want:false};
 const rpc=(n,a)=>supabaseClient.rpc(n,a||{});
 const E=v=>escapeHTML(v);
 async function ok(p){const r=await p;if(r.error)throw r.error;return r.data;}
@@ -5723,11 +5742,28 @@ document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.onclick=(
 const _renderProfile=renderProfile;
 renderProfile=function(data){
  _renderProfile(data);
- const seasonal=data&&data.account_type==="seasonal";
- $("pvTeamTab").classList.toggle("hidden",!seasonal);
+ $("pvTeamTab").classList.remove("hidden");       /* visible aussi pour un compte Grand public (saisie du code) */
  TM.ov=null;TM.osig="";TM.sig="";
- pvTab("defis");
- if(seasonal)loadTeam(true);
+ if(TM.want){TM.want=false;goTeamTab();}
+ else{pvTab("defis");loadTeam(true);}
+};
+
+/* Arrivée directe sur l'onglet Ma team, champ du code sélectionné */
+function goTeamTab(){
+ pvTab("team");
+ let n=0;
+ const t=setInterval(()=>{
+  const i=$("tmCodeIn");
+  if(i||++n>20){
+   clearInterval(t);
+   if(i){i.scrollIntoView({block:"center"});i.focus();}
+  }
+ },150);
+}
+window.vtgGoTeam=async function(){
+ TM.want=true;                                     /* appliqué dès que le profil est affiché */
+ await openModal();
+ if(currentUser&&!$("profileView").classList.contains("hidden")&&TM.want){TM.want=false;goTeamTab();}
 };
 
 function startPoll(){
@@ -5748,11 +5784,27 @@ async function loadTeam(silent){
  if(!TM.ov&&!silent)box.innerHTML='<p class="sp-hint">Chargement de ta team…</p>';
  const {data,error}=await rpc("team_overview");
  if(error){
-  if(!TM.ov)box.innerHTML='<div class="tm-info bad">Impossible de charger ta team : '+E(error.message)+'<br><small>As-tu lancé equipes.sql dans Supabase ?</small></div>';
+  if(!TM.ov){
+   if(currentProfile&&currentProfile.account_type!=="seasonal")box.innerHTML=publicJoinBlock();
+   else box.innerHTML='<div class="tm-info bad">Impossible de charger ta team : '+E(error.message)+'<br><small>As-tu lancé equipes.sql dans Supabase ?</small></div>';
+  }
   return;
  }
  if(!data)return;
  TM.ov=data;
+ if(data.me&&data.me.status==="active"&&currentProfile&&currentProfile.account_type!=="seasonal"){
+  /* accepté dans une team : le compte devient Saisonnier */
+  try{
+   const patch={account_type:"seasonal"};
+   if(data.company)patch.company_name=data.company;
+   const u=await supabaseClient.from("profiles").update(patch).eq("id",currentUser.id);
+   if(!u.error){
+    Object.assign(currentProfile,patch);
+    _renderProfile(currentProfile);
+    toast("Bienvenue dans ta team ! Ton compte est maintenant Saisonnier.");
+   }
+  }catch(e){console.warn("Passage en Saisonnier :",e);}
+ }
  $("pvTeamDot").classList.toggle("hidden",!(data.requests&&data.requests.length));
  const sig=JSON.stringify([data.eligible,data.me,data.team_ready,data.last,data.cooldown_until]);
  const active=data.me&&data.me.status==="active";
@@ -5781,10 +5833,15 @@ function joinBlock(){
  '</div>';
 }
 
+function publicJoinBlock(){
+ return '<div class="tm-card"><h4>Tu travailles en station ?</h4>'+
+  '<p>Entre le <b>code d\'invitation</b> donné par le capitaine de ton équipe. Dès qu\'il t\'accepte, ton compte passe automatiquement en <b>Saisonnier</b> et tu rejoins ton équipe.</p>'+
+  '<div class="tm-code-row"><input id="tmCodeIn" maxlength="8" placeholder="Code d\'invitation" autocomplete="off"><button class="sp-btn main" data-act="join-code">Utiliser le code</button></div></div>';
+}
 function renderTeam(){
  const b=$("tmBox"),o=TM.ov;
  if(!o)return;
- if(!o.eligible){b.innerHTML=box("","Les équipes sont réservées aux comptes <b>Saisonnier</b>.");return;}
+ if(!o.eligible&&!o.me){b.innerHTML=publicJoinBlock();return;}
  const me=o.me;
  if(me&&me.status==="active"){renderActive();return;}
 
