@@ -2022,38 +2022,46 @@ body {
 
 
 <section id="profileView" class="hidden">
-  <div class="sp-hero">
-    <label class="sp-avatar" for="avatarInput" title="Changer ma photo">
-      <img id="spImg" alt="" hidden>
-      <span id="spInit">?</span>
-      <i class="sp-plus">+</i>
-    </label>
-    <input type="file" id="avatarInput" accept="image/*" hidden>
-    <h2 id="spName">Joueur</h2>
-    <a class="sp-plan" id="spPlanBadge" href="#abonnement">Sans abonnement</a>
-    <small class="sp-hint" id="spCommit"></small>
-  </div>
+  <aside class="pv-side">
+    <div class="sp-hero">
+      <label class="sp-avatar" for="avatarInput" title="Changer ma photo">
+        <img id="spImg" alt="" hidden>
+        <span id="spInit">?</span>
+        <i class="sp-plus">+</i>
+      </label>
+      <input type="file" id="avatarInput" accept="image/*" hidden>
+      <h2 id="spName">Joueur</h2>
+      <a class="sp-plan" id="spPlanBadge" href="#abonnement">Sans abonnement</a>
+      <small class="sp-hint" id="spCommit"></small>
+    </div>
 
-  <div class="sp-stats">
-    <div><strong id="uxPoints">–</strong><small>Points</small></div>
-    <div><strong id="uxRank">–</strong><small>Classement</small></div>
-    <div><strong id="uxToday">–</strong><small>Défis aujourd'hui</small></div>
-  </div>
-  <div class="sp-bar"><i id="uxBar"></i></div>
-  <p class="sp-hint" id="uxPlanHint"></p>
+    <div class="sp-stats">
+      <div><strong id="uxPoints">–</strong><small>Points</small></div>
+      <div><strong id="uxRank">–</strong><small>Classement</small></div>
+      <div><strong id="uxToday">–</strong><small>Défis aujourd'hui</small></div>
+    </div>
+    <div class="sp-bar"><i id="uxBar"></i></div>
+    <p class="sp-hint" id="uxPlanHint"></p>
 
-  <h3 class="sp-title">Mes défis</h3>
-  <div id="uxMine" class="sp-list">Chargement…</div>
+    <div class="sp-actions">
+      <button class="sp-btn main hidden" id="adminButton">Administration</button>
+      <button class="sp-btn" id="editProfile">Modifier mon profil</button>
+      <button class="sp-btn ghost hidden" id="cancelPlan">Résilier mon abonnement</button>
+      <button class="sp-btn ghost" id="logoutButton">Me déconnecter</button>
+      <button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button>
+    </div>
+  </aside>
 
-  <h3 class="sp-title">Mes informations</h3>
-  <div id="profileDetails" class="sp-info"></div>
+  <div class="pv-main">
+    <div class="pv-tabs" role="tablist">
+      <button type="button" class="on" data-pv="defis">Mes défis</button>
+      <button type="button" class="hidden" id="pvTeamTab" data-pv="team">Ma team<i class="pv-dot hidden" id="pvTeamDot"></i></button>
+      <button type="button" data-pv="info">Mes informations</button>
+    </div>
 
-  <div class="sp-actions">
-    <button class="sp-btn main hidden" id="adminButton">Administration</button>
-    <button class="sp-btn" id="editProfile">Modifier mon profil</button>
-    <button class="sp-btn ghost hidden" id="cancelPlan">Résilier mon abonnement</button>
-    <button class="sp-btn ghost" id="logoutButton">Me déconnecter</button>
-    <button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button>
+    <div class="pv-pane" id="pvDefis"><div id="uxMine" class="sp-list">Chargement…</div></div>
+    <div class="pv-pane hidden" id="pvTeam"><div id="tmBox"><p class="sp-hint">Chargement…</p></div></div>
+    <div class="pv-pane hidden" id="pvInfo"><div id="profileDetails" class="sp-info"></div></div>
   </div>
 </section>
 
@@ -2088,54 +2096,62 @@ body {
 
 
 <section id="adminView" class="hidden">
-  <div class="sp-hero ad-hero">
-    <span class="ad-tag">ADMINISTRATION</span>
-    <h2>Tableau de bord</h2>
-    <small id="adminEmail" class="ad-mail"></small>
-  </div>
+  <aside class="pv-side">
+    <div class="sp-hero ad-hero">
+      <span class="ad-tag">ADMINISTRATION</span>
+      <h2>Tableau de bord</h2>
+      <small id="adminEmail" class="ad-mail"></small>
+    </div>
 
-  <div class="sp-stats">
-    <div><strong id="admPending">–</strong><small>À valider</small></div>
-    <div><strong id="admPlayers">–</strong><small>Joueurs</small></div>
-    <div><strong id="admActive">–</strong><small>Défis actifs</small></div>
-  </div>
+    <div class="ad-tabs">
+      <button type="button" class="on" data-adm="validate">À valider</button>
+      <button type="button" data-adm="challenges">Défis</button>
+      <button type="button" data-adm="players">Joueurs</button>
+      <button type="button" data-adm="teams">Équipes<i class="pv-dot hidden" id="admTeamsBadge"></i></button>
+    </div>
 
-  <div class="ad-tabs">
-    <button type="button" class="on" data-adm="validate">À valider</button>
-    <button type="button" data-adm="challenges">Défis</button>
-    <button type="button" data-adm="players">Joueurs</button>
-  </div>
+    <div class="sp-actions">
+      <button class="sp-btn" id="backToProfile">← Retour à mon profil</button>
+      <button class="sp-btn ghost" id="adminLogout">Me déconnecter</button>
+    </div>
+  </aside>
 
-  <div id="admValidate" class="ad-pane">
-    <section id="challengeAdminPanel"><div id="challengeAdminList">Chargement des preuves...</div></section>
-  </div>
+  <div class="pv-main">
+    <div class="sp-stats ad-stats">
+      <div><strong id="admPending">–</strong><small>Défis à valider</small></div>
+      <div><strong id="admTeamReq">–</strong><small>Capitaines à valider</small></div>
+      <div><strong id="admPlayers">–</strong><small>Joueurs</small></div>
+      <div><strong id="admActive">–</strong><small>Défis actifs</small></div>
+    </div>
 
-  <div id="admChallenges" class="ad-pane hidden">
-    <form id="admChForm" class="ad-form">
-      <input id="chTitle" placeholder="Titre du défi" required>
-      <textarea id="chDesc" placeholder="Description" rows="2"></textarea>
-      <div class="ad-row">
-        <input id="chPoints" type="number" min="1" placeholder="Points" required>
-        <select id="chKind"><option value="site">Sur place</option><option value="anywhere">Partout</option><option value="station">Dans sa station</option></select>
-        <select id="chTier"><option value="classic">Classique</option><option value="exclusive">Exclusif</option><option value="vip">VIP</option></select>
-      </div>
-      <div class="ad-row" id="chGeo">
-        <input id="chLat" type="number" step="any" placeholder="Latitude">
-        <input id="chLng" type="number" step="any" placeholder="Longitude">
-      </div>
-      <button class="sp-btn main" type="submit">Ajouter le défi</button>
-    </form>
-    <div id="admChList" class="sp-list">Chargement…</div>
-  </div>
+    <div id="admValidate" class="ad-pane">
+      <section id="challengeAdminPanel"><div id="challengeAdminList">Chargement des preuves...</div></section>
+    </div>
 
-  <div id="admPlayersPane" class="ad-pane hidden">
-    <input id="plSearch" class="ad-search" placeholder="Rechercher un joueur…">
-    <div id="plList" class="sp-list">Chargement…</div>
-  </div>
+    <div id="admChallenges" class="ad-pane hidden">
+      <form id="admChForm" class="ad-form">
+        <input id="chTitle" placeholder="Titre du défi" required>
+        <textarea id="chDesc" placeholder="Description" rows="2"></textarea>
+        <div class="ad-row">
+          <input id="chPoints" type="number" min="1" placeholder="Points" required>
+          <select id="chKind"><option value="site">Sur place</option><option value="anywhere">Partout</option><option value="station">Dans sa station</option></select>
+          <select id="chTier"><option value="classic">Classique</option><option value="exclusive">Exclusif</option><option value="vip">VIP</option></select>
+        </div>
+        <div class="ad-row" id="chGeo">
+          <input id="chLat" type="number" step="any" placeholder="Latitude">
+          <input id="chLng" type="number" step="any" placeholder="Longitude">
+        </div>
+        <button class="sp-btn main" type="submit">Ajouter le défi</button>
+      </form>
+      <div id="admChList" class="sp-list">Chargement…</div>
+    </div>
 
-  <div class="sp-actions">
-    <button class="sp-btn" id="backToProfile">← Retour à mon profil</button>
-    <button class="sp-btn ghost" id="adminLogout">Me déconnecter</button>
+    <div id="admPlayersPane" class="ad-pane hidden">
+      <input id="plSearch" class="ad-search" placeholder="Rechercher un joueur…">
+      <div id="plList" class="sp-list">Chargement…</div>
+    </div>
+
+    <div id="admTeamsPane" class="ad-pane hidden"><div id="admTeamsBody"></div></div>
   </div>
 </section>
 
@@ -3538,10 +3554,11 @@ async function loadPlayerSpace(data){
 /* ===== ADMIN : onglets, stats, défis, joueurs ===== */
 function admTab(n){
  document.querySelectorAll(".ad-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.adm===n));
- ["admValidate","admChallenges","admPlayersPane"].forEach(id=>$(id).classList.add("hidden"));
- $({validate:"admValidate",challenges:"admChallenges",players:"admPlayersPane"}[n]).classList.remove("hidden");
+ ["admValidate","admChallenges","admPlayersPane","admTeamsPane"].forEach(id=>$(id).classList.add("hidden"));
+ $({validate:"admValidate",challenges:"admChallenges",players:"admPlayersPane",teams:"admTeamsPane"}[n]).classList.remove("hidden");
  if(n==="challenges")loadAdminChallenges();
  if(n==="players")loadAdminPlayers();
+ if(n==="teams")loadAdminTeams();
 }
 document.querySelectorAll(".ad-tabs button").forEach(b=>b.onclick=()=>admTab(b.dataset.adm));
 
@@ -4057,6 +4074,11 @@ if (mobileMenuButton && mainNav) {
       <p>Suivez le classement live</p>
     </div>
 
+    <div class="lb-switch" id="lbSwitch">
+      <button type="button" class="on" data-lb="players">Joueurs</button>
+      <button type="button" data-lb="teams">Équipes</button>
+    </div>
+
     <input
       id="leaderboardSearch"
       class="leaderboard-search"
@@ -4071,6 +4093,9 @@ if (mobileMenuButton && mainNav) {
     <div class="leaderboard-list" id="leaderboardPlayers">
       <div class="leaderboard-empty">Chargement...</div>
     </div>
+
+    <div class="leaderboard-count hidden" id="teamsCount"></div>
+    <div class="leaderboard-list hidden" id="leaderboardTeams"></div>
 
     
   </div>
@@ -5435,6 +5460,634 @@ body{padding-bottom:46px}
   var first=location.hash.slice(1);if(IDS.indexOf(first)>-1)setTimeout(function(){open(first)},50);
 })();
 </script>
+
+<!-- ===== TEAM SAISON + ESPACES EN PAYSAGE ===== -->
+<style id="teamsStyle">
+/* =====================================================================
+   ESPACE UTILISATEUR + ADMIN : tableau de bord en PAYSAGE
+   - Sur ordinateur : plein écran sous le menu, rien à faire défiler pour
+     naviguer ; chaque zone défile toute seule si besoin.
+   - Sur mobile : même contenu, empilé, avec des onglets.
+   ===================================================================== */
+
+.pv-main{text-align:left;margin-top:22px}
+.pv-tabs{display:flex;gap:6px;padding:5px;background:rgba(255,255,255,.06);border-radius:16px;margin-bottom:16px;overflow-x:auto;scrollbar-width:none}
+.pv-tabs::-webkit-scrollbar{display:none}
+.pv-tabs button{flex:1;position:relative;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:13px;padding:11px 14px;border-radius:12px;background:transparent;color:#9db6cf;white-space:nowrap}
+.pv-tabs button.on{background:#38d8f5;color:#06111d}
+.pv-tabs button.hidden{display:none}
+.pv-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff5d5d;margin-left:7px;vertical-align:middle}
+.pv-dot.hidden{display:none}
+.pv-pane.hidden{display:none}
+.ad-tabs button{position:relative}
+.ad-stats{grid-template-columns:repeat(4,1fr)}
+@media(max-width:600px){.ad-stats{grid-template-columns:1fr 1fr}}
+
+/* ---------- ÉCRAN PAYSAGE (ordinateur / tablette large) ---------- */
+@media (min-width:900px){
+  html body #accountModal:has(#profileView:not(.hidden)),
+  html body #accountModal:has(#adminView:not(.hidden)){
+    top:var(--header-height)!important;
+    padding:0!important;
+    align-items:stretch!important;
+    justify-content:stretch!important;
+    background:#07111e!important;
+  }
+  html body #accountModal:has(#profileView:not(.hidden)) .panel,
+  html body #accountModal:has(#adminView:not(.hidden)) .panel{
+    width:100%!important;max-width:none!important;
+    height:100%!important;max-height:none!important;
+    padding:0!important;border:0!important;border-radius:0!important;
+    overflow:hidden!important;box-shadow:none!important;
+    background:radial-gradient(1200px 600px at 85% -10%,#10335a 0%,transparent 60%),#07111e!important;
+    display:flex!important;flex-direction:column;
+  }
+  html body #accountModal:has(#profileView:not(.hidden)) .close,
+  html body #accountModal:has(#adminView:not(.hidden)) .close{
+    z-index:6;right:22px;top:22px;width:40px;height:40px;border-radius:50%;
+    background:rgba(255,255,255,.08);font-size:22px;line-height:1;
+  }
+  html body #accountModal:has(#profileView:not(.hidden)) .close:hover,
+  html body #accountModal:has(#adminView:not(.hidden)) .close:hover{background:rgba(255,255,255,.18)}
+  html body #accountModal:has(#profileView:not(.hidden)) .message,
+  html body #accountModal:has(#adminView:not(.hidden)) .message{margin:0;padding:0 28px 8px;flex:0 0 auto}
+  html body #accountModal:has(#profileView:not(.hidden)) .message:empty,
+  html body #accountModal:has(#adminView:not(.hidden)) .message:empty{display:none}
+
+  #profileView:not(.hidden),#adminView:not(.hidden){
+    display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr);
+    flex:1 1 auto;min-height:0;height:100%;
+  }
+  .pv-side{
+    overflow-y:auto;padding:30px 26px;display:flex;flex-direction:column;
+    background:rgba(0,0,0,.2);border-right:1px solid rgba(255,255,255,.08);
+  }
+  .pv-side .sp-actions{margin-top:auto;padding-top:22px}
+  .pv-main{
+    display:flex;flex-direction:column;min-width:0;min-height:0;
+    padding:24px 34px 22px;margin-top:0;
+  }
+  .pv-tabs{margin-right:56px;flex:0 0 auto}
+  .pv-main>.sp-stats{flex:0 0 auto;margin:0 56px 16px 0}
+  .pv-main>.pv-pane:not(.hidden),
+  .pv-main>.ad-pane:not(.hidden){flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px}
+  .pv-main>.pv-pane::-webkit-scrollbar,.pv-main>.ad-pane::-webkit-scrollbar,.pv-side::-webkit-scrollbar,.tm-side::-webkit-scrollbar,.tm-msgs::-webkit-scrollbar{width:8px}
+  .pv-main>.pv-pane::-webkit-scrollbar-thumb,.pv-main>.ad-pane::-webkit-scrollbar-thumb,.pv-side::-webkit-scrollbar-thumb,.tm-side::-webkit-scrollbar-thumb,.tm-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px}
+
+  /* Espace admin : pas d'onglets horizontaux, menu vertical à gauche */
+  #adminView .ad-tabs{flex-direction:column;margin:18px 0 0;background:transparent;padding:0;gap:8px}
+  #adminView .ad-tabs button{flex:none;text-align:left;padding:14px 16px;font-size:14px;background:rgba(255,255,255,.05)}
+  #adminView .ad-tabs button.on{background:#38d8f5}
+  #adminView .pv-main{padding-top:30px}
+
+  /* Contenus en colonnes */
+  #uxMine{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+  .sp-info{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+  #challengeAdminList{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:12px;align-items:start}
+  #challengeAdminList>p{grid-column:1/-1}
+  #admChallenges:not(.hidden){display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:22px;align-items:start}
+  #admChallenges .ad-form{margin-bottom:0}
+  #plList{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+}
+@media (min-width:1500px){
+  #profileView:not(.hidden),#adminView:not(.hidden){grid-template-columns:380px minmax(0,1fr)}
+}
+
+
+/* ---------- MOBILE : l'onglet actif vient avant les boutons du bas ---------- */
+@media (max-width:899px){
+  #profileView:not(.hidden),#adminView:not(.hidden){display:flex;flex-direction:column}
+  .pv-side{display:contents}
+  .pv-side>.sp-hero{order:1}
+  .pv-side>.sp-stats{order:2}
+  .pv-side>.sp-bar{order:3}
+  .pv-side>.sp-hint{order:4}
+  .pv-side>.ad-tabs{order:2;margin:6px 0 14px}
+  .pv-main{order:5}
+  .pv-side>.sp-actions{order:9}
+  #adminView .ad-tabs{flex-wrap:wrap}
+  #adminView .ad-tabs button{flex:1 1 40%}
+  #profileView .sp-stats{margin-top:6px}
+}
+
+/* ---------- MA TEAM ---------- */
+#tmBox{color:#eaf4ff}
+.tm-head{margin-bottom:14px}
+.tm-head small,.tm-card small{color:#9db6cf;font-size:12px;letter-spacing:.5px}
+.tm-head h3{margin:2px 0 4px;font-size:26px;color:#fff}
+.tm-head p{margin:0;font-size:14px;color:#9db6cf;line-height:1.5}
+.tm-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px;margin-bottom:12px}
+.tm-card h3{margin:2px 0 6px;font-size:22px;color:#fff}
+.tm-card h4{margin:0 0 6px;font-size:16px;color:#fff}
+.tm-card p{margin:0 0 12px;font-size:13px;color:#9db6cf;line-height:1.5}
+.tm-info{border-radius:14px;padding:13px 15px;margin:0 0 12px;font-size:14px;line-height:1.5;background:rgba(56,216,245,.1);border:1px solid rgba(56,216,245,.3);color:#dff8ff}
+.tm-info.bad{background:rgba(255,120,120,.1);border-color:rgba(255,120,120,.4);color:#ffd6d6}
+.tm-info.wait{background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.4);color:#ffeec0}
+.tm-badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:1.5px;padding:4px 9px;border-radius:20px;background:rgba(255,209,102,.15);color:#ffd166;border:1px solid rgba(255,209,102,.45);margin-bottom:10px}
+.tm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tm-stats>div{background:rgba(0,0,0,.22);border-radius:12px;padding:12px 6px;text-align:center}
+.tm-stats strong{display:block;font-size:22px;color:#fff}
+.tm-stats small{display:block;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-top:3px}
+.tm-more{margin-top:14px;background:rgba(255,255,255,.04);border:1px dashed rgba(255,255,255,.2);border-radius:14px;padding:12px 15px}
+.tm-more summary{cursor:pointer;font-weight:700;font-size:14px;color:#9db6cf}
+.tm-more[open] summary{margin-bottom:12px;color:#fff}
+.tm-form p{font-size:13px;color:#c9dbea;line-height:1.55;margin:0}
+.tm-form input[type=file]{padding:10px}
+.tm-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#dbe8f5;line-height:1.45;cursor:pointer}
+.tm-check input{width:auto!important;margin-top:3px;flex:0 0 auto}
+.tm-fine{font-size:12px!important;color:#9db6cf!important}
+.tm-code-row{display:flex;gap:8px;margin-top:12px}
+.tm-code-row input{flex:1;min-width:0;font:inherit;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;text-transform:uppercase;letter-spacing:2px}
+.tm-code-row .sp-btn{width:auto;white-space:nowrap}
+.tm-member{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}
+.tm-member:last-child{border-bottom:0}
+.tm-member small{display:block;margin-top:1px;font-size:12px;color:#9db6cf;letter-spacing:0}
+.tm-member b{color:#fff}
+.tm-cap{font-size:10px;font-weight:800;letter-spacing:1px;color:#ffd166;margin-left:6px}
+.tm-btns{display:flex;gap:6px;flex:0 0 auto}
+.tm-btns button,.tm-mini{border:0;border-radius:9px;padding:7px 11px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;color:#fff;background:rgba(255,255,255,.12)}
+.tm-btns .ok{background:#1f9d5c}.tm-btns .no{background:#c43d3d}
+.tm-btns button:hover,.tm-mini:hover{filter:brightness(1.15)}
+.tm-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:26px;font-weight:800;letter-spacing:5px;color:#38d8f5;text-align:center;padding:10px;background:rgba(0,0,0,.25);border-radius:12px;margin:8px 0}
+.tm-leave{display:block;margin:6px auto 0;background:none;border:0;color:#9db6cf;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:8px}
+.tm-leave:hover{color:#ff9b9b}
+
+/* chat */
+.tm-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.tm-chat{display:flex;flex-direction:column;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;overflow:hidden;min-height:420px}
+.tm-chat-h{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tm-chat-h b{font-size:16px;color:#fff}
+.tm-chat-h small{display:block;margin-top:3px;font-size:11px;color:#9db6cf;line-height:1.45}
+.tm-msgs{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px;max-height:420px}
+.tm-msg{max-width:78%;background:rgba(255,255,255,.08);border-radius:14px 14px 14px 4px;padding:9px 13px;align-self:flex-start}
+.tm-msg.mine{align-self:flex-end;background:rgba(56,216,245,.18);border-radius:14px 14px 4px 14px}
+.tm-meta{display:flex;gap:9px;align-items:center;font-size:11px;color:#9db6cf;margin-bottom:3px}
+.tm-meta b{color:#fff;font-size:12px}
+.tm-meta button{margin-left:auto;background:none;border:0;color:#9db6cf;font:inherit;font-size:11px;cursor:pointer;padding:0;opacity:.7}
+.tm-meta button:hover{color:#ff9b9b;opacity:1}
+.tm-body{font-size:14px;line-height:1.45;color:#eaf4ff;white-space:pre-wrap;overflow-wrap:anywhere}
+.tm-send{display:flex;gap:8px;padding:12px 14px;border-top:1px solid rgba(255,255,255,.08)}
+.tm-send input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;outline:none}
+.tm-send input:focus{border-color:#38d8f5}
+.tm-send button{border:0;border-radius:12px;padding:0 20px;font:inherit;font-weight:800;background:#38d8f5;color:#06111d;cursor:pointer}
+.tm-err{min-height:0;padding:0 16px 10px;font-size:12px;color:#ff9b9b}
+.tm-err:empty{display:none}
+@media (min-width:900px){
+  #tmBox>.tm-form{max-width:760px}
+  #pvTeam:not(.hidden){display:flex;flex-direction:column}
+  #tmBox{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  #tmBox>.tm-head,#tmBox>.tm-info,#tmBox>.tm-card,#tmBox>.tm-more,#tmBox>.sp-btn{flex:0 0 auto;max-width:760px}
+  .tm-grid{grid-template-columns:minmax(300px,390px) minmax(0,1fr);flex:1 1 auto;min-height:0;height:100%}
+  .tm-side{overflow-y:auto;min-height:0;padding-right:6px}
+  .tm-chat{min-height:0;height:100%}
+  .tm-msgs{max-height:none}
+}
+
+/* ---------- ADMIN : ÉQUIPES ---------- */
+.tm-admin{display:grid;grid-template-columns:1fr;gap:22px;align-items:start}
+@media (min-width:1100px){.tm-admin{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.tm-h{margin:0 0 10px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#38d8f5}
+.tm-h i{font-style:normal;color:#fff;background:rgba(255,255,255,.12);border-radius:20px;padding:2px 9px;margin-left:6px;letter-spacing:0}
+.tm-req{flex-wrap:wrap}
+.tm-req .tm-proof{flex:0 0 190px}
+.tm-req .tm-proof img{width:190px!important;height:190px!important;object-fit:cover;border-radius:12px;display:block;cursor:zoom-in}
+.tm-req .ad-noimg{width:190px;height:190px}
+.tm-req .ad-info{min-width:220px}
+.tm-checks{display:flex;flex-direction:column;gap:5px;margin:6px 0;padding:9px 11px;background:rgba(0,0,0,.22);border-radius:10px}
+.tm-checks label{display:flex;gap:8px;align-items:center;font-size:12px;color:#dbe8f5;cursor:pointer}
+.tm-reason{width:100%;font:inherit;font-size:13px;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff}
+.tm-team{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.tm-team summary{cursor:pointer;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:13px 15px;font-weight:800;color:#fff;list-style:none}
+.tm-team summary::-webkit-details-marker{display:none}
+.tm-team summary small{color:#9db6cf;font-weight:600;margin-left:auto}
+.tm-team[open] summary{border-bottom:1px solid rgba(255,255,255,.08)}
+.tm-team .tm-in{padding:6px 15px 14px}
+.tm-team .tm-foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#9db6cf}
+.tm-team .tm-foot code{background:rgba(0,0,0,.3);padding:3px 8px;border-radius:6px;color:#38d8f5;letter-spacing:2px}
+.tm-empty{color:#9db6cf;font-size:14px;padding:6px 0 14px}
+.tm-rep{background:rgba(255,120,120,.07);border:1px solid rgba(255,120,120,.25);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.tm-rep .tm-body{margin:6px 0 10px}
+
+/* ---------- CLASSEMENT PUBLIC : Joueurs / Équipes ---------- */
+.lb-switch{display:flex;gap:6px;justify-content:center;margin:0 auto 20px;padding:5px;background:#e3ecf5;border-radius:999px;width:max-content;max-width:100%}
+.lb-switch button{border:0;font:inherit;font-weight:800;font-size:14px;padding:10px 26px;border-radius:999px;background:transparent;color:#4d6178;cursor:pointer}
+.lb-switch button.on{background:#0b2236;color:#38d8f5}
+#leaderboardTeams .leaderboard-player{cursor:default}
+#leaderboardTeams .leaderboard-player:hover{transform:none;box-shadow:none}
+#leaderboardTeams .player-name small{display:block;font-size:12px;font-weight:600;opacity:.65;margin-top:2px}
+</style>
+
+<script>
+/* =====================================================================
+   TEAM SAISON : espace « Ma team », admin « Équipes », classement équipes
+   (nécessite d'avoir lancé equipes.sql dans Supabase)
+   ===================================================================== */
+(function(){
+const BUCKET="team-proofs";
+const TM={ov:null,osig:"",sig:"",poll:null,tick:0,busy:false};
+const rpc=(n,a)=>supabaseClient.rpc(n,a||{});
+const E=v=>escapeHTML(v);
+async function ok(p){const r=await p;if(r.error)throw r.error;return r.data;}
+function toast(t){if(typeof showToast==="function")showToast(t);else alert(t);}
+function fmtDate(d){return new Date(d).toLocaleDateString("fr-FR");}
+function fmtTime(d){
+ const x=new Date(d),n=new Date();
+ const hm=x.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+ return x.toDateString()===n.toDateString()?hm:x.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" "+hm;
+}
+function jpegBlob(file,maxSide){
+ return new Promise((res,rej)=>{
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{
+   const k=Math.min(1,maxSide/Math.max(img.width,img.height));
+   const c=document.createElement("canvas");
+   c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+   URL.revokeObjectURL(u);
+   c.toBlob(b=>b?res(b):rej(new Error("Image illisible")),"image/jpeg",.82);
+  };
+  img.onerror=()=>rej(new Error("Image illisible : utilise une photo JPG ou PNG."));
+  img.src=u;
+ });
+}
+
+/* ---------- Onglets de l'espace joueur ---------- */
+function pvTab(n){
+ document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.pv===n));
+ const ids={defis:"pvDefis",team:"pvTeam",info:"pvInfo"};
+ Object.keys(ids).forEach(k=>$(ids[k]).classList.toggle("hidden",k!==n));
+ if(n==="team"){loadTeam();startPoll();}else stopPoll();
+}
+document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.onclick=()=>pvTab(b.dataset.pv));
+
+const _renderProfile=renderProfile;
+renderProfile=function(data){
+ _renderProfile(data);
+ const seasonal=data&&data.account_type==="seasonal";
+ $("pvTeamTab").classList.toggle("hidden",!seasonal);
+ TM.ov=null;TM.osig="";TM.sig="";
+ pvTab("defis");
+ if(seasonal)loadTeam(true);
+};
+
+function startPoll(){
+ stopPoll();TM.tick=0;
+ TM.poll=setInterval(()=>{
+  const visible=$("accountModal").classList.contains("open")&&!$("profileView").classList.contains("hidden")&&!$("pvTeam").classList.contains("hidden");
+  if(!visible){stopPoll();return;}
+  TM.tick++;
+  if(TM.ov&&TM.ov.me&&TM.ov.me.status==="active")refreshChat();
+  if(TM.tick%4===0)loadTeam(true);
+ },5000);
+}
+function stopPoll(){if(TM.poll){clearInterval(TM.poll);TM.poll=null;}}
+
+/* ---------- Chargement ---------- */
+async function loadTeam(silent){
+ const box=$("tmBox");
+ if(!TM.ov&&!silent)box.innerHTML='<p class="sp-hint">Chargement de ta team…</p>';
+ const {data,error}=await rpc("team_overview");
+ if(error){
+  if(!TM.ov)box.innerHTML='<div class="tm-info bad">Impossible de charger ta team : '+E(error.message)+'<br><small>As-tu lancé equipes.sql dans Supabase ?</small></div>';
+  return;
+ }
+ if(!data)return;
+ TM.ov=data;
+ $("pvTeamDot").classList.toggle("hidden",!(data.requests&&data.requests.length));
+ const sig=JSON.stringify([data.eligible,data.me,data.team_ready,data.last,data.cooldown_until]);
+ const active=data.me&&data.me.status==="active";
+ if(sig!==TM.osig||active){TM.osig=sig;renderTeam();}
+}
+function reload(){TM.osig="";return loadTeam(true);}
+
+/* ---------- Rendu ---------- */
+function box(cls,html){return '<div class="tm-info '+cls+'">'+html+'</div>';}
+
+function captainForm(){
+ return '<form class="ad-form tm-form" id="tmCapForm">'+
+  '<p>Pour créer l\'équipe, envoie une <b>preuve que tu travailles dans cette entreprise</b> : contrat de travail saisonnier (la page avec le nom de l\'employeur, ton nom et les dates), badge employé ou attestation de l\'employeur. <b>Pas de carte d\'identité, pas de fiche de paie.</b></p>'+
+  '<input type="file" id="tmProof" accept="image/*" required>'+
+  '<textarea id="tmNote" maxlength="300" rows="2" placeholder="Petit message (ton poste, tes dates de saison…)"></textarea>'+
+  '<label class="tm-check"><input type="checkbox" id="tmMask" required><span>J\'ai masqué mon salaire, mon numéro de sécurité sociale et mon IBAN sur la photo.</span></label>'+
+  '<p class="tm-fine">Seule l\'équipe ValThoGame voit cette photo. Elle est supprimée dès que ta demande est traitée : on garde uniquement « vérifié le … ».</p>'+
+  '<button class="sp-btn main" type="submit">Envoyer ma demande de capitaine</button>'+
+ '</form>';
+}
+function joinBlock(){
+ return '<div class="tm-card"><h4>Rejoindre l\'équipe de ton entreprise</h4>'+
+  '<p>Ton capitaine reçoit ta demande et doit l\'accepter : personne ne peut entrer dans une équipe sans son accord.</p>'+
+  '<button class="sp-btn main" data-act="join">Demander à rejoindre</button>'+
+  '<div class="tm-code-row"><input id="tmCodeIn" maxlength="8" placeholder="Code d\'invitation" autocomplete="off"><button class="sp-btn" data-act="join-code">Utiliser le code</button></div>'+
+ '</div>';
+}
+
+function renderTeam(){
+ const b=$("tmBox"),o=TM.ov;
+ if(!o)return;
+ if(!o.eligible){b.innerHTML=box("","Les équipes sont réservées aux comptes <b>Saisonnier</b>.");return;}
+ const me=o.me;
+ if(me&&me.status==="active"){renderActive();return;}
+
+ let h='<div class="tm-head"><small>SAISON '+E(o.season)+'</small><h3>'+E(o.company||"Ton entreprise")+'</h3>'+
+  '<p>Team Saison : représente ton entreprise et affronte les autres équipes de la station.</p></div>';
+ const L=o.last;
+ if(!me&&L&&L.status==="rejected")h+=box("bad","Ta dernière demande a été refusée."+(L.reason?'<br><b>Raison :</b> '+E(L.reason):"")+'<br>Tu peux en refaire une.');
+ if(!me&&L&&L.status==="removed")h+=box("bad","Tu as été retiré de l'équipe."+(L.reason?'<br>'+E(L.reason):""));
+
+ if(me&&me.status==="pending"){
+  h+=me.role==="captain"
+   ?box("wait","⏳ <b>Vérification en cours.</b> L'équipe ValThoGame contrôle ta preuve. Tu verras la réponse ici.")
+   :box("wait","⏳ <b>Demande envoyée.</b> Le capitaine de l'équipe doit l'accepter. Tu seras averti ici.");
+  h+='<button class="sp-btn" data-act="cancel">Annuler ma demande</button>';
+ }else if(o.cooldown_until){
+  h+=box("wait","Tu pourras rejoindre une équipe à partir du <b>"+fmtDate(o.cooldown_until)+"</b> (7 jours après un départ, pour éviter de passer d'une équipe à l'autre).");
+ }else if(o.team_ready){
+  h+=joinBlock();
+  h+='<details class="tm-more"><summary>Je suis responsable : demander le rôle de capitaine</summary>'+captainForm()+'</details>';
+ }else{
+  h+=box("","Aucune équipe vérifiée pour ton entreprise pour le moment. <b>Si tu es responsable, crée-la</b> : tes collègues pourront ensuite la rejoindre. Sinon, demande à ton responsable de le faire.");
+  h+=captainForm();
+ }
+ b.innerHTML=h;
+}
+
+function sideHTML(){
+ const o=TM.ov,t=o.team,s=o.score||{},cap=o.me.role==="captain";
+ let h='<div class="tm-card"><small>SAISON '+E(o.season)+'</small><h3>'+E(t.name)+'</h3>'+(cap?'<span class="tm-badge">CAPITAINE</span>':'')+
+  '<div class="tm-stats">'+
+   '<div><strong>'+(s.rank?'#'+s.rank:'–')+'</strong><small>Classement'+(s.total?' / '+s.total:'')+'</small></div>'+
+   '<div><strong>'+(s.points||0)+'</strong><small>Points</small></div>'+
+   '<div><strong>'+(o.members||[]).length+'</strong><small>Membres</small></div>'+
+  '</div></div>';
+
+ if(cap&&o.requests&&o.requests.length){
+  h+='<div class="tm-card"><h4>Demandes à valider ('+o.requests.length+')</h4><p>Tu connais tes collègues : accepte uniquement les personnes de ton entreprise.</p>'+
+   o.requests.map(r=>'<div class="tm-member"><div><b>'+E(r.username||"?")+'</b><small>'+E(r.full_name||"")+'</small></div>'+
+    '<div class="tm-btns"><button class="ok" data-act="accept" data-id="'+E(r.id)+'" title="Accepter">✓ Accepter</button><button class="no" data-act="refuse" data-id="'+E(r.id)+'" title="Refuser">✕</button></div></div>').join('')+
+   '</div>';
+ }
+
+ h+='<div class="tm-card"><h4>Membres</h4>'+(o.members||[]).map(m=>
+   '<div class="tm-member"><div><b>'+E(m.username||"?")+'</b>'+(m.role==="captain"?'<span class="tm-cap">CAPITAINE</span>':'')+(m.mine?' <small style="display:inline">(toi)</small>':'')+'<small>'+(m.points||0)+' pts</small></div>'+
+   (cap&&m.role!=="captain"&&!m.mine?'<div class="tm-btns"><button data-act="kick" data-id="'+E(m.id)+'">Retirer</button></div>':'')+'</div>').join('')+'</div>';
+
+ if(cap){
+  h+='<div class="tm-card"><h4>Code d\'invitation</h4><div class="tm-code">'+E(o.invite_code||"")+'</div>'+
+   '<p>Donne-le à tes collègues pour qu\'ils trouvent l\'équipe plus vite. Un code peut circuler : <b>chaque demande doit quand même être acceptée par toi</b>.</p>'+
+   '<div class="tm-btns"><button data-act="copy-code">Copier</button><button data-act="new-code">Nouveau code</button></div></div>';
+ }
+ h+='<button class="tm-leave" data-act="leave">Quitter l\'équipe</button>';
+ return h;
+}
+
+function renderActive(){
+ const b=$("tmBox");
+ if(!$("tmGrid")){
+  b.innerHTML='<div class="tm-grid" id="tmGrid"><div class="tm-side" id="tmSide"></div>'+
+   '<div class="tm-chat"><div class="tm-chat-h"><b>💬 Chat de l\'équipe</b>'+
+   '<small>Réservé aux membres acceptés. Texte uniquement, sans liens. Les messages signalés peuvent être lus par l\'équipe ValThoGame.</small></div>'+
+   '<div class="tm-msgs" id="tmMsgs"><p class="sp-hint">Chargement…</p></div>'+
+   '<div class="tm-err" id="tmErr"></div>'+
+   '<form class="tm-send" id="tmMsgForm"><input id="tmMsgIn" maxlength="500" placeholder="Écris un message à ton équipe…" autocomplete="off"><button type="submit">Envoyer</button></form>'+
+   '</div></div>';
+  TM.sig="";
+  refreshChat(true);
+ }
+ $("tmSide").innerHTML=sideHTML();
+}
+
+/* ---------- Chat ---------- */
+function msgHTML(m){
+ return '<div class="tm-msg'+(m.mine?' mine':'')+'"><div class="tm-meta"><b>'+E(m.username)+'</b><span>'+fmtTime(m.at)+'</span>'+
+  (m.mine?'':'<button type="button" data-act="report" data-id="'+E(m.id)+'" title="Signaler ce message">⚑ Signaler</button>')+
+  '</div><div class="tm-body">'+E(m.body)+'</div></div>';
+}
+async function refreshChat(force){
+ const el=$("tmMsgs");if(!el)return;
+ const {data,error}=await rpc("team_messages_list");
+ if(error||!Array.isArray(data))return;
+ const sig=data.map(m=>m.id).join(",");
+ if(sig===TM.sig&&!force)return;
+ TM.sig=sig;
+ const near=el.scrollHeight-el.scrollTop-el.clientHeight<90;
+ el.innerHTML=data.length?data.map(msgHTML).join(""):'<p class="sp-hint">Aucun message pour l\'instant. Lance la conversation !</p>';
+ if(force||near)el.scrollTop=el.scrollHeight;
+}
+
+/* ---------- Actions joueur ---------- */
+$("tmBox").addEventListener("click",async e=>{
+ const btn=e.target.closest("[data-act]");
+ if(!btn||TM.busy)return;
+ const a=btn.dataset.act,id=btn.dataset.id;
+ try{
+  TM.busy=true;
+  if(a==="join"){await ok(rpc("request_join",{p_code:null}));toast("Demande envoyée au capitaine !");}
+  else if(a==="join-code"){
+   const c=($("tmCodeIn").value||"").trim();
+   if(!c){toast("Entre le code d'invitation.");return;}
+   await ok(rpc("request_join",{p_code:c}));toast("Demande envoyée au capitaine !");
+  }
+  else if(a==="cancel"){
+   const r=await ok(rpc("cancel_request"));
+   if(r&&r.proof_path)await supabaseClient.storage.from(BUCKET).remove([r.proof_path]);
+   toast("Demande annulée.");
+  }
+  else if(a==="accept"||a==="refuse"){await ok(rpc("captain_review",{p_member:id,p_accept:a==="accept"}));toast(a==="accept"?"Membre accepté !":"Demande refusée.");}
+  else if(a==="kick"){if(!confirm("Retirer ce membre de l'équipe ?"))return;await ok(rpc("captain_remove",{p_member:id}));toast("Membre retiré.");}
+  else if(a==="new-code"){if(!confirm("Générer un nouveau code ? L'ancien ne fonctionnera plus."))return;await ok(rpc("captain_new_code"));toast("Nouveau code généré.");}
+  else if(a==="copy-code"){
+   try{await navigator.clipboard.writeText(TM.ov.invite_code||"");toast("Code copié !");}catch(_){toast("Code : "+(TM.ov.invite_code||""));}
+   return;
+  }
+  else if(a==="leave"){
+   if(!confirm("Quitter l'équipe ? Tu ne pourras pas en rejoindre une autre pendant 7 jours."))return;
+   await ok(rpc("leave_team"));toast("Tu as quitté l'équipe.");
+  }
+  else if(a==="report"){
+   if(!confirm("Signaler ce message à l'équipe ValThoGame ?"))return;
+   await ok(rpc("report_message",{p_id:id}));toast("Message signalé. Merci !");
+   return;
+  }
+  await reload();
+ }catch(err){toast(err.message||String(err));}
+ finally{TM.busy=false;}
+});
+
+$("tmBox").addEventListener("submit",async e=>{
+ const f=e.target;
+ if(f.id==="tmMsgForm"){
+  e.preventDefault();
+  const inp=$("tmMsgIn"),txt=inp.value.trim();
+  if(!txt)return;
+  $("tmErr").textContent="";
+  inp.disabled=true;
+  try{await ok(rpc("send_team_message",{p_text:txt}));inp.value="";await refreshChat(true);}
+  catch(err){$("tmErr").textContent=err.message||String(err);}
+  finally{inp.disabled=false;inp.focus();}
+ }
+ else if(f.id==="tmCapForm"){
+  e.preventDefault();
+  if(TM.busy)return;
+  const file=$("tmProof").files[0];
+  if(!file){toast("Ajoute la photo de ta preuve.");return;}
+  if(!$("tmMask").checked){toast("Coche la case pour confirmer que tu as masqué les infos sensibles.");return;}
+  const sub=f.querySelector("button[type=submit]");
+  let path=null;
+  try{
+   TM.busy=true;sub.disabled=true;sub.textContent="Envoi en cours…";
+   const blob=await jpegBlob(file,1600);
+   path=currentUser.id+"/"+Date.now()+".jpg";
+   const up=await supabaseClient.storage.from(BUCKET).upload(path,blob,{contentType:"image/jpeg"});
+   if(up.error)throw up.error;
+   await ok(rpc("request_captain",{p_proof_path:path,p_note:$("tmNote").value.trim()||null}));
+   path=null;
+   toast("Demande envoyée ! Tu auras la réponse ici.");
+   TM.busy=false;await reload();
+  }catch(err){
+   if(path)await supabaseClient.storage.from(BUCKET).remove([path]);
+   toast(err.message||String(err));
+   sub.disabled=false;sub.textContent="Envoyer ma demande de capitaine";
+  }finally{TM.busy=false;}
+ }
+});
+
+/* ---------- ADMIN : onglet Équipes ---------- */
+const _uas=updateAdminStats;
+updateAdminStats=async function(){
+ await _uas();
+ try{
+  const r=await rpc("admin_team_pending_count");
+  if(!r.error){
+   $("admTeamReq").textContent=r.data;
+   $("admTeamsBadge").classList.toggle("hidden",!(r.data>0));
+  }
+ }catch(e){}
+};
+
+function reqHTML(r,url){
+ return '<article class="ad-proof tm-req" data-id="'+E(r.id)+'">'+
+  '<div class="tm-proof">'+(url?'<a href="'+E(url)+'" target="_blank" rel="noopener" title="Ouvrir en grand"><img src="'+E(url)+'" alt="Preuve"></a>':'<div class="ad-noimg">Photo introuvable</div>')+'</div>'+
+  '<div class="ad-info">'+
+   '<h4>'+E(r.company)+'</h4>'+
+   '<p>'+E(r.full_name||"–")+' <small>@'+E(r.username||"?")+'</small></p>'+
+   '<small>'+E(r.email||"")+(r.phone?' · '+E(r.phone):'')+'</small>'+
+   '<small>Demande du '+fmtDate(r.created_at)+'</small>'+
+   (r.conflict?'<span class="sp-pill pending" style="align-self:flex-start;margin-top:4px">⚠ À ARBITRER : un autre capitaine existe déjà</span>':'')+
+   (r.note?'<p class="ad-com">« '+E(r.note)+' »</p>':'')+
+   '<div class="tm-checks"><label><input type="checkbox" class="tm-chk"> Le nom sur la preuve = le nom du compte</label>'+
+    '<label><input type="checkbox" class="tm-chk"> L\'entreprise correspond</label>'+
+    '<label><input type="checkbox" class="tm-chk"> Les dates couvrent la saison en cours</label></div>'+
+   '<input class="tm-reason" placeholder="Raison du refus (visible par le joueur)">'+
+   '<div class="ad-btns"><button class="ok" data-a="accept">Accepter</button><button class="no" data-a="refuse">Refuser</button></div>'+
+  '</div></article>';
+}
+function teamHTML(t){
+ const st={active:"Active",pending:"En attente",closed:"Fermée"}[t.status]||t.status;
+ const caps=(t.members||[]).filter(m=>m.role==="captain"&&m.status==="active").length;
+ return '<details class="tm-team"><summary>'+E(t.company)+
+  '<span class="sp-pill '+(t.status==="active"?"approved":t.status==="closed"?"rejected":"pending")+'">'+st+'</span>'+
+  (t.status==="active"&&caps===0?'<span class="sp-pill rejected">SANS CAPITAINE</span>':'')+
+  '<small>'+(t.members||[]).length+' membre(s) · '+(t.points||0)+' pts</small></summary>'+
+  '<div class="tm-in">'+((t.members||[]).map(m=>
+   '<div class="tm-member"><div><b>'+E(m.username||"?")+'</b>'+(m.role==="captain"?'<span class="tm-cap">CAPITAINE</span>':'')+
+    (m.status==="pending"?' <span class="sp-pill pending">en attente</span>':'')+
+    '<small>'+E(m.full_name||"")+(m.verified_at?' · vérifié le '+fmtDate(m.verified_at):'')+'</small></div>'+
+   '<div class="tm-btns">'+
+    (m.status==="active"?(m.role==="captain"?'<button data-t="demote" data-id="'+E(m.id)+'">Rétrograder</button>':'<button data-t="promote" data-id="'+E(m.id)+'">Capitaine</button>'):'')+
+    '<button class="no" data-t="remove" data-id="'+E(m.id)+'">Retirer</button></div></div>').join('')||'<p class="tm-empty">Aucun membre.</p>')+
+   '<div class="tm-foot">Code : <code>'+E(t.code)+'</code>'+(t.status!=="closed"?'<button class="tm-mini" style="margin-left:auto;background:#c43d3d" data-t="close" data-id="'+E(t.id)+'">Fermer l\'équipe</button>':'')+'</div>'+
+  '</div></details>';
+}
+function repHTML(g){
+ return '<div class="tm-rep"><div class="tm-meta"><b>'+E(g.username)+'</b><span>équipe '+E(g.team)+' · '+fmtTime(g.at)+'</span>'+
+  '<span style="margin-left:auto">signalé par '+E(g.reporter||"?")+'</span></div>'+
+  '<div class="tm-body">'+E(g.body)+'</div>'+
+  '<div class="tm-btns"><button class="no" data-r="hide" data-id="'+E(g.id)+'">Masquer le message</button><button data-r="ignore" data-id="'+E(g.id)+'">Ignorer</button></div></div>';
+}
+
+async function loadAdminTeams(){
+ const bx=$("admTeamsBody");
+ bx.innerHTML='<p class="sp-hint">Chargement…</p>';
+ const {data,error}=await rpc("admin_teams");
+ if(error){bx.innerHTML='<div class="tm-info bad">Erreur : '+E(error.message)+'<br><small>As-tu lancé equipes.sql dans Supabase ?</small></div>';return;}
+ const urls={};
+ await Promise.all((data.requests||[]).filter(r=>r.proof_path).map(async r=>{
+  try{const s=await supabaseClient.storage.from(BUCKET).createSignedUrl(r.proof_path,900);if(s.data&&s.data.signedUrl)urls[r.id]=s.data.signedUrl;}catch(_){}
+ }));
+ const rq=data.requests||[],tm=data.teams||[],rp=data.reports||[];
+ bx.innerHTML='<div class="tm-admin">'+
+  '<div><h4 class="tm-h">Capitaines à valider<i>'+rq.length+'</i></h4>'+(rq.map(r=>reqHTML(r,urls[r.id])).join("")||'<p class="tm-empty">Aucune demande en attente.</p>')+'</div>'+
+  '<div><h4 class="tm-h">Équipes '+E(data.season)+'<i>'+tm.length+'</i></h4>'+(tm.map(teamHTML).join("")||'<p class="tm-empty">Aucune équipe pour le moment.</p>')+
+   '<h4 class="tm-h" style="margin-top:22px">Messages signalés<i>'+rp.length+'</i></h4>'+(rp.map(repHTML).join("")||'<p class="tm-empty">Aucun message signalé.</p>')+'</div>'+
+ '</div>';
+}
+window.loadAdminTeams=loadAdminTeams;
+
+$("admTeamsBody").addEventListener("click",async e=>{
+ const btn=e.target.closest("button");
+ if(!btn||TM.busy)return;
+ const rm=async p=>{try{if(p)await supabaseClient.storage.from(BUCKET).remove(Array.isArray(p)?p:[p]);}catch(_){}};
+ try{
+  if(btn.dataset.a){
+   const art=btn.closest("article"),id=art.dataset.id,accept=btn.dataset.a==="accept";
+   const reason=art.querySelector(".tm-reason").value.trim();
+   if(accept&&![...art.querySelectorAll(".tm-chk")].every(c=>c.checked)){toast("Coche les 3 vérifications avant d'accepter.");return;}
+   if(!accept&&reason.length<3){toast("Écris la raison du refus : le joueur la verra.");return;}
+   TM.busy=true;
+   const r=await ok(rpc("admin_review_captain",{p_member:id,p_accept:accept,p_reason:accept?null:reason}));
+   await rm(r&&r.proof_path);
+   toast(accept?"Capitaine validé. Photo supprimée.":"Demande refusée. Photo supprimée.");
+  }
+  else if(btn.dataset.t){
+   const t=btn.dataset.t,id=btn.dataset.id;
+   if(t==="promote"){TM.busy=true;await ok(rpc("admin_set_role",{p_member:id,p_role:"captain"}));toast("Nouveau capitaine.");}
+   else if(t==="demote"){if(!confirm("Rétrograder ce capitaine en simple membre ?"))return;TM.busy=true;await ok(rpc("admin_set_role",{p_member:id,p_role:"member"}));}
+   else if(t==="remove"){if(!confirm("Retirer cette personne de l'équipe ?"))return;TM.busy=true;const r=await ok(rpc("admin_remove_member",{p_member:id}));await rm(r&&r.proof_path);}
+   else if(t==="close"){if(!confirm("Fermer cette équipe ? Tous les membres seront retirés."))return;TM.busy=true;const r=await ok(rpc("admin_close_team",{p_team:id}));await rm(r&&r.proof_paths);toast("Équipe fermée.");}
+  }
+  else if(btn.dataset.r){
+   TM.busy=true;
+   await ok(rpc("admin_handle_report",{p_msg:btn.dataset.id,p_hide:btn.dataset.r==="hide"}));
+  }
+  else return;
+  TM.busy=false;
+  await loadAdminTeams();updateAdminStats();
+ }catch(err){toast(err.message||String(err));}
+ finally{TM.busy=false;}
+});
+
+/* ---------- Classement public des équipes ---------- */
+(function(){
+ const sw=document.getElementById("lbSwitch");
+ if(!sw||!window.supabase)return;
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"vtg-public-teams",persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const list=document.getElementById("leaderboardTeams"),cnt=document.getElementById("teamsCount");
+ const classic=["leaderboardSearch","leaderboardCount","leaderboardPlayers"].map(i=>document.getElementById(i));
+ let mode="players",timer=null;
+ async function loadBoard(){
+  const {data,error}=await db.rpc("team_ranking");
+  if(error){cnt.textContent="Classement des équipes indisponible pour l'instant.";list.innerHTML="";return;}
+  const rows=Array.isArray(data)?data:[];
+  cnt.textContent=rows.length+(rows.length>1?" équipes classées":" équipe classée")+" · saison en cours";
+  list.innerHTML=rows.length?rows.map(t=>'<div class="leaderboard-player"><div class="player-rank">'+t.rank+'</div>'+
+   '<div class="player-name">'+E(t.name)+'<small>'+t.members+' membre'+(t.members>1?'s':'')+'</small></div>'+
+   '<div class="player-points">'+(Number(t.points)||0)+'<small>PTS</small></div></div>').join(""):
+   '<div class="leaderboard-empty">Aucune équipe pour le moment. Les équipes de saisonniers arrivent !</div>';
+ }
+ function setMode(m){
+  mode=m;
+  sw.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.lb===m));
+  classic.forEach(el=>el&&el.classList.toggle("hidden",m==="teams"));
+  list.classList.toggle("hidden",m!=="teams");
+  cnt.classList.toggle("hidden",m!=="teams");
+  clearInterval(timer);
+  if(m==="teams"){loadBoard();timer=setInterval(loadBoard,15000);}
+ }
+ sw.addEventListener("click",e=>{const b=e.target.closest("button[data-lb]");if(b)setMode(b.dataset.lb);});
+})();
+})();
+</script>
+
 </body>
 
 </html>
