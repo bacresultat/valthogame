@@ -1933,8 +1933,9 @@ body {
    <input id="username" required minlength="3" maxlength="24">
   </div>
   <div class="field">
-   <label>DATE DE NAISSANCE (FACULTATIF)</label>
-   <input type="date" id="birthDate">
+   <label>DATE DE NAISSANCE</label>
+   <input type="date" id="birthDate" required>
+   <div class="company-hint">Obligatoire : tu dois avoir au moins 15 ans.</div>
   </div>
   <div class="field">
    <label>TÉLÉPHONE (FACULTATIF)</label>
@@ -1991,8 +1992,8 @@ body {
    <input id="completeUsername" required minlength="3" maxlength="24">
   </div>
   <div class="field">
-   <label>DATE DE NAISSANCE (FACULTATIF)</label>
-   <input type="date" id="completeBirthDate">
+   <label>DATE DE NAISSANCE</label>
+   <input type="date" id="completeBirthDate" required>
   </div>
   <div class="field">
    <label>TÉLÉPHONE (FACULTATIF)</label>
@@ -2030,6 +2031,7 @@ body {
     <input type="file" id="avatarInput" accept="image/*" hidden>
     <h2 id="spName">Joueur</h2>
     <a class="sp-plan" id="spPlanBadge" href="#abonnement">Sans abonnement</a>
+    <small class="sp-hint" id="spCommit"></small>
   </div>
 
   <div class="sp-stats">
@@ -2051,6 +2053,7 @@ body {
     <button class="sp-btn" id="editProfile">Modifier mon profil</button>
     <button class="sp-btn ghost hidden" id="cancelPlan">Résilier mon abonnement</button>
     <button class="sp-btn ghost" id="logoutButton">Me déconnecter</button>
+    <button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button>
   </div>
 </section>
 
@@ -2076,7 +2079,7 @@ body {
   </div>
   <div class="field">
    <label>DATE DE NAISSANCE</label>
-   <input type="date" id="editBirthDate">
+   <input type="date" id="editBirthDate" required>
   </div>
   <button class="primary" type="submit">ENREGISTRER</button>
  </form>
@@ -2300,6 +2303,13 @@ function installDraftAutosave(){
 
 function message(text){
  $("statusMessage").textContent = text;
+ $("statusMessage").style.color = "";
+}
+function formError(text){
+ message(text);
+ const m=$("statusMessage");
+ m.style.color="#ff8f8f";
+ m.scrollIntoView({block:"center",behavior:"smooth"});
 }
 
 function showView(view){
@@ -2655,6 +2665,56 @@ $("googleChoice").onclick=googleLogin;
 
 /* INSCRIPTION EMAIL */
 
+/* ===== VALIDATION DE L'INSCRIPTION ===== */
+const MIN_AGE=15;
+function birthError(v){
+ if(!v)return "La date de naissance est obligatoire.";
+ const d=new Date(v+"T00:00:00"),now=new Date();
+ if(isNaN(d))return "La date de naissance n'est pas valide.";
+ if(d>now)return "La date de naissance ne peut pas être dans le futur.";
+ let age=now.getFullYear()-d.getFullYear();
+ const m=now.getMonth()-d.getMonth();
+ if(m<0||(m===0&&now.getDate()<d.getDate()))age--;
+ if(age>110)return "Vérifie ta date de naissance : elle ne semble pas valide.";
+ if(age<MIN_AGE)return "Tu dois avoir au moins "+MIN_AGE+" ans pour t'inscrire.";
+ return "";
+}
+function phoneClean(v){return (v||"").replace(/[\s.\-()]/g,"");}
+function phoneError(v){
+ const p=phoneClean(v);
+ if(!p)return "";
+ return /^\+?\d{9,15}$/.test(p)?"":"Le numéro de téléphone n'est pas valide (exemple : 06 12 34 56 78).";
+}
+const MSG_USER="Ce pseudo est déjà utilisé par un autre joueur. Choisis-en un autre.";
+const MSG_MAIL="Cette adresse email a déjà un compte. Connecte-toi, ou utilise une autre adresse.";
+const MSG_PHONE="Ce numéro de téléphone est déjà utilisé par un autre compte.";
+async function checkSignup(username,email,phone){
+ try{
+  const {data,error}=await supabaseClient.rpc("check_signup",{p_username:username,p_email:email,p_phone:phone||null});
+  if(error||!data)return "";
+  if(data.username_taken)return MSG_USER;
+  if(data.email_taken)return MSG_MAIL;
+  if(data.phone_taken)return MSG_PHONE;
+ }catch(e){console.warn("Contrôle des doublons indisponible",e);}
+ return "";
+}
+function friendlyAuthError(err){
+ const t=String(err?.message||err||"").toLowerCase();
+ if(t.includes("already registered")||t.includes("already been registered"))return MSG_MAIL;
+ if(t.includes("username"))return MSG_USER;
+ if(t.includes("phone"))return MSG_PHONE;
+ if(t.includes("duplicate")||t.includes("unique")||t.includes("database error saving new user"))return "Ce pseudo, cette adresse email ou ce numéro est déjà utilisé par un autre compte.";
+ if(t.includes("rate limit")||t.includes("too many"))return "Trop de tentatives. Réessaie dans quelques minutes.";
+ if(t.includes("invalid")&&t.includes("email"))return "Cette adresse email n'est pas valide.";
+ if(t.includes("password"))return "Le mot de passe est trop faible : 8 caractères minimum.";
+ return null;
+}
+(function(){
+ const today=new Date(),max=today.toISOString().slice(0,10);
+ const min=(today.getFullYear()-110)+"-01-01";
+ ["birthDate","completeBirthDate","editBirthDate"].forEach(id=>{const e=document.getElementById(id);if(e){e.max=max;e.min=min;}});
+})();
+
 $("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();
 
@@ -2668,6 +2728,14 @@ $("registerForm").addEventListener("submit",async e=>{
  const companyId=$("companyId").value;
 
  saveRegisterDraft();
+
+ const be=birthError($("birthDate").value);
+ if(be){formError(be);return;}
+ const pe=phoneError($("phone").value);
+ if(pe){formError(pe);return;}
+ message("Vérification de tes informations...");
+ const dup=await checkSignup(username,$("registerEmail").value.trim(),phoneClean($("phone").value));
+ if(dup){formError(dup);return;}
 
  if(accountType==="seasonal"&&(!companyName||!companyId)){
   message("Sélectionne une entreprise dans les suggestions.");
@@ -2717,12 +2785,12 @@ $("registerForm").addEventListener("submit",async e=>{
    $("registerForm").reset();
    registerCompanyAutocomplete.reset();
 
-   message("Compte créé ! Consulte ta boîte mail et clique sur le lien de confirmation.");
+   message("Compte créé ! Un email de confirmation vient de t'être envoyé : clique sur le lien qu'il contient pour activer ton compte (pense à regarder tes spams).");
   }
 
  }catch(error){
   console.error(error);
-  message("Erreur d'inscription : "+error.message);
+  formError(friendlyAuthError(error)||"Erreur d'inscription : "+error.message);
  }
 });
 
@@ -2823,6 +2891,11 @@ function showCompleteForm(profile={}){
 async function saveProfile(profileData){
  if(!currentUser||!await requireClient())return;
 
+ const beP=birthError(profileData.birth_date);
+ if(beP){formError(beP);return false;}
+ const peP=phoneError(profileData.phone);
+ if(peP){formError(peP);return false;}
+
  message("Enregistrement de ton profil...");
 
  try{
@@ -2843,7 +2916,11 @@ async function saveProfile(profileData){
    .from("profiles")
    .upsert(payload,{onConflict:"id"});
 
-  if(error)throw error;
+  if(error){
+   const f=friendlyAuthError(error);
+   if(f){formError(f);return false;}
+   throw error;
+  }
 
   const {data:updatedProfile,error:readError}=await supabaseClient
    .from("profiles")
@@ -2922,7 +2999,17 @@ async function showPlanRow(){
  const info=planInfo(key);
  const badge=$("spPlanBadge");
  if(badge){badge.textContent=info.label+" · "+info.perDay+" défi"+(info.perDay>1?"s":"")+"/jour";badge.dataset.plan=key;}
- $("cancelPlan")?.classList.toggle("hidden",key==="free");
+ let sub=null,commit=null;
+ try{
+  const r=await supabaseClient.from("profiles").select("mollie_subscription_id,commitment_until").eq("id",currentUser.id).maybeSingle();
+  if(!r.error&&r.data){sub=r.data.mollie_subscription_id;commit=r.data.commitment_until;}
+ }catch(e){}
+ const engaged=!!(commit&&new Date(commit)>new Date());
+ window.vtgEngagedUntil=engaged?commit:null;
+ window.vtgHasSub=!!sub;
+ const c=$("spCommit");
+ if(c)c.textContent=engaged?"Engagement jusqu'au "+new Date(commit).toLocaleDateString("fr-FR")+" : les prélèvements continuent jusque-là, puis l'abonnement s'arrête tout seul.":"";
+ $("cancelPlan")?.classList.toggle("hidden",!(sub&&!engaged));
 }
 
 function renderProfile(data){
@@ -3356,6 +3443,29 @@ if(new URLSearchParams(location.search).get("paiement")==="ok"){
  setTimeout(()=>document.getElementById("abonnement")?.scrollIntoView(),400);
  confirmPayment();
 }
+
+/* ===== SUPPRESSION DU COMPTE ===== */
+$("deleteAccount").onclick=async()=>{
+ if(window.vtgEngagedUntil){
+  alert("Tu as un engagement en cours jusqu'au "+new Date(window.vtgEngagedUntil).toLocaleDateString("fr-FR")+".\n\nJusqu'à cette date, les prélèvements continuent et le compte ne peut pas être supprimé. Tu pourras le supprimer ensuite.");
+  return;
+ }
+ const t=prompt((window.vtgHasSub?"Ton abonnement en cours sera résilié.\n":"")+"Cette action est définitive : ton compte, tes points et tes défis seront supprimés.\n\nTape SUPPRIMER pour confirmer.");
+ if(t===null)return;
+ if(t.trim().toUpperCase()!=="SUPPRIMER"){showToast("Suppression annulée.");return;}
+ try{
+  const {data,error}=await supabaseClient.functions.invoke("delete-account");
+  if(error){
+   let detail=error.message||String(error);
+   try{const j=await error.context?.json?.();if(j?.error)detail=j.error;}catch(_){}
+   throw new Error(detail);
+  }
+  if(data?.error)throw new Error(data.error);
+  await supabaseClient.auth.signOut();
+  closeModal();
+  showToast("Ton compte a été supprimé.");
+ }catch(err){alert("Suppression impossible : "+(err.message||err));}
+};
 /* ===== PHOTO DE PROFIL ===== */
 function setAvatar(url){
  const img=$("spImg");
@@ -5180,6 +5290,11 @@ body{padding-bottom:46px}
   }, true);
 })();
 </script>
+<style id="delStyle">
+.sp-del{background:none;border:0;color:#9db6cf;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:8px;margin-top:2px}
+.sp-del:hover{color:#ff9b9b}
+#spCommit{display:block;max-width:420px;margin:6px auto 0}
+</style>
 </body>
 
 </html>
