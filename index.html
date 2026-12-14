@@ -5270,11 +5270,9 @@ document.addEventListener("DOMContentLoaded", () => {
 }
 </style>
 <style id="modalUnderHeader">
-/* L'espace compte passe SOUS le menu : le menu reste visible et cliquable */
-#accountModal{top:var(--header-height);z-index:99998}
-#accountModal .panel,
-#accountModal:has(#profileView:not(.hidden)) .panel,
-#accountModal:has(#adminView:not(.hidden)) .panel{max-height:calc(100vh - var(--header-height) - 24px)!important}
+/* L'espace compte démarre SOUS le menu (le menu reste visible et cliquable) */
+html body #accountModal{top:var(--header-height)!important;bottom:0!important;z-index:99998!important}
+html body #accountModal .panel{max-height:calc(100vh - var(--header-height) - 30px)!important}
 </style>
 <style id="flakeStyle">
 .vtg-flake{animation:vtgspin 1.1s linear infinite;vertical-align:middle;display:inline-block}
@@ -5841,7 +5839,12 @@ function publicJoinBlock(){
 function renderTeam(){
  const b=$("tmBox"),o=TM.ov;
  if(!o)return;
- if(!o.eligible&&!o.me){b.innerHTML=publicJoinBlock();return;}
+ if(!o.eligible&&!o.me){
+  const L=o.last;
+  const refused=(L&&L.status==="rejected")?box("bad","Ta dernière demande a été refusée."+(L.reason?"<br><b>Raison :</b> "+E(L.reason):"")+"<br>Tu peux en refaire une avec un autre code."):"";
+  b.innerHTML=refused+publicJoinBlock();
+  return;
+ }
  const me=o.me;
  if(me&&me.status==="active"){renderActive();return;}
 
