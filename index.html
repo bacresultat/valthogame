@@ -2059,7 +2059,19 @@ body {
       <button type="button" data-pv="info">Mes informations</button>
     </div>
 
-    <div class="pv-pane" id="pvDefis"><div id="uxMine" class="sp-list">Chargement…</div></div>
+    <div class="pv-pane" id="pvDefis">
+  <div id="uxMine" class="sp-list">Chargement…</div>
+
+  <div class="sp-challenge-cta">
+    <a
+      class="sp-btn main"
+      href="#carte-defis"
+      onclick="closeModal()"
+    >
+      Effectuer un défi
+    </a>
+  </div>
+</div>
     <div class="pv-pane hidden" id="pvTeam"><div id="tmBox"><p class="sp-hint">Chargement…</p></div></div>
     <div class="pv-pane hidden" id="pvInfo"><div id="profileDetails" class="sp-info"></div></div>
   </div>
@@ -6167,7 +6179,137 @@ $("admTeamsBody").addEventListener("click",async e=>{
 })();
 })();
 </script>
+<style id="user-space-centering-fix">
+/* CENTRAGE DE L'ESPACE UTILISATEUR */
+#profileView .pv-main {
+  min-width: 0;
+}
 
+#profileView #pvDefis {
+  width: 100%;
+}
+
+#profileView #uxMine {
+  width: 100%;
+  justify-items: stretch;
+  align-items: stretch;
+}
+
+#profileView #uxMine .sp-item {
+  min-width: 0;
+  text-align: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 18px 16px;
+}
+
+#profileView #uxMine .sp-item > div {
+  width: 100%;
+}
+
+#profileView #uxMine .sp-item strong,
+#profileView #uxMine .sp-item small {
+  display: block;
+  text-align: center;
+}
+
+#profileView #uxMine .sp-item .sp-pill {
+  align-self: center;
+}
+
+/* BOUTON EFFECTUER UN DÉFI */
+#profileView .sp-challenge-cta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 24px auto 8px;
+}
+
+#profileView .sp-challenge-cta .sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 280px);
+  min-height: 48px;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* CENTRAGE DE MA TEAM */
+#profileView #tmBox {
+  width: 100%;
+}
+
+#profileView #tmBox > .tm-card,
+#profileView #tmBox > .tm-head,
+#profileView #tmBox > .tm-info,
+#profileView #tmBox > .tm-more {
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+#profileView #tmBox > .tm-card h3,
+#profileView #tmBox > .tm-card h4,
+#profileView #tmBox > .tm-card p,
+#profileView #tmBox > .tm-head h3,
+#profileView #tmBox > .tm-head p {
+  text-align: center;
+}
+
+#profileView #tmBox > .tm-card .tm-code-row {
+  justify-content: center;
+  align-items: stretch;
+}
+
+#profileView #tmBox > .tm-card .tm-code-row input {
+  text-align: center;
+}
+
+#profileView #tmBox > .tm-card .field {
+  text-align: center !important;
+}
+
+#profileView #tmBox > .tm-card .field input {
+  text-align: center;
+}
+
+#profileView #tmBox > .tm-card > .sp-btn,
+#profileView #tmBox > .tm-card > button {
+  display: flex;
+  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* VERSION MOBILE */
+@media (max-width: 899px) {
+  #profileView .pv-main {
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  #profileView #uxMine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #profileView #tmBox > .tm-card {
+    padding: 18px 14px;
+  }
+
+  #profileView #tmBox > .tm-card .tm-code-row {
+    flex-direction: column;
+  }
+
+  #profileView #tmBox > .tm-card .tm-code-row .sp-btn {
+    width: 100%;
+  }
+}
+</style>
 </body>
 
 </html>
