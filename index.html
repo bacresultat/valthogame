@@ -7450,9 +7450,6 @@ $("admTeamsBody").addEventListener("click",async e=>{
 })();
 </script>
 
-</body>
-
-</html>
 
 <style id="dmProofMountainMinimal">
 /* Fenêtre de preuve : identité alpine, contenu réduit à l'essentiel */
@@ -7533,3 +7530,185 @@ html body #dmProof .dmp-game-top{
  #dmProof .dmp-game-foot{padding:3px 12px 13px!important}
 }
 </style>
+
+<!-- ===== NAVIGATION MOBILE VALTHOGAME (ajout isolé, desktop inchangé) ===== -->
+<style id="vtgMobileAppNavigation">
+.vtg-mobile-notifications,
+.vtg-mobile-bottom-nav { display:none; }
+@media (max-width:760px) {
+  :root { --header-height:76px !important; }
+  body {
+    padding-top:76px !important;
+    padding-bottom:calc(88px + env(safe-area-inset-bottom)) !important;
+  }
+  body.vtg-mobile-prelaunch-visible { padding-top:118px !important; }
+  body.vtg-mobile-prelaunch-visible { --header-height:118px !important; }
+  /* Le bandeau d'ouverture passe au-dessus du header sur mobile. */
+  .vtg-soon-bar {
+    top:0 !important;
+    bottom:auto !important;
+    min-height:42px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:9px 12px !important;
+    font-size:12px !important;
+    line-height:1.25 !important;
+    z-index:100000 !important;
+  }
+  header {
+    top:0 !important;
+    height:76px !important;
+    min-height:76px !important;
+    padding:0 15px !important;
+    z-index:99999 !important;
+  }
+  body.vtg-mobile-prelaunch-visible header { top:42px !important; }
+  header > .logo { gap:8px !important; font-size:21px !important; }
+  header > .logo .logo-img { width:34px !important; height:34px !important; }
+  header > .mobile-menu-btn { display:none !important; }
+  .vtg-mobile-notifications {
+    display:inline-flex !important;
+    align-items:center;
+    justify-content:center;
+    width:42px;
+    height:42px;
+    padding:0;
+    border:1px solid rgba(151,190,218,.24);
+    border-radius:14px;
+    color:#f4f9ff;
+    background:linear-gradient(145deg,#17364c,#10283b);
+    cursor:pointer;
+    flex:0 0 auto;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .vtg-mobile-notifications svg { width:21px;height:21px; }
+  .vtg-mobile-bottom-nav {
+    position:fixed;
+    left:10px;
+    right:10px;
+    bottom:calc(8px + env(safe-area-inset-bottom));
+    z-index:99990;
+    display:grid !important;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:center;
+    min-height:66px;
+    padding:7px 5px 6px;
+    border:1px solid rgba(149,190,219,.2);
+    border-radius:22px;
+    background:rgba(8,25,42,.96);
+    box-shadow:0 10px 32px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.06);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+  }
+  .vtg-mobile-bottom-nav a,
+  .vtg-mobile-bottom-nav button {
+    min-width:0;
+    min-height:51px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    border:0;
+    padding:3px 1px;
+    color:#9db2c5;
+    background:transparent;
+    text-decoration:none;
+    font:600 10px/1 Arial,sans-serif;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .vtg-mobile-bottom-nav svg { width:21px;height:21px;stroke:currentColor; }
+  .vtg-mobile-bottom-nav .is-active { color:#54d7f3; }
+  .vtg-mobile-bottom-nav .vtg-nav-create { position:relative; margin-top:-17px; }
+  .vtg-mobile-bottom-nav .vtg-nav-create .vtg-create-circle {
+    width:49px;height:49px;display:flex;align-items:center;justify-content:center;
+    border:3px solid #0b1c2d;border-radius:17px;
+    color:#fff;background:linear-gradient(145deg,#35c8ed,#087eae);
+    box-shadow:0 5px 16px rgba(22,164,207,.35);
+  }
+  .vtg-mobile-bottom-nav .vtg-nav-create svg { width:25px;height:25px; }
+  .vtg-mobile-bottom-nav .vtg-nav-create span:last-child { color:#d9f7ff;font-weight:800; }
+  .vtg-mobile-bottom-nav a:active,
+  .vtg-mobile-bottom-nav button:active,
+  .vtg-mobile-notifications:active { transform:scale(.96); }
+  html { scroll-padding-top:126px; scroll-behavior:smooth; }
+}
+@media (min-width:761px) {
+  .vtg-mobile-notifications,
+  .vtg-mobile-bottom-nav { display:none !important; }
+}
+</style>
+<script id="vtgMobileAppNavigationScript">
+(function(){
+  if (window.__vtgMobileAppNavigationInstalled) return;
+  window.__vtgMobileAppNavigationInstalled = true;
+  var header = document.querySelector('body > header');
+  if (!header) return;
+  if (document.querySelector('.vtg-soon-bar')) document.body.classList.add('vtg-mobile-prelaunch-visible');
+
+  // Remplace le burger par une cloche uniquement sur mobile.
+  var bell = document.createElement('button');
+  bell.type = 'button';
+  bell.className = 'vtg-mobile-notifications';
+  bell.id = 'vtgMobileNotifications';
+  bell.setAttribute('aria-label','Notifications');
+  bell.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>';
+  header.appendChild(bell);
+
+  // Barre fixe en bas : navigation vers les sections déjà présentes.
+  var nav = document.createElement('nav');
+  nav.className = 'vtg-mobile-bottom-nav';
+  nav.id = 'vtgMobileBottomNav';
+  nav.setAttribute('aria-label','Navigation mobile');
+  nav.innerHTML =
+    '<a href="#accueil" data-vtg-section="accueil" class="is-active" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a>' +
+    '<a href="#carte-defis" data-vtg-section="carte-defis" aria-label="Défis"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 7-13 4 7 3-5 4 11z"/><path d="m8 20 3-5 3 2 2-3"/></svg><span>Défis</span></a>' +
+    '<a href="#carte-defis" data-vtg-section="carte-defis" class="vtg-nav-create" aria-label="Jouer et choisir un défi"><span class="vtg-create-circle"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Jouer</span></a>' +
+    '<a href="#classement" data-vtg-section="classement" aria-label="Classement"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 7H4v2a4 4 0 0 0 4 4M17 7h3v2a4 4 0 0 1-4 4"/></svg><span>Classement</span></a>' +
+    '<button type="button" id="vtgMobileProfile" aria-label="Profil"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profil</span></button>';
+  document.body.appendChild(nav);
+
+  var profile = document.getElementById('vtgMobileProfile');
+  if (profile) profile.addEventListener('click', function(){
+    var account = document.getElementById('accountButton');
+    if (account) account.click();
+  });
+
+  var toast;
+  function showMobileNotice(message){
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'vtgMobileNoticeToast';
+      toast.style.cssText = 'position:fixed;left:18px;right:18px;top:128px;z-index:100002;padding:13px 16px;border:1px solid #31546c;border-radius:14px;background:#10283b;color:#f4f9ff;text-align:center;font:600 13px/1.4 Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.style.display = 'block';
+    clearTimeout(toast.__hideTimer);
+    toast.__hideTimer = setTimeout(function(){toast.style.display='none';},2600);
+  }
+  bell.addEventListener('click', function(){
+    var launchOverlay = document.querySelector('.vtg-soon-ov');
+    if (launchOverlay) launchOverlay.classList.add('open');
+    else showMobileNotice('Tu es à jour : aucune nouvelle notification pour le moment.');
+  });
+
+  // Met en évidence la rubrique affichée sans modifier la navigation existante.
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a[data-vtg-section]'));
+  function setActive(id){
+    links.forEach(function(link){link.classList.toggle('is-active',link.getAttribute('data-vtg-section')===id);});
+  }
+  links.forEach(function(link){link.addEventListener('click',function(){setActive(link.getAttribute('data-vtg-section'));});});
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){if(entry.isIntersecting)setActive(entry.target.id);});
+    },{rootMargin:'-25% 0px -60% 0px',threshold:0});
+    ['accueil','carte-defis','classement'].forEach(function(id){var section=document.getElementById(id);if(section)observer.observe(section);});
+  }
+})();
+</script>
+
+</body>
+</html>
