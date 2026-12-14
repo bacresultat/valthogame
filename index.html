@@ -4304,13 +4304,13 @@ if (mobileMenuButton && mainNav) {
     $("dmpMainProofTitle").textContent=fileOnly?"Ton fichier":"Ta photo";
     $("dmpMainProofHint").textContent=fileOnly?"Ajoute le document ou le tracé demandé.":"Montre que tu as réalisé le défi.";
     desktopNotice.classList.add("hidden");sendBtn.classList.remove("hidden");
-    if(needsPhoto){file.accept="image/*";if(cameraOnly){file.setAttribute("capture","environment");$("dmpFileLabel").textContent="📷 Ouvrir l'appareil photo";help.textContent="Prends une photo pendant le défi. La galerie n'est pas proposée.";}else{file.removeAttribute("capture");$("dmpFileLabel").textContent="📸 Prendre ou choisir une photo";help.textContent="Prends une photo ou sélectionne-la dans ta galerie.";}}
-    if(needsFile){extra.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";$("dmpExtraFileLabel").textContent="📎 Ajouter le fichier demandé";}
-    if(fileOnly){file.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";file.removeAttribute("capture");$("dmpFileLabel").textContent="📎 Choisir le fichier";help.textContent="Ajoute le fichier qui prouve ta réalisation (GPX, PDF, document…).";}
+    if(needsPhoto){file.accept="image/*";if(cameraOnly){file.setAttribute("capture","environment");$("dmpFileLabel").textContent="Ouvrir l'appareil photo";help.textContent="Prends une photo pendant le défi. La galerie n'est pas proposée.";}else{file.removeAttribute("capture");$("dmpFileLabel").textContent="Prendre ou choisir une photo";help.textContent="Prends une photo ou sélectionne-la dans ta galerie.";}}
+    if(needsFile){extra.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";$("dmpExtraFileLabel").textContent="Ajouter le fichier demandé";}
+    if(fileOnly){file.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";file.removeAttribute("capture");$("dmpFileLabel").textContent="Choisir le fichier";help.textContent="Ajoute le fichier qui prouve ta réalisation (GPX, PDF, document…).";}
     if(needsGPS)help.textContent+=(help.textContent?" ":"")+"La position GPS est également obligatoire pour cette mission.";
     if(cameraOnly&&!isPhoneOrTablet()){
       $("dmpPhotoBlock").classList.add("hidden");$("dmpExtraFileBlock").classList.add("hidden");loc.classList.add("hidden");
-      desktopNotice.textContent="📱 Mission disponible uniquement sur téléphone ou tablette. Ouvre ValThoGame depuis ton mobile pour prendre la photo directement et valider ce défi.";
+      desktopNotice.textContent="Cette mission est disponible uniquement sur téléphone ou tablette. Ouvre ValThoGame depuis ton mobile pour prendre la photo et valider ce défi.";
       desktopNotice.classList.remove("hidden");sendBtn.classList.add("hidden");help.textContent="Cette mission nécessite l'appareil photo d'un téléphone.";
     }
     $("dmpObjective").textContent=needsPhoto&&needsFile?"Photo + fichier à fournir":needsPhoto&&needsGPS?"Photo + position GPS à confirmer":needsPhoto?"Une photo pour prouver ton défi":needsGPS?"Fichier + position GPS à confirmer":"Un fichier pour prouver ton défi";
@@ -7376,6 +7376,79 @@ $("admTeamsBody").addEventListener("click",async e=>{
 }
 @media(max-width:380px){#admValidate .av-actions{gap:7px}#admValidate .av-actions button{padding:9px 10px;font-size:12px}}
 </style>
+
+
+<!-- Correctif définitif : fenêtre d'envoi indépendante du layout du site -->
+<style id="dmProofLayerAndCleanDesign">
+  html body #dmProof.dm-modal{
+    position:fixed!important;inset:0!important;z-index:2147483000!important;
+    width:100vw!important;height:100dvh!important;max-width:none!important;
+    margin:0!important;padding:18px!important;box-sizing:border-box!important;
+    display:none;align-items:center!important;justify-content:center!important;
+    overflow-y:auto!important;background:rgba(8,24,39,.72)!important;
+    -webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);
+  }
+  html body #dmProof.dm-modal.open{display:flex!important}
+  html body.dm-proof-open{overflow:hidden!important;height:100%!important;overscroll-behavior:none!important}
+  html body #dmProof .dmp-game-box{
+    width:min(100%,520px)!important;max-width:520px!important;max-height:calc(100dvh - 36px)!important;
+    overflow-y:auto!important;overscroll-behavior:contain!important;box-sizing:border-box!important;
+    padding:25px!important;border:1px solid #d6e2eb!important;border-radius:20px!important;
+    color:#19364c!important;background:#f8fbfd!important;
+    box-shadow:0 24px 80px rgba(0,0,0,.32)!important;
+  }
+  #dmProof .dmp-game-box:before{display:none!important}
+  #dmProof .dmp-game-kicker{color:#1684a5!important;font-size:10px!important;letter-spacing:1.5px!important}
+  #dmProof .dmp-game-subkicker{color:#647d90!important;font-size:12px!important}
+  #dmProof .dmp-close{background:#eaf1f5!important;border:1px solid #d7e2e9!important;color:#23445a!important}
+  #dmProof .dmp-game-box h3{color:#142f43!important;font-size:25px!important;margin:0 0 6px!important}
+  #dmProof .dmp-game-info{color:#61798b!important;font-size:13px!important}
+  #dmProof .dmp-reward{margin:12px 0!important;padding:11px 14px!important;border:1px solid #d9e8ef!important;border-radius:13px!important;background:#edf6f9!important}
+  #dmProof .dmp-reward-icon,#dmProof .dmp-reward-spark{display:none!important}
+  #dmProof .dmp-reward small{color:#638296!important;font-size:9px!important}
+  #dmProof .dmp-reward strong{color:#17627d!important;font-size:16px!important}
+  #dmProof .dmp-progress{margin:10px 0!important;padding:12px 14px!important;border:1px solid #e0e9ef!important;background:#fff!important;border-radius:13px!important}
+  #dmProof .dmp-progress>span{color:#1684a5!important}
+  #dmProof .dmp-progress>strong{color:#1b394f!important}
+  #dmProof .dmp-progress-track,#dmProof .dmp-progress>small{display:none!important}
+  #dmProof .dmp-evidence-help{margin:10px 0!important;padding:10px 12px!important;border:1px solid #d9e8ef!important;background:#edf6f9!important;color:#496779!important;font-size:12px!important}
+  #dmProof .dmp-help-icon{display:none!important}
+  #dmProof .dmp-proof-block,#dmProof .dmp-location{margin:10px 0!important;padding:14px!important;border:1px solid #dce7ed!important;border-radius:14px!important;background:#fff!important}
+  #dmProof .dmp-step{margin-bottom:9px!important}
+  #dmProof .dmp-step>span{background:#e4f2f7!important;color:#17627d!important;box-shadow:none!important}
+  #dmProof .dmp-step b{color:#1c394e!important;font-size:13px!important}
+  #dmProof .dmp-step small{color:#748b9a!important;font-size:11px!important}
+  #dmProof .dmp-file-label{margin-top:8px!important;padding:13px!important;border:1px dashed #8eb6c8!important;border-radius:11px!important;background:#f3f8fa!important;color:#17627d!important}
+  #dmProof .dmp-file-label:hover{background:#e8f3f7!important}
+  #dmProof .dmp-game-box #dmpFile,#dmProof .dmp-game-box #dmpExtraFile{background:#f7fafc!important;border:1px solid #dce6ec!important;color:#34546a!important}
+  #dmProof .dmp-game-box #dmpGetLocation{background:#eaf4f7!important;border:1px solid #c8dfe8!important;color:#17627d!important}
+  #dmProof .dmp-location-status{color:#668092!important}
+  #dmProof .dmp-comment-label{color:#526f81!important;font-size:10px!important}
+  #dmProof .dmp-game-box #dmpComment{background:#fff!important;border:1px solid #d5e1e8!important;color:#1b394f!important}
+  #dmProof .dmp-game-box #dmpComment::placeholder{color:#93a5b1!important}
+  #dmProof .dmp-points{display:none!important}
+  #dmProof .dmp-game-box #dmpSend{min-height:48px!important;border:0!important;border-radius:11px!important;background:#176b89!important;color:#fff!important;box-shadow:0 5px 14px rgba(23,107,137,.18)!important}
+  #dmProof .dmp-game-box #dmpSend:hover{background:#125a74!important;transform:none!important}
+  #dmProof .dmp-game-box #dmpCancelBottom{min-height:42px!important;margin-top:8px!important;background:transparent!important;color:#587184!important;border:1px solid #d4e0e7!important}
+  #dmProof .dm-msg{color:#b43e3e!important}#dmProof .dm-msg.ok{color:#18734d!important}
+  @media(max-width:600px){html body #dmProof.dm-modal{padding:9px!important;align-items:flex-end!important}html body #dmProof .dmp-game-box{max-height:calc(100dvh - 18px)!important;padding:19px 16px!important;border-radius:18px 18px 12px 12px!important}}
+</style>
+<script id="dmProofBodyPortal">
+(()=>{
+  const init=()=>{
+    const modal=document.getElementById('dmProof');
+    if(!modal)return;
+    // Sort du conteneur de page : aucun parent avec overflow/transform ne peut le recouvrir.
+    if(modal.parentElement!==document.body)document.body.appendChild(modal);
+    const sync=()=>document.body.classList.toggle('dm-proof-open',modal.classList.contains('open'));
+    new MutationObserver(sync).observe(modal,{attributes:true,attributeFilter:['class']});
+    sync();
+    modal.addEventListener('click',e=>{if(e.target===modal){modal.classList.remove('open');sync();}});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open')){modal.classList.remove('open');sync();}});
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
 
 </body>
 
