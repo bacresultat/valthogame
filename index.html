@@ -1757,7 +1757,7 @@ body {
     <div class="vtgx-wrap vtgx-hero-in">
       <div class="vtgx-eye">VAL THORENS · 2300 M</div>
       <h1>FAIS DES DÉFIS.<span>GAGNE DES FORFAITS.</span></h1>
-      <p>Relève des challenges dans toute la station, cumule des points et tente de remporter des forfaits de ski.</p>
+      <p>Relève des défis à Val Thorens ou partout ailleurs, cumule des points et tente de remporter des forfaits de ski.</p>
       <button type="button" class="vtgx-btn" id="mainAccountButton">REJOINDRE L'AVENTURE <span aria-hidden="true">↗</span></button>
     </div>
 
@@ -1831,7 +1831,7 @@ body {
         <h2 class="vtgx-h2">QUATRE ÉTAPES<br><span>POUR MONTER EN HAUT.</span></h2>
       </div>
       <div class="vtgx-hangs">
-        <div class="vtgx-hang vtgx-rv"><div class="vtgx-sw"><div class="vtgx-num">1</div><h3>Choisis un défi</h3><p>Découvre les challenges de la station.</p></div></div>
+        <div class="vtgx-hang vtgx-rv"><div class="vtgx-sw"><div class="vtgx-num">1</div><h3>Choisis un défi</h3><p>Découvre les défis disponibles, à Val Thorens comme ailleurs.</p></div></div>
         <div class="vtgx-hang vtgx-rv" style="--d:.1s"><div class="vtgx-sw"><div class="vtgx-num">2</div><h3>Réalise-le</h3><p>Relève le défi et valide ta participation.</p></div></div>
         <div class="vtgx-hang vtgx-rv" style="--d:.2s"><div class="vtgx-sw"><div class="vtgx-num">3</div><h3>Gagne des points</h3><p>Chaque défi réussi te rapporte des points.</p></div></div>
         <div class="vtgx-hang vtgx-rv" style="--d:.3s"><div class="vtgx-sw"><div class="vtgx-num">4</div><h3>Remporte des récompenses</h3><p>Grimpe au classement, vise les forfaits.</p></div></div>
@@ -3776,13 +3776,25 @@ async function loadAdminChallenges(){
  const {data,error}=await supabaseClient.from("challenges").select("*").order("title");
  if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé admin.sql ?)";return;}
  const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};
- box.innerHTML=(data||[]).map(c=>`<div class="sp-item"><div><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"}</small></div><button type="button" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
+ box.innerHTML=(data||[]).map(c=>`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
 }
 async function toggleChallenge(id,on){
  const {error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id);
  if(error)return alert("Erreur : "+error.message);
  loadAdminChallenges();updateAdminStats();
 }
+async function deleteChallenge(id){
+ if(!confirm("Supprimer définitivement ce défi ?\n\nCette action est irréversible. Si des participations sont déjà liées à ce défi, Supabase peut empêcher sa suppression afin de conserver l'historique."))return;
+ const {error}=await supabaseClient.from("challenges").delete().eq("id",id);
+ if(error){
+  alert("Le défi n'a pas pu être supprimé.\n\n"+error.message+"\n\nS'il possède déjà des participations, il faudra peut-être le désactiver plutôt que le supprimer pour conserver l'historique.");
+  return;
+ }
+ toast("Défi supprimé.");
+ await loadAdminChallenges();
+ updateAdminStats();
+}
+window.deleteChallenge=deleteChallenge;
 $("admChForm").onsubmit=async e=>{
  e.preventDefault();
  const row={title:$("chTitle").value.trim(),description:$("chDesc").value.trim(),points:+$("chPoints").value,kind:$("chKind").value,tier:"classic",proof_type:$("chValidationType").value,active:true};
@@ -4044,7 +4056,7 @@ if (mobileMenuButton && mainNav) {
 </style>
 <div class="dm-in">
   <h2>CARTE DES DÉFIS</h2>
-  <p class="dm-sub">Dis-nous où tu te trouves pour afficher la carte et les défis autour de toi.</p>
+  <p class="dm-sub">À Val Thorens ou ailleurs : indique où tu te trouves pour découvrir les défis disponibles autour de toi. Les défis « Partout » sont accessibles où que tu sois.</p>
   <div class="dm-switch">
     <button type="button" data-dm="site">Je suis à Val Thorens</button>
     <button type="button" data-dm="away">Je suis ailleurs</button>
@@ -4066,16 +4078,17 @@ if (mobileMenuButton && mainNav) {
 </div>
 
 <div class="dm-modal" id="dmProof"><div class="dm-box dmp-game-box">
-  <div class="dmp-game-top"><span class="dmp-game-kicker">MISSION VALTHOGAME</span><button type="button" id="dmpCancel" class="dmp-close" aria-label="Fermer">×</button></div>
+  <div class="dmp-game-top"><div><span class="dmp-game-kicker">VALTHOGAME · MISSION</span><div class="dmp-game-subkicker">À toi de jouer !</div></div><button type="button" id="dmpCancel" class="dmp-close" aria-label="Fermer">×</button></div>
   <h3 id="dmpTitle"></h3><p id="dmpInfo" class="dmp-game-info"></p>
-  <div class="dmp-progress"><span>OBJECTIF</span><strong id="dmpObjective">Prépare ta preuve pour gagner tes points</strong></div>
-  <div id="dmpEvidenceHelp" class="dmp-evidence-help"></div>
+  <div class="dmp-reward"><span class="dmp-reward-icon">🏔️</span><div><small>RÉCOMPENSE À LA CLÉ</small><strong id="dmpPointsLabel">+ points à gagner</strong></div><span class="dmp-reward-spark">✦</span></div>
+  <div class="dmp-progress"><span>TA MISSION</span><strong id="dmpObjective">Prépare ta preuve pour gagner tes points</strong><div class="dmp-progress-track"><i></i><i></i><i></i></div><small>Prépare ta preuve · Confirme ta position si demandé · Envoie</small></div>
+  <div id="dmpEvidenceHelp" class="dmp-evidence-help"><span class="dmp-help-icon">✦</span><span>Prépare les éléments demandés pour valider ta mission.</span></div>
   <div id="dmpDesktopNotice" class="dmp-evidence-help hidden" style="padding:14px;border:1px solid #e6c77a;background:#fff8e6;border-radius:12px;color:#684b0b"></div>
   <div id="dmpPhotoBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>1</span><div><b id="dmpMainProofTitle">Ta photo</b><small id="dmpMainProofHint">Montre que tu as réalisé le défi.</small></div></div><label id="dmpFileLabel" for="dmpFile" class="dmp-file-label">Ajouter une photo</label><input type="file" id="dmpFile" accept="image/*" capture="environment"><img id="dmpPrev" class="dm-prev" alt="Aperçu de ta photo"></div>
   <div id="dmpExtraFileBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>2</span><div><b>Ton fichier</b><small>Ajoute le document ou le tracé demandé.</small></div></div><label id="dmpExtraFileLabel" for="dmpExtraFile" class="dmp-file-label">Choisir le fichier</label><input type="file" id="dmpExtraFile"></div>
   <div id="dmpLocation" class="dmp-location hidden"><div class="dmp-step"><span>3</span><div><b>Ta position</b><small>Confirme que tu es bien sur le lieu du défi.</small></div></div><button class="dm-btn ghost" type="button" id="dmpGetLocation">📍 Confirmer ma position</button><p id="dmpLocationStatus" class="dmp-location-status">Ta position sera utilisée uniquement comme preuve de ce défi.</p></div>
-  <textarea id="dmpComment" rows="2" placeholder="Un petit mot sur ton défi ? (facultatif)"></textarea>
-  <div class="dmp-game-foot"><div class="dmp-points">🏔️ <span id="dmpPointsLabel">Des points t'attendent !</span></div><div class="dm-msg" id="dmpMsg"></div><button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button><button class="dm-btn ghost" type="button" id="dmpCancelBottom">Retour aux défis</button></div>
+  <label class="dmp-comment-label" for="dmpComment">UN PETIT MOT POUR L’ÉQUIPE <span>(facultatif)</span></label><textarea id="dmpComment" rows="2" placeholder="Raconte-nous rapidement ta réalisation…"></textarea>
+  <div class="dmp-game-foot"><div class="dmp-points">Prêt à valider ton défi ?</div><div class="dm-msg" id="dmpMsg"></div><button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button><button class="dm-btn ghost" type="button" id="dmpCancelBottom">Retour aux défis</button></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -7010,6 +7023,65 @@ $("admTeamsBody").addEventListener("click",async e=>{
 .dmp-location-status{font-size:12px;color:#55718a}
 #dmpPrev{max-width:100%;max-height:240px;object-fit:contain}
 .ad-proof-file{display:flex;align-items:center;justify-content:center;min-width:150px;min-height:110px;padding:14px;background:#e7f1f8;border-radius:12px;color:#17496c;font-weight:800;text-align:center;text-decoration:underline}
+</style>
+
+
+<style id="valthogame-polish-dec-2026">
+/* Envoi des défis : une vraie fenêtre de mission dans l'univers ValThoGame */
+#dmProof.dm-modal{background:rgba(3,13,25,.82);backdrop-filter:blur(9px);padding:14px}
+#dmProof .dmp-game-box{position:relative;max-width:510px;max-height:min(92vh,850px);overflow:auto;padding:25px;border:1px solid rgba(112,205,235,.35);border-radius:24px;color:#eef8ff;background:radial-gradient(ellipse at 90% 0%,rgba(53,191,224,.19),transparent 38%),linear-gradient(155deg,#173b56 0%,#102b43 48%,#091d30 100%);box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.09)}
+#dmProof .dmp-game-box:before{content:"";position:absolute;top:0;left:25px;right:25px;height:3px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#35d4f1,#a5f0f7,#35d4f1)}
+#dmProof .dmp-game-top{align-items:center;margin-bottom:17px}
+#dmProof .dmp-game-kicker{color:#70dff2;font-size:10px;letter-spacing:2px}
+#dmProof .dmp-game-subkicker{margin-top:4px;color:#a8c5d8;font-size:12px;font-weight:700}
+#dmProof .dmp-close{width:38px;height:38px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#fff}
+#dmProof .dmp-game-box h3{color:#fff;font-size:clamp(23px,5vw,29px);letter-spacing:-.6px;margin:0 0 8px}
+#dmProof .dmp-game-info{color:#c0d5e4!important;font-size:13px!important;line-height:1.55}
+#dmProof .dmp-reward{display:flex;align-items:center;gap:12px;margin:16px 0;padding:13px 15px;border:1px solid rgba(92,214,238,.28);border-radius:16px;background:linear-gradient(100deg,rgba(40,179,211,.19),rgba(255,255,255,.045))}
+#dmProof .dmp-reward-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:rgba(76,208,235,.16);font-size:22px}
+#dmProof .dmp-reward small{display:block;color:#9cc8dc;font-size:9px;font-weight:900;letter-spacing:1.5px}
+#dmProof .dmp-reward strong{display:block;margin-top:3px;color:#fff;font-size:16px}
+#dmProof .dmp-reward-spark{margin-left:auto;color:#7ce6f5;font-size:23px}
+#dmProof .dmp-progress{margin:14px 0;padding:15px;border:1px solid rgba(145,196,220,.2);background:rgba(255,255,255,.065);border-radius:16px;gap:7px}
+#dmProof .dmp-progress>span{color:#80d9eb;font-size:9px;letter-spacing:1.7px}
+#dmProof .dmp-progress>strong{color:#fff;font-size:14px;line-height:1.4}
+#dmProof .dmp-progress>small{color:#a9c2d4;font-size:10px;line-height:1.4}
+#dmProof .dmp-progress-track{display:flex;gap:5px;margin:3px 0}
+#dmProof .dmp-progress-track i{height:4px;flex:1;border-radius:9px;background:linear-gradient(90deg,#37c9e8,#8ce8f1);opacity:.8}
+#dmProof .dmp-evidence-help{display:flex;gap:9px;align-items:flex-start;margin:13px 0;padding:12px 14px;border:1px solid rgba(112,207,231,.24);border-radius:13px;background:rgba(44,157,190,.12);color:#d7edf7;font-size:12px;line-height:1.5}
+#dmProof .dmp-help-icon{color:#7ce6f5;font-weight:900}
+#dmProof .dmp-proof-block,#dmProof .dmp-location{margin:12px 0;padding:15px;border:1px solid rgba(174,209,227,.2);border-radius:16px;background:rgba(255,255,255,.07)}
+#dmProof .dmp-step{margin-bottom:11px}
+#dmProof .dmp-step>span{background:linear-gradient(145deg,#45d2ec,#a3f0f6);color:#0a2b40;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+#dmProof .dmp-step b{color:#fff;font-size:13px}
+#dmProof .dmp-step small{color:#b4cbd9;font-size:11px}
+#dmProof .dmp-file-label{display:block;margin:10px 0 0;padding:15px 13px;border:1px dashed rgba(115,222,241,.62);border-radius:13px;background:rgba(40,176,207,.13);color:#bdf4fb;text-align:center;font-size:13px;font-weight:900;cursor:pointer;transition:background .2s,border-color .2s}
+#dmProof .dmp-file-label:hover{background:rgba(40,176,207,.23);border-color:#a1f0f7}
+#dmProof .dmp-game-box #dmpFile,#dmProof .dmp-game-box #dmpExtraFile{display:block;margin:9px 0 0;padding:9px;width:100%;border:1px solid rgba(174,209,227,.18);border-radius:10px;background:rgba(3,17,30,.35);color:#d5e7f2;font-size:11px}
+#dmProof .dmp-game-box #dmpFile::file-selector-button,#dmProof .dmp-game-box #dmpExtraFile::file-selector-button{margin-right:8px;padding:8px 10px;border:0;border-radius:8px;background:#d9f6fb;color:#123b51;font-weight:800;cursor:pointer}
+#dmProof #dmpPrev{display:block;max-width:100%;max-height:210px;margin:12px auto 0;border:2px solid rgba(112,220,241,.35);border-radius:13px;object-fit:contain}
+#dmProof .dmp-location-status{color:#b8d0df}
+#dmProof .dmp-game-box #dmpGetLocation{padding:12px;border-radius:11px;background:rgba(46,179,211,.16);border:1px solid rgba(111,216,237,.38);color:#d8f8fc;font-weight:900}
+#dmProof .dmp-comment-label{display:block;margin:15px 0 7px;color:#9fc4d8;font-size:9px;font-weight:900;letter-spacing:1.3px}
+#dmProof .dmp-comment-label span{font-weight:600;letter-spacing:0;text-transform:none}
+#dmProof .dmp-game-box #dmpComment{min-height:74px;padding:12px;border:1px solid rgba(174,209,227,.22);border-radius:12px;background:rgba(3,17,30,.35);color:#fff;font-size:13px;resize:vertical}
+#dmProof .dmp-game-box #dmpComment::placeholder{color:#8da9bb}
+#dmProof .dmp-game-foot{margin-top:14px}
+#dmProof .dmp-points{margin:8px 0;color:#a8cddd;font-size:11px}
+#dmProof .dmp-game-box #dmpSend{min-height:50px;border:1px solid rgba(198,249,255,.5);border-radius:13px;background:linear-gradient(100deg,#35c9e8,#8be9ef);color:#08283c;font-size:14px;font-weight:950;letter-spacing:.3px;box-shadow:0 8px 22px rgba(31,177,208,.25)}
+#dmProof .dmp-game-box #dmpSend:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#dmProof .dmp-game-box #dmpCancelBottom{min-height:43px;background:rgba(255,255,255,.08)!important;color:#e5f3fb!important;border:1px solid rgba(193,220,236,.24)!important}
+#dmProof .dm-msg{color:#ffb5a8}#dmProof .dm-msg.ok{color:#91efb5}
+/* Gestion des défis : actions groupées et lisibles */
+.challenge-admin-item{display:flex!important;align-items:center;justify-content:space-between;gap:14px}
+.challenge-admin-info{min-width:0;display:flex;flex-direction:column;gap:5px}
+.challenge-admin-info strong{overflow-wrap:anywhere}
+.challenge-admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.challenge-admin-actions button{width:auto!important;min-width:104px;padding:10px 13px!important;border-radius:10px!important;font-weight:850!important;cursor:pointer}
+.challenge-admin-actions .challenge-toggle-btn{background:#dff5fb!important;color:#12455d!important;border:1px solid #b7e5ef!important}
+.challenge-admin-actions .challenge-delete-btn{background:#fff0ef!important;color:#a32e2a!important;border:1px solid #f1c7c3!important}
+.challenge-admin-actions .challenge-delete-btn:hover{background:#ffe0dd!important}
+@media(max-width:600px){#dmProof.dm-modal{padding:8px}#dmProof .dmp-game-box{padding:20px 16px;border-radius:20px;max-height:96vh}#dmProof .dmp-game-box:before{left:16px;right:16px}.challenge-admin-item{align-items:stretch!important;flex-direction:column!important}.challenge-admin-actions{display:grid;grid-template-columns:1fr 1fr}.challenge-admin-actions button{width:100%!important}}
 </style>
 
 </body>
