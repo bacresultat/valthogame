@@ -4332,40 +4332,80 @@ if (mobileMenuButton && mainNav) {
     if(f&&f.type&&f.type.indexOf("image/")===0){p.src=URL.createObjectURL(f);p.style.display="block";}else{p.removeAttribute("src");p.style.display="none";}
   };
   $("dmpSend").onclick=async function(){
-    var type=cur.validationType||"photo_gallery",cameraOnly=type.indexOf("camera")>=0,needsPhoto=type.indexOf("photo_")===0,needsFile=type.indexOf("file")===0||type.indexOf("photo_file_")===0,needsGPS=type.endsWith("_gps"),photoFile=$("dmpFile").files[0],extraFile=$("dmpExtraFile").files[0],singleFile=type==="file"||type==="file_gps"?photoFile:null,btn=this;
+    var type=(cur&&cur.validationType)||"photo_gallery",
+      cameraOnly=type.indexOf("camera")>=0,
+      needsPhoto=type.indexOf("photo_")===0,
+      needsFile=type.indexOf("file")===0||type.indexOf("photo_file_")===0,
+      fileOnly=type==="file"||type==="file_gps",
+      needsGPS=type.endsWith("_gps"),
+      photoFile=$("dmpFile").files[0],
+      extraFile=$("dmpExtraFile").files[0],
+      singleFile=fileOnly?photoFile:null,
+      btn=this,paths=[];
+
+    if(!cur){msg("Impossible d'identifier ce défi. Ferme puis rouvre-le.");return;}
+    if(btn.disabled)return;
     if(cameraOnly&&!isPhoneOrTablet()){msg("Cette mission est disponible uniquement sur téléphone ou tablette.");return;}
     if(needsPhoto&&!photoFile){msg("Prends ou ajoute la photo demandée pour continuer.");return;}
-    if(fileOnly&&!photoFile){msg("Ajoute le fichier demandé pour continuer.");return;}
+    if(fileOnly&&!singleFile){msg("Ajoute le fichier demandé pour continuer.");return;}
     if(needsFile&&needsPhoto&&!extraFile){msg("Ajoute également le fichier demandé.");return;}
-    if(needsGPS&&!proofPosition){try{await getProofPosition();}catch(e){msg(e.message);return;}}
-    if(needsGPS&&(!proofPosition||!Number.isFinite(proofPosition.latitude)||!Number.isFinite(proofPosition.longitude))){msg("La position GPS est obligatoire pour cette mission.");return;}
     if(needsPhoto&&photoFile&&(!photoFile.type||photoFile.type.indexOf("image/")!==0)){msg("Le premier élément doit être une photo.");return;}
-    btn.disabled=true;msg("Préparation de ta preuve…",true);var paths=[];
+
+    btn.disabled=true;
+    btn.textContent="Envoi en cours…";
+    msg("Préparation de ta preuve…",true);
     try{
-      var u=await getLoggedUser();if(!u)throw new Error("Connecte-toi d'abord.");
-      async function uploadProof(f,asPhoto){
-        if(!f)return null;var blob,ext,contentType;
-        if(asPhoto|| (f.type&&f.type.indexOf("image/")===0)){blob=await compress(f);ext="jpg";contentType="image/jpeg";}
-        else{blob=f;ext=(f.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"bin";contentType=f.type||"application/octet-stream";}
-        var path=u.id+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"."+ext;
-        var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:contentType});if(up.error)throw up.error;paths.push(path);return path;
+      if(needsGPS&&!proofPosition){
+        msg("Récupération de ta position…",true);
+        await getProofPosition();
       }
+      if(needsGPS&&(!proofPosition||!Number.isFinite(proofPosition.latitude)||!Number.isFinite(proofPosition.longitude)))
+        throw new Error("La position GPS est obligatoire pour cette mission.");
+
+      var u=await getLoggedUser();
+      if(!u)throw new Error("Ta connexion a expiré. Reconnecte-toi puis réessaie.");
+      async function uploadProof(f,asPhoto){
+        if(!f)return null;
+        var blob,ext,contentType;
+        if(asPhoto||(f.type&&f.type.indexOf("image/")===0)){
+          blob=await compress(f);ext="jpg";contentType="image/jpeg";
+        }else{
+          blob=f;ext=(f.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"bin";contentType=f.type||"application/octet-stream";
+        }
+        var path=u.id+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"."+ext;
+        var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:contentType});
+        if(up.error)throw up.error;
+        paths.push(path);return path;
+      }
+      msg("Envoi de ta photo…",true);
       var imagePath=null,filePath=null;
       if(needsPhoto)imagePath=await uploadProof(photoFile,true);
-      if(needsFile){filePath=await uploadProof(needsPhoto?extraFile:singleFile,false);}
+      if(needsFile)filePath=await uploadProof(needsPhoto?extraFile:singleFile,false);
+
+      msg("Enregistrement de ta participation…",true);
       var r=await supabaseClient.rpc("submit_challenge",{
         p_challenge:String(cur.id),p_image_path:imagePath,p_proof_file_path:filePath,
         p_comment:$("dmpComment").value.trim()||null,p_proof_type:type,
-        p_latitude:proofPosition?proofPosition.latitude:null,p_longitude:proofPosition?proofPosition.longitude:null,
+        p_latitude:proofPosition?proofPosition.latitude:null,
+        p_longitude:proofPosition?proofPosition.longitude:null,
         p_location_accuracy:proofPosition?proofPosition.accuracy:null
       });
       if(r.error)throw r.error;
-      $("dmProof").classList.remove("open");toast("Preuve envoyée ! La mission part en vérification. ✓");
+
+      msg("Preuve envoyée avec succès ! Elle est maintenant en attente de vérification.",true);
+      toast("Preuve envoyée ! Elle est en attente de vérification.");
+      setTimeout(closeProof,1400);
     }catch(err){
-      if(paths.length)await supabaseClient.storage.from("challenge-proofs").remove(paths);
-      var t=String(err.message||err);msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui.":/FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":/DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
+      if(paths.length){
+        try{await supabaseClient.storage.from("challenge-proofs").remove(paths);}catch(cleanErr){console.warn("Nettoyage des fichiers impossible",cleanErr);}
+      }
+      console.error("Envoi de preuve impossible :",err);
+      var t=String(err&&err.message||err||"Erreur inconnue");
+      msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui.":/FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":/DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
+    }finally{
+      btn.disabled=false;
+      btn.textContent="Envoyer ma preuve";
     }
-    btn.disabled=false;
   };
   $("dmGeo").onclick=function(){
     if(!navigator.geolocation){$("dmErr").textContent="Géolocalisation indisponible.";return;}
