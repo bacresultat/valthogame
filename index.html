@@ -2382,7 +2382,19 @@ function showView(view){
  message("");
 }
 
+function closeMobileMenu(){
+ const nav=document.querySelector(".main-nav");
+ const button=document.getElementById("mobileMenuButton");
+ if(nav)nav.classList.remove("open");
+ if(button){
+  button.classList.remove("active");
+  button.setAttribute("aria-expanded","false");
+  button.setAttribute("aria-label","Ouvrir le menu");
+ }
+}
+
 async function openModal(){
+ closeMobileMenu();
  if(!currentUser)rememberReturn(null);
  $("accountModal").classList.add("open");
 
@@ -3883,6 +3895,7 @@ const mainNav = document.querySelector(".main-nav");
 if (mobileMenuButton && mainNav) {
   mobileMenuButton.addEventListener("click", () => {
     const isOpen = mainNav.classList.toggle("open");
+    mobileMenuButton.classList.toggle("active", isOpen);
     mobileMenuButton.setAttribute("aria-expanded", String(isOpen));
     mobileMenuButton.setAttribute(
       "aria-label",
@@ -3890,12 +3903,21 @@ if (mobileMenuButton && mainNav) {
     );
   });
 
-  mainNav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      mainNav.classList.remove("open");
-      mobileMenuButton.setAttribute("aria-expanded", "false");
-      mobileMenuButton.setAttribute("aria-label", "Ouvrir le menu");
-    });
+  // Tout choix dans le menu referme immédiatement le panneau mobile.
+  mainNav.querySelectorAll("a, button").forEach(item => {
+    item.addEventListener("click", () => closeMobileMenu());
+  });
+
+  // Un clic à l'extérieur ferme également le menu.
+  document.addEventListener("click", event => {
+    if (!mainNav.classList.contains("open")) return;
+    if (mainNav.contains(event.target) || mobileMenuButton.contains(event.target)) return;
+    closeMobileMenu();
+  });
+
+  // La touche Échap permet aussi de refermer le menu.
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeMobileMenu();
   });
 }
 </script>
