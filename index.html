@@ -7154,9 +7154,6 @@ $("admTeamsBody").addEventListener("click",async e=>{
 }
 </style>
 
-</body>
-
-</html>
 <!-- CORRECTION CIBLEE : VALIDATION ADMIN MOBILE EN DEFILEMENT DE PAGE -->
 <style id="adminValidationMobilePageScroll">
 @media (max-width: 899px) {
@@ -7236,3 +7233,78 @@ $("admTeamsBody").addEventListener("click",async e=>{
   }
 }
 </style>
+
+
+
+<!-- Déconnexion automatique après 10 minutes sans activité utilisateur -->
+<script>
+(() => {
+  const INACTIVITY_LIMIT = 10 * 60 * 1000;
+  let inactivityTimer = null;
+  let inactivitySigningOut = false;
+
+  function clearInactivityTimer() {
+    if (inactivityTimer !== null) {
+      clearTimeout(inactivityTimer);
+      inactivityTimer = null;
+    }
+  }
+
+  function resetInactivityTimer() {
+    clearInactivityTimer();
+    if (typeof currentUser === "undefined" || !currentUser || !supabaseClient || inactivitySigningOut) return;
+
+    inactivityTimer = setTimeout(async () => {
+      if (!currentUser || !supabaseClient || inactivitySigningOut) return;
+      inactivitySigningOut = true;
+      try {
+        const { error } = await supabaseClient.auth.signOut();
+        if (error) throw error;
+        currentUser = null;
+        currentProfile = null;
+        const adminButton = document.getElementById("adminButton");
+        if (adminButton) adminButton.classList.add("hidden");
+        const accountModal = document.getElementById("accountModal");
+        if (accountModal) accountModal.classList.remove("open");
+        if (typeof showView === "function") showView("choiceView");
+        if (typeof message === "function") message("Session déconnectée après 10 minutes d'inactivité. Reconnecte-toi pour continuer.");
+      } catch (error) {
+        console.error("Déconnexion après inactivité :", error);
+        // En cas d'erreur réseau, on réessaie après une nouvelle période d'inactivité.
+        inactivitySigningOut = false;
+        resetInactivityTimer();
+      }
+    }, INACTIVITY_LIMIT);
+  }
+
+  ["click", "pointerdown", "keydown", "touchstart", "scroll", "input", "change", "submit"]
+    .forEach(eventName => window.addEventListener(eventName, resetInactivityTimer, { passive: true, capture: true }));
+
+  window.addEventListener("storage", resetInactivityTimer);
+
+  function syncAuthActivity(event, session) {
+    if (session && session.user) {
+      inactivitySigningOut = false;
+      resetInactivityTimer();
+    } else {
+      clearInactivityTimer();
+      inactivitySigningOut = false;
+    }
+  }
+
+  // Le listener est enregistré aussi après l'initialisation du client Supabase.
+  const waitForAuth = setInterval(() => {
+    if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth) {
+      clearInterval(waitForAuth);
+      supabaseClient.auth.getSession().then(({ data }) => {
+        syncAuthActivity("INITIAL_SESSION", data && data.session);
+      }).catch(() => {});
+      supabaseClient.auth.onAuthStateChange(syncAuthActivity);
+    }
+  }, 250);
+})();
+</script>
+
+</body>
+
+</html>
