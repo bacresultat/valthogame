@@ -3293,10 +3293,20 @@ async function loadChallengeSubmissions() {
     );
 
     if (!pending.length) {
-      container.innerHTML =
-        "<p>Aucune preuve en attente de validation.</p>";
+      container.innerHTML = `
+        <div class="av-empty">
+          <div class="av-empty-icon">✓</div>
+          <strong>Tout est à jour</strong>
+          <span>Aucune preuve à traiter.</span>
+        </div>`;
       return;
     }
+
+    container.innerHTML = `
+      <div class="av-heading">
+        <div><span class="av-kicker">CENTRE DE VALIDATION</span><h2>Preuves à examiner</h2></div>
+        <span class="av-count">${pending.length} en attente</span>
+      </div>`;
 
     const userIds = [...new Set(pending.map(item => item.user_id))];
 
@@ -3322,26 +3332,30 @@ async function loadChallengeSubmissions() {
       function renderProof(url,path,label){if(!url)return "";const ext=String(path||"").split(".").pop().toLowerCase(),isImage=["jpg","jpeg","png","webp","gif","heic"].includes(ext);return isImage?`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${label}"></a>`:`<a class="ad-proof-file" href="${url}" target="_blank" rel="noopener" download>Ouvrir ${label} (${escapeHTML(ext.toUpperCase())})</a>`;}
       const proofPreview = (renderProof(photoUrl,photoPath,"la preuve")+renderProof(fileUrl,filePath,"le fichier complémentaire")) || `<div class="ad-noimg">Preuve indisponible</div>`;
 
+      const submitted = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString("fr-FR", {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
+      const hasGPS = item.latitude != null && item.longitude != null;
+      const gpsLink = hasGPS ? `https://www.google.com/maps?q=${Number(item.latitude)},${Number(item.longitude)}` : "";
       return `
-        <article class="ad-proof">
-          ${proofPreview}
-          <div class="ad-info">
-            <h4>${escapeHTML(challenge?.title || "Défi")}</h4>
-            <p><strong>${escapeHTML(profileMap[item.user_id] || "Joueur")}</strong> · ${Number(challenge?.points || 0)} pts</p>
-            <small>Type de preuve : ${escapeHTML(({photo_camera:"Photo appareil photo",photo_gallery:"Photo appareil ou galerie",photo_camera_gps:"Photo appareil + GPS",photo_gallery_gps:"Photo + GPS",file:"Fichier",file_gps:"Fichier + GPS",photo_file_camera:"Photo appareil + fichier",photo_file_gallery:"Photo + fichier",photo_file_camera_gps:"Photo appareil + fichier + GPS",photo_file_gallery_gps:"Photo + fichier + GPS"})[item.proof_type || challenge?.proof_type] || "Ancien défi")}</small>
-            ${item.latitude != null && item.longitude != null ? `<small>Position : ${Number(item.latitude).toFixed(6)}, ${Number(item.longitude).toFixed(6)}${item.location_accuracy != null ? ` · précision ${Math.round(Number(item.location_accuracy))} m` : ""}</small>` : ""}
-            <small>${new Date(item.submitted_at).toLocaleString("fr-FR")}</small>
-            <p class="ad-com">${escapeHTML(item.comment || "Aucun commentaire")}</p>
-            <div class="ad-btns">
-              <button type="button" class="ok" onclick="reviewChallenge('${item.id}','approved')">Valider</button>
-              <button type="button" class="no" onclick="reviewChallenge('${item.id}','rejected')">Refuser</button>
-            </div>
+        <article class="av-card">
+          <div class="av-card-top">
+            <div class="av-player"><span class="av-player-icon">${escapeHTML((profileMap[item.user_id] || "J").trim().charAt(0).toUpperCase())}</span><div><strong>${escapeHTML(profileMap[item.user_id] || "Joueur")}</strong><small>${submitted}</small></div></div>
+            <span class="av-points">+${Number(challenge?.points || 0)} <small>PTS</small></span>
+          </div>
+          <div class="av-challenge-title">${escapeHTML(challenge?.title || "Défi")}</div>
+          <div class="av-proof-preview">${proofPreview}</div>
+          <div class="av-meta">
+            ${hasGPS ? `<a class="av-chip av-gps" href="${gpsLink}" target="_blank" rel="noopener">⌖ Voir la position${item.location_accuracy != null ? ` · ±${Math.round(Number(item.location_accuracy))} m` : ""}</a>` : ""}
+            ${item.comment ? `<span class="av-comment">“${escapeHTML(item.comment)}”</span>` : ""}
+          </div>
+          <div class="av-actions">
+            <button type="button" class="av-reject" onclick="reviewChallenge('${item.id}','rejected')">Refuser</button>
+            <button type="button" class="av-approve" onclick="reviewChallenge('${item.id}','approved')"><span>✓</span> Valider la preuve</button>
           </div>
         </article>
       `;
     }));
 
-    container.innerHTML = cards.join("");
+    container.innerHTML += cards.join("");
 
   } catch (error) {
     console.error(error);
@@ -7304,6 +7318,64 @@ $("admTeamsBody").addEventListener("click",async e=>{
   }, 250);
 })();
 </script>
+
+
+<style id="valthogameValidationRedesign">
+/* Centre de validation — interface alpine compacte */
+#admValidate{color:#eaf5ff!important}
+#admValidate #challengeAdminList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px!important;align-items:stretch!important}
+#admValidate .av-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 2px;padding:2px 0 8px}
+#admValidate .av-kicker{display:block;color:#62dff2;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:5px}
+#admValidate .av-heading h2{margin:0;color:#fff;font-size:clamp(21px,2vw,28px);font-weight:850;letter-spacing:-.5px}
+#admValidate .av-count{flex:0 0 auto;padding:8px 12px;border:1px solid rgba(89,218,241,.28);border-radius:999px;background:rgba(48,190,222,.12);color:#8cecff;font-size:12px;font-weight:800}
+#admValidate .av-card{min-width:0;display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid rgba(143,190,218,.18);border-radius:20px;background:linear-gradient(145deg,rgba(24,58,83,.96),rgba(10,31,49,.98));box-shadow:0 12px 30px rgba(0,0,0,.16);color:#edf7ff}
+#admValidate .av-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#admValidate .av-player{display:flex;align-items:center;gap:10px;min-width:0}
+#admValidate .av-player-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#36c9e8,#1686b3);color:#062033;font-weight:950;font-size:16px}
+#admValidate .av-player strong{display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:14px}
+#admValidate .av-player small{display:block;color:#9eb9cd;font-size:11px;margin-top:3px}
+#admValidate .av-points{white-space:nowrap;color:#8cecff;font-size:21px;font-weight:900;letter-spacing:-.5px}
+#admValidate .av-points small{font-size:9px;letter-spacing:1px}
+#admValidate .av-challenge-title{color:#fff;font-size:16px;font-weight:850;line-height:1.25}
+#admValidate .av-proof-preview{display:flex;gap:9px;align-items:stretch;min-height:0}
+#admValidate .av-proof-preview>a{display:block;flex:1;min-width:0;overflow:hidden;border-radius:13px;background:#071b2c}
+#admValidate .av-proof-preview img{display:block;width:100%!important;height:190px!important;max-width:none!important;max-height:none!important;object-fit:cover;border-radius:13px!important;transition:transform .2s}
+#admValidate .av-proof-preview>a:hover img{transform:scale(1.025)}
+#admValidate .av-proof-preview .ad-proof-file{flex:1;min-width:0;min-height:130px;border:1px solid rgba(123,206,230,.2);background:rgba(55,169,204,.12)!important;color:#b9f1ff!important;text-decoration:none!important}
+#admValidate .av-proof-preview .ad-noimg{width:100%;height:130px;background:rgba(255,255,255,.05);color:#a9c1d3}
+#admValidate .av-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;min-height:0}
+#admValidate .av-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:999px;background:rgba(51,199,225,.12);border:1px solid rgba(91,220,239,.2);color:#9ceeff;font-size:11px;font-weight:800;text-decoration:none}
+#admValidate .av-comment{min-width:0;color:#b9ccdb;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+#admValidate .av-actions{display:flex;gap:9px;margin-top:auto;padding-top:2px}
+#admValidate .av-actions button{min-height:43px;border-radius:12px;padding:10px 13px;font:inherit;font-size:13px;font-weight:850;cursor:pointer;transition:transform .15s,filter .15s}
+#admValidate .av-actions button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+#admValidate .av-reject{flex:0 0 auto;border:1px solid rgba(255,132,132,.3);background:rgba(194,64,64,.12);color:#ffaaaa}
+#admValidate .av-approve{flex:1;border:0;background:linear-gradient(100deg,#35d5e8,#50d6a0);color:#062b35;box-shadow:0 5px 16px rgba(48,207,197,.16)}
+#admValidate .av-approve span{font-size:16px;margin-right:4px}
+#admValidate .av-empty{grid-column:1/-1;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px dashed rgba(125,190,218,.25);border-radius:22px;background:rgba(255,255,255,.025);text-align:center}
+#admValidate .av-empty-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:18px;background:rgba(60,213,160,.13);color:#69e4b3;font-size:28px;font-weight:900}
+#admValidate .av-empty strong{color:#fff;font-size:19px}
+#admValidate .av-empty span{color:#a8bfd0;font-size:13px}
+/* Pas de zone de défilement imbriquée dans la validation : le panneau complet s'adapte. */
+@media(min-width:900px){
+  html body #accountModal:has(#adminView:not(.hidden)) .panel{overflow-y:auto!important;overflow-x:hidden!important}
+  #adminView:not(.hidden){height:auto!important;min-height:100%!important;align-items:stretch}
+  #adminView .pv-main{min-height:0!important;overflow:visible!important}
+  #adminView .pv-main>.ad-pane:not(.hidden){overflow:visible!important;min-height:0!important;flex:0 0 auto!important;padding-right:0!important}
+  #adminView .pv-main>.sp-stats{margin-right:56px}
+}
+@media(max-width:899px){
+  #admValidate #challengeAdminList{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  #admValidate .av-heading{align-items:flex-start}
+  #admValidate .av-heading h2{font-size:22px}
+  #admValidate .av-card{padding:14px;border-radius:17px;gap:10px}
+  #admValidate .av-proof-preview img{height:clamp(180px,55vw,260px)!important}
+  #admValidate .av-actions button{min-height:46px}
+  html body #accountModal:has(#adminView:not(.hidden)) .panel{overflow:visible!important}
+  #adminView .pv-main>.ad-pane:not(.hidden){overflow:visible!important;min-height:0!important;flex:0 0 auto!important;padding-right:0!important}
+}
+@media(max-width:380px){#admValidate .av-actions{gap:7px}#admValidate .av-actions button{padding:9px 10px;font-size:12px}}
+</style>
 
 </body>
 
