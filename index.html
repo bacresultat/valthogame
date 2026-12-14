@@ -2146,12 +2146,19 @@ body {
         <textarea id="chDesc" placeholder="Description" rows="2"></textarea>
         <div class="ad-row">
           <input id="chPoints" type="number" min="1" placeholder="Points" required>
-          <select id="chKind"><option value="site">Sur place</option><option value="anywhere">Partout</option><option value="station">Dans sa station</option></select>
+          <select id="chKind"><option value="anywhere">Partout</option><option value="site">Lieu précis</option></select>
           <select id="chTier"><option value="classic">Classique</option><option value="exclusive">Exclusif</option><option value="vip">VIP</option></select>
         </div>
-        <div class="ad-row" id="chGeo">
-          <input id="chLat" type="number" step="any" placeholder="Latitude">
-          <input id="chLng" type="number" step="any" placeholder="Longitude">
+        <div id="chGeo" class="ch-location hidden">
+          <label for="chPlaceSearch">Lieu du défi</label>
+          <div class="ch-place-wrap">
+            <input id="chPlaceSearch" type="search" placeholder="Rechercher une adresse, une piste, un lieu…" autocomplete="off">
+            <div id="chPlaceSuggestions" class="ch-place-suggestions hidden"></div>
+          </div>
+          <p class="ch-map-help">Choisis une adresse dans les résultats ou clique directement sur la carte pour placer le repère.</p>
+          <div id="chAdminMap" role="application" aria-label="Carte pour choisir le lieu du défi"></div>
+          <div id="chPlaceSelected" class="ch-place-selected">Aucun lieu sélectionné.</div>
+          <input id="chLat" type="hidden"><input id="chLng" type="hidden">
         </div>
         <button class="sp-btn main" type="submit">Ajouter le défi</button>
       </form>
@@ -3750,12 +3757,53 @@ async function toggleChallenge(id,on){
 $("admChForm").onsubmit=async e=>{
  e.preventDefault();
  const row={title:$("chTitle").value.trim(),description:$("chDesc").value.trim(),points:+$("chPoints").value,kind:$("chKind").value,tier:$("chTier").value,active:true};
- if(row.kind==="site"){row.lat=parseFloat($("chLat").value)||null;row.lng=parseFloat($("chLng").value)||null;}
+ if(row.kind==="site"){
+  row.lat=parseFloat($("chLat").value);row.lng=parseFloat($("chLng").value);
+  if(!Number.isFinite(row.lat)||!Number.isFinite(row.lng))return alert("Choisis d'abord un lieu précis dans les résultats ou directement sur la carte.");
+ }
  const {error}=await supabaseClient.from("challenges").insert(row);
  if(error)return alert("Erreur : "+error.message);
- e.target.reset();loadAdminChallenges();updateAdminStats();
+ e.target.reset();$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
 };
-$("chKind").onchange=()=>{$("chGeo").classList.toggle("hidden",$("chKind").value!=="site")};
+$("chKind").onchange=()=>{
+ const precise=$("chKind").value==="site";
+ $("chGeo").classList.toggle("hidden",!precise);
+ if(precise)setTimeout(initChallengeAdminMap,120);
+};
+
+/* Sélecteur de lieu des défis admin : recherche d'adresse ou clic sur la carte. */
+let chAdminMap=null,chAdminMarker=null,chAdminSearchTimer=null,chAdminSearchSeq=0;
+function initChallengeAdminMap(){
+ if(typeof L==="undefined")return;
+ if(!chAdminMap){
+  chAdminMap=L.map("chAdminMap").setView([45.2979,6.5806],12);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(chAdminMap);
+  chAdminMap.on("click",function(ev){setChallengeAdminPoint(ev.latlng.lat,ev.latlng.lng,"Position choisie sur la carte");});
+ }else{setTimeout(()=>chAdminMap.invalidateSize(),80);}
+ setTimeout(()=>chAdminMap.invalidateSize(),100);
+}
+function setChallengeAdminPoint(lat,lng,label){
+ $("chLat").value=Number(lat).toFixed(7);$("chLng").value=Number(lng).toFixed(7);
+ $("chPlaceSelected").textContent="Lieu sélectionné : "+label+" ("+Number(lat).toFixed(5)+", "+Number(lng).toFixed(5)+")";
+ if(chAdminMarker)chAdminMarker.setLatLng([lat,lng]);else chAdminMarker=L.marker([lat,lng],{draggable:true}).addTo(chAdminMap);
+ chAdminMarker.off("dragend").on("dragend",function(ev){let pt=ev.target.getLatLng();setChallengeAdminPoint(pt.lat,pt.lng,"Position déplacée sur la carte");});
+ chAdminMap.setView([lat,lng],Math.max(chAdminMap.getZoom(),15));
+}
+$("chPlaceSearch").addEventListener("input",function(){
+ const q=this.value.trim(),seq=++chAdminSearchSeq;clearTimeout(chAdminSearchTimer);
+ if(q.length<3){$("chPlaceSuggestions").classList.add("hidden");return;}
+ chAdminSearchTimer=setTimeout(async()=>{
+  try{
+   const r=await fetch("https://photon.komoot.io/api/?limit=7&lang=fr&q="+encodeURIComponent(q));if(!r.ok)throw Error("Recherche indisponible");
+   const data=await r.json();if(seq!==chAdminSearchSeq)return;
+   const results=(data.features||[]).map(f=>{const p=f.properties||{},c=f.geometry.coordinates;return{name:p.name||p.street||p.city||"Lieu",detail:[p.street,p.housenumber,p.postcode,p.city,p.state,p.country].filter(Boolean).join(", "),lat:c[1],lng:c[0]};}).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lng));
+   const box=$("chPlaceSuggestions");box.innerHTML="";
+   results.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="ch-place-option";b.innerHTML="";const strong=document.createElement("strong");strong.textContent=x.name;const small=document.createElement("small");small.textContent=x.detail;b.append(strong,small);b.addEventListener("click",()=>{setChallengeAdminPoint(x.lat,x.lng,[x.name,x.detail].filter(Boolean).join(", "));$("chPlaceSearch").value=[x.name,x.detail].filter(Boolean).join(", ");box.classList.add("hidden");});box.appendChild(b);});
+   box.classList.toggle("hidden",results.length===0);
+  }catch(err){if(seq===chAdminSearchSeq){$("chPlaceSuggestions").innerHTML="<div class='ch-place-option'>Recherche momentanément indisponible. Tu peux choisir le point sur la carte.</div>";$("chPlaceSuggestions").classList.remove("hidden");}}
+ },350);
+});
+document.addEventListener("click",function(ev){if(!ev.target.closest(".ch-place-wrap"))$("chPlaceSuggestions").classList.add("hidden");});
 
 let _players=[];
 async function loadAdminPlayers(){
@@ -5370,6 +5418,8 @@ document.addEventListener("DOMContentLoaded", () => {
 .ad-form select option{color:#000}
 .ad-search{margin-bottom:10px}
 .ad-row{display:flex;gap:8px}.ad-row>*{flex:1;min-width:0}.ad-row.hidden{display:none}
+.ch-location{display:flex;flex-direction:column;gap:8px;text-align:left}.ch-location.hidden{display:none!important}.ch-location label{font-size:13px;font-weight:800;color:#d9e8f5}.ch-place-wrap{position:relative}.ad-form .ch-place-wrap input{box-sizing:border-box}.ch-place-suggestions{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:10020;background:#10243a;border:1px solid #42617d;border-radius:12px;max-height:230px;overflow:auto;box-shadow:0 12px 28px #0008}.ch-place-suggestions.hidden{display:none}.ch-place-option{display:block;width:100%;padding:11px 13px;border:0;border-bottom:1px solid #29435d;background:transparent;color:#fff;text-align:left;cursor:pointer;font:inherit}.ch-place-option:hover{background:#1b3b58}.ch-place-option small{display:block;color:#a8bed2;font-size:11px;margin-top:3px}.ch-map-help{margin:0;color:#a8bed2;font-size:12px;line-height:1.45}#chAdminMap{height:300px;width:100%;border-radius:13px;overflow:hidden;border:1px solid #42617d;background:#dce8f1;z-index:1}.ch-place-selected{font-size:12px;color:#38d8f5;min-height:18px;overflow-wrap:anywhere}
+
 @media(max-width:600px){
   #accountModal:has(#profileView:not(.hidden)) .panel,#accountModal:has(#adminView:not(.hidden)) .panel{padding:28px 16px 24px!important;border-radius:22px!important}
   .sp-info{grid-template-columns:1fr}.ad-proof{flex-direction:column}.ad-proof img,.ad-noimg{width:100%;height:210px}.ad-row{flex-direction:column}
