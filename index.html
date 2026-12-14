@@ -5701,7 +5701,7 @@ body{padding-bottom:46px}
    ===================================================================== */
 (function(){
 const BUCKET="team-proofs";
-const TM={ov:null,osig:"",sig:"",poll:null,tick:0,busy:false,want:false};
+const TM={ov:null,osig:"",sig:"",poll:null,tick:0,busy:false,want:false,capCompany:null};
 const rpc=(n,a)=>supabaseClient.rpc(n,a||{});
 const E=v=>escapeHTML(v);
 async function ok(p){const r=await p;if(r.error)throw r.error;return r.data;}
@@ -5783,7 +5783,7 @@ async function loadTeam(silent){
  const {data,error}=await rpc("team_overview");
  if(error){
   if(!TM.ov){
-   if(currentProfile&&currentProfile.account_type!=="seasonal")box.innerHTML=publicJoinBlock();
+   if(currentProfile&&currentProfile.account_type!=="seasonal")showPublicBlock("");
    else box.innerHTML='<div class="tm-info bad">Impossible de charger ta team : '+E(error.message)+'<br><small>As-tu lancé equipes.sql dans Supabase ?</small></div>';
   }
   return;
@@ -5834,7 +5834,15 @@ function joinBlock(){
 function publicJoinBlock(){
  return '<div class="tm-card"><h4>Tu travailles en station ?</h4>'+
   '<p>Entre le <b>code d\'invitation</b> donné par le capitaine de ton équipe. Dès qu\'il t\'accepte, ton compte passe automatiquement en <b>Saisonnier</b> et tu rejoins ton équipe.</p>'+
-  '<div class="tm-code-row"><input id="tmCodeIn" maxlength="8" placeholder="Code d\'invitation" autocomplete="off"><button class="sp-btn main" data-act="join-code">Utiliser le code</button></div></div>';
+  '<div class="tm-code-row"><input id="tmCodeIn" maxlength="8" placeholder="Code d\'invitation" autocomplete="off"><button class="sp-btn main" data-act="join-code">Utiliser le code</button></div></div>'+
+  '<div class="tm-card"><h4>Tu es responsable de ton équipe ?</h4>'+
+  '<p>Choisis ton entreprise, puis envoie ta preuve pour <b>créer l\'équipe</b>. Dès que l\'équipe ValThoGame l\'a validée, tu deviens capitaine et ton compte passe en <b>Saisonnier</b>.</p>'+
+  '<div class="field" style="position:relative;text-align:left"><input id="tmCapCompany" placeholder="Commence à écrire le nom de ton entreprise…" autocomplete="off"><input type="hidden" id="tmCapCompanyId"><div class="company-suggestions hidden" id="tmCapSuggestions"></div></div>'+
+  '<button class="sp-btn main" data-act="become-captain" style="margin-top:10px">Devenir capitaine</button></div>';
+}
+function showPublicBlock(prefix){
+ $("tmBox").innerHTML=(prefix||"")+publicJoinBlock();
+ setupCompanyAutocomplete("tmCapCompany","tmCapCompanyId","tmCapSuggestions");
 }
 function renderTeam(){
  const b=$("tmBox"),o=TM.ov;
@@ -5842,7 +5850,7 @@ function renderTeam(){
  if(!o.eligible&&!o.me){
   const L=o.last;
   const refused=(L&&L.status==="rejected")?box("bad","Ta dernière demande a été refusée."+(L.reason?"<br><b>Raison :</b> "+E(L.reason):"")+"<br>Tu peux en refaire une avec un autre code."):"";
-  b.innerHTML=refused+publicJoinBlock();
+  showPublicBlock(refused);
   return;
  }
  const me=o.me;
@@ -5947,6 +5955,16 @@ $("tmBox").addEventListener("click",async e=>{
    if(!c){toast("Entre le code d'invitation.");return;}
    await ok(rpc("request_join",{p_code:c}));toast("Demande envoyée au capitaine !");
   }
+  else if(a==="become-captain"){
+   const name=($("tmCapCompany").value||"").trim(),cid=$("tmCapCompanyId").value;
+   if(!name||!cid){toast("Choisis ton entreprise dans les suggestions.");return;}
+   TM.capCompany={name:name,id:cid};
+   $("tmBox").innerHTML='<div class="tm-card"><h4>Devenir capitaine de '+E(name)+'</h4>'+
+    '<p>Ton compte reste Grand public jusqu\'à la validation de ta preuve.</p>'+captainForm()+
+    '<button class="sp-btn" data-act="cap-back" style="margin-top:8px">← Retour</button></div>';
+   return;
+  }
+  else if(a==="cap-back"){TM.capCompany=null;showPublicBlock("");return;}
   else if(a==="cancel"){
    const r=await ok(rpc("cancel_request"));
    if(r&&r.proof_path)await supabaseClient.storage.from(BUCKET).remove([r.proof_path]);
@@ -5989,6 +6007,7 @@ $("tmBox").addEventListener("submit",async e=>{
   e.preventDefault();
   if(TM.busy)return;
   const file=$("tmProof").files[0];
+  if(currentProfile&&currentProfile.account_type!=="seasonal"&&!TM.capCompany){toast("Choisis d'abord ton entreprise.");return;}
   if(!file){toast("Ajoute la photo de ta preuve.");return;}
   if(!$("tmMask").checked){toast("Coche la case pour confirmer que tu as masqué les infos sensibles.");return;}
   const sub=f.querySelector("button[type=submit]");
@@ -5999,7 +6018,8 @@ $("tmBox").addEventListener("submit",async e=>{
    path=currentUser.id+"/"+Date.now()+".jpg";
    const up=await supabaseClient.storage.from(BUCKET).upload(path,blob,{contentType:"image/jpeg"});
    if(up.error)throw up.error;
-   await ok(rpc("request_captain",{p_proof_path:path,p_note:$("tmNote").value.trim()||null}));
+   await ok(rpc("request_captain",{p_proof_path:path,p_note:$("tmNote").value.trim()||null,p_company:(TM.capCompany&&TM.capCompany.name)||null}));
+   TM.capCompany=null;
    path=null;
    toast("Demande envoyée ! Tu auras la réponse ici.");
    TM.busy=false;await reload();
