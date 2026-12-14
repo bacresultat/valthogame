@@ -3657,7 +3657,7 @@ async function loadPlayerSpace(data) {
 
     const submissions = subs || [];
 
-    // Les défis refusés ne restent dans « À corriger » que s'ils existent
+    // Les défis refusés ne restent dans « À recommencer » que s'ils existent
     // encore et sont toujours actifs dans la table challenges.
     const rejectedChallengeIds = [...new Set(submissions
       .filter(x => x.status === "rejected")
@@ -3711,7 +3711,7 @@ async function loadPlayerSpace(data) {
 
     const groups = [
       { key: "pending", title: "En vérification", empty: "Aucun défi en attente." },
-      { key: "rejected", title: "À corriger", empty: "Aucun défi à corriger." },
+      { key: "rejected", title: "À recommencer", empty: "Aucun défi à recommencer." },
       { key: "approved", title: "Réalisés", empty: "Aucun défi validé pour le moment." }
     ];
 
@@ -3728,7 +3728,7 @@ async function loadPlayerSpace(data) {
       const challengeId = attempt.challenge_id || "";
       const points = Number(challenge.points) || 0;
       const statusLabel = x.status === "pending" ? "En vérification" :
-        x.status === "rejected" ? "À corriger" : "Validé";
+        x.status === "rejected" ? "À recommencer" : "Validé";
 
       return `
         <article class="ux-defi-card">
@@ -3747,7 +3747,7 @@ async function loadPlayerSpace(data) {
             ? `<div class="ux-defi-comment"><strong>Message de l'équipe</strong><p>${escapeHTML(x.admin_comment)}</p></div>`
             : x.status === "approved" ? `<div class="ux-defi-approved-note">Bonne nouvelle : ta preuve a été validée et tes points ont été attribués.</div>` : ""}
           ${x.status === "rejected"
-            ? `<button type="button" class="ux-defi-retry" data-challenge-id="${escapeHTML(String(challengeId))}">Corriger</button>`
+            ? `<button type="button" class="ux-defi-retry" data-challenge-id="${escapeHTML(String(challengeId))}">Recommencer</button>`
             : ""}
         </article>
       `;
@@ -3774,12 +3774,10 @@ async function loadPlayerSpace(data) {
     $("uxMine").onclick = function(e) {
       const btn = e.target.closest(".ux-defi-retry");
       if (!btn) return;
-      const challengeBtn = [...document.querySelectorAll("#dmList .dm-go")]
-        .find(b => b.dataset.id === btn.dataset.challengeId);
-      if (challengeBtn) {
-        challengeBtn.click();
+      if (typeof window.vtgOpenChallengeProofById === "function") {
+        window.vtgOpenChallengeProofById(btn.dataset.challengeId);
       } else {
-        alert("Ce défi n'est plus disponible. Recharge la page.");
+        alert("Impossible d'ouvrir ce défi. Recharge la page et réessaie.");
       }
     };
   } catch (e) {
@@ -4330,6 +4328,20 @@ if (mobileMenuButton && mainNav) {
     $("dmpObjective").textContent=needsPhoto&&needsFile?"Photo + fichier à fournir":needsPhoto&&needsGPS?"Photo + position GPS à confirmer":needsPhoto?"Une photo pour prouver ton défi":needsGPS?"Fichier + position GPS à confirmer":"Un fichier pour prouver ton défi";
     $("dmProof").classList.add("open");
   }
+  // Ouvre directement la fiche d'un défi actif, même depuis Mon espace ou une notification.
+  window.vtgOpenChallengeProofById=async function(id){
+    var user=(typeof getLoggedUser==="function")?await getLoggedUser():null;
+    if(!user){if(typeof openRegisterModal==="function")openRegisterModal();return;}
+    if(!challenges.length){
+      loadChallenges();
+      await new Promise(function(resolve){var tries=0;var timer=setInterval(function(){tries++;if(challenges.length||tries>=25){clearInterval(timer);resolve();}},200);});
+    }
+    var challenge=challenges.find(function(c){return String(c.id)===String(id);});
+    if(!challenge){if(typeof showToast==="function")showToast("Ce défi n'est plus disponible.");return;}
+    var accountModal=document.getElementById("accountModal");
+    if(accountModal)accountModal.classList.remove("open");
+    openProof(challenge);
+  };
   function getProofPosition(){return new Promise(function(resolve,reject){if(!navigator.geolocation)return reject(new Error("La géolocalisation n'est pas disponible sur cet appareil."));navigator.geolocation.getCurrentPosition(function(pos){proofPosition={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy,captured_at:new Date().toISOString()};$("dmpLocationStatus").textContent="✓ Position récupérée (précision estimée : "+Math.round(pos.coords.accuracy)+" m).";resolve(proofPosition);},function(err){reject(new Error(err.code===1?"Autorise la localisation pour envoyer cette preuve.":"Impossible de récupérer ta position. Réessaie."));},{enableHighAccuracy:true,timeout:15000,maximumAge:0});});}
   $("dmpGetLocation").onclick=async function(){try{await getProofPosition();}catch(e){$("dmpLocationStatus").textContent=e.message;}};
   $("dmList").addEventListener("click",async function(e){
@@ -7775,7 +7787,7 @@ html body #dmProof .dmp-game-top{
       var title=x.challenge_attempts&&x.challenge_attempts.challenges&&x.challenge_attempts.challenges.title||'Ton défi';
       var date=x.reviewed_at||x.submitted_at;
       var dateText=date?new Date(date).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-      return '<article class="vtg-notif-item '+(notifSeen.has(String(x.id))?'is-read':'is-unread')+'"><span class="vtg-notif-state '+(approved?'is-approved':'is-rejected')+'">'+(approved?'✓':'!')+'</span><div><strong>'+(approved?'Preuve validée':'Preuve refusée')+'</strong><b>'+escapeNotif(title)+'</b><small>'+escapeNotif(dateText)+'</small>'+(x.admin_comment?'<p>'+escapeNotif(x.admin_comment)+'</p>':approved?'<p>Bravo, tes points ont été attribués.</p>':'<p>Consulte Mon espace pour les détails.</p>')+'</div></article>';
+      return '<article class="vtg-notif-item '+(notifSeen.has(String(x.id))?'is-read':'is-unread')+'"><span class="vtg-notif-state '+(approved?'is-approved':'is-rejected')+'">'+(approved?'✓':'!')+'</span><div><strong>'+(approved?'Preuve validée':'Preuve refusée')+'</strong><b>'+escapeNotif(title)+'</b><small>'+escapeNotif(dateText)+'</small>'+(x.admin_comment?'<p>'+escapeNotif(x.admin_comment)+'</p>':approved?'<p>Bravo, tes points ont été attribués.</p>':'<p>Tu peux tenter à nouveau ce défi.</p>')+(approved?'':(function(){var a=Array.isArray(x.challenge_attempts)?x.challenge_attempts[0]:x.challenge_attempts;return a&&a.challenge_id?'<button type="button" class="vtg-notif-retry" data-challenge-id="'+escapeNotif(a.challenge_id)+'">Recommencer</button>':'';})())+'</div></article>';
     }).join('');
   }
   function escapeNotif(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -7786,7 +7798,7 @@ html body #dmProof .dmp-game-top{
       var user=(typeof getLoggedUser==='function')?await getLoggedUser():null;
       if(!user){notifUserId=null;notifItems=[];notificationBadge.hidden=true;notificationList.innerHTML='<p class="vtg-notif-empty">Connecte-toi pour recevoir les réponses à tes preuves.</p>';notifInitialized=false;return;}
       if(notifUserId!==user.id){notifUserId=user.id;loadSeen();notifInitialized=false;}
-      var result=await supabaseClient.from('challenge_submissions').select('id,status,admin_comment,submitted_at,reviewed_at,challenge_attempts(challenges(title))').eq('user_id',user.id).in('status',['approved','rejected']).order('reviewed_at',{ascending:false}).limit(30);
+      var result=await supabaseClient.from('challenge_submissions').select('id,status,admin_comment,submitted_at,reviewed_at,challenge_attempts(challenge_id,challenges(title))').eq('user_id',user.id).in('status',['approved','rejected']).order('reviewed_at',{ascending:false}).limit(30);
       if(result.error)throw result.error;
       var fresh=result.data||[];
       if(notifInitialized){fresh.forEach(function(x){if(!notifItems.some(function(old){return String(old.id)===String(x.id);}))showMobileNotice(x.status==='approved'?'Bonne nouvelle : une preuve a été validée !':'Une preuve a reçu une réponse. Consulte tes notifications.');});}
@@ -7805,6 +7817,12 @@ html body #dmProof .dmp-game-top{
   });
   notificationPanel.querySelector('.vtg-notif-head button').addEventListener('click',function(){notificationPanel.classList.remove('open');});
   notificationPanel.querySelector('.vtg-notif-account').addEventListener('click',function(){notificationPanel.classList.remove('open');var account=document.getElementById('accountButton');if(account)account.click();});
+  notificationPanel.addEventListener('click',function(e){
+    var retry=e.target.closest('.vtg-notif-retry');
+    if(!retry)return;
+    notificationPanel.classList.remove('open');
+    if(typeof window.vtgOpenChallengeProofById==='function')window.vtgOpenChallengeProofById(retry.dataset.challengeId);
+  });
   document.addEventListener('click',function(e){if(!notificationPanel.contains(e.target)&&!bell.contains(e.target))notificationPanel.classList.remove('open');});
   refreshReviewNotifications();
   window.setInterval(refreshReviewNotifications,20000);
@@ -7814,7 +7832,17 @@ html body #dmProof .dmp-game-top{
   function setActive(id){
     links.forEach(function(link){link.classList.toggle('is-active',link.getAttribute('data-vtg-section')===id);});
   }
-  links.forEach(function(link){link.addEventListener('click',function(){setActive(link.getAttribute('data-vtg-section'));});});
+  links.forEach(function(link){link.addEventListener('click',function(e){
+    var targetId=link.getAttribute('data-vtg-section');
+    setActive(targetId);
+    var accountModal=document.getElementById('accountModal');
+    if(accountModal&&accountModal.classList.contains('open')){
+      e.preventDefault();
+      accountModal.classList.remove('open');
+      var target=document.getElementById(targetId);
+      if(target)setTimeout(function(){target.scrollIntoView({behavior:'smooth',block:'start'});},80);
+    }
+  });});
   if ('IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function(entries){
       entries.forEach(function(entry){if(entry.isIntersecting)setActive(entry.target.id);});
@@ -7845,6 +7873,7 @@ html body #dmProof .dmp-game-top{
   .vtg-notif-state{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:50%;font-weight:900}
   .vtg-notif-state.is-approved{background:rgba(50,200,137,.18);color:#65e4ae}.vtg-notif-state.is-rejected{background:rgba(238,94,94,.18);color:#ffaaaa}
   .vtg-notif-item>div{min-width:0;display:grid;gap:3px}.vtg-notif-item strong{font-size:12px}.vtg-notif-item b{font-size:13px;color:#fff}.vtg-notif-item small{font-size:10px;color:#9eb6c8}.vtg-notif-item p{margin:3px 0 0;color:#d0dfeb;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+  .vtg-notif-retry{justify-self:start;margin-top:7px;padding:8px 13px;border:1px solid rgba(84,215,243,.35);border-radius:10px;background:rgba(47,166,196,.2);color:#d8f8ff;font:800 12px Arial,sans-serif;cursor:pointer}
 }
 .av-challenge-instructions{padding:10px 12px;border:1px solid rgba(112,197,225,.18);border-radius:12px;background:rgba(28,117,151,.1);color:#d8eaf5;font-size:12px;line-height:1.5}
 .av-challenge-instructions strong{display:block;margin-bottom:3px;color:#78dff0;font-size:10px;text-transform:uppercase;letter-spacing:1px}
@@ -7862,3 +7891,7 @@ html body #dmProof .dmp-game-top{
 
 </body>
 </html>
+
+<style id="vtgRetryButtonPolish">
+.ux-defi-retry{cursor:pointer!important;font-weight:800!important}
+</style>
