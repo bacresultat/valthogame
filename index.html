@@ -2159,6 +2159,14 @@ body {
           <select id="chKind"><option value="anywhere">Partout</option><option value="site">Lieu précis</option></select>
           <input type="hidden" id="chTier" value="classic">
         </div>
+        <label for="chValidationType" class="ad-field-label">Type de validation du défi</label>
+        <select id="chValidationType" required>
+          <option value="photo_camera">Photo prise directement avec le téléphone (galerie interdite)</option>
+          <option value="photo_gallery">Photo (appareil photo ou galerie)</option>
+          <option value="file">Fichier à déposer (GPX, PDF, document…)</option>
+          <option value="location">Position GPS obligatoire</option>
+        </select>
+        <p class="ad-field-help">Ce choix détermine ce que le joueur devra fournir pour envoyer sa preuve.</p>
         <div id="chGeo" class="ch-location hidden">
           <label for="chPlaceSearch">Lieu du défi</label>
           <div class="ch-place-wrap">
@@ -3241,6 +3249,11 @@ async function loadChallengeSubmissions() {
         id,
         user_id,
         image_path,
+        proof_file_path,
+        proof_type,
+        latitude,
+        longitude,
+        location_accuracy,
         comment,
         status,
         submitted_at,
@@ -3248,7 +3261,8 @@ async function loadChallengeSubmissions() {
           challenge_id,
           challenges (
             title,
-            points
+            points,
+            proof_type
           )
         )
       `)
@@ -3281,24 +3295,32 @@ async function loadChallengeSubmissions() {
     );
 
     const cards = await Promise.all(pending.map(async item => {
+      const proofPath = item.proof_file_path || item.image_path;
       const { data: imageData, error: imageError } =
         await supabaseClient.storage
           .from("challenge-proofs")
-          .createSignedUrl(item.image_path, 3600);
+          .createSignedUrl(proofPath, 3600);
 
       if (imageError) console.error(imageError);
 
       const challenge = item.challenge_attempts?.challenges;
       const imageUrl = imageData?.signedUrl;
+      const proofExt = String(proofPath || "").split(".").pop().toLowerCase();
+      const isImage = ["jpg","jpeg","png","webp","gif","heic"].includes(proofExt);
+      const proofPreview = imageUrl && isImage
+        ? `<a href="${imageUrl}" target="_blank" rel="noopener"><img src="${imageUrl}" alt="Photo envoyée"></a>`
+        : imageUrl
+          ? `<a class="ad-proof-file" href="${imageUrl}" target="_blank" rel="noopener" download>Ouvrir le fichier envoyé (${escapeHTML(proofExt.toUpperCase())})</a>`
+          : `<div class="ad-noimg">Preuve indisponible</div>`;
 
       return `
         <article class="ad-proof">
-          ${imageUrl
-            ? `<a href="${imageUrl}" target="_blank" rel="noopener"><img src="${imageUrl}" alt="Preuve du joueur"></a>`
-            : `<div class="ad-noimg">Photo indisponible</div>`}
+          ${proofPreview}
           <div class="ad-info">
             <h4>${escapeHTML(challenge?.title || "Défi")}</h4>
             <p><strong>${escapeHTML(profileMap[item.user_id] || "Joueur")}</strong> · ${Number(challenge?.points || 0)} pts</p>
+            <small>Type de preuve : ${escapeHTML(({photo_camera:"Photo prise sur place",photo_gallery:"Photo",file:"Fichier",location:"Position GPS"})[item.proof_type || challenge?.proof_type] || "Ancien défi")}</small>
+            ${item.latitude != null && item.longitude != null ? `<small>Position : ${Number(item.latitude).toFixed(6)}, ${Number(item.longitude).toFixed(6)}${item.location_accuracy != null ? ` · précision ${Math.round(Number(item.location_accuracy))} m` : ""}</small>` : ""}
             <small>${new Date(item.submitted_at).toLocaleString("fr-FR")}</small>
             <p class="ad-com">${escapeHTML(item.comment || "Aucun commentaire")}</p>
             <div class="ad-btns">
@@ -3766,14 +3788,14 @@ async function toggleChallenge(id,on){
 }
 $("admChForm").onsubmit=async e=>{
  e.preventDefault();
- const row={title:$("chTitle").value.trim(),description:$("chDesc").value.trim(),points:+$("chPoints").value,kind:$("chKind").value,tier:"classic",active:true};
+ const row={title:$("chTitle").value.trim(),description:$("chDesc").value.trim(),points:+$("chPoints").value,kind:$("chKind").value,tier:"classic",proof_type:$("chValidationType").value,active:true};
  if(row.kind==="site"){
   row.lat=parseFloat($("chLat").value);row.lng=parseFloat($("chLng").value);
   if(!Number.isFinite(row.lat)||!Number.isFinite(row.lng))return alert("Choisis d'abord un lieu précis dans les résultats ou directement sur la carte.");
  }
  const {error}=await supabaseClient.from("challenges").insert(row);
  if(error)return alert("Erreur : "+error.message);
- e.target.reset();$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
+ e.target.reset();$("chValidationType").value="photo_camera";$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
 };
 $("chKind").onchange=()=>{
  const precise=$("chKind").value==="site";
@@ -3981,6 +4003,18 @@ if (mobileMenuButton && mainNav) {
  .dm-grid{grid-template-columns:minmax(0,1fr)}
  .dm-card{padding:16px}
 }
+/* Choix de localisation : icône et libellé parfaitement centrés */
+.dm-switch{display:flex;align-items:stretch;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto}
+.dm-switch button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:190px;min-height:82px;text-align:center;line-height:1.25}
+.dm-switch button::before{content:"";display:block;width:21px;height:21px;flex:0 0 21px;background-repeat:no-repeat;background-position:center;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ceafa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")}
+.dm-switch button.on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23082033' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")}
+.dm-place{display:flex;justify-content:center;align-items:center;text-align:center;gap:9px;width:100%;margin:0 auto 14px}
+.dm-place::before{content:"";display:block;flex:0 0 18px;width:18px;height:22px;border-radius:0;background-color:transparent;box-shadow:none;background-repeat:no-repeat;background-position:center;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2348dff5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")}
+.dm-ask{text-align:center;margin-left:auto;margin-right:auto}
+.dm-ask h3{text-align:center}
+.dm-ask form{justify-content:center;align-items:center}
+.dm-ask .dm-btn.ghost{display:block;width:fit-content;min-width:220px;margin:12px auto 0}
+@media(max-width:600px){.dm-switch{width:100%;gap:8px}.dm-switch button{flex:1;min-width:0;min-height:78px;padding:12px 8px}.dm-ask form{align-items:stretch}.dm-ask .dm-btn.ghost{width:100%}}
 </style>
 <div class="dm-in">
   <h2>CARTE DES DÉFIS</h2>
@@ -4007,7 +4041,13 @@ if (mobileMenuButton && mainNav) {
 
 <div class="dm-modal" id="dmProof"><div class="dm-box">
   <h3 id="dmpTitle"></h3><p id="dmpInfo"></p>
-  <input type="file" id="dmpFile" accept="image/*">
+  <div id="dmpEvidenceHelp" class="dmp-evidence-help"></div>
+  <label id="dmpFileLabel" for="dmpFile" class="dmp-file-label">Ajouter une preuve</label>
+  <input type="file" id="dmpFile" accept="image/*" capture="environment">
+  <div id="dmpLocation" class="dmp-location hidden">
+    <button class="dm-btn ghost" type="button" id="dmpGetLocation">Utiliser ma position GPS</button>
+    <p id="dmpLocationStatus" class="dmp-location-status">La position sera demandée au moment de l'envoi.</p>
+  </div>
   <img id="dmpPrev" class="dm-prev" alt="">
   <textarea id="dmpComment" rows="2" placeholder="Commentaire (facultatif)"></textarea>
   <div class="dm-msg" id="dmpMsg"></div>
@@ -4026,7 +4066,7 @@ if (mobileMenuButton && mainNav) {
       return supabaseClient.from("challenges").select("*").eq("active",true);
     }).then(function(r){
       if(!r||r.error)return;
-      challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",lat:c.lat,lng:c.lng}});
+      challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",lat:c.lat,lng:c.lng,validationType:c.proof_type||"photo_gallery"}});
       if(last)show.apply(null,last);
     }).catch(function(e){console.warn("Défis non chargés",e)});
   }
@@ -4168,11 +4208,30 @@ if (mobileMenuButton && mainNav) {
       img.onerror=function(){rej(new Error("Image illisible"))};img.src=u;
     });
   }
+  var proofPosition=null;
   function openProof(c){
-    cur=c;$("dmpTitle").textContent=c.n;$("dmpInfo").textContent=(c.d||"Envoie une photo comme preuve.")+" · +"+c.p+" pts";
-    $("dmpFile").value="";$("dmpComment").value="";$("dmpPrev").style.display="none";msg("");
+    cur=c;proofPosition=null;
+    var type=c.validationType||"photo_gallery",file=$("dmpFile"),help=$("dmpEvidenceHelp"),loc=$("dmpLocation");
+    $("dmpTitle").textContent=c.n;$("dmpInfo").textContent=(c.d||"Suis les consignes ci-dessous pour envoyer ta preuve.")+" · +"+c.p+" pts";
+    file.value="";file.required=type!=="location";$("dmpComment").value="";$("dmpPrev").style.display="none";$("dmpLocationStatus").textContent="La position sera demandée au moment de l'envoi.";msg("");
+    loc.classList.toggle("hidden",type!=="location");
+    file.classList.toggle("hidden",type==="location");
+    $("dmpFileLabel").classList.toggle("hidden",type==="location");
+    if(type==="photo_camera"){
+      file.accept="image/*";file.setAttribute("capture","environment");
+      help.textContent="Une photo doit être prise directement avec l'appareil photo du téléphone. La sélection depuis la galerie n'est pas proposée.";
+      $("dmpFileLabel").textContent="Ouvrir l'appareil photo";
+    }else if(type==="photo_gallery"){
+      file.accept="image/*";file.removeAttribute("capture");help.textContent="Prends une photo ou choisis une image dans ta galerie.";$("dmpFileLabel").textContent="Ajouter une photo";
+    }else if(type==="file"){
+      file.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";file.removeAttribute("capture");help.textContent="Ajoute le fichier demandé pour ce défi (GPX, PDF, document ou image).";$("dmpFileLabel").textContent="Choisir un fichier";
+    }else{
+      file.accept="image/*";file.removeAttribute("capture");help.textContent="Autorise la géolocalisation pour prouver ta présence sur place.";$("dmpFileLabel").textContent="Ajouter une photo (facultatif)";file.required=false;
+    }
     $("dmProof").classList.add("open");
   }
+  function getProofPosition(){return new Promise(function(resolve,reject){if(!navigator.geolocation)return reject(new Error("La géolocalisation n'est pas disponible sur cet appareil."));navigator.geolocation.getCurrentPosition(function(pos){proofPosition={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy,captured_at:new Date().toISOString()};$("dmpLocationStatus").textContent="Position récupérée (précision estimée : "+Math.round(pos.coords.accuracy)+" m).";resolve(proofPosition);},function(err){reject(new Error(err.code===1?"Autorise la localisation pour envoyer cette preuve.":"Impossible de récupérer ta position. Réessaie."));},{enableHighAccuracy:true,timeout:15000,maximumAge:0});});}
+  $("dmpGetLocation").onclick=async function(){try{await getProofPosition();}catch(e){$("dmpLocationStatus").textContent=e.message;}};
   $("dmList").addEventListener("click",async function(e){
     var b=e.target.closest(".dm-go");if(!b)return;
     var c=challenges.filter(function(x){return String(x.id)===b.dataset.id})[0];if(!c)return;
@@ -4183,27 +4242,42 @@ if (mobileMenuButton && mainNav) {
   $("dmpCancel").onclick=function(){$("dmProof").classList.remove("open")};
   $("dmpFile").onchange=function(){
     var f=this.files[0],p=$("dmpPrev");
-    if(f){p.src=URL.createObjectURL(f);p.style.display="block";}else p.style.display="none";
+    if(f&&f.type&&f.type.indexOf("image/")===0){p.src=URL.createObjectURL(f);p.style.display="block";}else{p.removeAttribute("src");p.style.display="none";}
   };
   $("dmpSend").onclick=async function(){
-    var f=$("dmpFile").files[0];
-    if(!f){msg("Ajoute une photo.");return;}
-    var btn=this;btn.disabled=true;msg("Envoi en cours…",true);
-    var path=null;
+    var type=cur.validationType||"photo_gallery",f=$("dmpFile").files[0],btn=this;
+    if(type!=="location"&&!f){msg(type==="file"?"Ajoute le fichier demandé.":"Ajoute la photo demandée.");return;}
+    if(type==="location"&&!proofPosition){try{await getProofPosition();}catch(e){msg(e.message);return;}}
+    if(type==="photo_camera"&&f&&(!f.type||f.type.indexOf("image/")!==0)){msg("Ce défi nécessite une photo prise avec l'appareil photo.");return;}
+    if(type==="photo_camera"&&!f){msg("Prends une photo avec l'appareil photo pour continuer.");return;}
+    if(type==="location"&&(!proofPosition||!Number.isFinite(proofPosition.latitude)||!Number.isFinite(proofPosition.longitude))){msg("La position GPS est obligatoire pour ce défi.");return;}
+    btn.disabled=true;msg("Envoi en cours…",true);var path=null;
     try{
       var u=await getLoggedUser();if(!u)throw new Error("Connecte-toi d'abord.");
-      var blob=await compress(f);
-      path=u.id+"/"+Date.now()+".jpg";
-      var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:"image/jpeg"});
+      var blob,ext,contentType;
+      if(type==="location"){
+        blob=new Blob([JSON.stringify(proofPosition)],{type:"application/json"});ext="json";contentType="application/json";
+      }else if(f){
+        if(f.type&&f.type.indexOf("image/")===0){blob=await compress(f);ext="jpg";contentType="image/jpeg";}
+        else{blob=f;ext=(f.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"bin";contentType=f.type||"application/octet-stream";}
+      }
+      path=u.id+"/"+Date.now()+"."+ext;
+      var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:contentType});
       if(up.error)throw up.error;
-      var r=await supabaseClient.rpc("submit_challenge",{p_challenge:String(cur.id),p_image_path:path,p_comment:$("dmpComment").value.trim()||null});
+      var r=await supabaseClient.rpc("submit_challenge",{
+        p_challenge:String(cur.id),
+        p_image_path:path,
+        p_comment:$("dmpComment").value.trim()||null,
+        p_proof_type:type,
+        p_latitude:proofPosition ? proofPosition.latitude : null,
+        p_longitude:proofPosition ? proofPosition.longitude : null,
+        p_location_accuracy:proofPosition ? proofPosition.accuracy : null
+      });
       if(r.error){await supabaseClient.storage.from("challenge-proofs").remove([path]);throw r.error;}
       $("dmProof").classList.remove("open");toast("Preuve envoyée ! Elle sera vérifiée bientôt ✓");
     }catch(err){
       var t=String(err.message||err);
-      msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui. Passe à une formule supérieure pour en faire plus.":
-          /FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":
-          /DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
+      msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui. Passe à une formule supérieure pour en faire plus.":/FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":/DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
     }
     btn.disabled=false;
   };
@@ -5443,7 +5517,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <div class="footer-links">
         <h3>INFORMATIONS</h3>
-        <a href="mailto:contact@valthogame.com">Nous contacter</a>
+        <a href="#contact">Nous contacter</a>
         <a href="#mentions-legales">Mentions légales</a>
         <a href="#cgv">Conditions générales de vente</a>
         <a href="#reglement">Règlement du jeu</a>
@@ -5645,9 +5719,9 @@ body{padding-bottom:46px}
 
 <!-- ===== PAGES LÉGALES (affichées dans le site, ouvertes par les liens du pied de page) ===== -->
 <style>
-.lg-ov{position:fixed;inset:0;z-index:99995;background:rgba(5,12,22,.78);display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}
+.lg-ov{position:fixed;inset:0;z-index:100010;background:rgba(5,12,22,.86);display:none;align-items:flex-start;justify-content:center;padding:28px 14px 40px;overflow-y:auto;overscroll-behavior:contain;isolation:isolate}
 .lg-ov.open{display:flex}
-.lg-box{position:relative;width:min(820px,100%);background:#fff;color:#14263a;border-radius:22px;padding:30px 28px 34px;box-shadow:0 30px 80px rgba(0,0,0,.5);line-height:1.65;font-size:16px}
+.lg-box{position:relative;flex:0 0 auto;width:min(820px,100%);margin:0 auto;background:#fff;color:#14263a;border-radius:22px;padding:30px 28px 34px;box-shadow:0 30px 80px rgba(0,0,0,.5);line-height:1.65;font-size:16px}
 .lg-x{position:sticky;top:0;float:right;margin:-14px -10px 0 0;border:0;background:#eaf3fb;color:#14263a;width:38px;height:38px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer}
 .lg-box h1{margin:0 0 4px;font-size:clamp(24px,5vw,32px);letter-spacing:-.02em}
 .lg-up{color:#51667d;font-size:14px;margin:0 0 18px}
@@ -5658,6 +5732,76 @@ body{padding-bottom:46px}
 .lg-nav{margin-top:24px;padding-top:16px;border-top:1px solid #d6e4f0;text-align:center;font-size:14px}
 .lg-nav a{margin:0 8px}
 @media(max-width:600px){.lg-box{padding:24px 18px 28px}}
+
+/* Mise en page lisible des documents légaux */
+.lg-ov{
+  padding:clamp(10px,3vh,28px) 14px;
+  align-items:flex-start;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.lg-box{
+  width:min(900px,100%);
+  max-width:900px;
+  max-height:calc(100vh - 40px);
+  max-height:calc(100dvh - 40px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:clamp(26px,4vw,44px) clamp(22px,5vw,54px) 42px;
+  border:1px solid #e3edf5;
+  border-radius:24px;
+  line-height:1.75;
+  font-size:15.5px;
+  overflow-wrap:break-word;
+  word-break:normal;
+  hyphens:auto;
+  scrollbar-gutter:stable;
+}
+.lg-box *{box-sizing:border-box;max-width:100%;word-break:normal}
+.lg-box h1{
+  max-width:calc(100% - 48px);
+  margin:2px 0 8px;
+  color:#102b46;
+  font-size:clamp(25px,4vw,34px);
+  line-height:1.2;
+  overflow-wrap:normal;
+}
+.lg-up{
+  display:block;
+  margin:0 0 26px;
+  padding-bottom:18px;
+  border-bottom:1px solid #e3edf5;
+  color:#647b91;
+  line-height:1.5;
+}
+#lgBody{min-width:0;color:#26394d}
+#lgBody p{margin:0 0 15px;line-height:1.78;text-align:left}
+#lgBody h2{
+  margin:30px 0 11px;
+  padding:0 0 8px;
+  border-bottom:1px solid #e6eef5;
+  color:#087f9e;
+  font-size:18px;
+  line-height:1.35;
+  font-weight:850;
+  break-after:avoid;
+}
+#lgBody h2:first-child{margin-top:0}
+#lgBody ul,#lgBody ol{margin:8px 0 18px;padding-left:25px}
+#lgBody li{padding-left:3px;margin:8px 0;line-height:1.7}
+#lgBody b,#lgBody strong{color:#102b46}
+#lgBody a{overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px}
+.lg-x{z-index:2;top:10px;right:10px;margin:-12px -12px 0 0;box-shadow:0 3px 12px rgba(15,42,66,.12)}
+.lg-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:32px;padding-top:20px}
+.lg-nav a{margin:0;white-space:normal}
+@media(max-width:600px){
+  .lg-ov{padding:14px 8px 28px;}
+  .lg-box{width:100%;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:24px 18px 28px;border-radius:18px;font-size:14.5px;line-height:1.7}
+  .lg-box h1{font-size:25px;max-width:calc(100% - 42px)}
+  #lgBody h2{font-size:17px;margin-top:25px}
+  #lgBody ul,#lgBody ol{padding-left:21px}
+  .lg-nav{gap:10px 14px;font-size:13px}
+}
 </style>
 <div class="lg-ov" id="lgOv" aria-hidden="true">
   <div class="lg-box" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
@@ -5667,107 +5811,129 @@ body{padding-bottom:46px}
     <div class="lg-nav"><a href="#mentions-legales">Mentions légales</a><a href="#cgv">CGV</a><a href="#reglement">Règlement du jeu</a><a href="#confidentialite">Confidentialité</a></div>
   </div>
 </div>
-<template id="legal-mentions-legales" data-title="Mentions légales" data-up="Dernière mise à jour : 9 décembre 2026">
-<h2>Éditeur du site</h2>
-<p>Le site valthogame.com est édité par <mark>[À COMPLÉTER : Prénom NOM]</mark>, entrepreneur individuel (micro-entreprise), SIRET <mark>[À COMPLÉTER : numéro SIRET]</mark>.</p>
-<p>Adresse : <mark>[À COMPLÉTER : adresse postale professionnelle]</mark>.<br>Email : <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
-<p>Directeur de la publication : <mark>[À COMPLÉTER : Prénom NOM]</mark>.</p>
-<p>TVA : <mark>[À COMPLÉTER : « TVA non applicable, article 293 B du CGI » si tu es en franchise en base, sinon ton numéro de TVA]</mark>.</p>
-<h2>Hébergement</h2>
-<p>Site hébergé par <mark>[À COMPLÉTER : nom, adresse et site de ton hébergeur]</mark>. Données, comptes et fichiers hébergés par Supabase Inc. (<mark>[À COMPLÉTER : région du serveur, ex. UE]</mark>).</p>
-<h2>Paiement</h2>
-<p>Les paiements sont traités par Mollie B.V. (Keizersgracht 126, 1015 CW Amsterdam, Pays-Bas). ValThoGame ne conserve aucune donnée de carte bancaire.</p>
-<h2>Propriété intellectuelle</h2>
-<p>Les contenus du site (textes, logos, graphismes, code) sont protégés. Toute reproduction sans autorisation est interdite. Les contenus envoyés par les joueurs (photos de preuve) restent leur propriété ; ils nous accordent le droit de les utiliser pour le fonctionnement du jeu.</p>
-<h2>Cartographie</h2>
-<p>Les fonds de carte proviennent d'OpenStreetMap, OpenTopoMap et Esri.</p>
-<h2>Contact</h2><p>Pour toute question : <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
+<template id="legal-mentions-legales" data-title="Mentions légales" data-up="Informations en cours de préparation">
+<p>Ce document sera bientôt disponible.</p>
+<p>Les informations relatives à l'éditeur et à son identification administrative seront ajoutées lorsque les éléments nécessaires seront disponibles.</p>
+<h2>Hébergement</h2><p>Le site est hébergé par IONOS. Les informations détaillées relatives à l'hébergement seront complétées dans la version définitive des mentions légales.</p>
 </template>
-<template id="legal-cgv" data-title="Conditions générales de vente et d'utilisation" data-up="Dernière mise à jour : 9 décembre 2026">
-<h2>1. Vendeur</h2>
-<p>Les présentes conditions lient <mark>[À COMPLÉTER : Prénom NOM]</mark>, entrepreneur individuel, SIRET <mark>[À COMPLÉTER : SIRET]</mark>, exploitant le site valthogame.com (« ValThoGame »), et toute personne créant un compte (« le Joueur »).</p>
-<h2>2. Service</h2>
-<p>ValThoGame est une plateforme en ligne de défis liés à la station de Val Thorens : le Joueur relève des défis, envoie une preuve (photo), qui est vérifiée manuellement, gagne des points et progresse dans un classement. Le service est numérique, aucun produit n'est expédié.</p>
-<h2>3. Compte et accès</h2>
-<p>La création d'un compte est gratuite. Le Joueur garantit l'exactitude de ses informations. Le service est réservé aux personnes de <mark>[À COMPLÉTER : âge minimum, ex. 16 ans ; accord parental pour les mineurs]</mark>. Sans abonnement, le Joueur peut relever 1 défi par jour.</p>
-<h2>4. Formules payantes et prix</h2>
-<p>Trois formules, avec 1, 3 ou 12 mois d'engagement. Prix par mois, en euros, <mark>[À COMPLÉTER : toutes taxes comprises / TVA non applicable art. 293 B du CGI]</mark> :</p>
+<template id="legal-cgv" data-title="Conditions générales de vente et d'utilisation" data-up="Dernière mise à jour : 14 décembre 2026">
+<p>Les présentes conditions décrivent les règles d'utilisation de ValThoGame et les modalités des abonnements proposés sur <b>valthogame.com</b>. Les informations d'identification administrative de l'éditeur seront publiées dans les mentions légales lorsqu'elles seront disponibles.</p>
+<h2>1. Présentation du service</h2>
+<p>ValThoGame est une plateforme de défis autour de Val Thorens. Les joueurs peuvent consulter les défis proposés, participer, transmettre une preuve de réalisation et, après validation, obtenir les points associés et apparaître dans le classement.</p>
+<h2>2. Compte et accès gratuit</h2>
+<p>La création d'un compte permet d'accéder au service. Le joueur doit fournir des informations exactes, préserver la confidentialité de ses identifiants et utiliser un seul compte personnel. L'accès gratuit permet de réaliser <b>1 défi par jour</b>.</p>
+<h2>3. Abonnements et fonctionnalités</h2>
 <ul>
-<li><b>Explorer</b> (3 défis par jour, accès aux mêmes défis et au même classement que les autres joueurs) : 9,99 € sans engagement ; 7,99 € par mois avec 3 mois d'engagement (-20 %) ; 4,99 € par mois avec 12 mois d'engagement (-50 %) ;</li>
-<li><b>Adventurer</b> (6 défis par jour, accès aux mêmes défis et au même classement que les autres joueurs) : 19,99 € sans engagement ; 15,99 € par mois avec 3 mois d'engagement (-20 %) ; 9,99 € par mois avec 12 mois d'engagement (-50 %) ;</li>
-<li><b>Legend</b> (10 défis par jour, accès aux mêmes défis et au même classement que les autres joueurs) : 29,99 € sans engagement ; 23,99 € par mois avec 3 mois d'engagement (-20 %) ; 14,99 € par mois avec 12 mois d'engagement (-50 %) ;</li></ul>
-<p>Tous les joueurs ont accès aux mêmes défis et au même classement général. La seule différence entre les formules est le nombre de défis qu'il est possible de réaliser chaque jour. Les points gagnés par défi sont identiques quelle que soit la formule ; aucun abonnement ne garantit de gain.</p>
-<h2>5. Paiement et durée</h2>
-<p>Le paiement s'effectue en ligne par Mollie (carte bancaire, prélèvement SEPA). Le premier mois est payé à la souscription, puis le prix est prélevé chaque mois.</p>
-<ul><li><b>Sans engagement</b> : l'abonnement est renouvelé automatiquement chaque mois jusqu'à résiliation.</li>
-<li><b>Avec engagement de 3 ou 12 mois</b> : le Joueur s'engage pour la durée choisie et est prélevé chaque mois pendant cette durée ; l'abonnement s'arrête ensuite automatiquement, sans renouvellement. Le total à payer est affiché avant la commande.</li></ul>
-<p>En cas d'échec de prélèvement, la formule n'est pas prolongée et le compte revient à l'accès gratuit.</p>
-<h2>6. Résiliation</h2>
-<p><b>Sans engagement</b> : résiliation à tout moment depuis le profil (bouton « Résilier mon abonnement »). Elle arrête les prélèvements suivants ; la formule reste active jusqu'à la fin de la période déjà payée, sans remboursement du mois entamé.</p>
-<p><b>Avec engagement</b> : l'abonnement ne peut pas être résilié avant la fin de la durée choisie, sauf motif légitime prévu par la loi ; il s'arrête de lui-même à l'échéance.</p>
-<h2>7. Droit de rétractation</h2>
-<p>Le consommateur dispose de 14 jours pour se rétracter d'un contrat à distance. Le Joueur qui demande, avant la fin de ce délai, l'accès immédiat au service (case cochée avant le paiement) reconnaît que, s'il se rétracte, il devra payer le montant correspondant au service déjà fourni jusqu'à la rétractation. Pour se rétracter : <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
-<h2>8. Règles du jeu et comportement</h2>
-<p>Les preuves doivent être authentiques et prises par le Joueur. Toute fraude, triche, usurpation ou comportement dangereux (notamment sur les pistes) entraîne le refus des points, voire la suspension du compte sans remboursement. Le Joueur reste seul responsable de sa sécurité : aucun défi ne justifie de prendre un risque. Le concours est régi par le <a href="#reglement">règlement du jeu</a>.</p>
-<h2>9. Responsabilité</h2>
-<p>ValThoGame s'efforce d'assurer l'accès continu au service sans garantie d'absence d'interruption. Sa responsabilité ne peut être engagée pour un dommage indirect ou lié à un défi réalisé en station.</p>
-<h2>10. Données personnelles</h2><p>Voir la <a href="#confidentialite">politique de confidentialité</a>.</p>
-<h2>11. Médiation et droit applicable</h2>
-<p>Les présentes conditions sont soumises au droit français. En cas de litige, le consommateur peut contacter gratuitement le médiateur de la consommation : <mark>[À COMPLÉTER : nom, adresse et site du médiateur auquel tu adhères, obligatoire]</mark>. Il peut aussi utiliser la plateforme européenne de règlement en ligne des litiges.</p>
-<h2>12. Modification</h2><p>Ces conditions peuvent évoluer ; la version applicable est celle en vigueur à la date de la commande.</p>
+<li><b>Explorer</b> : jusqu'à 3 défis par jour ;</li>
+<li><b>Adventurer</b> : jusqu'à 6 défis par jour ;</li>
+<li><b>Legend</b> : jusqu'à 10 défis par jour.</li>
+</ul>
+<p>Tous les joueurs ont accès aux mêmes défis et au même classement général. La différence entre les formules porte sur le nombre de défis réalisables par jour. Les points attribués pour un même défi sont identiques quelle que soit la formule. Un abonnement ne garantit aucun classement ni aucune récompense.</p>
+<h2>4. Prix et durée</h2>
+<p>Les tarifs mensuels actuellement affichés sont les suivants :</p>
+<ul>
+<li><b>Explorer :</b> 9,99 € sans engagement ; 7,99 € par mois avec 3 mois d'engagement ; 4,99 € par mois avec 12 mois d'engagement.</li>
+<li><b>Adventurer :</b> 19,99 € sans engagement ; 15,99 € par mois avec 3 mois d'engagement ; 9,99 € par mois avec 12 mois d'engagement.</li>
+<li><b>Legend :</b> 29,99 € sans engagement ; 23,99 € par mois avec 3 mois d'engagement ; 14,99 € par mois avec 12 mois d'engagement.</li>
+</ul>
+<p>Les durées de 3 et 12 mois bénéficient des réductions affichées sur le site. Le prix total de l'engagement et les échéances applicables sont présentés avant la validation du paiement. Les tarifs affichés au moment de la commande font foi.</p>
+<h2>5. Paiement</h2>
+<p>Le paiement de l'abonnement est réalisé via le prestataire de paiement indiqué lors de la commande, actuellement Mollie. Les coordonnées complètes de carte bancaire sont traitées par ce prestataire et ne sont pas stockées par ValThoGame.</p>
+<h2>6. Renouvellement et fin d'abonnement</h2>
+<p><b>Sans engagement :</b> l'abonnement est renouvelé automatiquement à chaque période mensuelle jusqu'à sa résiliation. La résiliation empêche les renouvellements suivants ; l'accès payant reste actif jusqu'à la fin de la période déjà réglée.</p>
+<p><b>Engagement de 3 ou 12 mois :</b> le joueur choisit une durée ferme, avec paiement selon l'échéancier présenté avant la commande. À la fin de la durée choisie, l'abonnement prend fin automatiquement et n'est pas renouvelé.</p>
+<p>En cas d'échec de paiement, l'accès aux fonctionnalités payantes peut être suspendu et le compte revenir à l'accès gratuit, jusqu'à régularisation éventuelle.</p>
+<h2>7. Rétractation, annulation et remboursement</h2>
+<p>Lorsque le joueur est un consommateur, il bénéficie des droits de rétractation prévus par le Code de la consommation, sous réserve des exceptions et conditions applicables aux services numériques. Les modalités et éventuelles conséquences d'une demande d'accès immédiat au service sont celles prévues par la loi et présentées au moment de la commande.</p>
+<p>Une résiliation met fin aux renouvellements futurs selon les modalités de la formule ; elle ne vaut pas, à elle seule, demande de remboursement de la période déjà commencée. Cela ne limite pas les droits légaux du consommateur, notamment en cas de rétractation valable, de prélèvement indu ou de service non conforme.</p>
+<p>Pour signaler un problème de paiement ou demander l'examen d'un remboursement, le joueur peut contacter ValThoGame via Instagram <a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer">@valthogame</a>. La demande sera examinée au regard de la situation et des dispositions légales applicables.</p>
+<h2>8. Défis, preuves et comportement</h2>
+<p>Les preuves transmises doivent être authentiques, correspondre au défi et avoir été réalisées par le joueur. Les preuves peuvent être vérifiées manuellement. Une preuve incomplète, non conforme ou suspecte peut être refusée. La fraude, la falsification, l'usurpation d'identité, l'utilisation de comptes multiples pour contourner les règles ou toute tentative de manipulation du classement peuvent entraîner le retrait des points et la suspension du compte.</p>
+<p>Le joueur s'engage à respecter les règles de la station, les consignes de sécurité et les autres personnes. Aucun défi ne justifie de prendre un risque, de pénétrer dans une zone interdite ou de gêner l'exploitation des pistes et installations.</p>
+<h2>9. Disponibilité et responsabilité</h2>
+<p>ValThoGame fait ses meilleurs efforts pour maintenir le service accessible, sans garantir une disponibilité permanente. Des interruptions peuvent survenir notamment pour maintenance, incident technique ou indisponibilité d'un prestataire. Le joueur reste responsable de ses décisions et de sa sécurité lorsqu'il réalise un défi sur le terrain. Aucune disposition des présentes conditions n'exclut une responsabilité qui ne peut légalement être écartée.</p>
+<h2>10. Données personnelles</h2>
+<p>Les traitements de données sont décrits dans la <a href="#confidentialite">politique de confidentialité</a>.</p>
+<h2>11. Droit applicable et réclamations</h2>
+<p>Les présentes conditions sont soumises au droit français, sous réserve des dispositions impératives protectrices applicables au consommateur. Toute réclamation peut être adressée via le compte Instagram <a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer">@valthogame</a>. Les informations relatives au médiateur de la consommation seront ajoutées lorsque l'éditeur aura finalisé son adhésion à un dispositif de médiation.</p>
+<h2>12. Évolution des conditions</h2>
+<p>ValThoGame peut mettre à jour les présentes conditions. La version applicable à une commande est celle présentée au joueur au moment de cette commande. Les modifications importantes seront signalées sur le site lorsque cela est nécessaire.</p>
 </template>
-<template id="legal-reglement" data-title="Règlement du jeu" data-up="Dernière mise à jour : 9 décembre 2026">
-<h2>1. Organisateur</h2>
-<p>Le jeu « ValThoGame » est organisé par <mark>[À COMPLÉTER : Prénom NOM]</mark>, SIRET <mark>[À COMPLÉTER : SIRET]</mark> (« l'Organisateur »). Il n'est <mark>[À COMPLÉTER : ni organisé, ni parrainé, ni administré par la station de Val Thorens, sauf accord à confirmer]</mark>.</p>
-<h2>2. Participation gratuite</h2>
-<p>Le jeu est ouvert à toute personne de <mark>[À COMPLÉTER : âge minimum]</mark> ayant créé un compte gratuit, <b>sans obligation d'achat</b> : le compte gratuit permet de relever 1 défi par jour et de figurer au classement. Les abonnements payants permettent de réaliser plus de défis par jour mais ne garantissent aucun gain.</p>
-<h2>3. Durée</h2><p>Du <mark>[À COMPLÉTER : date de début]</mark> au <mark>[À COMPLÉTER : date de fin, ou « jusqu'à nouvel ordre »]</mark>. Les classements sont arrêtés <mark>[À COMPLÉTER : périodicité : chaque mois / chaque saison]</mark>.</p>
-<h2>4. Principe : un concours d'habileté</h2>
-<p>Les participants relèvent des défis et envoient une preuve (photo). L'Organisateur valide ou refuse chaque preuve manuellement selon des critères objectifs : conformité au défi, lieu, authenticité. Chaque défi validé rapporte un nombre de points fixé à l'avance et identique pour tous les participants.</p>
-<h2>5. Désignation des gagnants</h2>
-<p><b>Aucun tirage au sort n'intervient.</b> Les gagnants sont les participants ayant cumulé le plus de points à la clôture, dans l'ordre du classement. En cas d'égalité, le participant ayant atteint son score le premier est classé devant.</p>
-<h2>6. Dotations</h2>
-<p><mark>[À COMPLÉTER : nature, nombre et valeur commerciale TTC des lots, ex. « 3 forfaits 7 jours Les 3 Vallées, valeur unitaire … € »]</mark>. Les dotations ne sont ni échangeables, ni remboursables en argent. <mark>[À COMPLÉTER : précise leur origine : achetés, offerts par un partenaire…]</mark></p>
-<h2>7. Remise des lots</h2><p>Les gagnants sont prévenus par email à l'adresse de leur compte et disposent de <mark>[À COMPLÉTER : délai, ex. 30 jours]</mark> pour répondre. Sans réponse, le lot est attribué au participant suivant.</p>
-<h2>8. Fraude et exclusion</h2><p>Toute fraude (photo non prise par le participant, comptes multiples, falsification) entraîne l'annulation des points et l'exclusion. Les décisions de validation sont prises par l'Organisateur.</p>
-<h2>9. Sécurité</h2><p>Les participants ne doivent prendre aucun risque pour réaliser un défi et respectent les règles de la station et des pistes. L'Organisateur décline toute responsabilité en cas d'accident.</p>
-<h2>10. Données personnelles</h2><p>Voir la <a href="#confidentialite">politique de confidentialité</a>.</p>
-<h2>11. Dépôt et consultation</h2><p>Le règlement est <mark>[À COMPLÉTER : déposé chez un commissaire de justice (nom, ville), à confirmer avec un conseil juridique]</mark>. Il est consultable gratuitement sur le site, et peut être modifié ; la version en ligne fait foi.</p>
-<h2>12. Droit applicable</h2><p>Droit français. Toute contestation doit être adressée à <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
+<template id="legal-reglement" data-title="Règlement du jeu ValThoGame" data-up="Dernière mise à jour : 14 décembre 2026">
+<h2>1. Objet du jeu</h2>
+<p>ValThoGame propose des défis à réaliser autour de Val Thorens. Les participants peuvent envoyer une preuve de réalisation. Après vérification et validation, les points prévus pour le défi sont ajoutés à leur score et pris en compte dans le classement.</p>
+<h2>2. Participation</h2>
+<p>La participation nécessite la création d'un compte personnel sur valthogame.com. Chaque joueur doit utiliser ses propres identifiants et fournir des informations exactes. Les mineurs doivent disposer des autorisations requises de leur représentant légal.</p>
+<h2>3. Accès gratuit et abonnements</h2>
+<p>L'accès gratuit permet de réaliser 1 défi par jour. Les abonnements augmentent uniquement le nombre de défis réalisables chaque jour :</p>
+<ul><li><b>Explorer :</b> 3 défis par jour ;</li><li><b>Adventurer :</b> 6 défis par jour ;</li><li><b>Legend :</b> 10 défis par jour.</li></ul>
+<p>Tous les joueurs ont accès aux mêmes défis et au même classement général. Les points attribués pour un défi sont identiques pour tous, quel que soit l'abonnement. L'abonnement ne procure aucun bonus de points et ne garantit pas de gagner.</p>
+<h2>4. Réalisation et validation des défis</h2>
+<p>Le joueur doit réaliser personnellement le défi et transmettre une preuve authentique, généralement une photographie, correspondant à la consigne. Les preuves sont soumises à vérification. L'équipe ValThoGame peut accepter ou refuser une preuve si elle est absente, illisible, hors sujet, non conforme à la consigne ou susceptible de révéler une fraude. Une preuve refusée ne rapporte pas de points ; lorsqu'une correction est possible, le joueur peut être invité à transmettre une nouvelle preuve.</p>
+<h2>5. Points et classement</h2>
+<p>Chaque défi validé rapporte le nombre de points indiqué pour ce défi. Les points sont identiques pour tous les joueurs et sont ajoutés au classement après validation. Le classement est organisé par période hebdomadaire ; les scores et le décompte de la période sont affichés sur le site. En cas d'égalité, le départage peut s'effectuer selon l'ordre d'obtention du score, lorsque cette information est disponible.</p>
+<h2>6. Récompenses</h2>
+<p>Les récompenses annoncées pour les trois premières places du classement hebdomadaire sont les suivantes : <b>1er : 6 jours de forfait ; 2e : 3 jours de forfait ; 3e : 1 jour de forfait.</b> Les modalités pratiques de remise et les éventuelles conditions d'utilisation du forfait sont communiquées aux gagnants. Les récompenses ne sont pas convertibles en espèces, sauf disposition légale contraire ou indication expresse de ValThoGame.</p>
+<h2>7. Fraude et sanctions</h2>
+<p>Sont notamment interdits : les fausses preuves, les photographies d'une autre personne ou récupérées ailleurs, la modification destinée à tromper la vérification, les comptes multiples destinés à contourner les limites, l'usurpation d'identité et toute manipulation du classement. En cas de fraude ou de tentative de fraude, ValThoGame peut refuser la preuve, retirer les points concernés, annuler la participation ou suspendre le compte. La mesure est adaptée à la gravité des faits.</p>
+<h2>8. Sécurité et respect des règles locales</h2>
+<p>Les défis doivent être réalisés dans le respect des règles de sécurité, de la signalisation, des consignes des professionnels et des règles de la station. Il est interdit de prendre un risque, de quitter une piste autorisée, de pénétrer dans une zone fermée ou de gêner les secours, les équipes de la station ou les autres usagers pour obtenir une preuve. La sécurité prime toujours sur la réalisation d'un défi.</p>
+<h2>9. Données personnelles</h2>
+<p>Les données utilisées pour gérer les comptes, les preuves et le classement sont traitées conformément à la <a href="#confidentialite">politique de confidentialité</a>.</p>
+<h2>10. Modification ou interruption du jeu</h2>
+<p>ValThoGame peut modifier, suspendre ou arrêter un défi ou une période de classement en cas de nécessité technique, de sécurité, de fraude ou de circonstance indépendante de sa volonté. Les modifications importantes sont indiquées sur le site.</p>
+<h2>11. Contact et contestations</h2>
+<p>Une question concernant une preuve, les points ou le classement peut être adressée à ValThoGame via Instagram : <a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer">@valthogame</a>.</p>
 </template>
-<template id="legal-confidentialite" data-title="Politique de confidentialité" data-up="Dernière mise à jour : 9 décembre 2026">
-<h2>1. Responsable du traitement</h2>
-<p><mark>[À COMPLÉTER : Prénom NOM]</mark>, entrepreneur individuel (« ValThoGame »), joignable à <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
-<h2>2. Données collectées</h2>
-<ul><li><b>Compte</b> : prénom, nom, pseudo, date de naissance, adresse email, type de compte ;</li><li><b>Jeu</b> : photos de preuve envoyées, commentaires, points, classement, historique des défis ;</li><li><b>Profil</b> : photo de profil facultative ;</li><li><b>Abonnement</b> : formule, dates, identifiants de client Mollie. Les données de carte bancaire sont traitées uniquement par Mollie, jamais par nous ;</li><li><b>Localisation</b> : seulement si tu cliques sur « Utiliser ma position » ; elle sert à centrer la carte et n'est pas enregistrée.</li></ul>
-<h2>3. Finalités et bases légales</h2>
-<ul><li>Gérer ton compte et le jeu (exécution du contrat) ;</li><li>Encaisser et gérer les abonnements (exécution du contrat, obligations comptables) ;</li><li>Vérifier les preuves, éviter la fraude (intérêt légitime) ;</li><li>Te contacter pour la remise d'un lot (exécution du règlement du jeu).</li></ul>
-<h2>4. Destinataires</h2>
-<p>Supabase (hébergement des données et fichiers), Mollie (paiements), <mark>[À COMPLÉTER : ton hébergeur]</mark>. Les fonds de carte sont chargés depuis OpenStreetMap, OpenTopoMap et Esri, qui reçoivent ton adresse IP pour afficher la carte. <mark>[À COMPLÉTER : Indique si des données sont transférées hors de l'Union européenne.]</mark></p>
-<h2>5. Durées de conservation</h2>
-<p>Données du compte : tant que le compte est actif, puis <mark>[À COMPLÉTER : ex. 3 ans]</mark> après la dernière activité. Données de facturation : 10 ans (obligation comptable). Preuves photo : <mark>[À COMPLÉTER : ex. 12 mois]</mark> après validation.</p>
-<h2>6. Tes droits</h2>
-<p>Tu peux demander l'accès, la rectification, l'effacement, la limitation, la portabilité de tes données et t'opposer à leur traitement, en écrivant à <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>. Tu peux aussi saisir la CNIL (cnil.fr).</p>
-<h2>7. Mineurs</h2><p><mark>[À COMPLÉTER : Âge minimum et conditions d'accord parental à préciser avec un conseil juridique.]</mark></p>
-<h2>8. Cookies et stockage</h2>
-<p>Le site utilise uniquement le stockage technique de ton navigateur, nécessaire à la connexion à ton compte. Il n'utilise ni publicité, ni suivi publicitaire.</p>
+<template id="legal-confidentialite" data-title="Politique de confidentialité" data-up="Dernière mise à jour : 14 décembre 2026">
+<h2>1. Objet</h2>
+<p>Cette politique explique quelles données peuvent être utilisées lorsque tu crées un compte, participes aux défis ou souscris un abonnement sur ValThoGame.</p>
+<h2>2. Données traitées</h2>
+<ul>
+<li><b>Compte :</b> adresse e-mail, identifiant de compte, pseudonyme et informations de profil renseignées lors de l'inscription ;</li>
+<li><b>Activité de jeu :</b> défis consultés ou réalisés, preuves envoyées, échanges liés à leur vérification, points et position dans le classement ;</li>
+<li><b>Abonnement et paiement :</b> formule choisie, statut et dates de l'abonnement, ainsi que les références de transaction nécessaires à son suivi. Les données bancaires complètes sont traitées par le prestataire de paiement et ne sont pas enregistrées par ValThoGame ;</li>
+<li><b>Données techniques :</b> informations nécessaires au fonctionnement, à la sécurité et au diagnostic du site ;</li>
+<li><b>Position :</b> si tu demandes à utiliser ta position pour centrer la carte, le navigateur peut transmettre ta position au site pour cette fonctionnalité. Ne partage ta position que si tu le souhaites.</li>
+</ul>
+<h2>3. Pourquoi ces données sont-elles utilisées ?</h2>
+<ul><li>Créer et gérer ton compte ;</li><li>Permettre l'accès aux défis et aux fonctionnalités correspondant à ton abonnement ;</li><li>Recevoir et vérifier les preuves, attribuer les points et établir le classement ;</li><li>Gérer les paiements, abonnements, résiliations et demandes d'assistance ;</li><li>Protéger le service contre la fraude et assurer sa sécurité ;</li><li>Respecter les obligations légales applicables.</li></ul>
+<h2>4. Prestataires et destinataires</h2>
+<p>Le site est hébergé chez <b>IONOS</b>. Les fonctions de compte et de stockage de données s'appuient sur <b>Supabase</b>. Les paiements sont traités par <b>Mollie</b>. Les fonds de carte peuvent être chargés depuis les fournisseurs cartographiques utilisés par le site, notamment OpenStreetMap, OpenTopoMap ou Esri. Ces prestataires peuvent traiter certaines données techniques nécessaires à leurs services, comme l'adresse IP lors du chargement d'une ressource.</p>
+<h2>5. Durée de conservation</h2>
+<p>Les données sont conservées pendant la durée nécessaire à la gestion du compte, du jeu et des abonnements, puis supprimées ou archivées lorsque leur conservation n'est plus nécessaire, sous réserve des durées imposées par la loi, notamment pour les données de facturation et de comptabilité. Les preuves et historiques peuvent être conservés le temps nécessaire à la vérification des défis, à la gestion du classement et à la prévention des abus.</p>
+<h2>6. Sécurité</h2>
+<p>ValThoGame et ses prestataires mettent en œuvre des mesures techniques et organisationnelles destinées à protéger les données. Aucun service en ligne ne pouvant garantir une sécurité absolue, il est recommandé de choisir un mot de passe robuste et de ne pas partager ses identifiants.</p>
+<h2>7. Tes droits</h2>
+<p>Conformément à la réglementation applicable, tu peux demander l'accès à tes données, leur rectification ou leur effacement, la limitation de certains traitements, et exercer ton droit à la portabilité ou ton droit d'opposition lorsque ceux-ci s'appliquent. Tu peux également introduire une réclamation auprès de la CNIL. Pour exercer tes droits, contacte ValThoGame via Instagram <a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer">@valthogame</a>.</p>
+<h2>8. Cookies et stockage local</h2>
+<p>Le site peut utiliser des éléments de stockage technique nécessaires à la connexion, à la sécurité et au fonctionnement de ton compte. Les contenus cartographiques ou services tiers peuvent également déposer ou lire leurs propres éléments techniques selon leur fonctionnement. Les paramètres de ton navigateur te permettent de gérer les cookies et données de site ; le blocage de certains éléments peut empêcher certaines fonctionnalités de fonctionner correctement.</p>
+<h2>9. Mise à jour</h2>
+<p>Cette politique peut être mise à jour pour refléter les évolutions du site, de ses prestataires ou de la réglementation. La date de dernière mise à jour figure en haut du document.</p>
+</template>
+<template id="legal-contact" data-title="Nous contacter" data-up="Retrouve ValThoGame sur les réseaux sociaux">
+<p style="font-size:18px;font-weight:800;text-align:center;margin:24px 0 12px">Ce document sera bientôt disponible.</p>
+<p style="text-align:center">En attendant, tu peux nous contacter directement sur Instagram :</p>
+<p style="text-align:center;margin:24px 0"><a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:13px 24px;border-radius:14px;background:linear-gradient(120deg,#833ab4,#fd1d1d,#fcb045);color:#fff;font-weight:900;text-decoration:none;font-size:18px">@valthogame</a></p>
 </template>
 <script>
 (function(){
-  var LEGAL_READY=false;   // passe à true quand tes textes sont remplis : les liens du pied de page ouvriront alors les pages
-  var IDS=["mentions-legales","cgv","reglement","confidentialite"],ov=document.getElementById("lgOv");
+  var IDS=["mentions-legales","cgv","reglement","confidentialite","contact"],ov=document.getElementById("lgOv");
   function open(id){
-    if(!LEGAL_READY){if(typeof showToast==="function")showToast("Ce document sera bientôt disponible.");return;}
+    if(id==="mentions-legales"){
+      if(typeof showToast==="function")showToast("Ce document sera bientôt disponible.");
+      return;
+    }
     var t=document.getElementById("legal-"+id);if(!t)return;
     document.getElementById("lgTitle").textContent=t.dataset.title;
     document.getElementById("lgUp").textContent=t.dataset.up;
     document.getElementById("lgBody").innerHTML=t.innerHTML;
-    ov.classList.add("open");ov.scrollTop=0;
+    ov.classList.add("open");ov.setAttribute("aria-hidden","false");ov.scrollTop=0;
     if(location.hash!=="#"+id)history.replaceState(null,"","#"+id);
   }
   function close(){
     if(!ov.classList.contains("open"))return;
-    ov.classList.remove("open");
+    ov.classList.remove("open");ov.setAttribute("aria-hidden","true");
     if(IDS.indexOf(location.hash.slice(1))>-1)history.replaceState(null,"",location.pathname+location.search);
   }
   document.addEventListener("click",function(e){
@@ -6798,6 +6964,18 @@ $("admTeamsBody").addEventListener("click",async e=>{
 .dm-sug { background: #ffffff !important; }
 .dm-sug li:hover { background: #eaf7fc !important; }
 .dm-sug small { color: #647b90 !important; }
+
+/* Types de preuve ValThoGame */
+.ad-field-label{display:block;margin:14px 0 7px;font-weight:800;color:#eaf4ff}
+.ad-field-help{margin:6px 0 14px;color:#a9c0d8;font-size:12px;line-height:1.5}
+#chValidationType{width:100%;padding:12px;border:1px solid #bcd3e6;border-radius:12px;background:#fff;color:#172033;font:inherit}
+.dmp-evidence-help{padding:12px 14px;margin:12px 0;background:#edf5fb;border:1px solid #cfe0ee;border-radius:12px;color:#23435e;font-size:13px;line-height:1.5}
+.dmp-file-label{display:block;padding:14px;margin:10px 0;text-align:center;border:1px dashed #7fa8c8;border-radius:12px;background:#f6fbff;color:#17496c;font-weight:800;cursor:pointer}
+#dmpFile{width:100%;margin:6px 0 12px}
+.dmp-location{padding:10px 0}
+.dmp-location-status{font-size:12px;color:#55718a}
+#dmpPrev{max-width:100%;max-height:240px;object-fit:contain}
+.ad-proof-file{display:flex;align-items:center;justify-content:center;min-width:150px;min-height:110px;padding:14px;background:#e7f1f8;border-radius:12px;color:#17496c;font-weight:800;text-align:center;text-decoration:underline}
 </style>
 
 </body>
