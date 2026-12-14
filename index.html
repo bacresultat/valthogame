@@ -2060,17 +2060,67 @@ body {
     </div>
 
     <div class="pv-pane" id="pvDefis">
-  <div id="uxMine" class="sp-list">Chargement…</div>
 
-  <div class="sp-challenge-cta">
-    <a
-      class="sp-btn main"
-      href="#carte-defis"
-      onclick="closeModal()"
-    >
-      Effectuer un défi
-    </a>
+  <div class="my-challenges">
+
+    <div class="mc-header">
+      <h2>Suivi de mes défis</h2>
+      <p>Retrouve ici l'état de toutes tes participations.</p>
+    </div>
+
+    <div class="mc-stats">
+      <div class="mc-stat">
+        <strong id="mcCountWaiting">0</strong>
+        <span>En vérification</span>
+      </div>
+
+      <div class="mc-stat">
+        <strong id="mcCountCorrection">0</strong>
+        <span>À corriger</span>
+      </div>
+
+      <div class="mc-stat">
+        <strong id="mcCountDone">0</strong>
+        <span>Réalisés</span>
+      </div>
+    </div>
+
+    <div class="mc-section">
+      <h3>⏳ Défis en cours de vérification</h3>
+      <p>Ta preuve a été envoyée. Notre équipe doit encore la vérifier.</p>
+      <div id="mcWaiting" class="mc-list"></div>
+    </div>
+
+    <div class="mc-section">
+      <h3>⚠️ Défis à corriger</h3>
+      <p>Une modification ou une nouvelle preuve est nécessaire.</p>
+      <div id="mcCorrection" class="mc-list"></div>
+    </div>
+
+    <div class="mc-section">
+      <h3>🏆 Défis réalisés</h3>
+      <p>Bravo ! Voici les défis qui ont été validés.</p>
+      <div id="mcDone" class="mc-list"></div>
+    </div>
+
+    <div id="mcOther" class="mc-section">
+      <h3>Autres participations</h3>
+      <div id="mcOtherList" class="mc-list"></div>
+    </div>
+
+    <div class="mc-empty hidden" id="mcEmpty">
+      Tu n'as pas encore participé à un défi.
+      <br>Découvre les défis disponibles sur la carte !
+    </div>
+
+    <div class="mc-action">
+      <a class="sp-btn main" href="#carte-defis" onclick="closeModal()">
+        Effectuer un nouveau défi
+      </a>
+    </div>
+
   </div>
+</div>
 </div>
     <div class="pv-pane hidden" id="pvTeam"><div id="tmBox"><p class="sp-hint">Chargement…</p></div></div>
     <div class="pv-pane hidden" id="pvInfo"><div id="profileDetails" class="sp-info"></div></div>
@@ -3546,33 +3596,212 @@ $("avatarInput").onchange=async function(){
  }catch(e){alert("Photo impossible : "+(e.message||e)+" (as-tu lancé profil.sql ?)");}
  this.value="";
 };
-/* ===== ESPACE JOUEUR ===== */
-async function loadPlayerSpace(data){
- await showPlanRow();
- $("spName").textContent=data.username||data.first_name||"Joueur";
- $("spInit").textContent=(data.username||data.first_name||"?").charAt(0).toUpperCase();
- loadAvatar();
- const info=planInfo(await getMyPlan());
- try{
-  const lb=await supabaseClient.from("leaderboard").select("username,points").order("points",{ascending:false}).limit(1000);
-  const list=lb.data||[],i=list.findIndex(x=>x.username===data.username);
-  $("uxPoints").textContent=i>=0?list[i].points:0;
-  $("uxRank").textContent=i>=0?"#"+(i+1):"–";
- }catch(e){$("uxPoints").textContent="–";}
- try{
-  const {data:subs,error}=await supabaseClient.from("challenge_submissions")
-   .select("id,status,submitted_at,admin_comment,challenge_attempts(challenges(title,points))")
-   .eq("user_id",currentUser.id).order("submitted_at",{ascending:false}).limit(30);
-  if(error)throw error;
-  const t0=new Date();t0.setHours(0,0,0,0);
-  const today=subs.filter(x=>new Date(x.submitted_at)>=t0&&x.status!=="rejected").length;
-  $("uxToday").textContent=today+" / "+info.perDay;
-  $("uxBar").style.width=Math.min(100,today/info.perDay*100)+"%";
-  $("uxPlanHint").textContent=today>=info.perDay?"Limite atteinte pour aujourd'hui. Passe à une formule supérieure pour en faire plus.":(info.perDay-today)+" défi(s) restant(s) aujourd'hui avec la formule "+info.label+".";
-  const lab={pending:"En vérification",approved:"Validé",rejected:"Refusé"};
-  $("uxMine").innerHTML=subs.length?subs.map(x=>{const c=x.challenge_attempts?.challenges;
-   return `<div class="sp-item"><div><strong>${escapeHTML(c?.title||"Défi")}</strong><small>${new Date(x.submitted_at).toLocaleDateString("fr-FR")}${x.status==="rejected"&&x.admin_comment?" · "+escapeHTML(x.admin_comment):""}</small></div><span class="sp-pill ${x.status}">${lab[x.status]||x.status}</span></div>`}).join(""):"<p class='sp-hint'>Aucun défi envoyé pour l'instant.</p>";
- }catch(e){console.warn(e);$("uxMine").textContent="Impossible de charger tes défis.";}
+
+/* ===== ESPACE JOUEUR : MES DÉFIS ===== */
+async function loadPlayerSpace(data) {
+  await showPlanRow();
+
+  $("spName").textContent = data.username || data.first_name || "Joueur";
+  $("spInit").textContent = (data.username || data.first_name || "?").charAt(0).toUpperCase();
+  loadAvatar();
+
+  const info = planInfo(await getMyPlan());
+
+  try {
+    const lb = await supabaseClient
+      .from("leaderboard")
+      .select("username,points")
+      .order("points", { ascending: false })
+      .limit(1000);
+
+    const list = lb.data || [];
+    const i = list.findIndex(x => x.username === data.username);
+
+    $("uxPoints").textContent = i >= 0 ? list[i].points : 0;
+    $("uxRank").textContent = i >= 0 ? "#" + (i + 1) : "–";
+  } catch (e) {
+    $("uxPoints").textContent = "–";
+  }
+
+  try {
+    const { data: subs, error } = await supabaseClient
+      .from("challenge_submissions")
+      .select("id,status,submitted_at,admin_comment,challenge_attempts(challenges(title,points))")
+      .eq("user_id", currentUser.id)
+      .order("submitted_at", { ascending: false })
+      .limit(30);
+
+    if (error) throw error;
+
+    const submissions = subs || [];
+
+    // Nombre de défis réalisés aujourd'hui
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
+    const today = submissions.filter(x =>
+      new Date(x.submitted_at) >= todayStart &&
+      x.status !== "rejected"
+    ).length;
+
+    $("uxToday").textContent = today + " / " + info.perDay;
+    $("uxBar").style.width =
+      Math.min(100, today / info.perDay * 100) + "%";
+
+    $("uxPlanHint").textContent =
+      today >= info.perDay
+        ? "Limite atteinte pour aujourd'hui."
+        : (info.perDay - today) +
+          " défi(s) restant(s) aujourd'hui avec la formule " +
+          info.label + ".";
+
+    const groups = [
+      {
+        key: "pending",
+        title: "Défis en cours de vérification",
+        description: "Tes preuves ont été envoyées. L'équipe ValThoGame doit encore les vérifier.",
+        empty: "Aucun défi en attente de vérification."
+      },
+      {
+        key: "rejected",
+        title: "Défis à corriger",
+        description: "Une preuve a été refusée. Consulte le motif et renvoie une preuve si nécessaire.",
+        empty: "Aucun défi à corriger."
+      },
+      {
+        key: "approved",
+        title: "Défis réalisés",
+        description: "Bravo ! Ces défis ont été validés et leurs points sont acquis.",
+        empty: "Tu n'as pas encore de défi validé."
+      }
+    ];
+
+    const dateLabel = value =>
+      value
+        ? new Date(value).toLocaleDateString("fr-FR")
+        : "Date indisponible";
+
+    // Création d'une carte de défi
+    const card = x => {
+      const challenge = x.challenge_attempts?.challenges || {};
+      const status = x.status;
+
+      const statusLabel = {
+        pending: "En vérification",
+        approved: "Défi validé",
+        rejected: "À corriger"
+      }[status] || status;
+
+      const points = Number(challenge.points) || 0;
+
+      const comment = x.admin_comment
+        ? `<div class="ux-defi-comment">
+             <strong>Retour de l'équipe :</strong>
+             <p>${escapeHTML(x.admin_comment)}</p>
+           </div>`
+        : "";
+
+      return `
+        <article class="ux-defi-card">
+          <div class="ux-defi-card-top">
+            <span class="sp-pill ${escapeHTML(status)}">
+              ${escapeHTML(statusLabel)}
+            </span>
+
+            ${
+              status === "approved" && points > 0
+                ? `<strong class="ux-defi-points">+${points} points</strong>`
+                : ""
+            }
+          </div>
+
+          <h4>${escapeHTML(challenge.title || "Défi")}</h4>
+
+          <p class="ux-defi-date">
+            Envoyé le ${dateLabel(x.submitted_at)}
+          </p>
+
+          ${comment}
+        </article>
+      `;
+    };
+
+    // Calcul des statistiques
+    const counts = {
+      pending: submissions.filter(x => x.status === "pending").length,
+      rejected: submissions.filter(x => x.status === "rejected").length,
+      approved: submissions.filter(x => x.status === "approved").length
+    };
+
+    const totalPoints = submissions
+      .filter(x => x.status === "approved")
+      .reduce((sum, x) => {
+        return sum +
+          (Number(x.challenge_attempts?.challenges?.points) || 0);
+      }, 0);
+
+    // Construction de chaque catégorie
+    const section = group => {
+      const items = submissions.filter(x => x.status === group.key);
+
+      return `
+        <section class="ux-defi-section ux-defi-${group.key}">
+
+          <div class="ux-defi-section-heading">
+            <div>
+              <h3>${group.title}</h3>
+              <p>${group.description}</p>
+            </div>
+
+            <span class="ux-defi-count">${items.length}</span>
+          </div>
+
+          ${
+            items.length
+              ? `<div class="ux-defi-grid">
+                   ${items.map(card).join("")}
+                 </div>`
+              : `<p class="ux-defi-empty">${group.empty}</p>`
+          }
+
+        </section>
+      `;
+    };
+
+    // Affichage final
+    $("uxMine").innerHTML = `
+      <div class="ux-defi-summary">
+
+        <div class="ux-defi-stat">
+          <strong>${counts.pending}</strong>
+          <span>En vérification</span>
+        </div>
+
+        <div class="ux-defi-stat">
+          <strong>${counts.rejected}</strong>
+          <span>À corriger</span>
+        </div>
+
+        <div class="ux-defi-stat">
+          <strong>${counts.approved}</strong>
+          <span>Défis réalisés</span>
+        </div>
+
+        <div class="ux-defi-stat">
+          <strong>${totalPoints}</strong>
+          <span>Points gagnés</span>
+        </div>
+
+      </div>
+
+      ${groups.map(section).join("")}
+    `;
+
+  } catch (e) {
+    console.warn(e);
+    $("uxMine").textContent =
+      "Impossible de charger tes défis.";
+  }
 }
 
 /* ===== ADMIN : onglets, stats, défis, joueurs ===== */
@@ -6310,6 +6539,380 @@ $("admTeamsBody").addEventListener("click",async e=>{
   }
 }
 </style>
+
+<style id="mes-defis-redesign">
+/* CONTENEUR PRINCIPAL */
+#profileView #uxMine {
+  display: block;
+  width: 100%;
+}
+
+/* STATISTIQUES */
+#profileView .ux-defi-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 4px 0 24px;
+}
+
+#profileView .ux-defi-stat {
+  background: var(--card, rgba(127,127,127,.08));
+  border: 1px solid var(--line, rgba(127,127,127,.18));
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  min-width: 0;
+}
+
+#profileView .ux-defi-stat strong {
+  display: block;
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+#profileView .ux-defi-stat span {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  opacity: .75;
+}
+
+/* CATÉGORIES */
+#profileView .ux-defi-section {
+  margin: 0 0 26px;
+}
+
+#profileView .ux-defi-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+#profileView .ux-defi-section-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+#profileView .ux-defi-section-heading p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  opacity: .72;
+  line-height: 1.45;
+}
+
+#profileView .ux-defi-count {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 20px;
+  background: rgba(127,127,127,.13);
+  font-weight: 800;
+}
+
+/* CARTES DES DÉFIS */
+#profileView .ux-defi-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 260px), 1fr)
+  );
+  gap: 10px;
+}
+
+#profileView .ux-defi-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line, rgba(127,127,127,.18));
+  border-radius: 14px;
+  background: var(--card, rgba(127,127,127,.05));
+  text-align: left;
+}
+
+#profileView .ux-defi-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#profileView .ux-defi-card h4 {
+  margin: 13px 0 5px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#profileView .ux-defi-date {
+  margin: 0;
+  font-size: 12px;
+  opacity: .7;
+}
+
+#profileView .ux-defi-points {
+  font-size: 13px;
+  color: #16834a;
+}
+
+/* COMMENTAIRE DE REFUS */
+#profileView .ux-defi-comment {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(220,65,65,.08);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#profileView .ux-defi-comment p {
+  margin: 4px 0 0;
+}
+
+/* CATÉGORIE VIDE */
+#profileView .ux-defi-empty {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--line, rgba(127,127,127,.25));
+  border-radius: 12px;
+  font-size: 13px;
+  opacity: .72;
+}
+
+/* TÉLÉPHONE */
+@media (max-width: 600px) {
+  #profileView .ux-defi-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #profileView .ux-defi-stat {
+    padding: 12px 8px;
+  }
+
+  #profileView .ux-defi-section-heading {
+    align-items: flex-start;
+  }
+
+  #profileView .ux-defi-card {
+    padding: 14px;
+  }
+}
+</style>
+<style>
+.my-challenges {
+  width: 100%;
+  max-width: 100%;
+}
+
+.mc-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.mc-header h2 {
+  margin-bottom: 8px;
+}
+
+.mc-header p,
+.mc-section > p {
+  color: #888;
+  font-size: 14px;
+}
+
+.mc-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.mc-stat {
+  background: var(--card, #f5f5f5);
+  border: 1px solid var(--border, #ddd);
+  border-radius: 14px;
+  padding: 18px 8px;
+  text-align: center;
+}
+
+.mc-stat strong {
+  display: block;
+  font-size: 25px;
+  margin-bottom: 5px;
+}
+
+.mc-stat span {
+  font-size: 12px;
+  color: #888;
+}
+
+.mc-section {
+  margin-bottom: 28px;
+}
+
+.mc-section h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.mc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.mc-list:empty::after {
+  content: "Aucun défi dans cette catégorie.";
+  display: block;
+  color: #999;
+  font-size: 13px;
+  padding: 12px;
+  text-align: center;
+  border: 1px dashed #ccc;
+  border-radius: 10px;
+}
+
+.mc-list .sp-item {
+  width: 100%;
+  min-width: 0;
+}
+
+.mc-action {
+  display: flex;
+  justify-content: center;
+  margin: 30px 0 15px;
+}
+
+.mc-action a {
+  text-decoration: none;
+  text-align: center;
+}
+
+.mc-empty {
+  text-align: center;
+  padding: 25px;
+  color: #888;
+}
+
+@media(max-width:600px) {
+  .mc-stats {
+    gap: 7px;
+  }
+
+  .mc-stat {
+    padding: 14px 5px;
+  }
+
+  .mc-stat strong {
+    font-size: 21px;
+  }
+
+  .mc-stat span {
+    font-size: 10px;
+  }
+
+  .mc-list {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+<script>
+(function () {
+  function organizeMyChallenges() {
+    const source = document.getElementById("uxMine");
+    if (!source) return;
+
+    const waiting = document.getElementById("mcWaiting");
+    const correction = document.getElementById("mcCorrection");
+    const done = document.getElementById("mcDone");
+    const other = document.getElementById("mcOtherList");
+
+    if (!waiting || !correction || !done || !other) return;
+
+    const cards = Array.from(source.querySelectorAll(".sp-item"));
+
+    if (!cards.length) return;
+
+    waiting.innerHTML = "";
+    correction.innerHTML = "";
+    done.innerHTML = "";
+    other.innerHTML = "";
+
+    cards.forEach(card => {
+      const status = card.innerText.toLowerCase().normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+      if (
+        status.includes("refuse") ||
+        status.includes("rejet") ||
+        status.includes("a corriger") ||
+        status.includes("preuve insuffisante") ||
+        status.includes("incomplet")
+      ) {
+        correction.appendChild(card);
+      } else if (
+        status.includes("valide") ||
+        status.includes("accepte") ||
+        status.includes("approuve") ||
+        status.includes("termine")
+      ) {
+        done.appendChild(card);
+      } else if (
+        status.includes("attente") ||
+        status.includes("verification") ||
+        status.includes("en cours") ||
+        status.includes("soumis") ||
+        status.includes("envoye")
+      ) {
+        waiting.appendChild(card);
+      } else {
+        other.appendChild(card);
+      }
+    });
+
+    document.getElementById("mcCountWaiting").textContent =
+      waiting.children.length;
+
+    document.getElementById("mcCountCorrection").textContent =
+      correction.children.length;
+
+    document.getElementById("mcCountDone").textContent =
+      done.children.length;
+
+    document.getElementById("mcEmpty").classList.toggle(
+      "hidden",
+      cards.length > 0
+    );
+
+    document.getElementById("mcOther").style.display =
+      other.children.length ? "" : "none";
+  }
+
+  const source = document.getElementById("uxMine");
+
+  if (source) {
+    new MutationObserver(organizeMyChallenges).observe(source, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  document.addEventListener("click", function (event) {
+    if (event.target.closest('[data-pv="defis"]')) {
+      setTimeout(organizeMyChallenges, 300);
+    }
+  });
+
+  organizeMyChallenges();
+})();
+</script>
 </body>
 
 </html>
