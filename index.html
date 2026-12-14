@@ -2161,12 +2161,18 @@ body {
         </div>
         <label for="chValidationType" class="ad-field-label">Type de validation du défi</label>
         <select id="chValidationType" required>
-          <option value="photo_camera">Photo prise directement avec le téléphone (galerie interdite)</option>
-          <option value="photo_gallery">Photo (appareil photo ou galerie)</option>
-          <option value="file">Fichier à déposer (GPX, PDF, document…)</option>
-          <option value="location">Position GPS obligatoire</option>
+          <option value="photo_camera">Photo uniquement · appareil photo du téléphone</option>
+          <option value="photo_gallery">Photo uniquement · appareil photo ou galerie</option>
+          <option value="photo_camera_gps">Photo appareil photo + position GPS</option>
+          <option value="photo_gallery_gps">Photo (appareil ou galerie) + position GPS</option>
+          <option value="file">Fichier uniquement · GPX, PDF, document…</option>
+          <option value="file_gps">Fichier + position GPS</option>
+          <option value="photo_file_camera">Photo appareil photo + fichier</option>
+          <option value="photo_file_gallery">Photo (appareil ou galerie) + fichier</option>
+          <option value="photo_file_camera_gps">Photo appareil photo + fichier + position GPS</option>
+          <option value="photo_file_gallery_gps">Photo (appareil ou galerie) + fichier + position GPS</option>
         </select>
-        <p class="ad-field-help">Ce choix détermine ce que le joueur devra fournir pour envoyer sa preuve.</p>
+        <p class="ad-field-help">La position GPS est toujours un complément : elle ne peut jamais être demandée seule. Les modes « appareil photo » nécessitent un téléphone.</p>
         <div id="chGeo" class="ch-location hidden">
           <label for="chPlaceSearch">Lieu du défi</label>
           <div class="ch-place-wrap">
@@ -3295,23 +3301,14 @@ async function loadChallengeSubmissions() {
     );
 
     const cards = await Promise.all(pending.map(async item => {
-      const proofPath = item.proof_file_path || item.image_path;
-      const { data: imageData, error: imageError } =
-        await supabaseClient.storage
-          .from("challenge-proofs")
-          .createSignedUrl(proofPath, 3600);
-
-      if (imageError) console.error(imageError);
-
+      const photoPath = item.image_path || null;
+      const filePath = item.proof_file_path || (!photoPath ? null : null);
       const challenge = item.challenge_attempts?.challenges;
-      const imageUrl = imageData?.signedUrl;
-      const proofExt = String(proofPath || "").split(".").pop().toLowerCase();
-      const isImage = ["jpg","jpeg","png","webp","gif","heic"].includes(proofExt);
-      const proofPreview = imageUrl && isImage
-        ? `<a href="${imageUrl}" target="_blank" rel="noopener"><img src="${imageUrl}" alt="Photo envoyée"></a>`
-        : imageUrl
-          ? `<a class="ad-proof-file" href="${imageUrl}" target="_blank" rel="noopener" download>Ouvrir le fichier envoyé (${escapeHTML(proofExt.toUpperCase())})</a>`
-          : `<div class="ad-noimg">Preuve indisponible</div>`;
+      async function signedProof(path){if(!path)return null;const r=await supabaseClient.storage.from("challenge-proofs").createSignedUrl(path,3600);if(r.error)console.error(r.error);return r.data?.signedUrl||null;}
+      const photoUrl = await signedProof(photoPath);
+      const fileUrl = filePath && filePath!==photoPath ? await signedProof(filePath) : null;
+      function renderProof(url,path,label){if(!url)return "";const ext=String(path||"").split(".").pop().toLowerCase(),isImage=["jpg","jpeg","png","webp","gif","heic"].includes(ext);return isImage?`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${label}"></a>`:`<a class="ad-proof-file" href="${url}" target="_blank" rel="noopener" download>Ouvrir ${label} (${escapeHTML(ext.toUpperCase())})</a>`;}
+      const proofPreview = (renderProof(photoUrl,photoPath,"la preuve")+renderProof(fileUrl,filePath,"le fichier complémentaire")) || `<div class="ad-noimg">Preuve indisponible</div>`;
 
       return `
         <article class="ad-proof">
@@ -3319,7 +3316,7 @@ async function loadChallengeSubmissions() {
           <div class="ad-info">
             <h4>${escapeHTML(challenge?.title || "Défi")}</h4>
             <p><strong>${escapeHTML(profileMap[item.user_id] || "Joueur")}</strong> · ${Number(challenge?.points || 0)} pts</p>
-            <small>Type de preuve : ${escapeHTML(({photo_camera:"Photo prise sur place",photo_gallery:"Photo",file:"Fichier",location:"Position GPS"})[item.proof_type || challenge?.proof_type] || "Ancien défi")}</small>
+            <small>Type de preuve : ${escapeHTML(({photo_camera:"Photo appareil photo",photo_gallery:"Photo appareil ou galerie",photo_camera_gps:"Photo appareil + GPS",photo_gallery_gps:"Photo + GPS",file:"Fichier",file_gps:"Fichier + GPS",photo_file_camera:"Photo appareil + fichier",photo_file_gallery:"Photo + fichier",photo_file_camera_gps:"Photo appareil + fichier + GPS",photo_file_gallery_gps:"Photo + fichier + GPS"})[item.proof_type || challenge?.proof_type] || "Ancien défi")}</small>
             ${item.latitude != null && item.longitude != null ? `<small>Position : ${Number(item.latitude).toFixed(6)}, ${Number(item.longitude).toFixed(6)}${item.location_accuracy != null ? ` · précision ${Math.round(Number(item.location_accuracy))} m` : ""}</small>` : ""}
             <small>${new Date(item.submitted_at).toLocaleString("fr-FR")}</small>
             <p class="ad-com">${escapeHTML(item.comment || "Aucun commentaire")}</p>
@@ -3932,6 +3929,35 @@ if (mobileMenuButton && mainNav) {
 .dm-box input[type=file],.dm-box textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #bcd3e6;border-radius:12px;margin-bottom:10px}
 .dm-prev{max-width:100%;max-height:220px;border-radius:12px;margin-bottom:10px;display:none}
 .dm-msg{min-height:1.2em;font-size:13px;margin:6px 0;color:#c0392b}.dm-msg.ok{color:#146c3a}
+
+/* Parcours de validation : ambiance mission alpine */
+.dmp-game-box{max-height:92vh;overflow-y:auto;border:1px solid #d6e5ef;box-shadow:0 24px 70px rgba(0,18,35,.32);background:linear-gradient(180deg,#f5fbff 0%,#fff 42%);}
+.dmp-game-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dmp-game-kicker{font-size:10px;font-weight:900;letter-spacing:1.7px;color:#28708e}
+.dmp-close{width:34px;height:34px;border:1px solid #cbdce8;border-radius:50%;background:#eaf3f8;color:#183c55;font-size:23px;line-height:1;cursor:pointer}
+.dmp-game-box h3{font-size:24px;line-height:1.15;color:#102e45;margin:0 0 7px}
+.dmp-game-info{font-size:14px!important;line-height:1.55;color:#526b7e!important}
+.dmp-progress{padding:12px 14px;margin:12px 0;border-radius:14px;background:linear-gradient(110deg,#e6f4fb,#f0f7fb);border:1px solid #d3e6f0;display:flex;flex-direction:column;gap:4px}
+.dmp-progress span{font-size:9px;font-weight:900;letter-spacing:1.4px;color:#4a7892}
+.dmp-progress strong{font-size:14px;color:#173b54}
+.dmp-proof-block{padding:12px;margin:12px 0;border:1px solid #dce8ef;border-radius:15px;background:#fff}
+.dmp-step{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.dmp-step>span{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#dff3fa;color:#17617b;font-weight:900}
+.dmp-step b{display:block;color:#183a52;font-size:13px}.dmp-step small{display:block;color:#718697;font-size:11px;margin-top:2px}
+.dmp-file-label{margin:8px 0 0;border:1px dashed #7caec5;background:#f0f9fc;color:#14516b;border-radius:12px;padding:13px}
+.dmp-game-box #dmpFile,.dmp-game-box #dmpExtraFile{width:100%;margin:5px 0 0;font-size:12px;color:#587084}
+.dmp-game-box #dmpComment{margin-top:12px;min-height:62px;background:#fff}
+.dmp-game-foot{margin-top:12px}.dmp-points{font-size:12px;font-weight:900;color:#34748b;margin:5px 0 9px}
+.dmp-game-box #dmpSend{border:0;border-radius:13px;background:linear-gradient(100deg,#26c5e7,#72e0e9);color:#082b3d;font-weight:900;padding:14px;box-shadow:0 7px 18px rgba(32,172,205,.2)}
+.dmp-game-box #dmpCancelBottom{width:100%;margin-top:8px;background:#e8f1f8!important;color:#17364f!important;border:1px solid #c5d8e7!important;box-shadow:none!important;font-weight:800}
+.dmp-game-box .dmp-location{padding:12px;margin:12px 0;border:1px solid #dce8ef;border-radius:15px;background:#fff}
+.dmp-game-box #dmpGetLocation{width:100%;background:#eaf5fa;color:#17445c;border:1px solid #c8dfe9}
+.dmp-game-box .dmp-location-status{margin:8px 0 0;font-size:12px;line-height:1.45}
+@media(max-width:600px){.dmp-game-box{padding:18px;max-height:94vh}.dmp-game-box h3{font-size:21px}}
+
+/* Bouton Annuler lisible sur la fenêtre blanche */
+#dmpCancel.dm-btn.ghost{background:#e8f1f8!important;color:#17364f!important;border:1px solid #c5d8e7!important;box-shadow:none!important;margin-top:8px;font-weight:800}
+#dmpCancel.dm-btn.ghost:hover{background:#d8e8f3!important;color:#102b43!important}
 @media(max-width:600px){#dmMap{height:340px}.dm-switch{display:flex}.dm-switch button{flex:1;padding:12px 8px;font-size:12px}.dm{padding:60px 16px 50px}.dm-ask form{flex-direction:column}}
 
 /* Identité alpine : fond progressif, sans silhouette de montagne brutale */
@@ -4039,20 +4065,17 @@ if (mobileMenuButton && mainNav) {
   </div>
 </div>
 
-<div class="dm-modal" id="dmProof"><div class="dm-box">
-  <h3 id="dmpTitle"></h3><p id="dmpInfo"></p>
+<div class="dm-modal" id="dmProof"><div class="dm-box dmp-game-box">
+  <div class="dmp-game-top"><span class="dmp-game-kicker">MISSION VALTHOGAME</span><button type="button" id="dmpCancel" class="dmp-close" aria-label="Fermer">×</button></div>
+  <h3 id="dmpTitle"></h3><p id="dmpInfo" class="dmp-game-info"></p>
+  <div class="dmp-progress"><span>OBJECTIF</span><strong id="dmpObjective">Prépare ta preuve pour gagner tes points</strong></div>
   <div id="dmpEvidenceHelp" class="dmp-evidence-help"></div>
-  <label id="dmpFileLabel" for="dmpFile" class="dmp-file-label">Ajouter une preuve</label>
-  <input type="file" id="dmpFile" accept="image/*" capture="environment">
-  <div id="dmpLocation" class="dmp-location hidden">
-    <button class="dm-btn ghost" type="button" id="dmpGetLocation">Utiliser ma position GPS</button>
-    <p id="dmpLocationStatus" class="dmp-location-status">La position sera demandée au moment de l'envoi.</p>
-  </div>
-  <img id="dmpPrev" class="dm-prev" alt="">
-  <textarea id="dmpComment" rows="2" placeholder="Commentaire (facultatif)"></textarea>
-  <div class="dm-msg" id="dmpMsg"></div>
-  <button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button>
-  <button class="dm-btn ghost" type="button" id="dmpCancel">Annuler</button>
+  <div id="dmpDesktopNotice" class="dmp-evidence-help hidden" style="padding:14px;border:1px solid #e6c77a;background:#fff8e6;border-radius:12px;color:#684b0b"></div>
+  <div id="dmpPhotoBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>1</span><div><b id="dmpMainProofTitle">Ta photo</b><small id="dmpMainProofHint">Montre que tu as réalisé le défi.</small></div></div><label id="dmpFileLabel" for="dmpFile" class="dmp-file-label">Ajouter une photo</label><input type="file" id="dmpFile" accept="image/*" capture="environment"><img id="dmpPrev" class="dm-prev" alt="Aperçu de ta photo"></div>
+  <div id="dmpExtraFileBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>2</span><div><b>Ton fichier</b><small>Ajoute le document ou le tracé demandé.</small></div></div><label id="dmpExtraFileLabel" for="dmpExtraFile" class="dmp-file-label">Choisir le fichier</label><input type="file" id="dmpExtraFile"></div>
+  <div id="dmpLocation" class="dmp-location hidden"><div class="dmp-step"><span>3</span><div><b>Ta position</b><small>Confirme que tu es bien sur le lieu du défi.</small></div></div><button class="dm-btn ghost" type="button" id="dmpGetLocation">📍 Confirmer ma position</button><p id="dmpLocationStatus" class="dmp-location-status">Ta position sera utilisée uniquement comme preuve de ce défi.</p></div>
+  <textarea id="dmpComment" rows="2" placeholder="Un petit mot sur ton défi ? (facultatif)"></textarea>
+  <div class="dmp-game-foot"><div class="dmp-points">🏔️ <span id="dmpPointsLabel">Des points t'attendent !</span></div><div class="dm-msg" id="dmpMsg"></div><button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button><button class="dm-btn ghost" type="button" id="dmpCancelBottom">Retour aux défis</button></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -4209,28 +4232,39 @@ if (mobileMenuButton && mainNav) {
     });
   }
   var proofPosition=null;
+  function isPhoneOrTablet(){
+    var ua=navigator.userAgent||"";
+    return /Android|iPhone|iPad|iPod|Mobile|Tablet|IEMobile|Windows Phone/i.test(ua) ||
+      (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  }
   function openProof(c){
     cur=c;proofPosition=null;
-    var type=c.validationType||"photo_gallery",file=$("dmpFile"),help=$("dmpEvidenceHelp"),loc=$("dmpLocation");
-    $("dmpTitle").textContent=c.n;$("dmpInfo").textContent=(c.d||"Suis les consignes ci-dessous pour envoyer ta preuve.")+" · +"+c.p+" pts";
-    file.value="";file.required=type!=="location";$("dmpComment").value="";$("dmpPrev").style.display="none";$("dmpLocationStatus").textContent="La position sera demandée au moment de l'envoi.";msg("");
-    loc.classList.toggle("hidden",type!=="location");
-    file.classList.toggle("hidden",type==="location");
-    $("dmpFileLabel").classList.toggle("hidden",type==="location");
-    if(type==="photo_camera"){
-      file.accept="image/*";file.setAttribute("capture","environment");
-      help.textContent="Une photo doit être prise directement avec l'appareil photo du téléphone. La sélection depuis la galerie n'est pas proposée.";
-      $("dmpFileLabel").textContent="Ouvrir l'appareil photo";
-    }else if(type==="photo_gallery"){
-      file.accept="image/*";file.removeAttribute("capture");help.textContent="Prends une photo ou choisis une image dans ta galerie.";$("dmpFileLabel").textContent="Ajouter une photo";
-    }else if(type==="file"){
-      file.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";file.removeAttribute("capture");help.textContent="Ajoute le fichier demandé pour ce défi (GPX, PDF, document ou image).";$("dmpFileLabel").textContent="Choisir un fichier";
-    }else{
-      file.accept="image/*";file.removeAttribute("capture");help.textContent="Autorise la géolocalisation pour prouver ta présence sur place.";$("dmpFileLabel").textContent="Ajouter une photo (facultatif)";file.required=false;
+    var type=c.validationType||"photo_gallery",photo=type.indexOf("photo_")===0,fileOnly=type.indexOf("file")===0,needsPhoto=photo,needsFile=type.indexOf("photo_file_")===0||fileOnly,needsGPS=type.endsWith("_gps"),cameraOnly=type.indexOf("camera")>=0;
+    var file=$("dmpFile"),extra=$("dmpExtraFile"),help=$("dmpEvidenceHelp"),loc=$("dmpLocation"),desktopNotice=$("dmpDesktopNotice"),sendBtn=$("dmpSend");
+    $("dmpTitle").textContent=c.n;
+    $("dmpInfo").textContent=(c.d||"Relève le défi, prépare ta preuve et gagne "+c.p+" points.");
+    $("dmpPointsLabel").textContent="+"+c.p+" points à gagner";
+    file.value="";extra.value="";$("dmpComment").value="";$("dmpPrev").style.display="none";$("dmpLocationStatus").textContent="Ta position sera utilisée uniquement comme preuve de ce défi.";msg("");
+    $("dmpPhotoBlock").classList.toggle("hidden",!(needsPhoto||fileOnly));
+    $("dmpExtraFileBlock").classList.toggle("hidden",!needsFile||!photo);
+    loc.classList.toggle("hidden",!needsGPS);
+    file.required=needsPhoto||fileOnly;extra.required=needsFile&&photo;
+    $("dmpMainProofTitle").textContent=fileOnly?"Ton fichier":"Ta photo";
+    $("dmpMainProofHint").textContent=fileOnly?"Ajoute le document ou le tracé demandé.":"Montre que tu as réalisé le défi.";
+    desktopNotice.classList.add("hidden");sendBtn.classList.remove("hidden");
+    if(needsPhoto){file.accept="image/*";if(cameraOnly){file.setAttribute("capture","environment");$("dmpFileLabel").textContent="📷 Ouvrir l'appareil photo";help.textContent="Prends une photo pendant le défi. La galerie n'est pas proposée.";}else{file.removeAttribute("capture");$("dmpFileLabel").textContent="📸 Prendre ou choisir une photo";help.textContent="Prends une photo ou sélectionne-la dans ta galerie.";}}
+    if(needsFile){extra.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";$("dmpExtraFileLabel").textContent="📎 Ajouter le fichier demandé";}
+    if(fileOnly){file.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";file.removeAttribute("capture");$("dmpFileLabel").textContent="📎 Choisir le fichier";help.textContent="Ajoute le fichier qui prouve ta réalisation (GPX, PDF, document…).";}
+    if(needsGPS)help.textContent+=(help.textContent?" ":"")+"La position GPS est également obligatoire pour cette mission.";
+    if(cameraOnly&&!isPhoneOrTablet()){
+      $("dmpPhotoBlock").classList.add("hidden");$("dmpExtraFileBlock").classList.add("hidden");loc.classList.add("hidden");
+      desktopNotice.textContent="📱 Mission disponible uniquement sur téléphone ou tablette. Ouvre ValThoGame depuis ton mobile pour prendre la photo directement et valider ce défi.";
+      desktopNotice.classList.remove("hidden");sendBtn.classList.add("hidden");help.textContent="Cette mission nécessite l'appareil photo d'un téléphone.";
     }
+    $("dmpObjective").textContent=needsPhoto&&needsFile?"Photo + fichier à fournir":needsPhoto&&needsGPS?"Photo + position GPS à confirmer":needsPhoto?"Une photo pour prouver ton défi":needsGPS?"Fichier + position GPS à confirmer":"Un fichier pour prouver ton défi";
     $("dmProof").classList.add("open");
   }
-  function getProofPosition(){return new Promise(function(resolve,reject){if(!navigator.geolocation)return reject(new Error("La géolocalisation n'est pas disponible sur cet appareil."));navigator.geolocation.getCurrentPosition(function(pos){proofPosition={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy,captured_at:new Date().toISOString()};$("dmpLocationStatus").textContent="Position récupérée (précision estimée : "+Math.round(pos.coords.accuracy)+" m).";resolve(proofPosition);},function(err){reject(new Error(err.code===1?"Autorise la localisation pour envoyer cette preuve.":"Impossible de récupérer ta position. Réessaie."));},{enableHighAccuracy:true,timeout:15000,maximumAge:0});});}
+  function getProofPosition(){return new Promise(function(resolve,reject){if(!navigator.geolocation)return reject(new Error("La géolocalisation n'est pas disponible sur cet appareil."));navigator.geolocation.getCurrentPosition(function(pos){proofPosition={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy,captured_at:new Date().toISOString()};$("dmpLocationStatus").textContent="✓ Position récupérée (précision estimée : "+Math.round(pos.coords.accuracy)+" m).";resolve(proofPosition);},function(err){reject(new Error(err.code===1?"Autorise la localisation pour envoyer cette preuve.":"Impossible de récupérer ta position. Réessaie."));},{enableHighAccuracy:true,timeout:15000,maximumAge:0});});}
   $("dmpGetLocation").onclick=async function(){try{await getProofPosition();}catch(e){$("dmpLocationStatus").textContent=e.message;}};
   $("dmList").addEventListener("click",async function(e){
     var b=e.target.closest(".dm-go");if(!b)return;
@@ -4239,45 +4273,45 @@ if (mobileMenuButton && mainNav) {
     if(!u){if(typeof openRegisterModal==="function")openRegisterModal();return;}
     openProof(c);
   });
-  $("dmpCancel").onclick=function(){$("dmProof").classList.remove("open")};
+  function closeProof(){$("dmProof").classList.remove("open")}
+  $("dmpCancel").onclick=closeProof;$("dmpCancelBottom").onclick=closeProof;
   $("dmpFile").onchange=function(){
     var f=this.files[0],p=$("dmpPrev");
     if(f&&f.type&&f.type.indexOf("image/")===0){p.src=URL.createObjectURL(f);p.style.display="block";}else{p.removeAttribute("src");p.style.display="none";}
   };
   $("dmpSend").onclick=async function(){
-    var type=cur.validationType||"photo_gallery",f=$("dmpFile").files[0],btn=this;
-    if(type!=="location"&&!f){msg(type==="file"?"Ajoute le fichier demandé.":"Ajoute la photo demandée.");return;}
-    if(type==="location"&&!proofPosition){try{await getProofPosition();}catch(e){msg(e.message);return;}}
-    if(type==="photo_camera"&&f&&(!f.type||f.type.indexOf("image/")!==0)){msg("Ce défi nécessite une photo prise avec l'appareil photo.");return;}
-    if(type==="photo_camera"&&!f){msg("Prends une photo avec l'appareil photo pour continuer.");return;}
-    if(type==="location"&&(!proofPosition||!Number.isFinite(proofPosition.latitude)||!Number.isFinite(proofPosition.longitude))){msg("La position GPS est obligatoire pour ce défi.");return;}
-    btn.disabled=true;msg("Envoi en cours…",true);var path=null;
+    var type=cur.validationType||"photo_gallery",cameraOnly=type.indexOf("camera")>=0,needsPhoto=type.indexOf("photo_")===0,needsFile=type.indexOf("file")===0||type.indexOf("photo_file_")===0,needsGPS=type.endsWith("_gps"),photoFile=$("dmpFile").files[0],extraFile=$("dmpExtraFile").files[0],singleFile=type==="file"||type==="file_gps"?photoFile:null,btn=this;
+    if(cameraOnly&&!isPhoneOrTablet()){msg("Cette mission est disponible uniquement sur téléphone ou tablette.");return;}
+    if(needsPhoto&&!photoFile){msg("Prends ou ajoute la photo demandée pour continuer.");return;}
+    if(fileOnly&&!photoFile){msg("Ajoute le fichier demandé pour continuer.");return;}
+    if(needsFile&&needsPhoto&&!extraFile){msg("Ajoute également le fichier demandé.");return;}
+    if(needsGPS&&!proofPosition){try{await getProofPosition();}catch(e){msg(e.message);return;}}
+    if(needsGPS&&(!proofPosition||!Number.isFinite(proofPosition.latitude)||!Number.isFinite(proofPosition.longitude))){msg("La position GPS est obligatoire pour cette mission.");return;}
+    if(needsPhoto&&photoFile&&(!photoFile.type||photoFile.type.indexOf("image/")!==0)){msg("Le premier élément doit être une photo.");return;}
+    btn.disabled=true;msg("Préparation de ta preuve…",true);var paths=[];
     try{
       var u=await getLoggedUser();if(!u)throw new Error("Connecte-toi d'abord.");
-      var blob,ext,contentType;
-      if(type==="location"){
-        blob=new Blob([JSON.stringify(proofPosition)],{type:"application/json"});ext="json";contentType="application/json";
-      }else if(f){
-        if(f.type&&f.type.indexOf("image/")===0){blob=await compress(f);ext="jpg";contentType="image/jpeg";}
+      async function uploadProof(f,asPhoto){
+        if(!f)return null;var blob,ext,contentType;
+        if(asPhoto|| (f.type&&f.type.indexOf("image/")===0)){blob=await compress(f);ext="jpg";contentType="image/jpeg";}
         else{blob=f;ext=(f.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"bin";contentType=f.type||"application/octet-stream";}
+        var path=u.id+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"."+ext;
+        var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:contentType});if(up.error)throw up.error;paths.push(path);return path;
       }
-      path=u.id+"/"+Date.now()+"."+ext;
-      var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:contentType});
-      if(up.error)throw up.error;
+      var imagePath=null,filePath=null;
+      if(needsPhoto)imagePath=await uploadProof(photoFile,true);
+      if(needsFile){filePath=await uploadProof(needsPhoto?extraFile:singleFile,false);}
       var r=await supabaseClient.rpc("submit_challenge",{
-        p_challenge:String(cur.id),
-        p_image_path:path,
-        p_comment:$("dmpComment").value.trim()||null,
-        p_proof_type:type,
-        p_latitude:proofPosition ? proofPosition.latitude : null,
-        p_longitude:proofPosition ? proofPosition.longitude : null,
-        p_location_accuracy:proofPosition ? proofPosition.accuracy : null
+        p_challenge:String(cur.id),p_image_path:imagePath,p_proof_file_path:filePath,
+        p_comment:$("dmpComment").value.trim()||null,p_proof_type:type,
+        p_latitude:proofPosition?proofPosition.latitude:null,p_longitude:proofPosition?proofPosition.longitude:null,
+        p_location_accuracy:proofPosition?proofPosition.accuracy:null
       });
-      if(r.error){await supabaseClient.storage.from("challenge-proofs").remove([path]);throw r.error;}
-      $("dmProof").classList.remove("open");toast("Preuve envoyée ! Elle sera vérifiée bientôt ✓");
+      if(r.error)throw r.error;
+      $("dmProof").classList.remove("open");toast("Preuve envoyée ! La mission part en vérification. ✓");
     }catch(err){
-      var t=String(err.message||err);
-      msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui. Passe à une formule supérieure pour en faire plus.":/FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":/DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
+      if(paths.length)await supabaseClient.storage.from("challenge-proofs").remove(paths);
+      var t=String(err.message||err);msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui.":/FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":/DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
     }
     btn.disabled=false;
   };
