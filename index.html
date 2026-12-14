@@ -3279,8 +3279,11 @@ async function loadChallengeSubmissions() {
           challenge_id,
           challenges (
             title,
+            description,
             points,
-            proof_type
+            proof_type,
+            kind,
+            tier
           )
         )
       `)
@@ -3332,9 +3335,12 @@ async function loadChallengeSubmissions() {
       function renderProof(url,path,label){if(!url)return "";const ext=String(path||"").split(".").pop().toLowerCase(),isImage=["jpg","jpeg","png","webp","gif","heic"].includes(ext);return isImage?`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${label}"></a>`:`<a class="ad-proof-file" href="${url}" target="_blank" rel="noopener" download>Ouvrir ${label} (${escapeHTML(ext.toUpperCase())})</a>`;}
       const proofPreview = (renderProof(photoUrl,photoPath,"la preuve")+renderProof(fileUrl,filePath,"le fichier complémentaire")) || `<div class="ad-noimg">Preuve indisponible</div>`;
 
-      const submitted = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString("fr-FR", {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "";
+      const submitted = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString("fr-FR", {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "Date inconnue";
       const hasGPS = item.latitude != null && item.longitude != null;
       const gpsLink = hasGPS ? `https://www.google.com/maps?q=${Number(item.latitude)},${Number(item.longitude)}` : "";
+      const proofLabels = {photo_camera:"Photo prise avec l'appareil",photo_gallery:"Photo importée",photo_camera_gps:"Photo + GPS",photo_gallery_gps:"Photo importée + GPS",file:"Fichier joint",file_gps:"Fichier + GPS",photo_file_camera:"Photo + fichier",photo_file_gallery:"Photo importée + fichier",photo_file_camera_gps:"Photo + fichier + GPS",photo_file_gallery_gps:"Photo importée + fichier + GPS"};
+      const proofLabel = proofLabels[item.proof_type] || item.proof_type || "Type de preuve non précisé";
+      const challengeDescription = String(challenge?.description || "").trim();
       return `
         <article class="av-card">
           <div class="av-card-top">
@@ -3342,10 +3348,14 @@ async function loadChallengeSubmissions() {
             <span class="av-points">+${Number(challenge?.points || 0)} <small>PTS</small></span>
           </div>
           <div class="av-challenge-title">${escapeHTML(challenge?.title || "Défi")}</div>
+          ${challengeDescription ? `<div class="av-challenge-instructions"><strong>Consigne du défi</strong><p>${escapeHTML(challengeDescription)}</p></div>` : ""}
           <div class="av-proof-preview">${proofPreview}</div>
           <div class="av-meta">
-            ${hasGPS ? `<a class="av-chip av-gps" href="${gpsLink}" target="_blank" rel="noopener">⌖ Voir la position${item.location_accuracy != null ? ` · ±${Math.round(Number(item.location_accuracy))} m` : ""}</a>` : ""}
-            ${item.comment ? `<span class="av-comment">“${escapeHTML(item.comment)}”</span>` : ""}
+            <span class="av-chip">${escapeHTML(proofLabel)}</span>
+            <span class="av-chip">Envoi : ${escapeHTML(submitted)}</span>
+            ${hasGPS ? `<a class="av-chip av-gps" href="${gpsLink}" target="_blank" rel="noopener">⌖ Voir la position · ${Number(item.latitude).toFixed(5)}, ${Number(item.longitude).toFixed(5)}${item.location_accuracy != null ? ` · précision ±${Math.round(Number(item.location_accuracy))} m` : ""}</a>` : `<span class="av-chip av-no-gps">Aucune position GPS jointe</span>`}
+            ${item.comment ? `<div class="av-comment"><strong>Commentaire du joueur</strong><p>“${escapeHTML(item.comment)}”</p></div>` : `<span class="av-comment">Aucun commentaire ajouté.</span>`}
+            <small class="av-submission-id">Référence de preuve : ${escapeHTML(String(item.id).slice(-8))}</small>
           </div>
           <div class="av-actions">
             <button type="button" class="av-reject" onclick="reviewChallenge('${item.id}','rejected')">Refuser</button>
@@ -3638,7 +3648,7 @@ async function loadPlayerSpace(data) {
   try {
     const { data: subs, error } = await supabaseClient
       .from("challenge_submissions")
-      .select("id,status,submitted_at,admin_comment,challenge_attempts(challenge_id,challenges(title,points))")
+      .select("id,status,submitted_at,reviewed_at,admin_comment,proof_type,comment,challenge_attempts(challenge_id,challenges(title,description,points))")
       .eq("user_id", currentUser.id)
       .order("submitted_at", { ascending: false })
       .limit(30);
@@ -3728,10 +3738,14 @@ async function loadPlayerSpace(data) {
               ? `<strong class="ux-defi-points">+${points} pts</strong>` : ""}
           </div>
           <h4>${escapeHTML(challenge.title || "Défi")}</h4>
-          <p class="ux-defi-date">${dateLabel(x.submitted_at)}</p>
+          <p class="ux-defi-date">Envoyé le ${dateLabel(x.submitted_at)}</p>
+          ${challenge.description ? `<p class="ux-defi-description">${escapeHTML(challenge.description)}</p>` : ""}
+          ${x.proof_type ? `<p class="ux-defi-proof-type">Preuve : ${escapeHTML(({photo_camera:"Photo appareil",photo_gallery:"Photo importée",photo_camera_gps:"Photo + GPS",photo_gallery_gps:"Photo importée + GPS",file:"Fichier",file_gps:"Fichier + GPS",photo_file_camera:"Photo + fichier",photo_file_gallery:"Photo importée + fichier",photo_file_camera_gps:"Photo + fichier + GPS",photo_file_gallery_gps:"Photo importée + fichier + GPS"})[x.proof_type] || x.proof_type)}</p>` : ""}
+          ${x.comment ? `<p class="ux-defi-description">Ton commentaire : ${escapeHTML(x.comment)}</p>` : ""}
+          ${x.status !== "pending" && x.reviewed_at ? `<p class="ux-defi-date">Réponse reçue le ${dateLabel(x.reviewed_at)}</p>` : ""}
           ${x.status === "rejected" && x.admin_comment
-            ? `<div class="ux-defi-comment"><strong>Motif du refus</strong><p>${escapeHTML(x.admin_comment)}</p></div>`
-            : ""}
+            ? `<div class="ux-defi-comment"><strong>Message de l'équipe</strong><p>${escapeHTML(x.admin_comment)}</p></div>`
+            : x.status === "approved" ? `<div class="ux-defi-approved-note">Bonne nouvelle : ta preuve a été validée et tes points ont été attribués.</div>` : ""}
           ${x.status === "rejected"
             ? `<button type="button" class="ux-defi-retry" data-challenge-id="${escapeHTML(String(challengeId))}">Corriger</button>`
             : ""}
@@ -7628,7 +7642,7 @@ html body #dmProof .dmp-game-top{
     left:10px;
     right:10px;
     bottom:calc(8px + env(safe-area-inset-bottom));
-    z-index:99990;
+    z-index:100004;
     display:grid !important;
     grid-template-columns:repeat(5,minmax(0,1fr));
     align-items:center;
@@ -7674,6 +7688,11 @@ html body #dmProof .dmp-game-top{
   .vtg-mobile-bottom-nav button:active,
   .vtg-mobile-notifications:active { transform:scale(.96); }
   html { scroll-padding-top:126px; scroll-behavior:smooth; }
+  /* La barre reste visible même lorsque Mon espace est ouvert. */
+  html body #accountModal { z-index:99998 !important; }
+  html body #accountModal .panel { padding-bottom:calc(112px + env(safe-area-inset-bottom)) !important; }
+  html body #accountModal:has(#profileView:not(.hidden)) .panel,
+  html body #accountModal:has(#adminView:not(.hidden)) .panel { scroll-padding-bottom:120px; }
 }
 @media (min-width:761px) {
   .vtg-mobile-notifications,
@@ -7729,11 +7748,66 @@ html body #dmProof .dmp-game-top{
     clearTimeout(toast.__hideTimer);
     toast.__hideTimer = setTimeout(function(){toast.style.display='none';},2600);
   }
+  // Centre de notifications : les réponses aux preuves apparaissent ici et dans Mon espace.
+  var notificationPanel = document.createElement('section');
+  notificationPanel.id = 'vtgMobileNotificationPanel';
+  notificationPanel.setAttribute('aria-live','polite');
+  notificationPanel.innerHTML = '<div class="vtg-notif-head"><strong>Notifications</strong><button type="button" aria-label="Fermer">×</button></div><div class="vtg-notif-list"><p class="vtg-notif-empty">Chargement…</p></div><button type="button" class="vtg-notif-account">Voir mon espace</button>';
+  document.body.appendChild(notificationPanel);
+  var notificationList = notificationPanel.querySelector('.vtg-notif-list');
+  var notificationBadge = document.createElement('span');
+  notificationBadge.className = 'vtg-notif-badge';
+  notificationBadge.hidden = true;
+  bell.appendChild(notificationBadge);
+  var notifItems = [];
+  var notifSeen = new Set();
+  var notifUserId = null;
+  var notifInitialized = false;
+  var notifBusy = false;
+  function seenKey(){return 'vtg_review_notifications_seen_'+String(notifUserId||'guest');}
+  function loadSeen(){try{notifSeen=new Set(JSON.parse(localStorage.getItem(seenKey())||'[]'));}catch(_){notifSeen=new Set();}}
+  function saveSeen(){try{localStorage.setItem(seenKey(),JSON.stringify(Array.from(notifSeen).slice(-150)));}catch(_){}}
+  function updateNotifBadge(){var n=notifItems.filter(function(x){return !notifSeen.has(String(x.id));}).length;notificationBadge.textContent=n>9?'9+':String(n);notificationBadge.hidden=!n;bell.setAttribute('aria-label',n?'Notifications, '+n+' non lue(s)':'Notifications');}
+  function renderNotifications(){
+    if(!notifItems.length){notificationList.innerHTML='<p class="vtg-notif-empty">Aucune réponse à tes preuves pour le moment.</p>';return;}
+    notificationList.innerHTML=notifItems.map(function(x){
+      var approved=x.status==='approved';
+      var title=x.challenge_attempts&&x.challenge_attempts.challenges&&x.challenge_attempts.challenges.title||'Ton défi';
+      var date=x.reviewed_at||x.submitted_at;
+      var dateText=date?new Date(date).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+      return '<article class="vtg-notif-item '+(notifSeen.has(String(x.id))?'is-read':'is-unread')+'"><span class="vtg-notif-state '+(approved?'is-approved':'is-rejected')+'">'+(approved?'✓':'!')+'</span><div><strong>'+(approved?'Preuve validée':'Preuve refusée')+'</strong><b>'+escapeNotif(title)+'</b><small>'+escapeNotif(dateText)+'</small>'+(x.admin_comment?'<p>'+escapeNotif(x.admin_comment)+'</p>':approved?'<p>Bravo, tes points ont été attribués.</p>':'<p>Consulte Mon espace pour les détails.</p>')+'</div></article>';
+    }).join('');
+  }
+  function escapeNotif(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  async function refreshReviewNotifications(){
+    if(notifBusy||typeof supabaseClient==='undefined'||!supabaseClient)return;
+    notifBusy=true;
+    try{
+      var user=(typeof getLoggedUser==='function')?await getLoggedUser():null;
+      if(!user){notifUserId=null;notifItems=[];notificationBadge.hidden=true;notificationList.innerHTML='<p class="vtg-notif-empty">Connecte-toi pour recevoir les réponses à tes preuves.</p>';notifInitialized=false;return;}
+      if(notifUserId!==user.id){notifUserId=user.id;loadSeen();notifInitialized=false;}
+      var result=await supabaseClient.from('challenge_submissions').select('id,status,admin_comment,submitted_at,reviewed_at,challenge_attempts(challenges(title))').eq('user_id',user.id).in('status',['approved','rejected']).order('reviewed_at',{ascending:false}).limit(30);
+      if(result.error)throw result.error;
+      var fresh=result.data||[];
+      if(notifInitialized){fresh.forEach(function(x){if(!notifItems.some(function(old){return String(old.id)===String(x.id);}))showMobileNotice(x.status==='approved'?'Bonne nouvelle : une preuve a été validée !':'Une preuve a reçu une réponse. Consulte tes notifications.');});}
+      notifItems=fresh;
+      notifInitialized=true;
+      updateNotifBadge();
+      if(notificationPanel.classList.contains('open'))renderNotifications();
+    }catch(e){console.warn('Notifications ValThoGame :',e);}
+    finally{notifBusy=false;}
+  }
   bell.addEventListener('click', function(){
-    var launchOverlay = document.querySelector('.vtg-soon-ov');
-    if (launchOverlay) launchOverlay.classList.add('open');
-    else showMobileNotice('Tu es à jour : aucune nouvelle notification pour le moment.');
+    notificationPanel.classList.toggle('open');
+    if(notificationPanel.classList.contains('open')){
+      notifItems.forEach(function(x){notifSeen.add(String(x.id));});saveSeen();updateNotifBadge();renderNotifications();
+    }
   });
+  notificationPanel.querySelector('.vtg-notif-head button').addEventListener('click',function(){notificationPanel.classList.remove('open');});
+  notificationPanel.querySelector('.vtg-notif-account').addEventListener('click',function(){notificationPanel.classList.remove('open');var account=document.getElementById('accountButton');if(account)account.click();});
+  document.addEventListener('click',function(e){if(!notificationPanel.contains(e.target)&&!bell.contains(e.target))notificationPanel.classList.remove('open');});
+  refreshReviewNotifications();
+  window.setInterval(refreshReviewNotifications,20000);
 
   // Met en évidence la rubrique affichée sans modifier la navigation existante.
   var links = Array.prototype.slice.call(nav.querySelectorAll('a[data-vtg-section]'));
@@ -7749,6 +7823,42 @@ html body #dmProof .dmp-game-top{
   }
 })();
 </script>
+
+
+<style id="vtgMobileNotificationsAndValidationDetails">
+@media(max-width:760px){
+  .vtg-mobile-bottom-nav{z-index:100004!important}
+  #accountModal .panel{padding-bottom:calc(116px + env(safe-area-inset-bottom))!important}
+  .vtg-notif-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;display:grid;place-items:center;border:2px solid #10283b;border-radius:20px;background:#ef4444;color:#fff;font:800 9px/1 Arial,sans-serif}
+  .vtg-notif-badge[hidden]{display:none!important}
+  #vtgMobileNotifications{position:relative}
+  #vtgMobileNotificationPanel{display:none;position:fixed;top:calc(82px + env(safe-area-inset-top));right:12px;left:12px;z-index:100006;max-height:min(65dvh,520px);overflow:auto;padding:13px;border:1px solid rgba(148,190,218,.25);border-radius:18px;background:#10283b;color:#f4f9ff;box-shadow:0 18px 48px rgba(0,0,0,.4)}
+  #vtgMobileNotificationPanel.open{display:block}
+  body.vtg-mobile-prelaunch-visible #vtgMobileNotificationPanel{top:calc(126px + env(safe-area-inset-top))}
+  .vtg-notif-account{width:100%;margin-top:10px;padding:11px;border:1px solid rgba(84,215,243,.3);border-radius:11px;background:rgba(47,166,196,.16);color:#c8f5ff;font:800 12px Arial,sans-serif}
+  .vtg-notif-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 10px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .vtg-notif-head strong{font-size:16px}.vtg-notif-head button{width:30px;height:30px;border:0;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font-size:22px}
+  .vtg-notif-list{display:grid;gap:8px;padding-top:10px}
+  .vtg-notif-empty{margin:0;padding:16px 8px;color:#b9ccdc;text-align:center;font-size:13px}
+  .vtg-notif-item{display:flex;gap:10px;padding:11px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.045)}
+  .vtg-notif-item.is-unread{border-color:rgba(84,215,243,.5);background:rgba(47,166,196,.12)}
+  .vtg-notif-state{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;border-radius:50%;font-weight:900}
+  .vtg-notif-state.is-approved{background:rgba(50,200,137,.18);color:#65e4ae}.vtg-notif-state.is-rejected{background:rgba(238,94,94,.18);color:#ffaaaa}
+  .vtg-notif-item>div{min-width:0;display:grid;gap:3px}.vtg-notif-item strong{font-size:12px}.vtg-notif-item b{font-size:13px;color:#fff}.vtg-notif-item small{font-size:10px;color:#9eb6c8}.vtg-notif-item p{margin:3px 0 0;color:#d0dfeb;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+}
+.av-challenge-instructions{padding:10px 12px;border:1px solid rgba(112,197,225,.18);border-radius:12px;background:rgba(28,117,151,.1);color:#d8eaf5;font-size:12px;line-height:1.5}
+.av-challenge-instructions strong{display:block;margin-bottom:3px;color:#78dff0;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.av-challenge-instructions p{margin:0;white-space:pre-wrap}
+.av-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.av-no-gps{opacity:.7}
+.av-comment{display:block;width:100%;padding:9px 10px;border-radius:10px;background:rgba(255,255,255,.045)}
+.av-comment strong{display:block;color:#9ceeff;font-size:10px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px}
+.av-comment p{margin:0;color:#d9e7f2;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.av-submission-id{width:100%;color:#7893a9;font-size:10px}
+.ux-defi-description,.ux-defi-proof-type{margin:7px 0 0;color:var(--muted,#8295a7);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.ux-defi-proof-type{font-weight:700}
+.ux-defi-approved-note{margin-top:9px;padding:9px 11px;border-radius:10px;background:rgba(39,174,111,.1);color:#269b69;font-size:12px;line-height:1.4}
+</style>
 
 </body>
 </html>
