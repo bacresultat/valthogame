@@ -3576,7 +3576,7 @@ async function loadPlayerSpace(data) {
   try {
     const { data: subs, error } = await supabaseClient
       .from("challenge_submissions")
-      .select("id,status,submitted_at,admin_comment,challenge_attempts(challenges(title,points))")
+      .select("id,status,submitted_at,admin_comment,challenge_attempts(challenge_id,challenges(title,points))")
       .eq("user_id", currentUser.id)
       .order("submitted_at", { ascending: false })
       .limit(30);
@@ -3606,147 +3606,74 @@ async function loadPlayerSpace(data) {
           info.label + ".";
 
     const groups = [
-      {
-        key: "pending",
-        title: "Défis en cours de vérification",
-        description: "Tes preuves ont été envoyées. L'équipe ValThoGame doit encore les vérifier.",
-        empty: "Aucun défi en attente de vérification."
-      },
-      {
-        key: "rejected",
-        title: "Défis à corriger",
-        description: "Une preuve a été refusée. Consulte le motif et renvoie une preuve si nécessaire.",
-        empty: "Aucun défi à corriger."
-      },
-      {
-        key: "approved",
-        title: "Défis réalisés",
-        description: "Bravo ! Ces défis ont été validés et leurs points sont acquis.",
-        empty: "Tu n'as pas encore de défi validé."
-      }
+      { key: "pending", title: "En vérification", empty: "Aucun défi en attente." },
+      { key: "rejected", title: "À corriger", empty: "Aucun défi à corriger." },
+      { key: "approved", title: "Réalisés", empty: "Aucun défi validé pour le moment." }
     ];
 
     const dateLabel = value =>
-      value
-        ? new Date(value).toLocaleDateString("fr-FR")
-        : "Date indisponible";
+      value ? new Date(value).toLocaleDateString("fr-FR") : "";
 
-    // Création d'une carte de défi
     const card = x => {
-      const challenge = x.challenge_attempts?.challenges || {};
-      const status = x.status;
-
-      const statusLabel = {
-        pending: "En vérification",
-        approved: "Défi validé",
-        rejected: "À corriger"
-      }[status] || status;
-
+      const attempt = Array.isArray(x.challenge_attempts)
+        ? x.challenge_attempts[0]
+        : (x.challenge_attempts || {});
+      const challenge = Array.isArray(attempt.challenges)
+        ? attempt.challenges[0]
+        : (attempt.challenges || {});
+      const challengeId = attempt.challenge_id || "";
       const points = Number(challenge.points) || 0;
-
-      const comment = x.admin_comment
-        ? `<div class="ux-defi-comment">
-             <strong>Retour de l'équipe :</strong>
-             <p>${escapeHTML(x.admin_comment)}</p>
-           </div>`
-        : "";
+      const statusLabel = x.status === "pending" ? "En vérification" :
+        x.status === "rejected" ? "À corriger" : "Validé";
 
       return `
         <article class="ux-defi-card">
           <div class="ux-defi-card-top">
-            <span class="sp-pill ${escapeHTML(status)}">
-              ${escapeHTML(statusLabel)}
-            </span>
-
-            ${
-              status === "approved" && points > 0
-                ? `<strong class="ux-defi-points">+${points} points</strong>`
-                : ""
-            }
+            <span class="sp-pill ${escapeHTML(x.status)}">${statusLabel}</span>
+            ${x.status === "approved" && points > 0
+              ? `<strong class="ux-defi-points">+${points} pts</strong>` : ""}
           </div>
-
           <h4>${escapeHTML(challenge.title || "Défi")}</h4>
-
-          <p class="ux-defi-date">
-            Envoyé le ${dateLabel(x.submitted_at)}
-          </p>
-
-          ${comment}
+          <p class="ux-defi-date">${dateLabel(x.submitted_at)}</p>
+          ${x.status === "rejected" && x.admin_comment
+            ? `<div class="ux-defi-comment"><strong>Motif du refus</strong><p>${escapeHTML(x.admin_comment)}</p></div>`
+            : ""}
+          ${x.status === "rejected"
+            ? `<button type="button" class="ux-defi-retry" data-challenge-id="${escapeHTML(String(challengeId))}">Corriger</button>`
+            : ""}
         </article>
       `;
     };
 
-    // Calcul des statistiques
-    const counts = {
-      pending: submissions.filter(x => x.status === "pending").length,
-      rejected: submissions.filter(x => x.status === "rejected").length,
-      approved: submissions.filter(x => x.status === "approved").length
-    };
-
-    const totalPoints = submissions
-      .filter(x => x.status === "approved")
-      .reduce((sum, x) => {
-        return sum +
-          (Number(x.challenge_attempts?.challenges?.points) || 0);
-      }, 0);
-
-    // Construction de chaque catégorie
     const section = group => {
       const items = submissions.filter(x => x.status === group.key);
-
       return `
         <section class="ux-defi-section ux-defi-${group.key}">
-
           <div class="ux-defi-section-heading">
-            <div>
-              <h3>${group.title}</h3>
-              <p>${group.description}</p>
-            </div>
-
+            <h3>${group.title}</h3>
             <span class="ux-defi-count">${items.length}</span>
           </div>
-
-          ${
-            items.length
-              ? `<div class="ux-defi-grid">
-                   ${items.map(card).join("")}
-                 </div>`
-              : `<p class="ux-defi-empty">${group.empty}</p>`
-          }
-
+          ${items.length
+            ? `<div class="ux-defi-grid">${items.map(card).join("")}</div>`
+            : `<p class="ux-defi-empty">${group.empty}</p>`}
         </section>
       `;
     };
 
-    // Affichage final
-    $("uxMine").innerHTML = `
-      <div class="ux-defi-summary">
+    $("uxMine").innerHTML = groups.map(section).join("");
 
-        <div class="ux-defi-stat">
-          <strong>${counts.pending}</strong>
-          <span>En vérification</span>
-        </div>
-
-        <div class="ux-defi-stat">
-          <strong>${counts.rejected}</strong>
-          <span>À corriger</span>
-        </div>
-
-        <div class="ux-defi-stat">
-          <strong>${counts.approved}</strong>
-          <span>Défis réalisés</span>
-        </div>
-
-        <div class="ux-defi-stat">
-          <strong>${totalPoints}</strong>
-          <span>Points gagnés</span>
-        </div>
-
-      </div>
-
-      ${groups.map(section).join("")}
-    `;
-
+    // Réutilise le formulaire de preuve déjà présent sur la carte des défis.
+    $("uxMine").onclick = function(e) {
+      const btn = e.target.closest(".ux-defi-retry");
+      if (!btn) return;
+      const challengeBtn = [...document.querySelectorAll("#dmList .dm-go")]
+        .find(b => b.dataset.id === btn.dataset.challengeId);
+      if (challengeBtn) {
+        challengeBtn.click();
+      } else {
+        alert("Ce défi n'est plus disponible. Recharge la page.");
+      }
+    };
   } catch (e) {
     console.warn(e);
     $("uxMine").textContent =
@@ -6487,6 +6414,22 @@ $("admTeamsBody").addEventListener("click",async e=>{
   #profileView #tmBox > .tm-card .tm-code-row .sp-btn {
     width: 100%;
   }
+}
+
+
+/* MES DEFIS : affichage simplifie */
+#profileView .ux-defi-summary { display: none; }
+#profileView .ux-defi-section { margin-bottom: 20px; }
+#profileView .ux-defi-section-heading { margin-bottom: 10px; }
+#profileView .ux-defi-section-heading h3 { font-size: 16px; margin: 0; }
+#profileView .ux-defi-section-heading p { display: none; }
+#profileView .ux-defi-card { padding: 14px; }
+#profileView .ux-defi-card h4 { margin: 9px 0 4px; }
+#profileView .ux-defi-comment { margin-top: 10px; }
+#profileView .ux-defi-retry {
+  display: block; width: 100%; margin-top: 12px; padding: 11px;
+  border: 0; border-radius: 10px; background: #38d8f5;
+  color: #06111d; font: inherit; font-weight: 800; cursor: pointer;
 }
 </style>
 
