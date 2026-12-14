@@ -3785,12 +3785,10 @@ loadChallengeSubmissions=async function(){await _loadSubs();updateAdminStats();}
 
 async function loadAdminChallenges(){
  const box=$("admChList");
- // Ne dépend pas de la colonne facultative archived pour afficher les défis.
- const {data,error}=await supabaseClient.from("challenges").select("*").order("title");
- if(error){box.textContent="Erreur : "+error.message;return;}
+ const {data,error}=await supabaseClient.from("challenges").select("*").eq("archived",false).order("title");
+ if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé admin.sql ?)";return;}
  const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};
- const visible=(data||[]).filter(c=>c.archived!==true);
- box.innerHTML=visible.map(c=>`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
+ box.innerHTML=(data||[]).map(c=>`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
 }
 async function toggleChallenge(id,on){
  const {error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id);
@@ -3799,16 +3797,12 @@ async function toggleChallenge(id,on){
 }
 async function deleteChallenge(id){
  if(!confirm("Retirer ce défi de la liste ?\n\nIl ne sera plus proposé aux joueurs et disparaîtra de cette liste d'administration. Les participations, preuves et résultats déjà enregistrés seront conservés."))return;
- let {error}=await supabaseClient.from("challenges").update({active:false,archived:true}).eq("id",id);
- let fallbackUsed=false;
- if(error && /archived|column/i.test(error.message||"")){
-  // Compatibilité si la colonne d'archivage n'a pas encore été ajoutée : le défi est désactivé.
-  fallbackUsed=true;
-  const fallback=await supabaseClient.from("challenges").update({active:false}).eq("id",id);
-  error=fallback.error;
+ const {error}=await supabaseClient.from("challenges").update({active:false,archived:true}).eq("id",id);
+ if(error){
+  alert("Le défi n'a pas pu être retiré.\n\n"+error.message+"\n\nVérifie que la colonne archived a bien été ajoutée dans Supabase avec le SQL fourni.");
+  return;
  }
- if(error){alert("Le défi n'a pas pu être retiré : "+error.message);return;}
- toast(fallbackUsed?"Défi désactivé. Son historique est conservé.":"Défi retiré. Son historique est conservé.");
+ toast("Défi retiré. Son historique est conservé.");
  await loadAdminChallenges();
  updateAdminStats();
 }
@@ -3899,6 +3893,14 @@ const mobileMenuButton = document.getElementById("mobileMenuButton");
 const mainNav = document.querySelector(".main-nav");
 
 if (mobileMenuButton && mainNav) {
+  // Garde l'icône et l'état du menu parfaitement synchronisés.
+  function closeMobileMenu() {
+    mainNav.classList.remove("open");
+    mobileMenuButton.classList.remove("active");
+    mobileMenuButton.setAttribute("aria-expanded", "false");
+    mobileMenuButton.setAttribute("aria-label", "Ouvrir le menu");
+  }
+
   mobileMenuButton.addEventListener("click", () => {
     const isOpen = mainNav.classList.toggle("open");
     mobileMenuButton.classList.toggle("active", isOpen);
@@ -3909,22 +3911,17 @@ if (mobileMenuButton && mainNav) {
     );
   });
 
-  // Tout choix dans le menu referme immédiatement le panneau mobile.
-  mainNav.querySelectorAll("a, button").forEach(item => {
-    item.addEventListener("click", () => closeMobileMenu());
+  // Ferme le menu après un choix de navigation.
+  mainNav.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", closeMobileMenu);
   });
 
-  // Un clic à l'extérieur ferme également le menu.
-  document.addEventListener("click", event => {
-    if (!mainNav.classList.contains("open")) return;
-    if (mainNav.contains(event.target) || mobileMenuButton.contains(event.target)) return;
-    closeMobileMenu();
-  });
-
-  // La touche Échap permet aussi de refermer le menu.
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeMobileMenu();
-  });
+  // Sur mobile, "Mon Compte" ferme d'abord le menu burger,
+  // puis ouvre le bon écran : Bienvenue ou l'espace du compte connecté.
+  const mobileAccountButton = mainNav.querySelector("#accountButton");
+  if (mobileAccountButton) {
+    mobileAccountButton.addEventListener("click", closeMobileMenu);
+  }
 }
 </script>
 
@@ -4404,38 +4401,11 @@ if (mobileMenuButton && mainNav) {
       color: #738096;
       font-size: 15px;
       margin: 0;
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      gap:10px;
+      display:flex;align-items:center;justify-content:center;gap:8px;
     }
-    .lb-live {
-      display:inline-flex;
-      align-items:center;
-      gap:7px;
-      padding:5px 10px;
-      border-radius:999px;
-      color:#c92e3b;
-      background:#fff0f1;
-      border:1px solid rgba(201,46,59,.16);
-      font-size:10px;
-      line-height:1;
-      font-weight:900;
-      letter-spacing:1.3px;
-      vertical-align:middle;
-    }
-    .lb-live::before {
-      content:"";
-      width:7px;height:7px;border-radius:50%;
-      background:#e33c4b;
-      box-shadow:0 0 0 0 rgba(227,60,75,.38);
-      animation:lbLivePulse 1.8s infinite;
-    }
-    @keyframes lbLivePulse {
-      0%{box-shadow:0 0 0 0 rgba(227,60,75,.38)}
-      70%{box-shadow:0 0 0 6px rgba(227,60,75,0)}
-      100%{box-shadow:0 0 0 0 rgba(227,60,75,0)}
-    }
+    .lb-live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 0 0 rgba(239,68,68,.45);animation:lbLivePulse 1.8s infinite;flex:0 0 auto}
+    @keyframes lbLivePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.42)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+    @media(prefers-reduced-motion:reduce){.lb-live-dot{animation:none}}
 
     .leaderboard-search {
       width: 100%;
@@ -4465,48 +4435,52 @@ if (mobileMenuButton && mainNav) {
       gap: 10px;
     }
 
+    /* Classement : lignes sobres, sportives et lisibles */
+    .leaderboard-list { gap: 9px; }
     .leaderboard-player {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      background: white;
-      border: 1px solid #edf0f5;
-      padding: 15px 18px;
-      border-radius: 15px;
-      box-shadow: 0 3px 12px rgba(20,40,70,.035);
-      transition: transform .2s, box-shadow .2s;
+      display:grid;
+      grid-template-columns:42px 46px minmax(0,1fr) auto;
+      align-items:center;
+      gap:14px;
+      min-height:72px;
+      padding:12px 18px;
+      border:1px solid #e8edf3;
+      border-radius:16px;
+      background:rgba(255,255,255,.96);
+      box-shadow:0 3px 12px rgba(20,40,70,.035);
+      transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+      animation:lbRowIn .42s both;
+      animation-delay:calc(var(--row-index, 0) * 28ms);
     }
-
     .leaderboard-player:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 7px 20px rgba(20,40,70,.08);
+      transform:translateY(-2px);
+      border-color:#c8d9eb;
+      box-shadow:0 9px 24px rgba(20,40,70,.09);
     }
-
+    .leaderboard-player:focus-visible { outline:3px solid rgba(43,126,194,.28); outline-offset:2px; }
     .player-rank {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-      background: #f0f3f8;
-      color: #58667c;
-      font-weight: 800;
-      flex-shrink: 0;
+      width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+      background:#f1f4f8;color:#65758a;font-size:13px;font-weight:850;
+      font-variant-numeric:tabular-nums;
     }
-
-    .player-name {
-      font-weight: 750;
-      font-size: 15px;
-      flex: 1;
-      overflow-wrap: anywhere;
+    .leaderboard-player:nth-child(1) .player-rank {background:#fff5d9;color:#9a6b0b;}
+    .leaderboard-player:nth-child(2) .player-rank {background:#edf1f5;color:#687789;}
+    .leaderboard-player:nth-child(3) .player-rank {background:#f8eee6;color:#9a6745;}
+    .player-avatar {
+      width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+      background:linear-gradient(145deg,#dcecf8,#b8d4e9);color:#244b69;
+      border:2px solid #fff;box-shadow:0 0 0 1px #dce5ee;
+      font-size:16px;font-weight:850;flex-shrink:0;text-transform:uppercase;
     }
-
+    .player-avatar img {width:100%;height:100%;object-fit:cover;display:block;}
+    .player-name {font-weight:750;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1b2b3d;}
     .player-points {
-      font-weight: 900;
-      font-size: 17px;
-      color: #286bc4;
-      white-space: nowrap;
+      display:flex;align-items:baseline;gap:6px;justify-self:end;
+      font-weight:850;font-size:17px;color:#1e639e;white-space:nowrap;font-variant-numeric:tabular-nums;
     }
+    .player-points small {font-size:10px;letter-spacing:1.1px;color:#8291a2;font-weight:800;}
+    @keyframes lbRowIn {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    @media(prefers-reduced-motion:reduce){.leaderboard-player{animation:none;transition:none}}
 
     .player-points small {
       font-size: 11px;
@@ -4529,43 +4503,14 @@ if (mobileMenuButton && mainNav) {
       margin-top: 20px;
     }
 
-    /* Présentation joueur : avatar + podium sous la recherche */
-    .lb-overview{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;margin:0 0 14px;border:1px solid #dce8f4;border-radius:18px;background:linear-gradient(115deg,#102b49,#17466b);color:#fff;box-shadow:0 12px 28px rgba(13,42,70,.12)}
-    .lb-overview strong{display:block;font-size:15px;letter-spacing:.01em}
-    .lb-overview small{display:block;margin-top:3px;color:#c5d8e9;font-size:12px}
-    .lb-total{flex-shrink:0;min-width:46px;height:46px;padding:0 10px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);font-size:20px;font-weight:900}
-    .lb-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}
-    .lb-podium-card{min-width:0;padding:13px 8px 12px;text-align:center;border-radius:17px;border:1px solid #e5edf5;background:linear-gradient(180deg,#fff,#f6f9fd);box-shadow:0 5px 16px rgba(20,40,70,.045)}
-    .lb-podium-card:first-child{border-color:#e8d49b;background:linear-gradient(180deg,#fffdf5,#fff8e6)}
-    .lb-podium-rank{font-size:11px;font-weight:900;letter-spacing:.08em;color:#8090a4;margin-bottom:8px}
-    .lb-podium-card:first-child .lb-podium-rank{color:#a87919}
-    .lb-podium-avatar{width:48px;height:48px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#39d8f5,#2874c5);color:#09213a;font-weight:900;font-size:19px;border:3px solid #fff;box-shadow:0 2px 9px rgba(20,40,70,.15)}
-    .lb-podium-avatar img,.player-avatar img{width:100%;height:100%;object-fit:cover}
-    .lb-podium-name{font-size:12px;font-weight:850;color:#1b2b40;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .lb-podium-points{margin-top:4px;font-size:12px;font-weight:900;color:#2872bd}
-    .lb-section-label{margin:0 0 10px;color:#74849a;font-size:11px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
-    .player-avatar{width:43px;height:43px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#3bd9f4,#2873c5);color:#08213a;font-size:17px;font-weight:900;border:2px solid #e6f3fb;box-shadow:0 2px 8px rgba(25,65,100,.12)}
-    .player-name{min-width:0}
-    .player-rank{border-radius:12px}
-    .leaderboard-player:nth-child(1) .player-rank{background:#fff2cf;color:#9b6b0c}
-    .leaderboard-player:nth-child(2) .player-rank{background:#e9eff6;color:#53677d}
-    .leaderboard-player:nth-child(3) .player-rank{background:#f8e8dc;color:#9c6035}
-    @media(max-width:550px){
-      .lb-overview{padding:13px 14px;border-radius:15px}
-      .lb-podium{gap:7px;margin-bottom:18px}
-      .lb-podium-card{padding:11px 5px;border-radius:14px}
-      .lb-podium-avatar{width:42px;height:42px}
-      .lb-podium-name{font-size:11px}
-      .player-avatar{width:39px;height:39px}
-    }
-
     @media(max-width:550px) {
       .leaderboard-section { padding: 55px 15px; }
-      .leaderboard-player { padding: 13px 12px; gap: 10px; }
-      .player-name { font-size: 14px; }
-      .player-points { font-size: 15px; }
-      .leaderboard-heading { margin-bottom:30px; }
-      .leaderboard-heading p { flex-wrap:wrap; }
+      .leaderboard-player {grid-template-columns:32px 40px minmax(0,1fr) auto;min-height:64px;padding:10px 11px;gap:9px;border-radius:13px;}
+      .player-rank {width:29px;height:29px;border-radius:9px;font-size:12px;}
+      .player-avatar {width:38px;height:38px;font-size:14px;}
+      .player-name {font-size:13px;}
+      .player-points {font-size:14px;gap:4px;}
+      .player-points small {font-size:9px;}
     }
   </style>
 
@@ -4586,13 +4531,6 @@ if (mobileMenuButton && mainNav) {
       type="search"
       placeholder="Rechercher un joueur..."
     >
-
-    <div class="lb-overview">
-      <div><strong>Les aventuriers du classement</strong><small>Chaque défi te rapproche du sommet.</small></div>
-      <div class="lb-total" id="lbTotal">–</div>
-    </div>
-    <div class="lb-podium" id="leaderboardPodium" aria-label="Podium des trois premiers joueurs"></div>
-    <div class="lb-section-label">Tous les joueurs</div>
 
     <div class="leaderboard-count" id="leaderboardCount">
       Chargement du classement...
@@ -4661,53 +4599,40 @@ if (mobileMenuButton && mainNav) {
       let avatarByUsername = new Map();
       let avatarById = new Map();
       let lastRenderedSignature = "";
-      const podium = document.getElementById("leaderboardPodium");
-      const total = document.getElementById("lbTotal");
-
-      function safeAvatar(url) {
-        return typeof url === "string" && /^https:\/\//i.test(url) ? url : "";
-      }
-
-      function avatarMarkup(player, podiumMode = false) {
-        const name = player.username || "?";
-        const url = safeAvatar(player.avatar_url);
-        const cls = podiumMode ? "lb-podium-avatar" : "player-avatar";
-        return `<div class="${cls}">${url ? `<img src="${escapeHTML(url)}" alt="Photo de ${escapeHTML(name)}" loading="lazy">` : escapeHTML(name.trim().charAt(0).toUpperCase() || "?")}</div>`;
-      }
-
-      function renderPodium() {
-        if (!podium) return;
-        const top = players.slice(0, 3);
-        podium.innerHTML = top.map((player, i) => `
-          <div class="lb-podium-card">
-            <div class="lb-podium-rank">${["🥇 1ER","🥈 2E","🥉 3E"][i]}</div>
-            ${avatarMarkup(player, true)}
-            <div class="lb-podium-name" title="${escapeHTML(player.username || "")} ">${escapeHTML(player.username || "Joueur")}</div>
-            <div class="lb-podium-points">${Number(player.points) || 0} pts</div>
-          </div>
-        `).join("");
-      }
 
       function renderPlayers() {
         const query = search.value.trim().toLowerCase();
-        const filtered = players.filter(player => (player.username || "").toLowerCase().includes(query));
-        count.textContent = players.length + (players.length > 1 ? " joueurs classés" : " joueur classé");
-        if (total) total.textContent = String(players.length);
-        renderPodium();
+
+        const filtered = players.filter(player =>
+          (player.username || "").toLowerCase().includes(query)
+        );
+
+        count.textContent =
+          players.length + (players.length > 1 ? " joueurs classés" : " joueur classé");
 
         if (!filtered.length) {
-          container.innerHTML = '<div class="leaderboard-empty">Aucun joueur trouvé.</div>';
+          container.innerHTML =
+            '<div class="leaderboard-empty">Aucun joueur trouvé.</div>';
           return;
         }
 
-        container.innerHTML = filtered.map(player => {
+        container.innerHTML = filtered.map((player, index) => {
           const rank = players.indexOf(player) + 1;
+
+          // Selon la vue leaderboard, username peut être le pseudo ou un identifiant.
+          // On tente donc aussi la correspondance avec l'ID du profil.
+          const playerId = String(player.user_id || player.id || player.uid || "").toLowerCase();
+          const avatar = avatarByUsername.get((player.username || "").toLowerCase()) || avatarById.get(playerId);
+          const initial = escapeHTML((player.username || "?").trim().charAt(0) || "?");
+          const avatarMarkup = avatar && /^https:\/\//.test(avatar)
+            ? `<img src="${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove();this.parentElement.textContent='${initial}'">`
+            : initial;
           return `
-            <div class="leaderboard-player" role="button" tabindex="0" data-user="${escapeHTML(player.username)}" title="Voir le profil">
+            <div class="leaderboard-player" style="--row-index:${index}" role="button" tabindex="0" data-user="${escapeHTML(player.username)}" title="Voir le profil">
               <div class="player-rank">${rank}</div>
-              ${avatarMarkup(player)}
+              <div class="player-avatar" aria-hidden="true">${avatarMarkup}</div>
               <div class="player-name">${escapeHTML(player.username)}</div>
-              <div class="player-points">${Number(player.points) || 0} <small>PTS</small></div>
+              <div class="player-points">${Number(player.points) || 0}<small>PTS</small></div>
             </div>
           `;
         }).join("");
@@ -4736,12 +4661,13 @@ if (mobileMenuButton && mainNav) {
         }
 
         const nextPlayers = data || [];
-        // Récupère les photos de profil choisies dans Mon compte.
+        // Récupère les vraies photos choisies dans l'espace Mon compte.
+        // Correspondance par pseudo ET par identifiant pour couvrir les vues leaderboard
+        // qui exposent un user_id au lieu du pseudo.
         const { data: profiles, error: profileError } = await db
           .from("profiles")
           .select("id, username, avatar_url");
         if (profileError) console.warn("Photos des profils indisponibles :", profileError);
-
         avatarByUsername = new Map();
         avatarById = new Map();
         (profiles || []).forEach(profile => {
@@ -4750,21 +4676,15 @@ if (mobileMenuButton && mainNav) {
           if (profile.username) avatarByUsername.set(String(profile.username).trim().toLowerCase(), url);
           if (profile.id) avatarById.set(String(profile.id).toLowerCase(), url);
         });
-
-        const displayPlayers = nextPlayers.map(player => {
-          const playerId = String(player.user_id || player.id || player.uid || "").toLowerCase();
-          const username = String(player.username || "").trim().toLowerCase();
-          const avatar = avatarByUsername.get(username) || avatarById.get(playerId) || "";
-          return { ...player, avatar_url: safeAvatar(avatar) ? avatar : "" };
+        // Ne remplace le DOM que si le classement ou une photo a réellement changé.
+        // Ainsi, le rafraîchissement périodique ne fait plus clignoter les lignes.
+        const signature = JSON.stringify({
+          players: nextPlayers.map(p => [p.user_id || p.id || p.uid || "", p.username || "", Number(p.points) || 0]),
+          avatars: Array.from(avatarByUsername.entries()).sort(),
+          ids: Array.from(avatarById.entries()).sort()
         });
-
-        // Ne remplace le classement que si les points, les joueurs ou les photos changent.
-        // Le rafraîchissement LIVE reste discret et ne fait plus clignoter les lignes.
-        const signature = JSON.stringify(displayPlayers.map(p => [
-          p.user_id || p.id || p.uid || "", p.username || "", Number(p.points) || 0, p.avatar_url || ""
-        ]));
         if (signature !== lastRenderedSignature) {
-          players = displayPlayers;
+          players = nextPlayers;
           lastRenderedSignature = signature;
           renderPlayers();
         }
@@ -4819,6 +4739,7 @@ if (mobileMenuButton && mainNav) {
       document.addEventListener("keydown", e => { if (e.key === "Escape") closeProfile(); });
 
       loadLeaderboard();
+      // Vérification régulière en arrière-plan, sans réaffichage si rien n'a changé.
       setInterval(loadLeaderboard, 8000);
     })();
   </script>
@@ -7202,33 +7123,37 @@ $("admTeamsBody").addEventListener("click",async e=>{
 @media(max-width:600px){#dmProof.dm-modal{padding:8px}#dmProof .dmp-game-box{padding:20px 16px;border-radius:20px;max-height:96vh}#dmProof .dmp-game-box:before{left:16px;right:16px}.challenge-admin-item{align-items:stretch!important;flex-direction:column!important}.challenge-admin-actions{display:grid;grid-template-columns:1fr 1fr}.challenge-admin-actions button{width:100%!important}}
 </style>
 
-<style id="vtg-live-dot">
-.leaderboard-heading p {display:flex;align-items:center;justify-content:center;gap:8px;}
-.lb-live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 0 0 rgba(239,68,68,.45);animation:lbLivePulse 1.8s infinite;flex:0 0 auto}
-@keyframes lbLivePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.42)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
-@media(prefers-reduced-motion:reduce){.lb-live-dot{animation:none}}
+
+<style id="valthogame-contrast-safeguards">
+/* Contrastes garantis : résultats de recherche et actions de validation */
+.company-suggestions,
+.ch-place-suggestions{
+  background:#10243a!important;
+  color:#f7fbff!important;
+  border:1px solid #42617d!important;
+}
+.company-suggestion,
+.ch-place-option{
+  background:transparent!important;
+  color:#f7fbff!important;
+  border-bottom:1px solid #29435d!important;
+}
+.company-suggestion strong,
+.ch-place-option strong{color:#ffffff!important}
+.company-suggestion small,
+.ch-place-option small{color:#c1d3e2!important}
+.company-suggestion:hover,
+.ch-place-option:hover{background:#1b3b58!important;color:#ffffff!important}
+.ad-btns button{color:#ffffff!important}
+.ad-btns .ok{background:#16834d!important}
+.ad-btns .no{background:#b83232!important}
+#dmpCancel.dm-btn.ghost,
+#dmpCancelBottom.dm-btn.ghost{
+  background:#e8f1f8!important;color:#17364f!important;
+  border:1px solid #c5d8e7!important;
+}
 </style>
 
-<style id="vtg-contrast-safety">
-/* Boutons Annuler : texte foncé sur fond clair, jamais blanc sur blanc. */
-#dmpCancel.dm-btn.ghost,#dmpCancelBottom,.dmp-game-box #dmpCancelBottom,.dm-modal .dm-btn.ghost {
- background:#e8f1f8!important;color:#17364f!important;border:1px solid #c5d8e7!important;box-shadow:none!important;font-weight:800!important;
-}
-#dmpCancel.dm-btn.ghost:hover,#dmpCancelBottom:hover,.dmp-game-box #dmpCancelBottom:hover,.dm-modal .dm-btn.ghost:hover {
- background:#d8e8f3!important;color:#102b43!important;
-}
-/* Recherche de villes/stations sur la carte : suggestions blanches, texte bleu foncé. */
-.dm-sug {background:#fff!important;color:#17324b!important;border:1px solid #cfe3f3!important;}
-.dm-sug li,.dm-sug li * {color:#17324b!important;}
-.dm-sug li:hover {background:#eaf7fc!important;}
-.dm-sug small {color:#647b90!important;}
-/* Recherche du lieu d'un défi dans l'admin : suggestions sombres, texte clair. */
-.ch-place-suggestions {background:#10243a!important;color:#fff!important;}
-.ch-place-option,.ch-place-option strong {color:#fff!important;}
-.ch-place-option small {color:#c3d7e8!important;}
-.ch-place-option:hover {background:#1b3b58!important;}
-#challengeAdminList>article.ad-proof button {color:#fff!important;}
-</style>
 </body>
 
 </html>
