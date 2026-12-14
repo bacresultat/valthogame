@@ -1626,8 +1626,19 @@ body {
     position: relative;
     margin-top: -1px !important;
     padding-top: 100px !important;
-    background: #172f49 !important;
+    background: #ffffff !important;
+    color: #0b2a4a !important;
 }
+#vtgx-univers .vtgx-eye { color: #1687ad !important; }
+#vtgx-univers .vtgx-h2 { color: #0b2a4a !important; }
+#vtgx-univers .vtgx-h2 span { color: #1687ad !important; }
+#vtgx-univers .vtgx-w {
+    border: 1px solid rgba(11,42,74,.16) !important;
+    box-shadow: 0 14px 34px rgba(11,42,74,.14);
+}
+#vtgx-univers .vtgx-w h3,
+#vtgx-univers .vtgx-w p { color: #ffffff !important; text-shadow: 0 2px 12px rgba(0,0,0,.45); }
+#vtgx-univers .vtgx-w .vtgx-lab { color: #8beaff !important; text-shadow: 0 2px 10px rgba(0,0,0,.55); }
 
 /* TABLETTE : "MONTE À BORD" reste lisible sur la neige */
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -3354,6 +3365,7 @@ async function reviewChallenge(id, status) {
     );
 
     await loadChallengeSubmissions();
+    if(typeof reloadAfterSuccessfulAction==="function")reloadAfterSuccessfulAction();
 
   } catch (error) {
     console.error(error);
@@ -3742,17 +3754,27 @@ async function updateAdminStats(){
 const _loadSubs=loadChallengeSubmissions;
 loadChallengeSubmissions=async function(){await _loadSubs();updateAdminStats();};
 
+function reloadAfterSuccessfulAction(){
+ // Laisse le temps à Supabase de terminer l'écriture avant de recharger les données.
+ setTimeout(()=>window.location.reload(),450);
+}
 async function loadAdminChallenges(){
  const box=$("admChList");
- const {data,error}=await supabaseClient.from("challenges").select("*").order("title");
+ const {data,error}=await supabaseClient.from("challenges").select("*").neq("archived",true).order("title");
  if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé admin.sql ?)";return;}
  const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};
- box.innerHTML=(data||[]).map(c=>`<div class="sp-item"><div><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"}</small></div><button type="button" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
+ box.innerHTML=(data||[]).map(c=>`<div class="sp-item"><div><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="sp-del" onclick="archiveChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
 }
 async function toggleChallenge(id,on){
  const {error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id);
  if(error)return alert("Erreur : "+error.message);
- loadAdminChallenges();updateAdminStats();
+ reloadAfterSuccessfulAction();
+}
+async function archiveChallenge(id){
+ if(!confirm("Supprimer ce défi de la liste ? Il ne sera plus proposé aux joueurs, mais son historique sera conservé."))return;
+ const {error}=await supabaseClient.from("challenges").update({archived:true,active:false}).eq("id",id);
+ if(error)return alert("Suppression impossible : "+error.message);
+ reloadAfterSuccessfulAction();
 }
 $("admChForm").onsubmit=async e=>{
  e.preventDefault();
@@ -3763,7 +3785,7 @@ $("admChForm").onsubmit=async e=>{
  }
  const {error}=await supabaseClient.from("challenges").insert(row);
  if(error)return alert("Erreur : "+error.message);
- e.target.reset();$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
+ e.target.reset();$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);reloadAfterSuccessfulAction();
 };
 $("chKind").onchange=()=>{
  const precise=$("chKind").value==="site";
@@ -4169,6 +4191,7 @@ if (mobileMenuButton && mainNav) {
       var r=await supabaseClient.rpc("submit_challenge",{p_challenge:String(cur.id),p_image_path:path,p_comment:$("dmpComment").value.trim()||null});
       if(r.error){await supabaseClient.storage.from("challenge-proofs").remove([path]);throw r.error;}
       $("dmProof").classList.remove("open");toast("Preuve envoyée ! Elle sera vérifiée bientôt ✓");
+      if(typeof reloadAfterSuccessfulAction==="function")reloadAfterSuccessfulAction();
     }catch(err){
       var t=String(err.message||err);
       msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui. Passe à une formule supérieure pour en faire plus.":
@@ -4225,7 +4248,11 @@ if (mobileMenuButton && mainNav) {
       color: #738096;
       font-size: 15px;
       margin: 0;
+      display:flex;align-items:center;justify-content:center;gap:8px;
     }
+    .lb-live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 0 0 rgba(239,68,68,.45);animation:lbLivePulse 1.8s infinite;flex:0 0 auto}
+    @keyframes lbLivePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.42)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+    @media(prefers-reduced-motion:reduce){.lb-live-dot{animation:none}}
 
     .leaderboard-search {
       width: 100%;
@@ -4337,7 +4364,7 @@ if (mobileMenuButton && mainNav) {
   <div class="leaderboard-container">
     <div class="leaderboard-heading">
       <h2>CLASSEMENT</h2>
-      <p>Suivez le classement live</p>
+      <p><span class="lb-live-dot" aria-hidden="true"></span><span>Classement en direct</span></p>
     </div>
 
     <div class="lb-switch" id="lbSwitch">
@@ -4417,6 +4444,8 @@ if (mobileMenuButton && mainNav) {
 
       let players = [];
       let avatarByUsername = new Map();
+      let avatarById = new Map();
+      let lastRenderedSignature = "";
 
       function renderPlayers() {
         const query = search.value.trim().toLowerCase();
@@ -4437,7 +4466,10 @@ if (mobileMenuButton && mainNav) {
         container.innerHTML = filtered.map((player, index) => {
           const rank = players.indexOf(player) + 1;
 
-          const avatar = avatarByUsername.get((player.username || "").toLowerCase());
+          // Selon la vue leaderboard, username peut être le pseudo ou un identifiant.
+          // On tente donc aussi la correspondance avec l'ID du profil.
+          const playerId = String(player.user_id || player.id || player.uid || "").toLowerCase();
+          const avatar = avatarByUsername.get((player.username || "").toLowerCase()) || avatarById.get(playerId);
           const initial = escapeHTML((player.username || "?").trim().charAt(0) || "?");
           const avatarMarkup = avatar && /^https:\/\//.test(avatar)
             ? `<img src="${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove();this.parentElement.textContent='${initial}'">`
@@ -4466,7 +4498,7 @@ if (mobileMenuButton && mainNav) {
       async function loadLeaderboard() {
         const { data, error } = await db
           .from("leaderboard")
-          .select("username, points")
+          .select("*")
           .order("points", { ascending: false });
 
         if (error) {
@@ -4475,13 +4507,34 @@ if (mobileMenuButton && mainNav) {
           return;
         }
 
-        players = data || [];
-        // Les photos sont lues depuis les profils publics ; les initiales restent visibles si une photo manque.
-        const { data: profiles } = await db.from("profiles").select("username, avatar_url");
-        avatarByUsername = new Map((profiles || [])
-          .filter(p => p.username && p.avatar_url)
-          .map(p => [String(p.username).toLowerCase(), p.avatar_url]));
-        renderPlayers();
+        const nextPlayers = data || [];
+        // Récupère les vraies photos choisies dans l'espace Mon compte.
+        // Correspondance par pseudo ET par identifiant pour couvrir les vues leaderboard
+        // qui exposent un user_id au lieu du pseudo.
+        const { data: profiles, error: profileError } = await db
+          .from("profiles")
+          .select("id, username, avatar_url");
+        if (profileError) console.warn("Photos des profils indisponibles :", profileError);
+        avatarByUsername = new Map();
+        avatarById = new Map();
+        (profiles || []).forEach(profile => {
+          if (!profile.avatar_url) return;
+          const url = String(profile.avatar_url);
+          if (profile.username) avatarByUsername.set(String(profile.username).trim().toLowerCase(), url);
+          if (profile.id) avatarById.set(String(profile.id).toLowerCase(), url);
+        });
+        // Ne remplace le DOM que si le classement ou une photo a réellement changé.
+        // Ainsi, le rafraîchissement périodique ne fait plus clignoter les lignes.
+        const signature = JSON.stringify({
+          players: nextPlayers.map(p => [p.user_id || p.id || p.uid || "", p.username || "", Number(p.points) || 0]),
+          avatars: Array.from(avatarByUsername.entries()).sort(),
+          ids: Array.from(avatarById.entries()).sort()
+        });
+        if (signature !== lastRenderedSignature) {
+          players = nextPlayers;
+          lastRenderedSignature = signature;
+          renderPlayers();
+        }
       }
 
       search.addEventListener("input", renderPlayers);
@@ -4533,7 +4586,8 @@ if (mobileMenuButton && mainNav) {
       document.addEventListener("keydown", e => { if (e.key === "Escape") closeProfile(); });
 
       loadLeaderboard();
-      setInterval(loadLeaderboard, 5000);
+      // Vérification régulière en arrière-plan, sans réaffichage si rien n'a changé.
+      setInterval(loadLeaderboard, 8000);
     })();
   </script>
 </section>
@@ -4847,7 +4901,11 @@ document.addEventListener("DOMContentLoaded", () => {
 #termSwitch button.on{background:#0b2a4a;color:#fff}
 #termSwitch i{font-style:normal;font-size:11px;color:#1f9d5c;margin-left:4px}#termSwitch button.on i{color:#7be3a8}
 .plan-term{font-size:12px;color:#51667d;margin:-2px 0 6px;min-height:15px}
-@media(max-width:600px){#termSwitch{width:100%}#termSwitch button{flex:1;padding:11px 6px;font-size:12px}#termSwitch i{display:none}}
+@media(max-width:600px){
+  #termSwitch{width:100%;gap:3px;padding:4px}
+  #termSwitch button{flex:1;min-width:0;padding:10px 3px;font-size:11px;white-space:nowrap}
+  #termSwitch i{display:inline;font-size:10px;margin-left:2px}
+}
 </style>
 <div class="mountain-scene">
 
