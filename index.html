@@ -1627,18 +1627,17 @@ body {
     margin-top: -1px !important;
     padding-top: 100px !important;
     background: #ffffff !important;
-    color: #0b2a4a !important;
+    color: #10243a !important;
 }
-#vtgx-univers .vtgx-eye { color: #1687ad !important; }
-#vtgx-univers .vtgx-h2 { color: #0b2a4a !important; }
-#vtgx-univers .vtgx-h2 span { color: #1687ad !important; }
-#vtgx-univers .vtgx-w {
-    border: 1px solid rgba(11,42,74,.16) !important;
-    box-shadow: 0 14px 34px rgba(11,42,74,.14);
-}
-#vtgx-univers .vtgx-w h3,
-#vtgx-univers .vtgx-w p { color: #ffffff !important; text-shadow: 0 2px 12px rgba(0,0,0,.45); }
-#vtgx-univers .vtgx-w .vtgx-lab { color: #8beaff !important; text-shadow: 0 2px 10px rgba(0,0,0,.55); }
+
+/* La section « Choisis ton camp » passe sur fond blanc,
+   tandis que les deux cartes gardent leur apparence montagne sombre. */
+#vtgx-univers .vtgx-eye { color: #52718a !important; }
+#vtgx-univers .vtgx-h2 { color: #10243a !important; }
+#vtgx-univers .vtgx-h2 span { color: #159fbd !important; }
+/* Garder les textes des cartes lisibles sur leurs photos sombres. */
+#vtgx-univers .vtgx-w h3 { color: #ffffff !important; }
+#vtgx-univers .vtgx-w .vtgx-lab { color: #6fe3f5 !important; }
 
 /* TABLETTE : "MONTE À BORD" reste lisible sur la neige */
 @media (min-width: 761px) and (max-width: 1100px) {
@@ -1758,7 +1757,7 @@ body {
     <div class="vtgx-wrap vtgx-hero-in">
       <div class="vtgx-eye">VAL THORENS · 2300 M</div>
       <h1>FAIS DES DÉFIS.<span>GAGNE DES FORFAITS.</span></h1>
-      <p>Relève des challenges dans toute la station, cumule des points et tente de remporter des forfaits de ski.</p>
+      <p>Relève des défis à Val Thorens ou partout ailleurs, cumule des points et tente de remporter des forfaits de ski.</p>
       <button type="button" class="vtgx-btn" id="mainAccountButton">REJOINDRE L'AVENTURE <span aria-hidden="true">↗</span></button>
     </div>
 
@@ -1832,7 +1831,7 @@ body {
         <h2 class="vtgx-h2">QUATRE ÉTAPES<br><span>POUR MONTER EN HAUT.</span></h2>
       </div>
       <div class="vtgx-hangs">
-        <div class="vtgx-hang vtgx-rv"><div class="vtgx-sw"><div class="vtgx-num">1</div><h3>Choisis un défi</h3><p>Découvre les challenges de la station.</p></div></div>
+        <div class="vtgx-hang vtgx-rv"><div class="vtgx-sw"><div class="vtgx-num">1</div><h3>Choisis un défi</h3><p>Découvre les défis disponibles, à Val Thorens comme ailleurs.</p></div></div>
         <div class="vtgx-hang vtgx-rv" style="--d:.1s"><div class="vtgx-sw"><div class="vtgx-num">2</div><h3>Réalise-le</h3><p>Relève le défi et valide ta participation.</p></div></div>
         <div class="vtgx-hang vtgx-rv" style="--d:.2s"><div class="vtgx-sw"><div class="vtgx-num">3</div><h3>Gagne des points</h3><p>Chaque défi réussi te rapporte des points.</p></div></div>
         <div class="vtgx-hang vtgx-rv" style="--d:.3s"><div class="vtgx-sw"><div class="vtgx-num">4</div><h3>Remporte des récompenses</h3><p>Grimpe au classement, vise les forfaits.</p></div></div>
@@ -2160,6 +2159,20 @@ body {
           <select id="chKind"><option value="anywhere">Partout</option><option value="site">Lieu précis</option></select>
           <input type="hidden" id="chTier" value="classic">
         </div>
+        <label for="chValidationType" class="ad-field-label">Type de validation du défi</label>
+        <select id="chValidationType" required>
+          <option value="photo_camera">Photo uniquement · appareil photo du téléphone</option>
+          <option value="photo_gallery">Photo uniquement · appareil photo ou galerie</option>
+          <option value="photo_camera_gps">Photo appareil photo + position GPS</option>
+          <option value="photo_gallery_gps">Photo (appareil ou galerie) + position GPS</option>
+          <option value="file">Fichier uniquement · GPX, PDF, document…</option>
+          <option value="file_gps">Fichier + position GPS</option>
+          <option value="photo_file_camera">Photo appareil photo + fichier</option>
+          <option value="photo_file_gallery">Photo (appareil ou galerie) + fichier</option>
+          <option value="photo_file_camera_gps">Photo appareil photo + fichier + position GPS</option>
+          <option value="photo_file_gallery_gps">Photo (appareil ou galerie) + fichier + position GPS</option>
+        </select>
+        <p class="ad-field-help">La position GPS est toujours un complément : elle ne peut jamais être demandée seule. Les modes « appareil photo » nécessitent un téléphone.</p>
         <div id="chGeo" class="ch-location hidden">
           <label for="chPlaceSearch">Lieu du défi</label>
           <div class="ch-place-wrap">
@@ -2369,7 +2382,19 @@ function showView(view){
  message("");
 }
 
+function closeMobileMenu(){
+ const nav=document.querySelector(".main-nav");
+ const button=document.getElementById("mobileMenuButton");
+ if(nav)nav.classList.remove("open");
+ if(button){
+  button.classList.remove("active");
+  button.setAttribute("aria-expanded","false");
+  button.setAttribute("aria-label","Ouvrir le menu");
+ }
+}
+
 async function openModal(){
+ closeMobileMenu();
  if(!currentUser)rememberReturn(null);
  $("accountModal").classList.add("open");
 
@@ -3242,6 +3267,11 @@ async function loadChallengeSubmissions() {
         id,
         user_id,
         image_path,
+        proof_file_path,
+        proof_type,
+        latitude,
+        longitude,
+        location_accuracy,
         comment,
         status,
         submitted_at,
@@ -3249,7 +3279,8 @@ async function loadChallengeSubmissions() {
           challenge_id,
           challenges (
             title,
-            points
+            points,
+            proof_type
           )
         )
       `)
@@ -3282,24 +3313,23 @@ async function loadChallengeSubmissions() {
     );
 
     const cards = await Promise.all(pending.map(async item => {
-      const { data: imageData, error: imageError } =
-        await supabaseClient.storage
-          .from("challenge-proofs")
-          .createSignedUrl(item.image_path, 3600);
-
-      if (imageError) console.error(imageError);
-
+      const photoPath = item.image_path || null;
+      const filePath = item.proof_file_path || (!photoPath ? null : null);
       const challenge = item.challenge_attempts?.challenges;
-      const imageUrl = imageData?.signedUrl;
+      async function signedProof(path){if(!path)return null;const r=await supabaseClient.storage.from("challenge-proofs").createSignedUrl(path,3600);if(r.error)console.error(r.error);return r.data?.signedUrl||null;}
+      const photoUrl = await signedProof(photoPath);
+      const fileUrl = filePath && filePath!==photoPath ? await signedProof(filePath) : null;
+      function renderProof(url,path,label){if(!url)return "";const ext=String(path||"").split(".").pop().toLowerCase(),isImage=["jpg","jpeg","png","webp","gif","heic"].includes(ext);return isImage?`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${label}"></a>`:`<a class="ad-proof-file" href="${url}" target="_blank" rel="noopener" download>Ouvrir ${label} (${escapeHTML(ext.toUpperCase())})</a>`;}
+      const proofPreview = (renderProof(photoUrl,photoPath,"la preuve")+renderProof(fileUrl,filePath,"le fichier complémentaire")) || `<div class="ad-noimg">Preuve indisponible</div>`;
 
       return `
         <article class="ad-proof">
-          ${imageUrl
-            ? `<a href="${imageUrl}" target="_blank" rel="noopener"><img src="${imageUrl}" alt="Preuve du joueur"></a>`
-            : `<div class="ad-noimg">Photo indisponible</div>`}
+          ${proofPreview}
           <div class="ad-info">
             <h4>${escapeHTML(challenge?.title || "Défi")}</h4>
             <p><strong>${escapeHTML(profileMap[item.user_id] || "Joueur")}</strong> · ${Number(challenge?.points || 0)} pts</p>
+            <small>Type de preuve : ${escapeHTML(({photo_camera:"Photo appareil photo",photo_gallery:"Photo appareil ou galerie",photo_camera_gps:"Photo appareil + GPS",photo_gallery_gps:"Photo + GPS",file:"Fichier",file_gps:"Fichier + GPS",photo_file_camera:"Photo appareil + fichier",photo_file_gallery:"Photo + fichier",photo_file_camera_gps:"Photo appareil + fichier + GPS",photo_file_gallery_gps:"Photo + fichier + GPS"})[item.proof_type || challenge?.proof_type] || "Ancien défi")}</small>
+            ${item.latitude != null && item.longitude != null ? `<small>Position : ${Number(item.latitude).toFixed(6)}, ${Number(item.longitude).toFixed(6)}${item.location_accuracy != null ? ` · précision ${Math.round(Number(item.location_accuracy))} m` : ""}</small>` : ""}
             <small>${new Date(item.submitted_at).toLocaleString("fr-FR")}</small>
             <p class="ad-com">${escapeHTML(item.comment || "Aucun commentaire")}</p>
             <div class="ad-btns">
@@ -3365,7 +3395,6 @@ async function reviewChallenge(id, status) {
     );
 
     await loadChallengeSubmissions();
-    if(typeof reloadAfterSuccessfulAction==="function")reloadAfterSuccessfulAction();
 
   } catch (error) {
     console.error(error);
@@ -3754,38 +3783,46 @@ async function updateAdminStats(){
 const _loadSubs=loadChallengeSubmissions;
 loadChallengeSubmissions=async function(){await _loadSubs();updateAdminStats();};
 
-function reloadAfterSuccessfulAction(){
- // Laisse le temps à Supabase de terminer l'écriture avant de recharger les données.
- setTimeout(()=>window.location.reload(),450);
-}
 async function loadAdminChallenges(){
  const box=$("admChList");
- const {data,error}=await supabaseClient.from("challenges").select("*").neq("archived",true).order("title");
- if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé admin.sql ?)";return;}
+ // Ne dépend pas de la colonne facultative archived pour afficher les défis.
+ const {data,error}=await supabaseClient.from("challenges").select("*").order("title");
+ if(error){box.textContent="Erreur : "+error.message;return;}
  const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};
- box.innerHTML=(data||[]).map(c=>`<div class="sp-item"><div><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="sp-del" onclick="archiveChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
+ const visible=(data||[]).filter(c=>c.archived!==true);
+ box.innerHTML=visible.map(c=>`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
 }
 async function toggleChallenge(id,on){
  const {error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id);
  if(error)return alert("Erreur : "+error.message);
- reloadAfterSuccessfulAction();
+ loadAdminChallenges();updateAdminStats();
 }
-async function archiveChallenge(id){
- if(!confirm("Supprimer ce défi de la liste ? Il ne sera plus proposé aux joueurs, mais son historique sera conservé."))return;
- const {error}=await supabaseClient.from("challenges").update({archived:true,active:false}).eq("id",id);
- if(error)return alert("Suppression impossible : "+error.message);
- reloadAfterSuccessfulAction();
+async function deleteChallenge(id){
+ if(!confirm("Retirer ce défi de la liste ?\n\nIl ne sera plus proposé aux joueurs et disparaîtra de cette liste d'administration. Les participations, preuves et résultats déjà enregistrés seront conservés."))return;
+ let {error}=await supabaseClient.from("challenges").update({active:false,archived:true}).eq("id",id);
+ let fallbackUsed=false;
+ if(error && /archived|column/i.test(error.message||"")){
+  // Compatibilité si la colonne d'archivage n'a pas encore été ajoutée : le défi est désactivé.
+  fallbackUsed=true;
+  const fallback=await supabaseClient.from("challenges").update({active:false}).eq("id",id);
+  error=fallback.error;
+ }
+ if(error){alert("Le défi n'a pas pu être retiré : "+error.message);return;}
+ toast(fallbackUsed?"Défi désactivé. Son historique est conservé.":"Défi retiré. Son historique est conservé.");
+ await loadAdminChallenges();
+ updateAdminStats();
 }
+window.deleteChallenge=deleteChallenge;
 $("admChForm").onsubmit=async e=>{
  e.preventDefault();
- const row={title:$("chTitle").value.trim(),description:$("chDesc").value.trim(),points:+$("chPoints").value,kind:$("chKind").value,tier:"classic",active:true};
+ const row={title:$("chTitle").value.trim(),description:$("chDesc").value.trim(),points:+$("chPoints").value,kind:$("chKind").value,tier:"classic",proof_type:$("chValidationType").value,active:true};
  if(row.kind==="site"){
   row.lat=parseFloat($("chLat").value);row.lng=parseFloat($("chLng").value);
   if(!Number.isFinite(row.lat)||!Number.isFinite(row.lng))return alert("Choisis d'abord un lieu précis dans les résultats ou directement sur la carte.");
  }
  const {error}=await supabaseClient.from("challenges").insert(row);
  if(error)return alert("Erreur : "+error.message);
- e.target.reset();$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);reloadAfterSuccessfulAction();
+ e.target.reset();$("chValidationType").value="photo_camera";$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
 };
 $("chKind").onchange=()=>{
  const precise=$("chKind").value==="site";
@@ -3862,14 +3899,6 @@ const mobileMenuButton = document.getElementById("mobileMenuButton");
 const mainNav = document.querySelector(".main-nav");
 
 if (mobileMenuButton && mainNav) {
-  // Garde l'icône et l'état du menu parfaitement synchronisés.
-  function closeMobileMenu() {
-    mainNav.classList.remove("open");
-    mobileMenuButton.classList.remove("active");
-    mobileMenuButton.setAttribute("aria-expanded", "false");
-    mobileMenuButton.setAttribute("aria-label", "Ouvrir le menu");
-  }
-
   mobileMenuButton.addEventListener("click", () => {
     const isOpen = mainNav.classList.toggle("open");
     mobileMenuButton.classList.toggle("active", isOpen);
@@ -3880,17 +3909,22 @@ if (mobileMenuButton && mainNav) {
     );
   });
 
-  // Ferme le menu après un choix de navigation.
-  mainNav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", closeMobileMenu);
+  // Tout choix dans le menu referme immédiatement le panneau mobile.
+  mainNav.querySelectorAll("a, button").forEach(item => {
+    item.addEventListener("click", () => closeMobileMenu());
   });
 
-  // Sur mobile, "Mon Compte" ferme d'abord le menu burger,
-  // puis ouvre le bon écran : Bienvenue ou l'espace du compte connecté.
-  const mobileAccountButton = mainNav.querySelector("#accountButton");
-  if (mobileAccountButton) {
-    mobileAccountButton.addEventListener("click", closeMobileMenu);
-  }
+  // Un clic à l'extérieur ferme également le menu.
+  document.addEventListener("click", event => {
+    if (!mainNav.classList.contains("open")) return;
+    if (mainNav.contains(event.target) || mobileMenuButton.contains(event.target)) return;
+    closeMobileMenu();
+  });
+
+  // La touche Échap permet aussi de refermer le menu.
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeMobileMenu();
+  });
 }
 </script>
 
@@ -3935,20 +3969,47 @@ if (mobileMenuButton && mainNav) {
 .dm-box input[type=file],.dm-box textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid #bcd3e6;border-radius:12px;margin-bottom:10px}
 .dm-prev{max-width:100%;max-height:220px;border-radius:12px;margin-bottom:10px;display:none}
 .dm-msg{min-height:1.2em;font-size:13px;margin:6px 0;color:#c0392b}.dm-msg.ok{color:#146c3a}
+
+/* Parcours de validation : ambiance mission alpine */
+.dmp-game-box{max-height:92vh;overflow-y:auto;border:1px solid #d6e5ef;box-shadow:0 24px 70px rgba(0,18,35,.32);background:linear-gradient(180deg,#f5fbff 0%,#fff 42%);}
+.dmp-game-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.dmp-game-kicker{font-size:10px;font-weight:900;letter-spacing:1.7px;color:#28708e}
+.dmp-close{width:34px;height:34px;border:1px solid #cbdce8;border-radius:50%;background:#eaf3f8;color:#183c55;font-size:23px;line-height:1;cursor:pointer}
+.dmp-game-box h3{font-size:24px;line-height:1.15;color:#102e45;margin:0 0 7px}
+.dmp-game-info{font-size:14px!important;line-height:1.55;color:#526b7e!important}
+.dmp-progress{padding:12px 14px;margin:12px 0;border-radius:14px;background:linear-gradient(110deg,#e6f4fb,#f0f7fb);border:1px solid #d3e6f0;display:flex;flex-direction:column;gap:4px}
+.dmp-progress span{font-size:9px;font-weight:900;letter-spacing:1.4px;color:#4a7892}
+.dmp-progress strong{font-size:14px;color:#173b54}
+.dmp-proof-block{padding:12px;margin:12px 0;border:1px solid #dce8ef;border-radius:15px;background:#fff}
+.dmp-step{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.dmp-step>span{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#dff3fa;color:#17617b;font-weight:900}
+.dmp-step b{display:block;color:#183a52;font-size:13px}.dmp-step small{display:block;color:#718697;font-size:11px;margin-top:2px}
+.dmp-file-label{margin:8px 0 0;border:1px dashed #7caec5;background:#f0f9fc;color:#14516b;border-radius:12px;padding:13px}
+.dmp-game-box #dmpFile,.dmp-game-box #dmpExtraFile{width:100%;margin:5px 0 0;font-size:12px;color:#587084}
+.dmp-game-box #dmpComment{margin-top:12px;min-height:62px;background:#fff}
+.dmp-game-foot{margin-top:12px}.dmp-points{font-size:12px;font-weight:900;color:#34748b;margin:5px 0 9px}
+.dmp-game-box #dmpSend{border:0;border-radius:13px;background:linear-gradient(100deg,#26c5e7,#72e0e9);color:#082b3d;font-weight:900;padding:14px;box-shadow:0 7px 18px rgba(32,172,205,.2)}
+.dmp-game-box #dmpCancelBottom{width:100%;margin-top:8px;background:#e8f1f8!important;color:#17364f!important;border:1px solid #c5d8e7!important;box-shadow:none!important;font-weight:800}
+.dmp-game-box .dmp-location{padding:12px;margin:12px 0;border:1px solid #dce8ef;border-radius:15px;background:#fff}
+.dmp-game-box #dmpGetLocation{width:100%;background:#eaf5fa;color:#17445c;border:1px solid #c8dfe9}
+.dmp-game-box .dmp-location-status{margin:8px 0 0;font-size:12px;line-height:1.45}
+@media(max-width:600px){.dmp-game-box{padding:18px;max-height:94vh}.dmp-game-box h3{font-size:21px}}
+
+/* Bouton Annuler lisible sur la fenêtre blanche */
+#dmpCancel.dm-btn.ghost{background:#e8f1f8!important;color:#17364f!important;border:1px solid #c5d8e7!important;box-shadow:none!important;margin-top:8px;font-weight:800}
+#dmpCancel.dm-btn.ghost:hover{background:#d8e8f3!important;color:#102b43!important}
 @media(max-width:600px){#dmMap{height:340px}.dm-switch{display:flex}.dm-switch button{flex:1;padding:12px 8px;font-size:12px}.dm{padding:60px 16px 50px}.dm-ask form{flex-direction:column}}
 
-/* Identité alpine de la carte des défis */
+/* Identité alpine : fond progressif, sans silhouette de montagne brutale */
 .dm{
   position:relative;isolation:isolate;overflow:hidden;
   color:#f4f8fc;
   background:
-    radial-gradient(ellipse at 82% 8%,rgba(56,216,245,.14),transparent 34%),
-    radial-gradient(ellipse at 8% 85%,rgba(90,145,190,.13),transparent 38%),
-    linear-gradient(155deg,#071321 0%,#102b43 52%,#091827 100%);
+    radial-gradient(ellipse at 78% 24%,rgba(56,216,245,.10),transparent 38%),
+    radial-gradient(ellipse at 12% 78%,rgba(90,145,190,.10),transparent 42%),
+    linear-gradient(180deg,#18364d 0%,#102b43 22%,#0b2033 68%,#091827 100%);
 }
-.dm::before,.dm::after{content:"";position:absolute;z-index:-1;pointer-events:none;left:-4%;right:-4%;height:150px;opacity:.22;background:#8eb7d2;clip-path:polygon(0 100%,10% 62%,17% 78%,29% 18%,39% 72%,48% 34%,58% 82%,69% 25%,80% 75%,90% 42%,100% 100%)}
-.dm::before{top:0;transform:scaleY(-1);opacity:.10}
-.dm::after{bottom:-2px;opacity:.10}
+.dm::before,.dm::after{content:none!important;display:none!important}
 .dm-in{position:relative;z-index:1}
 .dm-tag{color:#63def3;letter-spacing:3.5px;font-size:10px}
 .dm-tag::before{content:"▲  ";font-size:12px;color:#d9f6ff}
@@ -3985,11 +4046,45 @@ if (mobileMenuButton && mainNav) {
  #dmMap{height:340px;border-radius:18px}
  .dm-card{padding:16px}
 }
+/* Carte à gauche et défis à droite sur ordinateur */
+@media(min-width:900px){
+ .dm-stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr);grid-template-areas:"place place" "map list" "map empty";gap:16px 22px;align-items:start}
+ .dm-place{grid-area:place;margin:0 0 2px}
+ #dmMap{grid-area:map;height:560px;min-height:560px}
+ .dm-grid{grid-area:list;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0;max-height:560px;overflow-y:auto;padding:2px 8px 2px 2px;align-content:start}
+ .dm-empty{grid-area:empty;margin:0}
+ .dm-card{padding:16px}
+}
+/* Sur tablette et mobile, la carte reste au-dessus des défis */
+@media(max-width:899px){
+ .dm-stage{display:flex;flex-direction:column;gap:16px}
+ .dm-place{margin:0}
+ #dmMap{width:100%;height:380px}
+ .dm-grid{width:100%;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:0;gap:12px}
+ .dm-empty{width:100%;box-sizing:border-box;margin:0}
+}
+@media(max-width:600px){
+ #dmMap{height:320px}
+ .dm-stage{gap:14px}
+ .dm-grid{grid-template-columns:minmax(0,1fr)}
+ .dm-card{padding:16px}
+}
+/* Choix de localisation : icône et libellé parfaitement centrés */
+.dm-switch{display:flex;align-items:stretch;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto}
+.dm-switch button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:190px;min-height:82px;text-align:center;line-height:1.25}
+.dm-switch button::before{content:"";display:block;width:21px;height:21px;flex:0 0 21px;background-repeat:no-repeat;background-position:center;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238ceafa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")}
+.dm-switch button.on::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23082033' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")}
+.dm-place{display:flex;justify-content:center;align-items:center;text-align:center;gap:9px;width:100%;margin:0 auto 14px}
+.dm-place::before{content:"";display:block;flex:0 0 18px;width:18px;height:22px;border-radius:0;background-color:transparent;box-shadow:none;background-repeat:no-repeat;background-position:center;background-size:contain;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2348dff5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='2.5'/%3E%3C/svg%3E")}
+.dm-ask{text-align:center;margin-left:auto;margin-right:auto}
+.dm-ask h3{text-align:center}
+.dm-ask form{justify-content:center;align-items:center}
+.dm-ask .dm-btn.ghost{display:block;width:fit-content;min-width:220px;margin:12px auto 0}
+@media(max-width:600px){.dm-switch{width:100%;gap:8px}.dm-switch button{flex:1;min-width:0;min-height:78px;padding:12px 8px}.dm-ask form{align-items:stretch}.dm-ask .dm-btn.ghost{width:100%}}
 </style>
 <div class="dm-in">
-  <div class="dm-tag">● DÉFIS</div>
   <h2>CARTE DES DÉFIS</h2>
-  <p class="dm-sub">Dis-nous où tu te trouves pour afficher la carte et les défis autour de toi.</p>
+  <p class="dm-sub">À Val Thorens ou ailleurs : indique où tu te trouves pour découvrir les défis disponibles autour de toi. Les défis « Partout » sont accessibles où que tu sois.</p>
   <div class="dm-switch">
     <button type="button" data-dm="site">Je suis à Val Thorens</button>
     <button type="button" data-dm="away">Je suis ailleurs</button>
@@ -4010,14 +4105,18 @@ if (mobileMenuButton && mainNav) {
   </div>
 </div>
 
-<div class="dm-modal" id="dmProof"><div class="dm-box">
-  <h3 id="dmpTitle"></h3><p id="dmpInfo"></p>
-  <input type="file" id="dmpFile" accept="image/*">
-  <img id="dmpPrev" class="dm-prev" alt="">
-  <textarea id="dmpComment" rows="2" placeholder="Commentaire (facultatif)"></textarea>
-  <div class="dm-msg" id="dmpMsg"></div>
-  <button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button>
-  <button class="dm-btn ghost" type="button" id="dmpCancel">Annuler</button>
+<div class="dm-modal" id="dmProof"><div class="dm-box dmp-game-box">
+  <div class="dmp-game-top"><div><span class="dmp-game-kicker">VALTHOGAME · MISSION</span><div class="dmp-game-subkicker">À toi de jouer !</div></div><button type="button" id="dmpCancel" class="dmp-close" aria-label="Fermer">×</button></div>
+  <h3 id="dmpTitle"></h3><p id="dmpInfo" class="dmp-game-info"></p>
+  <div class="dmp-reward"><span class="dmp-reward-icon">🏔️</span><div><small>RÉCOMPENSE À LA CLÉ</small><strong id="dmpPointsLabel">+ points à gagner</strong></div><span class="dmp-reward-spark">✦</span></div>
+  <div class="dmp-progress"><span>TA MISSION</span><strong id="dmpObjective">Prépare ta preuve pour gagner tes points</strong><div class="dmp-progress-track"><i></i><i></i><i></i></div><small>Prépare ta preuve · Confirme ta position si demandé · Envoie</small></div>
+  <div id="dmpEvidenceHelp" class="dmp-evidence-help"><span class="dmp-help-icon">✦</span><span>Prépare les éléments demandés pour valider ta mission.</span></div>
+  <div id="dmpDesktopNotice" class="dmp-evidence-help hidden" style="padding:14px;border:1px solid #e6c77a;background:#fff8e6;border-radius:12px;color:#684b0b"></div>
+  <div id="dmpPhotoBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>1</span><div><b id="dmpMainProofTitle">Ta photo</b><small id="dmpMainProofHint">Montre que tu as réalisé le défi.</small></div></div><label id="dmpFileLabel" for="dmpFile" class="dmp-file-label">Ajouter une photo</label><input type="file" id="dmpFile" accept="image/*" capture="environment"><img id="dmpPrev" class="dm-prev" alt="Aperçu de ta photo"></div>
+  <div id="dmpExtraFileBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>2</span><div><b>Ton fichier</b><small>Ajoute le document ou le tracé demandé.</small></div></div><label id="dmpExtraFileLabel" for="dmpExtraFile" class="dmp-file-label">Choisir le fichier</label><input type="file" id="dmpExtraFile"></div>
+  <div id="dmpLocation" class="dmp-location hidden"><div class="dmp-step"><span>3</span><div><b>Ta position</b><small>Confirme que tu es bien sur le lieu du défi.</small></div></div><button class="dm-btn ghost" type="button" id="dmpGetLocation">📍 Confirmer ma position</button><p id="dmpLocationStatus" class="dmp-location-status">Ta position sera utilisée uniquement comme preuve de ce défi.</p></div>
+  <label class="dmp-comment-label" for="dmpComment">UN PETIT MOT POUR L’ÉQUIPE <span>(facultatif)</span></label><textarea id="dmpComment" rows="2" placeholder="Raconte-nous rapidement ta réalisation…"></textarea>
+  <div class="dmp-game-foot"><div class="dmp-points">Prêt à valider ton défi ?</div><div class="dm-msg" id="dmpMsg"></div><button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button><button class="dm-btn ghost" type="button" id="dmpCancelBottom">Retour aux défis</button></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -4031,7 +4130,7 @@ if (mobileMenuButton && mainNav) {
       return supabaseClient.from("challenges").select("*").eq("active",true);
     }).then(function(r){
       if(!r||r.error)return;
-      challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",lat:c.lat,lng:c.lng}});
+      challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",lat:c.lat,lng:c.lng,validationType:c.proof_type||"photo_gallery"}});
       if(last)show.apply(null,last);
     }).catch(function(e){console.warn("Défis non chargés",e)});
   }
@@ -4173,11 +4272,41 @@ if (mobileMenuButton && mainNav) {
       img.onerror=function(){rej(new Error("Image illisible"))};img.src=u;
     });
   }
+  var proofPosition=null;
+  function isPhoneOrTablet(){
+    var ua=navigator.userAgent||"";
+    return /Android|iPhone|iPad|iPod|Mobile|Tablet|IEMobile|Windows Phone/i.test(ua) ||
+      (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  }
   function openProof(c){
-    cur=c;$("dmpTitle").textContent=c.n;$("dmpInfo").textContent=(c.d||"Envoie une photo comme preuve.")+" · +"+c.p+" pts";
-    $("dmpFile").value="";$("dmpComment").value="";$("dmpPrev").style.display="none";msg("");
+    cur=c;proofPosition=null;
+    var type=c.validationType||"photo_gallery",photo=type.indexOf("photo_")===0,fileOnly=type.indexOf("file")===0,needsPhoto=photo,needsFile=type.indexOf("photo_file_")===0||fileOnly,needsGPS=type.endsWith("_gps"),cameraOnly=type.indexOf("camera")>=0;
+    var file=$("dmpFile"),extra=$("dmpExtraFile"),help=$("dmpEvidenceHelp"),loc=$("dmpLocation"),desktopNotice=$("dmpDesktopNotice"),sendBtn=$("dmpSend");
+    $("dmpTitle").textContent=c.n;
+    $("dmpInfo").textContent=(c.d||"Relève le défi, prépare ta preuve et gagne "+c.p+" points.");
+    $("dmpPointsLabel").textContent="+"+c.p+" points à gagner";
+    file.value="";extra.value="";$("dmpComment").value="";$("dmpPrev").style.display="none";$("dmpLocationStatus").textContent="Ta position sera utilisée uniquement comme preuve de ce défi.";msg("");
+    $("dmpPhotoBlock").classList.toggle("hidden",!(needsPhoto||fileOnly));
+    $("dmpExtraFileBlock").classList.toggle("hidden",!needsFile||!photo);
+    loc.classList.toggle("hidden",!needsGPS);
+    file.required=needsPhoto||fileOnly;extra.required=needsFile&&photo;
+    $("dmpMainProofTitle").textContent=fileOnly?"Ton fichier":"Ta photo";
+    $("dmpMainProofHint").textContent=fileOnly?"Ajoute le document ou le tracé demandé.":"Montre que tu as réalisé le défi.";
+    desktopNotice.classList.add("hidden");sendBtn.classList.remove("hidden");
+    if(needsPhoto){file.accept="image/*";if(cameraOnly){file.setAttribute("capture","environment");$("dmpFileLabel").textContent="📷 Ouvrir l'appareil photo";help.textContent="Prends une photo pendant le défi. La galerie n'est pas proposée.";}else{file.removeAttribute("capture");$("dmpFileLabel").textContent="📸 Prendre ou choisir une photo";help.textContent="Prends une photo ou sélectionne-la dans ta galerie.";}}
+    if(needsFile){extra.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";$("dmpExtraFileLabel").textContent="📎 Ajouter le fichier demandé";}
+    if(fileOnly){file.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";file.removeAttribute("capture");$("dmpFileLabel").textContent="📎 Choisir le fichier";help.textContent="Ajoute le fichier qui prouve ta réalisation (GPX, PDF, document…).";}
+    if(needsGPS)help.textContent+=(help.textContent?" ":"")+"La position GPS est également obligatoire pour cette mission.";
+    if(cameraOnly&&!isPhoneOrTablet()){
+      $("dmpPhotoBlock").classList.add("hidden");$("dmpExtraFileBlock").classList.add("hidden");loc.classList.add("hidden");
+      desktopNotice.textContent="📱 Mission disponible uniquement sur téléphone ou tablette. Ouvre ValThoGame depuis ton mobile pour prendre la photo directement et valider ce défi.";
+      desktopNotice.classList.remove("hidden");sendBtn.classList.add("hidden");help.textContent="Cette mission nécessite l'appareil photo d'un téléphone.";
+    }
+    $("dmpObjective").textContent=needsPhoto&&needsFile?"Photo + fichier à fournir":needsPhoto&&needsGPS?"Photo + position GPS à confirmer":needsPhoto?"Une photo pour prouver ton défi":needsGPS?"Fichier + position GPS à confirmer":"Un fichier pour prouver ton défi";
     $("dmProof").classList.add("open");
   }
+  function getProofPosition(){return new Promise(function(resolve,reject){if(!navigator.geolocation)return reject(new Error("La géolocalisation n'est pas disponible sur cet appareil."));navigator.geolocation.getCurrentPosition(function(pos){proofPosition={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy,captured_at:new Date().toISOString()};$("dmpLocationStatus").textContent="✓ Position récupérée (précision estimée : "+Math.round(pos.coords.accuracy)+" m).";resolve(proofPosition);},function(err){reject(new Error(err.code===1?"Autorise la localisation pour envoyer cette preuve.":"Impossible de récupérer ta position. Réessaie."));},{enableHighAccuracy:true,timeout:15000,maximumAge:0});});}
+  $("dmpGetLocation").onclick=async function(){try{await getProofPosition();}catch(e){$("dmpLocationStatus").textContent=e.message;}};
   $("dmList").addEventListener("click",async function(e){
     var b=e.target.closest(".dm-go");if(!b)return;
     var c=challenges.filter(function(x){return String(x.id)===b.dataset.id})[0];if(!c)return;
@@ -4185,31 +4314,45 @@ if (mobileMenuButton && mainNav) {
     if(!u){if(typeof openRegisterModal==="function")openRegisterModal();return;}
     openProof(c);
   });
-  $("dmpCancel").onclick=function(){$("dmProof").classList.remove("open")};
+  function closeProof(){$("dmProof").classList.remove("open")}
+  $("dmpCancel").onclick=closeProof;$("dmpCancelBottom").onclick=closeProof;
   $("dmpFile").onchange=function(){
     var f=this.files[0],p=$("dmpPrev");
-    if(f){p.src=URL.createObjectURL(f);p.style.display="block";}else p.style.display="none";
+    if(f&&f.type&&f.type.indexOf("image/")===0){p.src=URL.createObjectURL(f);p.style.display="block";}else{p.removeAttribute("src");p.style.display="none";}
   };
   $("dmpSend").onclick=async function(){
-    var f=$("dmpFile").files[0];
-    if(!f){msg("Ajoute une photo.");return;}
-    var btn=this;btn.disabled=true;msg("Envoi en cours…",true);
-    var path=null;
+    var type=cur.validationType||"photo_gallery",cameraOnly=type.indexOf("camera")>=0,needsPhoto=type.indexOf("photo_")===0,needsFile=type.indexOf("file")===0||type.indexOf("photo_file_")===0,needsGPS=type.endsWith("_gps"),photoFile=$("dmpFile").files[0],extraFile=$("dmpExtraFile").files[0],singleFile=type==="file"||type==="file_gps"?photoFile:null,btn=this;
+    if(cameraOnly&&!isPhoneOrTablet()){msg("Cette mission est disponible uniquement sur téléphone ou tablette.");return;}
+    if(needsPhoto&&!photoFile){msg("Prends ou ajoute la photo demandée pour continuer.");return;}
+    if(fileOnly&&!photoFile){msg("Ajoute le fichier demandé pour continuer.");return;}
+    if(needsFile&&needsPhoto&&!extraFile){msg("Ajoute également le fichier demandé.");return;}
+    if(needsGPS&&!proofPosition){try{await getProofPosition();}catch(e){msg(e.message);return;}}
+    if(needsGPS&&(!proofPosition||!Number.isFinite(proofPosition.latitude)||!Number.isFinite(proofPosition.longitude))){msg("La position GPS est obligatoire pour cette mission.");return;}
+    if(needsPhoto&&photoFile&&(!photoFile.type||photoFile.type.indexOf("image/")!==0)){msg("Le premier élément doit être une photo.");return;}
+    btn.disabled=true;msg("Préparation de ta preuve…",true);var paths=[];
     try{
       var u=await getLoggedUser();if(!u)throw new Error("Connecte-toi d'abord.");
-      var blob=await compress(f);
-      path=u.id+"/"+Date.now()+".jpg";
-      var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:"image/jpeg"});
-      if(up.error)throw up.error;
-      var r=await supabaseClient.rpc("submit_challenge",{p_challenge:String(cur.id),p_image_path:path,p_comment:$("dmpComment").value.trim()||null});
-      if(r.error){await supabaseClient.storage.from("challenge-proofs").remove([path]);throw r.error;}
-      $("dmProof").classList.remove("open");toast("Preuve envoyée ! Elle sera vérifiée bientôt ✓");
-      if(typeof reloadAfterSuccessfulAction==="function")reloadAfterSuccessfulAction();
+      async function uploadProof(f,asPhoto){
+        if(!f)return null;var blob,ext,contentType;
+        if(asPhoto|| (f.type&&f.type.indexOf("image/")===0)){blob=await compress(f);ext="jpg";contentType="image/jpeg";}
+        else{blob=f;ext=(f.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,8)||"bin";contentType=f.type||"application/octet-stream";}
+        var path=u.id+"/"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"."+ext;
+        var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:contentType});if(up.error)throw up.error;paths.push(path);return path;
+      }
+      var imagePath=null,filePath=null;
+      if(needsPhoto)imagePath=await uploadProof(photoFile,true);
+      if(needsFile){filePath=await uploadProof(needsPhoto?extraFile:singleFile,false);}
+      var r=await supabaseClient.rpc("submit_challenge",{
+        p_challenge:String(cur.id),p_image_path:imagePath,p_proof_file_path:filePath,
+        p_comment:$("dmpComment").value.trim()||null,p_proof_type:type,
+        p_latitude:proofPosition?proofPosition.latitude:null,p_longitude:proofPosition?proofPosition.longitude:null,
+        p_location_accuracy:proofPosition?proofPosition.accuracy:null
+      });
+      if(r.error)throw r.error;
+      $("dmProof").classList.remove("open");toast("Preuve envoyée ! La mission part en vérification. ✓");
     }catch(err){
-      var t=String(err.message||err);
-      msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui. Passe à une formule supérieure pour en faire plus.":
-          /FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":
-          /DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
+      if(paths.length)await supabaseClient.storage.from("challenge-proofs").remove(paths);
+      var t=String(err.message||err);msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui.":/FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":/DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
     }
     btn.disabled=false;
   };
@@ -4261,11 +4404,38 @@ if (mobileMenuButton && mainNav) {
       color: #738096;
       font-size: 15px;
       margin: 0;
-      display:flex;align-items:center;justify-content:center;gap:8px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:10px;
     }
-    .lb-live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 0 0 rgba(239,68,68,.45);animation:lbLivePulse 1.8s infinite;flex:0 0 auto}
-    @keyframes lbLivePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.42)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
-    @media(prefers-reduced-motion:reduce){.lb-live-dot{animation:none}}
+    .lb-live {
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      padding:5px 10px;
+      border-radius:999px;
+      color:#c92e3b;
+      background:#fff0f1;
+      border:1px solid rgba(201,46,59,.16);
+      font-size:10px;
+      line-height:1;
+      font-weight:900;
+      letter-spacing:1.3px;
+      vertical-align:middle;
+    }
+    .lb-live::before {
+      content:"";
+      width:7px;height:7px;border-radius:50%;
+      background:#e33c4b;
+      box-shadow:0 0 0 0 rgba(227,60,75,.38);
+      animation:lbLivePulse 1.8s infinite;
+    }
+    @keyframes lbLivePulse {
+      0%{box-shadow:0 0 0 0 rgba(227,60,75,.38)}
+      70%{box-shadow:0 0 0 6px rgba(227,60,75,0)}
+      100%{box-shadow:0 0 0 0 rgba(227,60,75,0)}
+    }
 
     .leaderboard-search {
       width: 100%;
@@ -4295,52 +4465,48 @@ if (mobileMenuButton && mainNav) {
       gap: 10px;
     }
 
-    /* Classement : lignes sobres, sportives et lisibles */
-    .leaderboard-list { gap: 9px; }
     .leaderboard-player {
-      display:grid;
-      grid-template-columns:42px 46px minmax(0,1fr) auto;
-      align-items:center;
-      gap:14px;
-      min-height:72px;
-      padding:12px 18px;
-      border:1px solid #e8edf3;
-      border-radius:16px;
-      background:rgba(255,255,255,.96);
-      box-shadow:0 3px 12px rgba(20,40,70,.035);
-      transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-      animation:lbRowIn .42s both;
-      animation-delay:calc(var(--row-index, 0) * 28ms);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: white;
+      border: 1px solid #edf0f5;
+      padding: 15px 18px;
+      border-radius: 15px;
+      box-shadow: 0 3px 12px rgba(20,40,70,.035);
+      transition: transform .2s, box-shadow .2s;
     }
+
     .leaderboard-player:hover {
-      transform:translateY(-2px);
-      border-color:#c8d9eb;
-      box-shadow:0 9px 24px rgba(20,40,70,.09);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 20px rgba(20,40,70,.08);
     }
-    .leaderboard-player:focus-visible { outline:3px solid rgba(43,126,194,.28); outline-offset:2px; }
+
     .player-rank {
-      width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
-      background:#f1f4f8;color:#65758a;font-size:13px;font-weight:850;
-      font-variant-numeric:tabular-nums;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: #f0f3f8;
+      color: #58667c;
+      font-weight: 800;
+      flex-shrink: 0;
     }
-    .leaderboard-player:nth-child(1) .player-rank {background:#fff5d9;color:#9a6b0b;}
-    .leaderboard-player:nth-child(2) .player-rank {background:#edf1f5;color:#687789;}
-    .leaderboard-player:nth-child(3) .player-rank {background:#f8eee6;color:#9a6745;}
-    .player-avatar {
-      width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
-      background:linear-gradient(145deg,#dcecf8,#b8d4e9);color:#244b69;
-      border:2px solid #fff;box-shadow:0 0 0 1px #dce5ee;
-      font-size:16px;font-weight:850;flex-shrink:0;text-transform:uppercase;
+
+    .player-name {
+      font-weight: 750;
+      font-size: 15px;
+      flex: 1;
+      overflow-wrap: anywhere;
     }
-    .player-avatar img {width:100%;height:100%;object-fit:cover;display:block;}
-    .player-name {font-weight:750;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1b2b3d;}
+
     .player-points {
-      display:flex;align-items:baseline;gap:6px;justify-self:end;
-      font-weight:850;font-size:17px;color:#1e639e;white-space:nowrap;font-variant-numeric:tabular-nums;
+      font-weight: 900;
+      font-size: 17px;
+      color: #286bc4;
+      white-space: nowrap;
     }
-    .player-points small {font-size:10px;letter-spacing:1.1px;color:#8291a2;font-weight:800;}
-    @keyframes lbRowIn {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-    @media(prefers-reduced-motion:reduce){.leaderboard-player{animation:none;transition:none}}
 
     .player-points small {
       font-size: 11px;
@@ -4363,14 +4529,43 @@ if (mobileMenuButton && mainNav) {
       margin-top: 20px;
     }
 
+    /* Présentation joueur : avatar + podium sous la recherche */
+    .lb-overview{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;margin:0 0 14px;border:1px solid #dce8f4;border-radius:18px;background:linear-gradient(115deg,#102b49,#17466b);color:#fff;box-shadow:0 12px 28px rgba(13,42,70,.12)}
+    .lb-overview strong{display:block;font-size:15px;letter-spacing:.01em}
+    .lb-overview small{display:block;margin-top:3px;color:#c5d8e9;font-size:12px}
+    .lb-total{flex-shrink:0;min-width:46px;height:46px;padding:0 10px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);font-size:20px;font-weight:900}
+    .lb-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 22px}
+    .lb-podium-card{min-width:0;padding:13px 8px 12px;text-align:center;border-radius:17px;border:1px solid #e5edf5;background:linear-gradient(180deg,#fff,#f6f9fd);box-shadow:0 5px 16px rgba(20,40,70,.045)}
+    .lb-podium-card:first-child{border-color:#e8d49b;background:linear-gradient(180deg,#fffdf5,#fff8e6)}
+    .lb-podium-rank{font-size:11px;font-weight:900;letter-spacing:.08em;color:#8090a4;margin-bottom:8px}
+    .lb-podium-card:first-child .lb-podium-rank{color:#a87919}
+    .lb-podium-avatar{width:48px;height:48px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#39d8f5,#2874c5);color:#09213a;font-weight:900;font-size:19px;border:3px solid #fff;box-shadow:0 2px 9px rgba(20,40,70,.15)}
+    .lb-podium-avatar img,.player-avatar img{width:100%;height:100%;object-fit:cover}
+    .lb-podium-name{font-size:12px;font-weight:850;color:#1b2b40;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .lb-podium-points{margin-top:4px;font-size:12px;font-weight:900;color:#2872bd}
+    .lb-section-label{margin:0 0 10px;color:#74849a;font-size:11px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
+    .player-avatar{width:43px;height:43px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#3bd9f4,#2873c5);color:#08213a;font-size:17px;font-weight:900;border:2px solid #e6f3fb;box-shadow:0 2px 8px rgba(25,65,100,.12)}
+    .player-name{min-width:0}
+    .player-rank{border-radius:12px}
+    .leaderboard-player:nth-child(1) .player-rank{background:#fff2cf;color:#9b6b0c}
+    .leaderboard-player:nth-child(2) .player-rank{background:#e9eff6;color:#53677d}
+    .leaderboard-player:nth-child(3) .player-rank{background:#f8e8dc;color:#9c6035}
+    @media(max-width:550px){
+      .lb-overview{padding:13px 14px;border-radius:15px}
+      .lb-podium{gap:7px;margin-bottom:18px}
+      .lb-podium-card{padding:11px 5px;border-radius:14px}
+      .lb-podium-avatar{width:42px;height:42px}
+      .lb-podium-name{font-size:11px}
+      .player-avatar{width:39px;height:39px}
+    }
+
     @media(max-width:550px) {
       .leaderboard-section { padding: 55px 15px; }
-      .leaderboard-player {grid-template-columns:32px 40px minmax(0,1fr) auto;min-height:64px;padding:10px 11px;gap:9px;border-radius:13px;}
-      .player-rank {width:29px;height:29px;border-radius:9px;font-size:12px;}
-      .player-avatar {width:38px;height:38px;font-size:14px;}
-      .player-name {font-size:13px;}
-      .player-points {font-size:14px;gap:4px;}
-      .player-points small {font-size:9px;}
+      .leaderboard-player { padding: 13px 12px; gap: 10px; }
+      .player-name { font-size: 14px; }
+      .player-points { font-size: 15px; }
+      .leaderboard-heading { margin-bottom:30px; }
+      .leaderboard-heading p { flex-wrap:wrap; }
     }
   </style>
 
@@ -4391,6 +4586,13 @@ if (mobileMenuButton && mainNav) {
       type="search"
       placeholder="Rechercher un joueur..."
     >
+
+    <div class="lb-overview">
+      <div><strong>Les aventuriers du classement</strong><small>Chaque défi te rapproche du sommet.</small></div>
+      <div class="lb-total" id="lbTotal">–</div>
+    </div>
+    <div class="lb-podium" id="leaderboardPodium" aria-label="Podium des trois premiers joueurs"></div>
+    <div class="lb-section-label">Tous les joueurs</div>
 
     <div class="leaderboard-count" id="leaderboardCount">
       Chargement du classement...
@@ -4459,40 +4661,53 @@ if (mobileMenuButton && mainNav) {
       let avatarByUsername = new Map();
       let avatarById = new Map();
       let lastRenderedSignature = "";
+      const podium = document.getElementById("leaderboardPodium");
+      const total = document.getElementById("lbTotal");
+
+      function safeAvatar(url) {
+        return typeof url === "string" && /^https:\/\//i.test(url) ? url : "";
+      }
+
+      function avatarMarkup(player, podiumMode = false) {
+        const name = player.username || "?";
+        const url = safeAvatar(player.avatar_url);
+        const cls = podiumMode ? "lb-podium-avatar" : "player-avatar";
+        return `<div class="${cls}">${url ? `<img src="${escapeHTML(url)}" alt="Photo de ${escapeHTML(name)}" loading="lazy">` : escapeHTML(name.trim().charAt(0).toUpperCase() || "?")}</div>`;
+      }
+
+      function renderPodium() {
+        if (!podium) return;
+        const top = players.slice(0, 3);
+        podium.innerHTML = top.map((player, i) => `
+          <div class="lb-podium-card">
+            <div class="lb-podium-rank">${["🥇 1ER","🥈 2E","🥉 3E"][i]}</div>
+            ${avatarMarkup(player, true)}
+            <div class="lb-podium-name" title="${escapeHTML(player.username || "")} ">${escapeHTML(player.username || "Joueur")}</div>
+            <div class="lb-podium-points">${Number(player.points) || 0} pts</div>
+          </div>
+        `).join("");
+      }
 
       function renderPlayers() {
         const query = search.value.trim().toLowerCase();
-
-        const filtered = players.filter(player =>
-          (player.username || "").toLowerCase().includes(query)
-        );
-
-        count.textContent =
-          players.length + (players.length > 1 ? " joueurs classés" : " joueur classé");
+        const filtered = players.filter(player => (player.username || "").toLowerCase().includes(query));
+        count.textContent = players.length + (players.length > 1 ? " joueurs classés" : " joueur classé");
+        if (total) total.textContent = String(players.length);
+        renderPodium();
 
         if (!filtered.length) {
-          container.innerHTML =
-            '<div class="leaderboard-empty">Aucun joueur trouvé.</div>';
+          container.innerHTML = '<div class="leaderboard-empty">Aucun joueur trouvé.</div>';
           return;
         }
 
-        container.innerHTML = filtered.map((player, index) => {
+        container.innerHTML = filtered.map(player => {
           const rank = players.indexOf(player) + 1;
-
-          // Selon la vue leaderboard, username peut être le pseudo ou un identifiant.
-          // On tente donc aussi la correspondance avec l'ID du profil.
-          const playerId = String(player.user_id || player.id || player.uid || "").toLowerCase();
-          const avatar = avatarByUsername.get((player.username || "").toLowerCase()) || avatarById.get(playerId);
-          const initial = escapeHTML((player.username || "?").trim().charAt(0) || "?");
-          const avatarMarkup = avatar && /^https:\/\//.test(avatar)
-            ? `<img src="${escapeHTML(avatar)}" alt="" loading="lazy" onerror="this.remove();this.parentElement.textContent='${initial}'">`
-            : initial;
           return `
-            <div class="leaderboard-player" style="--row-index:${index}" role="button" tabindex="0" data-user="${escapeHTML(player.username)}" title="Voir le profil">
+            <div class="leaderboard-player" role="button" tabindex="0" data-user="${escapeHTML(player.username)}" title="Voir le profil">
               <div class="player-rank">${rank}</div>
-              <div class="player-avatar" aria-hidden="true">${avatarMarkup}</div>
+              ${avatarMarkup(player)}
               <div class="player-name">${escapeHTML(player.username)}</div>
-              <div class="player-points">${Number(player.points) || 0}<small>PTS</small></div>
+              <div class="player-points">${Number(player.points) || 0} <small>PTS</small></div>
             </div>
           `;
         }).join("");
@@ -4521,13 +4736,12 @@ if (mobileMenuButton && mainNav) {
         }
 
         const nextPlayers = data || [];
-        // Récupère les vraies photos choisies dans l'espace Mon compte.
-        // Correspondance par pseudo ET par identifiant pour couvrir les vues leaderboard
-        // qui exposent un user_id au lieu du pseudo.
+        // Récupère les photos de profil choisies dans Mon compte.
         const { data: profiles, error: profileError } = await db
           .from("profiles")
           .select("id, username, avatar_url");
         if (profileError) console.warn("Photos des profils indisponibles :", profileError);
+
         avatarByUsername = new Map();
         avatarById = new Map();
         (profiles || []).forEach(profile => {
@@ -4536,15 +4750,21 @@ if (mobileMenuButton && mainNav) {
           if (profile.username) avatarByUsername.set(String(profile.username).trim().toLowerCase(), url);
           if (profile.id) avatarById.set(String(profile.id).toLowerCase(), url);
         });
-        // Ne remplace le DOM que si le classement ou une photo a réellement changé.
-        // Ainsi, le rafraîchissement périodique ne fait plus clignoter les lignes.
-        const signature = JSON.stringify({
-          players: nextPlayers.map(p => [p.user_id || p.id || p.uid || "", p.username || "", Number(p.points) || 0]),
-          avatars: Array.from(avatarByUsername.entries()).sort(),
-          ids: Array.from(avatarById.entries()).sort()
+
+        const displayPlayers = nextPlayers.map(player => {
+          const playerId = String(player.user_id || player.id || player.uid || "").toLowerCase();
+          const username = String(player.username || "").trim().toLowerCase();
+          const avatar = avatarByUsername.get(username) || avatarById.get(playerId) || "";
+          return { ...player, avatar_url: safeAvatar(avatar) ? avatar : "" };
         });
+
+        // Ne remplace le classement que si les points, les joueurs ou les photos changent.
+        // Le rafraîchissement LIVE reste discret et ne fait plus clignoter les lignes.
+        const signature = JSON.stringify(displayPlayers.map(p => [
+          p.user_id || p.id || p.uid || "", p.username || "", Number(p.points) || 0, p.avatar_url || ""
+        ]));
         if (signature !== lastRenderedSignature) {
-          players = nextPlayers;
+          players = displayPlayers;
           lastRenderedSignature = signature;
           renderPlayers();
         }
@@ -4599,7 +4819,6 @@ if (mobileMenuButton && mainNav) {
       document.addEventListener("keydown", e => { if (e.key === "Escape") closeProfile(); });
 
       loadLeaderboard();
-      // Vérification régulière en arrière-plan, sans réaffichage si rien n'a changé.
       setInterval(loadLeaderboard, 8000);
     })();
   </script>
@@ -4916,8 +5135,9 @@ document.addEventListener("DOMContentLoaded", () => {
 .plan-term{font-size:12px;color:#51667d;margin:-2px 0 6px;min-height:15px}
 @media(max-width:600px){
   #termSwitch{width:100%;gap:3px;padding:4px}
-  #termSwitch button{flex:1;min-width:0;padding:10px 3px;font-size:11px;white-space:nowrap}
-  #termSwitch i{display:inline;font-size:10px;margin-left:2px}
+  #termSwitch button{flex:1;min-width:0;padding:9px 3px;font-size:11px;line-height:1.2;white-space:normal}
+  #termSwitch i{display:block;font-size:10px;line-height:1.15;margin:3px 0 0;color:#16834d;font-weight:900;white-space:nowrap}
+  #termSwitch button.on i{color:#7be3a8}
 }
 </style>
 <div class="mountain-scene">
@@ -5462,7 +5682,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <div class="footer-links">
         <h3>INFORMATIONS</h3>
-        <a href="mailto:contact@valthogame.com">Nous contacter</a>
+        <a href="#contact">Nous contacter</a>
         <a href="#mentions-legales">Mentions légales</a>
         <a href="#cgv">Conditions générales de vente</a>
         <a href="#reglement">Règlement du jeu</a>
@@ -5664,9 +5884,9 @@ body{padding-bottom:46px}
 
 <!-- ===== PAGES LÉGALES (affichées dans le site, ouvertes par les liens du pied de page) ===== -->
 <style>
-.lg-ov{position:fixed;inset:0;z-index:99995;background:rgba(5,12,22,.78);display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}
+.lg-ov{position:fixed;inset:0;z-index:100010;background:rgba(5,12,22,.86);display:none;align-items:flex-start;justify-content:center;padding:28px 14px 40px;overflow-y:auto;overscroll-behavior:contain;isolation:isolate}
 .lg-ov.open{display:flex}
-.lg-box{position:relative;width:min(820px,100%);background:#fff;color:#14263a;border-radius:22px;padding:30px 28px 34px;box-shadow:0 30px 80px rgba(0,0,0,.5);line-height:1.65;font-size:16px}
+.lg-box{position:relative;flex:0 0 auto;width:min(820px,100%);margin:0 auto;background:#fff;color:#14263a;border-radius:22px;padding:30px 28px 34px;box-shadow:0 30px 80px rgba(0,0,0,.5);line-height:1.65;font-size:16px}
 .lg-x{position:sticky;top:0;float:right;margin:-14px -10px 0 0;border:0;background:#eaf3fb;color:#14263a;width:38px;height:38px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer}
 .lg-box h1{margin:0 0 4px;font-size:clamp(24px,5vw,32px);letter-spacing:-.02em}
 .lg-up{color:#51667d;font-size:14px;margin:0 0 18px}
@@ -5677,6 +5897,76 @@ body{padding-bottom:46px}
 .lg-nav{margin-top:24px;padding-top:16px;border-top:1px solid #d6e4f0;text-align:center;font-size:14px}
 .lg-nav a{margin:0 8px}
 @media(max-width:600px){.lg-box{padding:24px 18px 28px}}
+
+/* Mise en page lisible des documents légaux */
+.lg-ov{
+  padding:clamp(10px,3vh,28px) 14px;
+  align-items:flex-start;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.lg-box{
+  width:min(900px,100%);
+  max-width:900px;
+  max-height:calc(100vh - 40px);
+  max-height:calc(100dvh - 40px);
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:clamp(26px,4vw,44px) clamp(22px,5vw,54px) 42px;
+  border:1px solid #e3edf5;
+  border-radius:24px;
+  line-height:1.75;
+  font-size:15.5px;
+  overflow-wrap:break-word;
+  word-break:normal;
+  hyphens:auto;
+  scrollbar-gutter:stable;
+}
+.lg-box *{box-sizing:border-box;max-width:100%;word-break:normal}
+.lg-box h1{
+  max-width:calc(100% - 48px);
+  margin:2px 0 8px;
+  color:#102b46;
+  font-size:clamp(25px,4vw,34px);
+  line-height:1.2;
+  overflow-wrap:normal;
+}
+.lg-up{
+  display:block;
+  margin:0 0 26px;
+  padding-bottom:18px;
+  border-bottom:1px solid #e3edf5;
+  color:#647b91;
+  line-height:1.5;
+}
+#lgBody{min-width:0;color:#26394d}
+#lgBody p{margin:0 0 15px;line-height:1.78;text-align:left}
+#lgBody h2{
+  margin:30px 0 11px;
+  padding:0 0 8px;
+  border-bottom:1px solid #e6eef5;
+  color:#087f9e;
+  font-size:18px;
+  line-height:1.35;
+  font-weight:850;
+  break-after:avoid;
+}
+#lgBody h2:first-child{margin-top:0}
+#lgBody ul,#lgBody ol{margin:8px 0 18px;padding-left:25px}
+#lgBody li{padding-left:3px;margin:8px 0;line-height:1.7}
+#lgBody b,#lgBody strong{color:#102b46}
+#lgBody a{overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px}
+.lg-x{z-index:2;top:10px;right:10px;margin:-12px -12px 0 0;box-shadow:0 3px 12px rgba(15,42,66,.12)}
+.lg-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin-top:32px;padding-top:20px}
+.lg-nav a{margin:0;white-space:normal}
+@media(max-width:600px){
+  .lg-ov{padding:14px 8px 28px;}
+  .lg-box{width:100%;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:24px 18px 28px;border-radius:18px;font-size:14.5px;line-height:1.7}
+  .lg-box h1{font-size:25px;max-width:calc(100% - 42px)}
+  #lgBody h2{font-size:17px;margin-top:25px}
+  #lgBody ul,#lgBody ol{padding-left:21px}
+  .lg-nav{gap:10px 14px;font-size:13px}
+}
 </style>
 <div class="lg-ov" id="lgOv" aria-hidden="true">
   <div class="lg-box" role="dialog" aria-modal="true" aria-labelledby="lgTitle">
@@ -5686,107 +5976,129 @@ body{padding-bottom:46px}
     <div class="lg-nav"><a href="#mentions-legales">Mentions légales</a><a href="#cgv">CGV</a><a href="#reglement">Règlement du jeu</a><a href="#confidentialite">Confidentialité</a></div>
   </div>
 </div>
-<template id="legal-mentions-legales" data-title="Mentions légales" data-up="Dernière mise à jour : 9 décembre 2026">
-<h2>Éditeur du site</h2>
-<p>Le site valthogame.com est édité par <mark>[À COMPLÉTER : Prénom NOM]</mark>, entrepreneur individuel (micro-entreprise), SIRET <mark>[À COMPLÉTER : numéro SIRET]</mark>.</p>
-<p>Adresse : <mark>[À COMPLÉTER : adresse postale professionnelle]</mark>.<br>Email : <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
-<p>Directeur de la publication : <mark>[À COMPLÉTER : Prénom NOM]</mark>.</p>
-<p>TVA : <mark>[À COMPLÉTER : « TVA non applicable, article 293 B du CGI » si tu es en franchise en base, sinon ton numéro de TVA]</mark>.</p>
-<h2>Hébergement</h2>
-<p>Site hébergé par <mark>[À COMPLÉTER : nom, adresse et site de ton hébergeur]</mark>. Données, comptes et fichiers hébergés par Supabase Inc. (<mark>[À COMPLÉTER : région du serveur, ex. UE]</mark>).</p>
-<h2>Paiement</h2>
-<p>Les paiements sont traités par Mollie B.V. (Keizersgracht 126, 1015 CW Amsterdam, Pays-Bas). ValThoGame ne conserve aucune donnée de carte bancaire.</p>
-<h2>Propriété intellectuelle</h2>
-<p>Les contenus du site (textes, logos, graphismes, code) sont protégés. Toute reproduction sans autorisation est interdite. Les contenus envoyés par les joueurs (photos de preuve) restent leur propriété ; ils nous accordent le droit de les utiliser pour le fonctionnement du jeu.</p>
-<h2>Cartographie</h2>
-<p>Les fonds de carte proviennent d'OpenStreetMap, OpenTopoMap et Esri.</p>
-<h2>Contact</h2><p>Pour toute question : <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
+<template id="legal-mentions-legales" data-title="Mentions légales" data-up="Informations en cours de préparation">
+<p>Ce document sera bientôt disponible.</p>
+<p>Les informations relatives à l'éditeur et à son identification administrative seront ajoutées lorsque les éléments nécessaires seront disponibles.</p>
+<h2>Hébergement</h2><p>Le site est hébergé par IONOS. Les informations détaillées relatives à l'hébergement seront complétées dans la version définitive des mentions légales.</p>
 </template>
-<template id="legal-cgv" data-title="Conditions générales de vente et d'utilisation" data-up="Dernière mise à jour : 9 décembre 2026">
-<h2>1. Vendeur</h2>
-<p>Les présentes conditions lient <mark>[À COMPLÉTER : Prénom NOM]</mark>, entrepreneur individuel, SIRET <mark>[À COMPLÉTER : SIRET]</mark>, exploitant le site valthogame.com (« ValThoGame »), et toute personne créant un compte (« le Joueur »).</p>
-<h2>2. Service</h2>
-<p>ValThoGame est une plateforme en ligne de défis liés à la station de Val Thorens : le Joueur relève des défis, envoie une preuve (photo), qui est vérifiée manuellement, gagne des points et progresse dans un classement. Le service est numérique, aucun produit n'est expédié.</p>
-<h2>3. Compte et accès</h2>
-<p>La création d'un compte est gratuite. Le Joueur garantit l'exactitude de ses informations. Le service est réservé aux personnes de <mark>[À COMPLÉTER : âge minimum, ex. 16 ans ; accord parental pour les mineurs]</mark>. Sans abonnement, le Joueur peut relever 1 défi par jour.</p>
-<h2>4. Formules payantes et prix</h2>
-<p>Trois formules, avec 1, 3 ou 12 mois d'engagement. Prix par mois, en euros, <mark>[À COMPLÉTER : toutes taxes comprises / TVA non applicable art. 293 B du CGI]</mark> :</p>
+<template id="legal-cgv" data-title="Conditions générales de vente et d'utilisation" data-up="Dernière mise à jour : 14 décembre 2026">
+<p>Les présentes conditions décrivent les règles d'utilisation de ValThoGame et les modalités des abonnements proposés sur <b>valthogame.com</b>. Les informations d'identification administrative de l'éditeur seront publiées dans les mentions légales lorsqu'elles seront disponibles.</p>
+<h2>1. Présentation du service</h2>
+<p>ValThoGame est une plateforme de défis autour de Val Thorens. Les joueurs peuvent consulter les défis proposés, participer, transmettre une preuve de réalisation et, après validation, obtenir les points associés et apparaître dans le classement.</p>
+<h2>2. Compte et accès gratuit</h2>
+<p>La création d'un compte permet d'accéder au service. Le joueur doit fournir des informations exactes, préserver la confidentialité de ses identifiants et utiliser un seul compte personnel. L'accès gratuit permet de réaliser <b>1 défi par jour</b>.</p>
+<h2>3. Abonnements et fonctionnalités</h2>
 <ul>
-<li><b>Explorer</b> (3 défis par jour, accès aux mêmes défis et au même classement que les autres joueurs) : 9,99 € sans engagement ; 7,99 € par mois avec 3 mois d'engagement (-20 %) ; 4,99 € par mois avec 12 mois d'engagement (-50 %) ;</li>
-<li><b>Adventurer</b> (6 défis par jour, accès aux mêmes défis et au même classement que les autres joueurs) : 19,99 € sans engagement ; 15,99 € par mois avec 3 mois d'engagement (-20 %) ; 9,99 € par mois avec 12 mois d'engagement (-50 %) ;</li>
-<li><b>Legend</b> (10 défis par jour, accès aux mêmes défis et au même classement que les autres joueurs) : 29,99 € sans engagement ; 23,99 € par mois avec 3 mois d'engagement (-20 %) ; 14,99 € par mois avec 12 mois d'engagement (-50 %) ;</li></ul>
-<p>Tous les joueurs ont accès aux mêmes défis et au même classement général. La seule différence entre les formules est le nombre de défis qu'il est possible de réaliser chaque jour. Les points gagnés par défi sont identiques quelle que soit la formule ; aucun abonnement ne garantit de gain.</p>
-<h2>5. Paiement et durée</h2>
-<p>Le paiement s'effectue en ligne par Mollie (carte bancaire, prélèvement SEPA). Le premier mois est payé à la souscription, puis le prix est prélevé chaque mois.</p>
-<ul><li><b>Sans engagement</b> : l'abonnement est renouvelé automatiquement chaque mois jusqu'à résiliation.</li>
-<li><b>Avec engagement de 3 ou 12 mois</b> : le Joueur s'engage pour la durée choisie et est prélevé chaque mois pendant cette durée ; l'abonnement s'arrête ensuite automatiquement, sans renouvellement. Le total à payer est affiché avant la commande.</li></ul>
-<p>En cas d'échec de prélèvement, la formule n'est pas prolongée et le compte revient à l'accès gratuit.</p>
-<h2>6. Résiliation</h2>
-<p><b>Sans engagement</b> : résiliation à tout moment depuis le profil (bouton « Résilier mon abonnement »). Elle arrête les prélèvements suivants ; la formule reste active jusqu'à la fin de la période déjà payée, sans remboursement du mois entamé.</p>
-<p><b>Avec engagement</b> : l'abonnement ne peut pas être résilié avant la fin de la durée choisie, sauf motif légitime prévu par la loi ; il s'arrête de lui-même à l'échéance.</p>
-<h2>7. Droit de rétractation</h2>
-<p>Le consommateur dispose de 14 jours pour se rétracter d'un contrat à distance. Le Joueur qui demande, avant la fin de ce délai, l'accès immédiat au service (case cochée avant le paiement) reconnaît que, s'il se rétracte, il devra payer le montant correspondant au service déjà fourni jusqu'à la rétractation. Pour se rétracter : <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
-<h2>8. Règles du jeu et comportement</h2>
-<p>Les preuves doivent être authentiques et prises par le Joueur. Toute fraude, triche, usurpation ou comportement dangereux (notamment sur les pistes) entraîne le refus des points, voire la suspension du compte sans remboursement. Le Joueur reste seul responsable de sa sécurité : aucun défi ne justifie de prendre un risque. Le concours est régi par le <a href="#reglement">règlement du jeu</a>.</p>
-<h2>9. Responsabilité</h2>
-<p>ValThoGame s'efforce d'assurer l'accès continu au service sans garantie d'absence d'interruption. Sa responsabilité ne peut être engagée pour un dommage indirect ou lié à un défi réalisé en station.</p>
-<h2>10. Données personnelles</h2><p>Voir la <a href="#confidentialite">politique de confidentialité</a>.</p>
-<h2>11. Médiation et droit applicable</h2>
-<p>Les présentes conditions sont soumises au droit français. En cas de litige, le consommateur peut contacter gratuitement le médiateur de la consommation : <mark>[À COMPLÉTER : nom, adresse et site du médiateur auquel tu adhères, obligatoire]</mark>. Il peut aussi utiliser la plateforme européenne de règlement en ligne des litiges.</p>
-<h2>12. Modification</h2><p>Ces conditions peuvent évoluer ; la version applicable est celle en vigueur à la date de la commande.</p>
+<li><b>Explorer</b> : jusqu'à 3 défis par jour ;</li>
+<li><b>Adventurer</b> : jusqu'à 6 défis par jour ;</li>
+<li><b>Legend</b> : jusqu'à 10 défis par jour.</li>
+</ul>
+<p>Tous les joueurs ont accès aux mêmes défis et au même classement général. La différence entre les formules porte sur le nombre de défis réalisables par jour. Les points attribués pour un même défi sont identiques quelle que soit la formule. Un abonnement ne garantit aucun classement ni aucune récompense.</p>
+<h2>4. Prix et durée</h2>
+<p>Les tarifs mensuels actuellement affichés sont les suivants :</p>
+<ul>
+<li><b>Explorer :</b> 9,99 € sans engagement ; 7,99 € par mois avec 3 mois d'engagement ; 4,99 € par mois avec 12 mois d'engagement.</li>
+<li><b>Adventurer :</b> 19,99 € sans engagement ; 15,99 € par mois avec 3 mois d'engagement ; 9,99 € par mois avec 12 mois d'engagement.</li>
+<li><b>Legend :</b> 29,99 € sans engagement ; 23,99 € par mois avec 3 mois d'engagement ; 14,99 € par mois avec 12 mois d'engagement.</li>
+</ul>
+<p>Les durées de 3 et 12 mois bénéficient des réductions affichées sur le site. Le prix total de l'engagement et les échéances applicables sont présentés avant la validation du paiement. Les tarifs affichés au moment de la commande font foi.</p>
+<h2>5. Paiement</h2>
+<p>Le paiement de l'abonnement est réalisé via le prestataire de paiement indiqué lors de la commande, actuellement Mollie. Les coordonnées complètes de carte bancaire sont traitées par ce prestataire et ne sont pas stockées par ValThoGame.</p>
+<h2>6. Renouvellement et fin d'abonnement</h2>
+<p><b>Sans engagement :</b> l'abonnement est renouvelé automatiquement à chaque période mensuelle jusqu'à sa résiliation. La résiliation empêche les renouvellements suivants ; l'accès payant reste actif jusqu'à la fin de la période déjà réglée.</p>
+<p><b>Engagement de 3 ou 12 mois :</b> le joueur choisit une durée ferme, avec paiement selon l'échéancier présenté avant la commande. À la fin de la durée choisie, l'abonnement prend fin automatiquement et n'est pas renouvelé.</p>
+<p>En cas d'échec de paiement, l'accès aux fonctionnalités payantes peut être suspendu et le compte revenir à l'accès gratuit, jusqu'à régularisation éventuelle.</p>
+<h2>7. Rétractation, annulation et remboursement</h2>
+<p>Lorsque le joueur est un consommateur, il bénéficie des droits de rétractation prévus par le Code de la consommation, sous réserve des exceptions et conditions applicables aux services numériques. Les modalités et éventuelles conséquences d'une demande d'accès immédiat au service sont celles prévues par la loi et présentées au moment de la commande.</p>
+<p>Une résiliation met fin aux renouvellements futurs selon les modalités de la formule ; elle ne vaut pas, à elle seule, demande de remboursement de la période déjà commencée. Cela ne limite pas les droits légaux du consommateur, notamment en cas de rétractation valable, de prélèvement indu ou de service non conforme.</p>
+<p>Pour signaler un problème de paiement ou demander l'examen d'un remboursement, le joueur peut contacter ValThoGame via Instagram <a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer">@valthogame</a>. La demande sera examinée au regard de la situation et des dispositions légales applicables.</p>
+<h2>8. Défis, preuves et comportement</h2>
+<p>Les preuves transmises doivent être authentiques, correspondre au défi et avoir été réalisées par le joueur. Les preuves peuvent être vérifiées manuellement. Une preuve incomplète, non conforme ou suspecte peut être refusée. La fraude, la falsification, l'usurpation d'identité, l'utilisation de comptes multiples pour contourner les règles ou toute tentative de manipulation du classement peuvent entraîner le retrait des points et la suspension du compte.</p>
+<p>Le joueur s'engage à respecter les règles de la station, les consignes de sécurité et les autres personnes. Aucun défi ne justifie de prendre un risque, de pénétrer dans une zone interdite ou de gêner l'exploitation des pistes et installations.</p>
+<h2>9. Disponibilité et responsabilité</h2>
+<p>ValThoGame fait ses meilleurs efforts pour maintenir le service accessible, sans garantir une disponibilité permanente. Des interruptions peuvent survenir notamment pour maintenance, incident technique ou indisponibilité d'un prestataire. Le joueur reste responsable de ses décisions et de sa sécurité lorsqu'il réalise un défi sur le terrain. Aucune disposition des présentes conditions n'exclut une responsabilité qui ne peut légalement être écartée.</p>
+<h2>10. Données personnelles</h2>
+<p>Les traitements de données sont décrits dans la <a href="#confidentialite">politique de confidentialité</a>.</p>
+<h2>11. Droit applicable et réclamations</h2>
+<p>Les présentes conditions sont soumises au droit français, sous réserve des dispositions impératives protectrices applicables au consommateur. Toute réclamation peut être adressée via le compte Instagram <a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer">@valthogame</a>. Les informations relatives au médiateur de la consommation seront ajoutées lorsque l'éditeur aura finalisé son adhésion à un dispositif de médiation.</p>
+<h2>12. Évolution des conditions</h2>
+<p>ValThoGame peut mettre à jour les présentes conditions. La version applicable à une commande est celle présentée au joueur au moment de cette commande. Les modifications importantes seront signalées sur le site lorsque cela est nécessaire.</p>
 </template>
-<template id="legal-reglement" data-title="Règlement du jeu" data-up="Dernière mise à jour : 9 décembre 2026">
-<h2>1. Organisateur</h2>
-<p>Le jeu « ValThoGame » est organisé par <mark>[À COMPLÉTER : Prénom NOM]</mark>, SIRET <mark>[À COMPLÉTER : SIRET]</mark> (« l'Organisateur »). Il n'est <mark>[À COMPLÉTER : ni organisé, ni parrainé, ni administré par la station de Val Thorens, sauf accord à confirmer]</mark>.</p>
-<h2>2. Participation gratuite</h2>
-<p>Le jeu est ouvert à toute personne de <mark>[À COMPLÉTER : âge minimum]</mark> ayant créé un compte gratuit, <b>sans obligation d'achat</b> : le compte gratuit permet de relever 1 défi par jour et de figurer au classement. Les abonnements payants permettent de réaliser plus de défis par jour mais ne garantissent aucun gain.</p>
-<h2>3. Durée</h2><p>Du <mark>[À COMPLÉTER : date de début]</mark> au <mark>[À COMPLÉTER : date de fin, ou « jusqu'à nouvel ordre »]</mark>. Les classements sont arrêtés <mark>[À COMPLÉTER : périodicité : chaque mois / chaque saison]</mark>.</p>
-<h2>4. Principe : un concours d'habileté</h2>
-<p>Les participants relèvent des défis et envoient une preuve (photo). L'Organisateur valide ou refuse chaque preuve manuellement selon des critères objectifs : conformité au défi, lieu, authenticité. Chaque défi validé rapporte un nombre de points fixé à l'avance et identique pour tous les participants.</p>
-<h2>5. Désignation des gagnants</h2>
-<p><b>Aucun tirage au sort n'intervient.</b> Les gagnants sont les participants ayant cumulé le plus de points à la clôture, dans l'ordre du classement. En cas d'égalité, le participant ayant atteint son score le premier est classé devant.</p>
-<h2>6. Dotations</h2>
-<p><mark>[À COMPLÉTER : nature, nombre et valeur commerciale TTC des lots, ex. « 3 forfaits 7 jours Les 3 Vallées, valeur unitaire … € »]</mark>. Les dotations ne sont ni échangeables, ni remboursables en argent. <mark>[À COMPLÉTER : précise leur origine : achetés, offerts par un partenaire…]</mark></p>
-<h2>7. Remise des lots</h2><p>Les gagnants sont prévenus par email à l'adresse de leur compte et disposent de <mark>[À COMPLÉTER : délai, ex. 30 jours]</mark> pour répondre. Sans réponse, le lot est attribué au participant suivant.</p>
-<h2>8. Fraude et exclusion</h2><p>Toute fraude (photo non prise par le participant, comptes multiples, falsification) entraîne l'annulation des points et l'exclusion. Les décisions de validation sont prises par l'Organisateur.</p>
-<h2>9. Sécurité</h2><p>Les participants ne doivent prendre aucun risque pour réaliser un défi et respectent les règles de la station et des pistes. L'Organisateur décline toute responsabilité en cas d'accident.</p>
-<h2>10. Données personnelles</h2><p>Voir la <a href="#confidentialite">politique de confidentialité</a>.</p>
-<h2>11. Dépôt et consultation</h2><p>Le règlement est <mark>[À COMPLÉTER : déposé chez un commissaire de justice (nom, ville), à confirmer avec un conseil juridique]</mark>. Il est consultable gratuitement sur le site, et peut être modifié ; la version en ligne fait foi.</p>
-<h2>12. Droit applicable</h2><p>Droit français. Toute contestation doit être adressée à <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
+<template id="legal-reglement" data-title="Règlement du jeu ValThoGame" data-up="Dernière mise à jour : 14 décembre 2026">
+<h2>1. Objet du jeu</h2>
+<p>ValThoGame propose des défis à réaliser autour de Val Thorens. Les participants peuvent envoyer une preuve de réalisation. Après vérification et validation, les points prévus pour le défi sont ajoutés à leur score et pris en compte dans le classement.</p>
+<h2>2. Participation</h2>
+<p>La participation nécessite la création d'un compte personnel sur valthogame.com. Chaque joueur doit utiliser ses propres identifiants et fournir des informations exactes. Les mineurs doivent disposer des autorisations requises de leur représentant légal.</p>
+<h2>3. Accès gratuit et abonnements</h2>
+<p>L'accès gratuit permet de réaliser 1 défi par jour. Les abonnements augmentent uniquement le nombre de défis réalisables chaque jour :</p>
+<ul><li><b>Explorer :</b> 3 défis par jour ;</li><li><b>Adventurer :</b> 6 défis par jour ;</li><li><b>Legend :</b> 10 défis par jour.</li></ul>
+<p>Tous les joueurs ont accès aux mêmes défis et au même classement général. Les points attribués pour un défi sont identiques pour tous, quel que soit l'abonnement. L'abonnement ne procure aucun bonus de points et ne garantit pas de gagner.</p>
+<h2>4. Réalisation et validation des défis</h2>
+<p>Le joueur doit réaliser personnellement le défi et transmettre une preuve authentique, généralement une photographie, correspondant à la consigne. Les preuves sont soumises à vérification. L'équipe ValThoGame peut accepter ou refuser une preuve si elle est absente, illisible, hors sujet, non conforme à la consigne ou susceptible de révéler une fraude. Une preuve refusée ne rapporte pas de points ; lorsqu'une correction est possible, le joueur peut être invité à transmettre une nouvelle preuve.</p>
+<h2>5. Points et classement</h2>
+<p>Chaque défi validé rapporte le nombre de points indiqué pour ce défi. Les points sont identiques pour tous les joueurs et sont ajoutés au classement après validation. Le classement est organisé par période hebdomadaire ; les scores et le décompte de la période sont affichés sur le site. En cas d'égalité, le départage peut s'effectuer selon l'ordre d'obtention du score, lorsque cette information est disponible.</p>
+<h2>6. Récompenses</h2>
+<p>Les récompenses annoncées pour les trois premières places du classement hebdomadaire sont les suivantes : <b>1er : 6 jours de forfait ; 2e : 3 jours de forfait ; 3e : 1 jour de forfait.</b> Les modalités pratiques de remise et les éventuelles conditions d'utilisation du forfait sont communiquées aux gagnants. Les récompenses ne sont pas convertibles en espèces, sauf disposition légale contraire ou indication expresse de ValThoGame.</p>
+<h2>7. Fraude et sanctions</h2>
+<p>Sont notamment interdits : les fausses preuves, les photographies d'une autre personne ou récupérées ailleurs, la modification destinée à tromper la vérification, les comptes multiples destinés à contourner les limites, l'usurpation d'identité et toute manipulation du classement. En cas de fraude ou de tentative de fraude, ValThoGame peut refuser la preuve, retirer les points concernés, annuler la participation ou suspendre le compte. La mesure est adaptée à la gravité des faits.</p>
+<h2>8. Sécurité et respect des règles locales</h2>
+<p>Les défis doivent être réalisés dans le respect des règles de sécurité, de la signalisation, des consignes des professionnels et des règles de la station. Il est interdit de prendre un risque, de quitter une piste autorisée, de pénétrer dans une zone fermée ou de gêner les secours, les équipes de la station ou les autres usagers pour obtenir une preuve. La sécurité prime toujours sur la réalisation d'un défi.</p>
+<h2>9. Données personnelles</h2>
+<p>Les données utilisées pour gérer les comptes, les preuves et le classement sont traitées conformément à la <a href="#confidentialite">politique de confidentialité</a>.</p>
+<h2>10. Modification ou interruption du jeu</h2>
+<p>ValThoGame peut modifier, suspendre ou arrêter un défi ou une période de classement en cas de nécessité technique, de sécurité, de fraude ou de circonstance indépendante de sa volonté. Les modifications importantes sont indiquées sur le site.</p>
+<h2>11. Contact et contestations</h2>
+<p>Une question concernant une preuve, les points ou le classement peut être adressée à ValThoGame via Instagram : <a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer">@valthogame</a>.</p>
 </template>
-<template id="legal-confidentialite" data-title="Politique de confidentialité" data-up="Dernière mise à jour : 9 décembre 2026">
-<h2>1. Responsable du traitement</h2>
-<p><mark>[À COMPLÉTER : Prénom NOM]</mark>, entrepreneur individuel (« ValThoGame »), joignable à <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>.</p>
-<h2>2. Données collectées</h2>
-<ul><li><b>Compte</b> : prénom, nom, pseudo, date de naissance, adresse email, type de compte ;</li><li><b>Jeu</b> : photos de preuve envoyées, commentaires, points, classement, historique des défis ;</li><li><b>Profil</b> : photo de profil facultative ;</li><li><b>Abonnement</b> : formule, dates, identifiants de client Mollie. Les données de carte bancaire sont traitées uniquement par Mollie, jamais par nous ;</li><li><b>Localisation</b> : seulement si tu cliques sur « Utiliser ma position » ; elle sert à centrer la carte et n'est pas enregistrée.</li></ul>
-<h2>3. Finalités et bases légales</h2>
-<ul><li>Gérer ton compte et le jeu (exécution du contrat) ;</li><li>Encaisser et gérer les abonnements (exécution du contrat, obligations comptables) ;</li><li>Vérifier les preuves, éviter la fraude (intérêt légitime) ;</li><li>Te contacter pour la remise d'un lot (exécution du règlement du jeu).</li></ul>
-<h2>4. Destinataires</h2>
-<p>Supabase (hébergement des données et fichiers), Mollie (paiements), <mark>[À COMPLÉTER : ton hébergeur]</mark>. Les fonds de carte sont chargés depuis OpenStreetMap, OpenTopoMap et Esri, qui reçoivent ton adresse IP pour afficher la carte. <mark>[À COMPLÉTER : Indique si des données sont transférées hors de l'Union européenne.]</mark></p>
-<h2>5. Durées de conservation</h2>
-<p>Données du compte : tant que le compte est actif, puis <mark>[À COMPLÉTER : ex. 3 ans]</mark> après la dernière activité. Données de facturation : 10 ans (obligation comptable). Preuves photo : <mark>[À COMPLÉTER : ex. 12 mois]</mark> après validation.</p>
-<h2>6. Tes droits</h2>
-<p>Tu peux demander l'accès, la rectification, l'effacement, la limitation, la portabilité de tes données et t'opposer à leur traitement, en écrivant à <a href="mailto:contact@valthogame.com">contact@valthogame.com</a>. Tu peux aussi saisir la CNIL (cnil.fr).</p>
-<h2>7. Mineurs</h2><p><mark>[À COMPLÉTER : Âge minimum et conditions d'accord parental à préciser avec un conseil juridique.]</mark></p>
-<h2>8. Cookies et stockage</h2>
-<p>Le site utilise uniquement le stockage technique de ton navigateur, nécessaire à la connexion à ton compte. Il n'utilise ni publicité, ni suivi publicitaire.</p>
+<template id="legal-confidentialite" data-title="Politique de confidentialité" data-up="Dernière mise à jour : 14 décembre 2026">
+<h2>1. Objet</h2>
+<p>Cette politique explique quelles données peuvent être utilisées lorsque tu crées un compte, participes aux défis ou souscris un abonnement sur ValThoGame.</p>
+<h2>2. Données traitées</h2>
+<ul>
+<li><b>Compte :</b> adresse e-mail, identifiant de compte, pseudonyme et informations de profil renseignées lors de l'inscription ;</li>
+<li><b>Activité de jeu :</b> défis consultés ou réalisés, preuves envoyées, échanges liés à leur vérification, points et position dans le classement ;</li>
+<li><b>Abonnement et paiement :</b> formule choisie, statut et dates de l'abonnement, ainsi que les références de transaction nécessaires à son suivi. Les données bancaires complètes sont traitées par le prestataire de paiement et ne sont pas enregistrées par ValThoGame ;</li>
+<li><b>Données techniques :</b> informations nécessaires au fonctionnement, à la sécurité et au diagnostic du site ;</li>
+<li><b>Position :</b> si tu demandes à utiliser ta position pour centrer la carte, le navigateur peut transmettre ta position au site pour cette fonctionnalité. Ne partage ta position que si tu le souhaites.</li>
+</ul>
+<h2>3. Pourquoi ces données sont-elles utilisées ?</h2>
+<ul><li>Créer et gérer ton compte ;</li><li>Permettre l'accès aux défis et aux fonctionnalités correspondant à ton abonnement ;</li><li>Recevoir et vérifier les preuves, attribuer les points et établir le classement ;</li><li>Gérer les paiements, abonnements, résiliations et demandes d'assistance ;</li><li>Protéger le service contre la fraude et assurer sa sécurité ;</li><li>Respecter les obligations légales applicables.</li></ul>
+<h2>4. Prestataires et destinataires</h2>
+<p>Le site est hébergé chez <b>IONOS</b>. Les fonctions de compte et de stockage de données s'appuient sur <b>Supabase</b>. Les paiements sont traités par <b>Mollie</b>. Les fonds de carte peuvent être chargés depuis les fournisseurs cartographiques utilisés par le site, notamment OpenStreetMap, OpenTopoMap ou Esri. Ces prestataires peuvent traiter certaines données techniques nécessaires à leurs services, comme l'adresse IP lors du chargement d'une ressource.</p>
+<h2>5. Durée de conservation</h2>
+<p>Les données sont conservées pendant la durée nécessaire à la gestion du compte, du jeu et des abonnements, puis supprimées ou archivées lorsque leur conservation n'est plus nécessaire, sous réserve des durées imposées par la loi, notamment pour les données de facturation et de comptabilité. Les preuves et historiques peuvent être conservés le temps nécessaire à la vérification des défis, à la gestion du classement et à la prévention des abus.</p>
+<h2>6. Sécurité</h2>
+<p>ValThoGame et ses prestataires mettent en œuvre des mesures techniques et organisationnelles destinées à protéger les données. Aucun service en ligne ne pouvant garantir une sécurité absolue, il est recommandé de choisir un mot de passe robuste et de ne pas partager ses identifiants.</p>
+<h2>7. Tes droits</h2>
+<p>Conformément à la réglementation applicable, tu peux demander l'accès à tes données, leur rectification ou leur effacement, la limitation de certains traitements, et exercer ton droit à la portabilité ou ton droit d'opposition lorsque ceux-ci s'appliquent. Tu peux également introduire une réclamation auprès de la CNIL. Pour exercer tes droits, contacte ValThoGame via Instagram <a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer">@valthogame</a>.</p>
+<h2>8. Cookies et stockage local</h2>
+<p>Le site peut utiliser des éléments de stockage technique nécessaires à la connexion, à la sécurité et au fonctionnement de ton compte. Les contenus cartographiques ou services tiers peuvent également déposer ou lire leurs propres éléments techniques selon leur fonctionnement. Les paramètres de ton navigateur te permettent de gérer les cookies et données de site ; le blocage de certains éléments peut empêcher certaines fonctionnalités de fonctionner correctement.</p>
+<h2>9. Mise à jour</h2>
+<p>Cette politique peut être mise à jour pour refléter les évolutions du site, de ses prestataires ou de la réglementation. La date de dernière mise à jour figure en haut du document.</p>
+</template>
+<template id="legal-contact" data-title="Nous contacter" data-up="Retrouve ValThoGame sur les réseaux sociaux">
+<p style="font-size:18px;font-weight:800;text-align:center;margin:24px 0 12px">Ce document sera bientôt disponible.</p>
+<p style="text-align:center">En attendant, tu peux nous contacter directement sur Instagram :</p>
+<p style="text-align:center;margin:24px 0"><a href="https://www.instagram.com/valthogame/" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;padding:13px 24px;border-radius:14px;background:linear-gradient(120deg,#833ab4,#fd1d1d,#fcb045);color:#fff;font-weight:900;text-decoration:none;font-size:18px">@valthogame</a></p>
 </template>
 <script>
 (function(){
-  var LEGAL_READY=false;   // passe à true quand tes textes sont remplis : les liens du pied de page ouvriront alors les pages
-  var IDS=["mentions-legales","cgv","reglement","confidentialite"],ov=document.getElementById("lgOv");
+  var IDS=["mentions-legales","cgv","reglement","confidentialite","contact"],ov=document.getElementById("lgOv");
   function open(id){
-    if(!LEGAL_READY){if(typeof showToast==="function")showToast("Ce document sera bientôt disponible.");return;}
+    if(id==="mentions-legales"){
+      if(typeof showToast==="function")showToast("Ce document sera bientôt disponible.");
+      return;
+    }
     var t=document.getElementById("legal-"+id);if(!t)return;
     document.getElementById("lgTitle").textContent=t.dataset.title;
     document.getElementById("lgUp").textContent=t.dataset.up;
     document.getElementById("lgBody").innerHTML=t.innerHTML;
-    ov.classList.add("open");ov.scrollTop=0;
+    ov.classList.add("open");ov.setAttribute("aria-hidden","false");ov.scrollTop=0;
     if(location.hash!=="#"+id)history.replaceState(null,"","#"+id);
   }
   function close(){
     if(!ov.classList.contains("open"))return;
-    ov.classList.remove("open");
+    ov.classList.remove("open");ov.setAttribute("aria-hidden","true");
     if(IDS.indexOf(location.hash.slice(1))>-1)history.replaceState(null,"",location.pathname+location.search);
   }
   document.addEventListener("click",function(e){
@@ -6811,8 +7123,112 @@ $("admTeamsBody").addEventListener("click",async e=>{
   }
 }
 
+
+/* Lisibilité des suggestions de villes et de pays dans la recherche de carte */
+.dm-sug, .dm-sug li, .dm-sug li * { color: #17324b !important; }
+.dm-sug { background: #ffffff !important; }
+.dm-sug li:hover { background: #eaf7fc !important; }
+.dm-sug small { color: #647b90 !important; }
+
+/* Types de preuve ValThoGame */
+.ad-field-label{display:block;margin:14px 0 7px;font-weight:800;color:#eaf4ff}
+.ad-field-help{margin:6px 0 14px;color:#a9c0d8;font-size:12px;line-height:1.5}
+#chValidationType{width:100%;padding:12px;border:1px solid #bcd3e6;border-radius:12px;background:#fff;color:#172033;font:inherit}
+.dmp-evidence-help{padding:12px 14px;margin:12px 0;background:#edf5fb;border:1px solid #cfe0ee;border-radius:12px;color:#23435e;font-size:13px;line-height:1.5}
+.dmp-file-label{display:block;padding:14px;margin:10px 0;text-align:center;border:1px dashed #7fa8c8;border-radius:12px;background:#f6fbff;color:#17496c;font-weight:800;cursor:pointer}
+#dmpFile{width:100%;margin:6px 0 12px}
+.dmp-location{padding:10px 0}
+.dmp-location-status{font-size:12px;color:#55718a}
+#dmpPrev{max-width:100%;max-height:240px;object-fit:contain}
+.ad-proof-file{display:flex;align-items:center;justify-content:center;min-width:150px;min-height:110px;padding:14px;background:#e7f1f8;border-radius:12px;color:#17496c;font-weight:800;text-align:center;text-decoration:underline}
 </style>
 
+
+<style id="valthogame-polish-dec-2026">
+/* Envoi des défis : une vraie fenêtre de mission dans l'univers ValThoGame */
+#dmProof.dm-modal{background:rgba(3,13,25,.82);backdrop-filter:blur(9px);padding:14px}
+#dmProof .dmp-game-box{position:relative;max-width:510px;max-height:min(92vh,850px);overflow:auto;padding:25px;border:1px solid rgba(112,205,235,.35);border-radius:24px;color:#eef8ff;background:radial-gradient(ellipse at 90% 0%,rgba(53,191,224,.19),transparent 38%),linear-gradient(155deg,#173b56 0%,#102b43 48%,#091d30 100%);box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.09)}
+#dmProof .dmp-game-box:before{content:"";position:absolute;top:0;left:25px;right:25px;height:3px;border-radius:0 0 8px 8px;background:linear-gradient(90deg,#35d4f1,#a5f0f7,#35d4f1)}
+#dmProof .dmp-game-top{align-items:center;margin-bottom:17px}
+#dmProof .dmp-game-kicker{color:#70dff2;font-size:10px;letter-spacing:2px}
+#dmProof .dmp-game-subkicker{margin-top:4px;color:#a8c5d8;font-size:12px;font-weight:700}
+#dmProof .dmp-close{width:38px;height:38px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);color:#fff}
+#dmProof .dmp-game-box h3{color:#fff;font-size:clamp(23px,5vw,29px);letter-spacing:-.6px;margin:0 0 8px}
+#dmProof .dmp-game-info{color:#c0d5e4!important;font-size:13px!important;line-height:1.55}
+#dmProof .dmp-reward{display:flex;align-items:center;gap:12px;margin:16px 0;padding:13px 15px;border:1px solid rgba(92,214,238,.28);border-radius:16px;background:linear-gradient(100deg,rgba(40,179,211,.19),rgba(255,255,255,.045))}
+#dmProof .dmp-reward-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:rgba(76,208,235,.16);font-size:22px}
+#dmProof .dmp-reward small{display:block;color:#9cc8dc;font-size:9px;font-weight:900;letter-spacing:1.5px}
+#dmProof .dmp-reward strong{display:block;margin-top:3px;color:#fff;font-size:16px}
+#dmProof .dmp-reward-spark{margin-left:auto;color:#7ce6f5;font-size:23px}
+#dmProof .dmp-progress{margin:14px 0;padding:15px;border:1px solid rgba(145,196,220,.2);background:rgba(255,255,255,.065);border-radius:16px;gap:7px}
+#dmProof .dmp-progress>span{color:#80d9eb;font-size:9px;letter-spacing:1.7px}
+#dmProof .dmp-progress>strong{color:#fff;font-size:14px;line-height:1.4}
+#dmProof .dmp-progress>small{color:#a9c2d4;font-size:10px;line-height:1.4}
+#dmProof .dmp-progress-track{display:flex;gap:5px;margin:3px 0}
+#dmProof .dmp-progress-track i{height:4px;flex:1;border-radius:9px;background:linear-gradient(90deg,#37c9e8,#8ce8f1);opacity:.8}
+#dmProof .dmp-evidence-help{display:flex;gap:9px;align-items:flex-start;margin:13px 0;padding:12px 14px;border:1px solid rgba(112,207,231,.24);border-radius:13px;background:rgba(44,157,190,.12);color:#d7edf7;font-size:12px;line-height:1.5}
+#dmProof .dmp-help-icon{color:#7ce6f5;font-weight:900}
+#dmProof .dmp-proof-block,#dmProof .dmp-location{margin:12px 0;padding:15px;border:1px solid rgba(174,209,227,.2);border-radius:16px;background:rgba(255,255,255,.07)}
+#dmProof .dmp-step{margin-bottom:11px}
+#dmProof .dmp-step>span{background:linear-gradient(145deg,#45d2ec,#a3f0f6);color:#0a2b40;box-shadow:0 4px 12px rgba(0,0,0,.16)}
+#dmProof .dmp-step b{color:#fff;font-size:13px}
+#dmProof .dmp-step small{color:#b4cbd9;font-size:11px}
+#dmProof .dmp-file-label{display:block;margin:10px 0 0;padding:15px 13px;border:1px dashed rgba(115,222,241,.62);border-radius:13px;background:rgba(40,176,207,.13);color:#bdf4fb;text-align:center;font-size:13px;font-weight:900;cursor:pointer;transition:background .2s,border-color .2s}
+#dmProof .dmp-file-label:hover{background:rgba(40,176,207,.23);border-color:#a1f0f7}
+#dmProof .dmp-game-box #dmpFile,#dmProof .dmp-game-box #dmpExtraFile{display:block;margin:9px 0 0;padding:9px;width:100%;border:1px solid rgba(174,209,227,.18);border-radius:10px;background:rgba(3,17,30,.35);color:#d5e7f2;font-size:11px}
+#dmProof .dmp-game-box #dmpFile::file-selector-button,#dmProof .dmp-game-box #dmpExtraFile::file-selector-button{margin-right:8px;padding:8px 10px;border:0;border-radius:8px;background:#d9f6fb;color:#123b51;font-weight:800;cursor:pointer}
+#dmProof #dmpPrev{display:block;max-width:100%;max-height:210px;margin:12px auto 0;border:2px solid rgba(112,220,241,.35);border-radius:13px;object-fit:contain}
+#dmProof .dmp-location-status{color:#b8d0df}
+#dmProof .dmp-game-box #dmpGetLocation{padding:12px;border-radius:11px;background:rgba(46,179,211,.16);border:1px solid rgba(111,216,237,.38);color:#d8f8fc;font-weight:900}
+#dmProof .dmp-comment-label{display:block;margin:15px 0 7px;color:#9fc4d8;font-size:9px;font-weight:900;letter-spacing:1.3px}
+#dmProof .dmp-comment-label span{font-weight:600;letter-spacing:0;text-transform:none}
+#dmProof .dmp-game-box #dmpComment{min-height:74px;padding:12px;border:1px solid rgba(174,209,227,.22);border-radius:12px;background:rgba(3,17,30,.35);color:#fff;font-size:13px;resize:vertical}
+#dmProof .dmp-game-box #dmpComment::placeholder{color:#8da9bb}
+#dmProof .dmp-game-foot{margin-top:14px}
+#dmProof .dmp-points{margin:8px 0;color:#a8cddd;font-size:11px}
+#dmProof .dmp-game-box #dmpSend{min-height:50px;border:1px solid rgba(198,249,255,.5);border-radius:13px;background:linear-gradient(100deg,#35c9e8,#8be9ef);color:#08283c;font-size:14px;font-weight:950;letter-spacing:.3px;box-shadow:0 8px 22px rgba(31,177,208,.25)}
+#dmProof .dmp-game-box #dmpSend:hover{filter:brightness(1.06);transform:translateY(-1px)}
+#dmProof .dmp-game-box #dmpCancelBottom{min-height:43px;background:rgba(255,255,255,.08)!important;color:#e5f3fb!important;border:1px solid rgba(193,220,236,.24)!important}
+#dmProof .dm-msg{color:#ffb5a8}#dmProof .dm-msg.ok{color:#91efb5}
+/* Gestion des défis : actions groupées et lisibles */
+.challenge-admin-item{display:flex!important;align-items:center;justify-content:space-between;gap:14px}
+.challenge-admin-info{min-width:0;display:flex;flex-direction:column;gap:5px}
+.challenge-admin-info strong{overflow-wrap:anywhere}
+.challenge-admin-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.challenge-admin-actions button{width:auto!important;min-width:104px;padding:10px 13px!important;border-radius:10px!important;font-weight:850!important;cursor:pointer}
+.challenge-admin-actions .challenge-toggle-btn{background:#dff5fb!important;color:#12455d!important;border:1px solid #b7e5ef!important}
+.challenge-admin-actions .challenge-delete-btn{background:#fff0ef!important;color:#a32e2a!important;border:1px solid #f1c7c3!important}
+.challenge-admin-actions .challenge-delete-btn:hover{background:#ffe0dd!important}
+@media(max-width:600px){#dmProof.dm-modal{padding:8px}#dmProof .dmp-game-box{padding:20px 16px;border-radius:20px;max-height:96vh}#dmProof .dmp-game-box:before{left:16px;right:16px}.challenge-admin-item{align-items:stretch!important;flex-direction:column!important}.challenge-admin-actions{display:grid;grid-template-columns:1fr 1fr}.challenge-admin-actions button{width:100%!important}}
+</style>
+
+<style id="vtg-live-dot">
+.leaderboard-heading p {display:flex;align-items:center;justify-content:center;gap:8px;}
+.lb-live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;box-shadow:0 0 0 0 rgba(239,68,68,.45);animation:lbLivePulse 1.8s infinite;flex:0 0 auto}
+@keyframes lbLivePulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.42)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+@media(prefers-reduced-motion:reduce){.lb-live-dot{animation:none}}
+</style>
+
+<style id="vtg-contrast-safety">
+/* Boutons Annuler : texte foncé sur fond clair, jamais blanc sur blanc. */
+#dmpCancel.dm-btn.ghost,#dmpCancelBottom,.dmp-game-box #dmpCancelBottom,.dm-modal .dm-btn.ghost {
+ background:#e8f1f8!important;color:#17364f!important;border:1px solid #c5d8e7!important;box-shadow:none!important;font-weight:800!important;
+}
+#dmpCancel.dm-btn.ghost:hover,#dmpCancelBottom:hover,.dmp-game-box #dmpCancelBottom:hover,.dm-modal .dm-btn.ghost:hover {
+ background:#d8e8f3!important;color:#102b43!important;
+}
+/* Recherche de villes/stations sur la carte : suggestions blanches, texte bleu foncé. */
+.dm-sug {background:#fff!important;color:#17324b!important;border:1px solid #cfe3f3!important;}
+.dm-sug li,.dm-sug li * {color:#17324b!important;}
+.dm-sug li:hover {background:#eaf7fc!important;}
+.dm-sug small {color:#647b90!important;}
+/* Recherche du lieu d'un défi dans l'admin : suggestions sombres, texte clair. */
+.ch-place-suggestions {background:#10243a!important;color:#fff!important;}
+.ch-place-option,.ch-place-option strong {color:#fff!important;}
+.ch-place-option small {color:#c3d7e8!important;}
+.ch-place-option:hover {background:#1b3b58!important;}
+#challengeAdminList>article.ad-proof button {color:#fff!important;}
+</style>
 </body>
 
 </html>
