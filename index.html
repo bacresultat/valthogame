@@ -3862,8 +3862,17 @@ const mobileMenuButton = document.getElementById("mobileMenuButton");
 const mainNav = document.querySelector(".main-nav");
 
 if (mobileMenuButton && mainNav) {
+  // Garde l'icône et l'état du menu parfaitement synchronisés.
+  function closeMobileMenu() {
+    mainNav.classList.remove("open");
+    mobileMenuButton.classList.remove("active");
+    mobileMenuButton.setAttribute("aria-expanded", "false");
+    mobileMenuButton.setAttribute("aria-label", "Ouvrir le menu");
+  }
+
   mobileMenuButton.addEventListener("click", () => {
     const isOpen = mainNav.classList.toggle("open");
+    mobileMenuButton.classList.toggle("active", isOpen);
     mobileMenuButton.setAttribute("aria-expanded", String(isOpen));
     mobileMenuButton.setAttribute(
       "aria-label",
@@ -3871,13 +3880,17 @@ if (mobileMenuButton && mainNav) {
     );
   });
 
+  // Ferme le menu après un choix de navigation.
   mainNav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => {
-      mainNav.classList.remove("open");
-      mobileMenuButton.setAttribute("aria-expanded", "false");
-      mobileMenuButton.setAttribute("aria-label", "Ouvrir le menu");
-    });
+    link.addEventListener("click", closeMobileMenu);
   });
+
+  // Sur mobile, "Mon Compte" ferme d'abord le menu burger,
+  // puis ouvre le bon écran : Bienvenue ou l'espace du compte connecté.
+  const mobileAccountButton = mainNav.querySelector("#accountButton");
+  if (mobileAccountButton) {
+    mobileAccountButton.addEventListener("click", closeMobileMenu);
+  }
 }
 </script>
 
