@@ -3773,7 +3773,7 @@ loadChallengeSubmissions=async function(){await _loadSubs();updateAdminStats();}
 
 async function loadAdminChallenges(){
  const box=$("admChList");
- const {data,error}=await supabaseClient.from("challenges").select("*").order("title");
+ const {data,error}=await supabaseClient.from("challenges").select("*").eq("archived",false).order("title");
  if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé admin.sql ?)";return;}
  const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};
  box.innerHTML=(data||[]).map(c=>`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
@@ -3784,13 +3784,13 @@ async function toggleChallenge(id,on){
  loadAdminChallenges();updateAdminStats();
 }
 async function deleteChallenge(id){
- if(!confirm("Supprimer définitivement ce défi ?\n\nCette action est irréversible. Si des participations sont déjà liées à ce défi, Supabase peut empêcher sa suppression afin de conserver l'historique."))return;
- const {error}=await supabaseClient.from("challenges").delete().eq("id",id);
+ if(!confirm("Retirer ce défi de la liste ?\n\nIl ne sera plus proposé aux joueurs et disparaîtra de cette liste d'administration. Les participations, preuves et résultats déjà enregistrés seront conservés."))return;
+ const {error}=await supabaseClient.from("challenges").update({active:false,archived:true}).eq("id",id);
  if(error){
-  alert("Le défi n'a pas pu être supprimé.\n\n"+error.message+"\n\nS'il possède déjà des participations, il faudra peut-être le désactiver plutôt que le supprimer pour conserver l'historique.");
+  alert("Le défi n'a pas pu être retiré.\n\n"+error.message+"\n\nVérifie que la colonne archived a bien été ajoutée dans Supabase avec le SQL fourni.");
   return;
  }
- toast("Défi supprimé.");
+ toast("Défi retiré. Son historique est conservé.");
  await loadAdminChallenges();
  updateAdminStats();
 }
