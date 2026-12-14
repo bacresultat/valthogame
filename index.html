@@ -3585,6 +3585,38 @@ async function loadPlayerSpace(data) {
 
     const submissions = subs || [];
 
+    // Les défis refusés ne restent dans « À corriger » que s'ils existent
+    // encore et sont toujours actifs dans la table challenges.
+    const rejectedChallengeIds = [...new Set(submissions
+      .filter(x => x.status === "rejected")
+      .map(x => {
+        const attempt = Array.isArray(x.challenge_attempts)
+          ? x.challenge_attempts[0]
+          : (x.challenge_attempts || {});
+        return attempt.challenge_id;
+      })
+      .filter(Boolean))];
+
+    let availableRejectedIds = new Set();
+    if (rejectedChallengeIds.length) {
+      const { data: availableChallenges, error: availabilityError } = await supabaseClient
+        .from("challenges")
+        .select("id")
+        .eq("active", true)
+        .in("id", rejectedChallengeIds);
+
+      if (availabilityError) throw availabilityError;
+      availableRejectedIds = new Set((availableChallenges || []).map(x => String(x.id)));
+    }
+
+    const visibleSubmissions = submissions.filter(x => {
+      if (x.status !== "rejected") return true;
+      const attempt = Array.isArray(x.challenge_attempts)
+        ? x.challenge_attempts[0]
+        : (x.challenge_attempts || {});
+      return availableRejectedIds.has(String(attempt.challenge_id || ""));
+    });
+
     // Nombre de défis réalisés aujourd'hui
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
@@ -3646,7 +3678,7 @@ async function loadPlayerSpace(data) {
     };
 
     const section = group => {
-      const items = submissions.filter(x => x.status === group.key);
+      const items = visibleSubmissions.filter(x => x.status === group.key);
       return `
         <section class="ux-defi-section ux-defi-${group.key}">
           <div class="ux-defi-section-heading">
