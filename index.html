@@ -3178,7 +3178,7 @@ async function setChallengePrivacy(isPublic){
   console.error("Réglage de confidentialité :",error);
   if(toggle)toggle.checked=currentProfile.public_challenges!==false;
   if(label)label.textContent=toggle&&toggle.checked?"Public":"Privé";
-  if(status)status.textContent="Impossible d'enregistrer. Vérifie que le script SQL de confidentialité a été exécuté dans Supabase.";
+  if(status)status.textContent="Erreur Supabase : "+(error?.message || error?.details || "Erreur inconnue");
  }
  if(toggle)toggle.disabled=false;
 }
