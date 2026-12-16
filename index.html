@@ -8391,6 +8391,17 @@ html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!i
 #vsDialog{width:min(420px,92vw);max-height:75vh;border:1px solid #29435d;border-radius:18px;background:#0b1726;color:#fff;padding:16px}
 #vsDialog::backdrop{background:#000b}
 @media(max-width:899px){#vtgFeed{display:flex;flex-direction:column;align-items:stretch}#vsCenter{order:1}#vsRight{order:2}#vsLeft{order:3}}
+/* Mise en page simple : une colonne */
+#vtgFeed{display:flex;flex-direction:column;align-items:stretch;max-width:520px}
+#vsLeft{display:none}
+#vsCenter{order:0}#vsRight{order:0;display:contents}
+#vsAsk{order:-1}
+#vsSugg{order:1}
+#vsAsk[hidden]{display:none}
+.vs-banner{min-height:0;padding:14px 16px;background:linear-gradient(135deg,hsl(var(--h) 60% 30%),hsl(var(--h) 65% 18%))}
+.vs-banner strong{font-size:18px}
+.vs-banner b{font-size:22px}
+.vs-banner span{display:none}
 </style>
 <script id="vtgSocialScript">
 (async function(){
@@ -8398,7 +8409,7 @@ html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!i
   if(!home||!await requireClient())return;
   var db=supabaseClient,E=escapeHTML,me=null,mine={},last=null,who=null,timer,version=0;
   var feed=document.createElement("main");feed.id="vtgFeed";feed.hidden=true;
-  feed.innerHTML='<aside id="vsLeft"><div class="vs-box" id="vsMe"></div><div class="vs-box"><strong>Ma semaine</strong><div class="vs-week" id="vsWeek"></div></div></aside><section id="vsCenter"><input type="search" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur"><div id="vsResults"></div><div class="vs-stories" id="vsStories"></div><div id="vsList"></div><button type="button" class="vs-btn" id="vsMore" hidden>Voir plus</button></section><aside id="vsRight"><div class="vs-box" id="vsAsk" hidden></div><div class="vs-box" id="vsSugg"></div></aside>';
+  feed.innerHTML='<aside id="vsLeft"><div class="vs-box" id="vsMe"></div></aside><section id="vsCenter"><input type="search" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur"><div id="vsResults"></div><div class="vs-stories" id="vsStories"></div><div id="vsList"></div><button type="button" class="vs-btn" id="vsMore" hidden>Voir plus</button></section><aside id="vsRight"><div class="vs-box" id="vsAsk" hidden></div><div class="vs-box" id="vsSugg"></div></aside>';
   home.before(feed);
   function $f(id){return document.getElementById(id);}
   var dialog=document.createElement("dialog");dialog.id="vsDialog";document.body.appendChild(dialog);
@@ -8494,12 +8505,6 @@ html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!i
       st.appendChild(b);
     });
   }
-  async function week(){
-    var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);
-    var r=await db.from("challenge_submissions").select("submitted_at").eq("user_id",me).eq("status","approved").gte("submitted_at",d.toISOString());
-    var days=(r.data||[]).map(function(s){return (new Date(s.submitted_at).getDay()+6)%7;});
-    $f("vsWeek").innerHTML="LMMJVSD".split("").map(function(l,i){return '<span><i class="'+(days.includes(i)?"on":"")+'"></i>'+l+'</span>';}).join("");
-  }
   var input=feed.querySelector("input");
   input.oninput=function(){
     clearTimeout(timer);
@@ -8527,15 +8532,15 @@ html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!i
     if(!link||!me)return;
     e.preventDefault();closeModal();closeMobileMenu();
     history.pushState(null,"","#accueil");route();window.scrollTo({top:0,behavior:"smooth"});
-    load(true);social();week();
+    load(true);social();
   },true);
   function session(s){
     var id=s&&s.user?s.user.id:null;
     if(id===me)return;
     me=id;who=null;version++;profil.innerHTML="";input.value="";
-    ["vsResults","vsList","vsMe","vsWeek","vsStories","vsSugg","vsAsk"].forEach(function(n){$f(n).innerHTML="";});
+    ["vsResults","vsList","vsMe","vsStories","vsSugg","vsAsk"].forEach(function(n){$f(n).innerHTML="";});
     route();
-    if(me){load(true);social();week();}
+    if(me){load(true);social();}
   }
   db.auth.onAuthStateChange(function(e,s){setTimeout(function(){session(s);},0);});
   document.getElementById("accountButton").addEventListener("click",function(){if(me)social();});
