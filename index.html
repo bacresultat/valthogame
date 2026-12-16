@@ -8271,7 +8271,7 @@ html.pf-noscroll{overflow:hidden}
 .pf{
   --pf-bg:#071321;--pf-ink:#0b2a4a;--pf-c:#38d8f5;--pf-ice:#dff8ff;--pf-gl:#8fc7ff;
   --pf-mute:#9db6cf;--pf-line:rgba(143,199,255,.16);
-  position:fixed;left:0;right:0;bottom:0;top:var(--header-height,88px);z-index:9990;
+  position:fixed;left:0;right:0;bottom:0;top:var(--pf-top,var(--header-height,88px));z-index:9990;
   display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   background:var(--pf-bg);color:#eaf4ff;font-family:Arial,sans-serif;text-align:left;
   -webkit-font-smoothing:antialiased
@@ -8396,7 +8396,7 @@ html.pf-noscroll{overflow:hidden}
 @keyframes pfSk{to{background-position:-200% 0}}
 
 /* ---------- Visionneuse ---------- */
-.pf-lb{position:fixed;left:0;right:0;bottom:0;top:var(--header-height,88px);z-index:30;display:none;
+.pf-lb{position:fixed;left:0;right:0;bottom:0;top:var(--pf-top,var(--header-height,88px));z-index:30;display:none;
   grid-template-columns:minmax(0,1fr) 340px;background:#040a12}
 .pf-lb.open{display:grid;animation:pfFade .2s ease both}
 .pf-lb-stage{position:relative;display:grid;place-items:center;padding:24px 64px;min-height:0}
@@ -8420,7 +8420,7 @@ html.pf-noscroll{overflow:hidden}
 .pf-lb-own p{margin-bottom:12px!important;font-size:13px;line-height:1.55;color:var(--pf-mute)}
 
 /* ---------- Tiroir de confidentialité ---------- */
-.pf-dr-bg{position:fixed;left:0;right:0;bottom:0;top:var(--header-height,88px);z-index:40;display:none;background:rgba(4,10,18,.66)}
+.pf-dr-bg{position:fixed;left:0;right:0;bottom:0;top:var(--pf-top,var(--header-height,88px));z-index:40;display:none;background:rgba(4,10,18,.66)}
 .pf-dr-bg.open{display:block;animation:pfFade .2s ease both}
 .pf-dr{position:absolute;right:0;top:0;bottom:0;width:min(450px,100%);overflow-y:auto;padding:30px 26px 34px;
   background:#0b1d30;border-left:1px solid var(--pf-line);animation:pfSlide .3s cubic-bezier(.2,.8,.2,1) both}
@@ -8578,6 +8578,11 @@ html.pf-noscroll{overflow:hidden}
   }
 
   /* ---------- Ouverture / fermeture ---------- */
+  function fitTop(){
+    var h=document.querySelector("body > header");
+    if(h)root.style.setProperty("--pf-top",Math.max(0,Math.round(h.getBoundingClientRect().bottom))+"px");
+  }
+  window.addEventListener("resize",function(){if(root.classList.contains("open"))fitTop();});
   function setParam(name){
     var u=new URL(location.href);
     if(name)u.searchParams.set("joueur",name);else u.searchParams.delete("joueur");
@@ -8588,6 +8593,7 @@ html.pf-noscroll{overflow:hidden}
     name=String(name||"").trim();
     if(!name)return;
     var wasOpen=root.classList.contains("open");
+    fitTop();
     hideLb();hideDrawer();S.layer=false;
     S.name=name;S.filter="all";S.shown=PAGE;S.urls={};S.data=null;
     root.classList.add("open");root.setAttribute("aria-hidden","false");
@@ -8627,7 +8633,7 @@ html.pf-noscroll{overflow:hidden}
   }
   function runAfter(){var f=S.after;S.after=null;if(f)f();}
   window.vtgOpenProfile=function(n){open(n);};
-  window.vtgCloseProfile=function(){close();};
+  window.vtgCloseProfile=function(cb){close(typeof cb==="function"?cb:undefined);};
   $("pfBack").addEventListener("click",function(){close();});
 
   window.addEventListener("popstate",function(){
@@ -8646,20 +8652,6 @@ html.pf-noscroll{overflow:hidden}
       runAfter();
     }
   });
-  /* Clic sur un onglet du menu (ou le logo) pendant qu'un profil est ouvert :
-     on ferme proprement le profil puis on glisse vers la section demandée. */
-  document.addEventListener("click",function(e){
-    if(!root.classList.contains("open"))return;
-    var a=e.target.closest&&e.target.closest("header a[href^='#']");
-    if(!a)return;
-    var id=a.getAttribute("href").slice(1);
-    var target=id&&document.getElementById(id);
-    if(!target)return;
-    e.preventDefault();
-    close(function(){
-      try{target.scrollIntoView({behavior:"smooth",block:"start"});}catch(x){target.scrollIntoView();}
-    });
-  },true);
   document.addEventListener("keydown",function(e){
     if(!root.classList.contains("open"))return;
     if(e.key==="Escape"){
@@ -9002,6 +8994,47 @@ html.pf-noscroll{overflow:hidden}
 })();
 </script>
 
+<style id="vtgLayerFix">
+@media (max-width:760px){
+  .pf-wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+  .pf-dr{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
+  .pf-lb-info{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
+  .sc{padding-bottom:120px}
+}
+.sc{scroll-margin-top:calc(var(--header-height,88px) + 10px)}
+</style>
+<script id="vtgLayerFixScript">
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  /* Un seul gestionnaire pour tous les liens de navigation (menu du haut, logo, barre mobile du bas) :
+     ferme ce qui est ouvert par-dessus (profil, Mon espace, pages légales) puis glisse vers la section. */
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target:e.target.parentElement;if(!el)return;
+    var pf=$("pfPage"),am=$("accountModal"),lg=$("lgOv");
+    var pfOpen=pf&&pf.classList.contains("open"),amOpen=am&&am.classList.contains("open"),lgOpen=lg&&lg.classList.contains("open");
+    if(!pfOpen&&!amOpen&&!lgOpen)return;
+    var btn=el.closest("#vtgMobileProfile,#accountButton,#mainAccountButton");
+    if(btn){if(pfOpen&&window.vtgCloseProfile)window.vtgCloseProfile();return;}
+    var a=el.closest("header a[href^='#'],.vtg-mobile-bottom-nav a[href^='#']");if(!a)return;
+    var t=$(a.getAttribute("href").slice(1));if(!t)return;
+    e.preventDefault();
+    if(amOpen){try{closeModal()}catch(x){am.classList.remove("open")}}
+    if(lgOpen){lg.classList.remove("open");lg.setAttribute("aria-hidden","true")}
+    function go(){setTimeout(function(){try{t.scrollIntoView({behavior:"smooth",block:"start"})}catch(x){t.scrollIntoView()}},30)}
+    if(pfOpen&&window.vtgCloseProfile)window.vtgCloseProfile(go);else go();
+  },true);
+  /* Mobile : ajoute « Communauté » dans la barre du bas */
+  var tries=0;(function add(){
+    var nav=$("vtgMobileBottomNav");
+    if(!nav){if(tries++<20)setTimeout(add,250);return}
+    if(nav.querySelector('[href="#communaute"]'))return;
+    var a=document.createElement("a");a.href="#communaute";a.setAttribute("data-vtg-section","communaute");a.setAttribute("aria-label","Communauté");
+    a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg><span>Communauté</span>';
+    var prof=$("vtgMobileProfile");nav.insertBefore(a,prof);
+    nav.style.gridTemplateColumns="repeat(6,minmax(0,1fr))";
+  })();
+})();
+</script>
 </body>
 </html>
 
