@@ -3681,12 +3681,16 @@ async function loadPlayerSpace(data) {
       availableRejectedIds = new Set((availableChallenges || []).map(x => String(x.id)));
     }
 
+    const nowForRetry = Date.now();
     const visibleSubmissions = submissions.filter(x => {
       if (x.status !== "rejected") return true;
       const attempt = Array.isArray(x.challenge_attempts)
         ? x.challenge_attempts[0]
         : (x.challenge_attempts || {});
-      return availableRejectedIds.has(String(attempt.challenge_id || ""));
+      const rejectedAt = x.reviewed_at || x.submitted_at;
+      const deadline = rejectedAt ? new Date(rejectedAt).getTime() + 24 * 60 * 60 * 1000 : 0;
+      // Après 24 h, le défi n'apparaît plus dans « À recommencer ».
+      return availableRejectedIds.has(String(attempt.challenge_id || "")) && deadline > nowForRetry;
     });
 
     // Nombre de défis réalisés aujourd'hui
@@ -3729,6 +3733,9 @@ async function loadPlayerSpace(data) {
       const points = Number(challenge.points) || 0;
       const statusLabel = x.status === "pending" ? "En vérification" :
         x.status === "rejected" ? "À recommencer" : "Validé";
+      const rejectedAt = x.reviewed_at || x.submitted_at;
+      const retryDeadline = x.status === "rejected" && rejectedAt
+        ? new Date(rejectedAt).getTime() + 24 * 60 * 60 * 1000 : 0;
 
       return `
         <article class="ux-defi-card">
@@ -3747,7 +3754,7 @@ async function loadPlayerSpace(data) {
             ? `<div class="ux-defi-comment"><strong>Message de l'équipe</strong><p>${escapeHTML(x.admin_comment)}</p></div>`
             : x.status === "approved" ? `<div class="ux-defi-approved-note">Bonne nouvelle : ta preuve a été validée et tes points ont été attribués.</div>` : ""}
           ${x.status === "rejected"
-            ? `<button type="button" class="ux-defi-retry" data-challenge-id="${escapeHTML(String(challengeId))}">Recommencer</button>`
+            ? `<div class="ux-retry-countdown" data-deadline="${retryDeadline}">Temps restant pour recommencer : <strong>calcul…</strong></div><button type="button" class="ux-defi-retry" data-challenge-id="${escapeHTML(String(challengeId))}">Recommencer</button>`
             : ""}
         </article>
       `;
@@ -3769,6 +3776,36 @@ async function loadPlayerSpace(data) {
     };
 
     $("uxMine").innerHTML = groups.map(section).join("");
+
+    // Compte à rebours individuel de 24 h à partir du refus de chaque preuve.
+    if (window.vtgRetryCountdownTimer) clearInterval(window.vtgRetryCountdownTimer);
+    const updateRetryCountdowns = () => {
+      document.querySelectorAll("#profileView .ux-retry-countdown").forEach(el => {
+        const remaining = Number(el.dataset.deadline) - Date.now();
+        if (remaining <= 0) {
+          const card = el.closest(".ux-defi-card");
+          const section = el.closest(".ux-defi-section");
+          if (card) card.remove();
+          if (section) {
+            const count = section.querySelector(".ux-defi-count");
+            const grid = section.querySelector(".ux-defi-grid");
+            const left = grid ? grid.querySelectorAll(".ux-defi-card").length : 0;
+            if (count) count.textContent = String(left);
+            if (!left && grid) grid.outerHTML = '<p class="ux-defi-empty">Aucun défi à recommencer.</p>';
+          }
+          return;
+        }
+        const total = Math.floor(remaining / 1000);
+        const hours = Math.floor(total / 3600);
+        const minutes = Math.floor((total % 3600) / 60);
+        const seconds = total % 60;
+        const pad = n => String(n).padStart(2, "0");
+        const strong = el.querySelector("strong");
+        if (strong) strong.textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+      });
+    };
+    updateRetryCountdowns();
+    window.vtgRetryCountdownTimer = setInterval(updateRetryCountdowns, 1000);
 
     // Réutilise le formulaire de preuve déjà présent sur la carte des défis.
     $("uxMine").onclick = function(e) {
@@ -6945,6 +6982,15 @@ $("admTeamsBody").addEventListener("click",async e=>{
 #profileView .ux-defi-card { padding: 14px; }
 #profileView .ux-defi-card h4 { margin: 9px 0 4px; }
 #profileView .ux-defi-comment { margin-top: 10px; }
+#profileView .ux-retry-countdown {
+  margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+  background: rgba(255, 170, 55, .12); color: #f4b85d;
+  font-size: 13px; font-weight: 650; text-align: center;
+}
+#profileView .ux-retry-countdown strong {
+  display: block; margin-top: 3px; font-size: 20px;
+  font-variant-numeric: tabular-nums; letter-spacing: 1px;
+}
 #profileView .ux-defi-retry {
   display: block; width: 100%; margin-top: 12px; padding: 11px;
   border: 0; border-radius: 10px; background: #38d8f5;
