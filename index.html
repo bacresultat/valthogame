@@ -4389,7 +4389,7 @@ if (mobileMenuButton && mainNav) {
     });
   }
   function hideSug(){$("dmSug").classList.add("dm-hide");}
-  function pick(x){hideSug();$("dmErr").textContent="";$("dmPlace").value=x.name;openAudienceChoice(x.lat,x.lng,x.name,12);}
+  function pick(x){hideSug();$("dmErr").textContent="";$("dmPlace").value=x.name;selectedAudience="public";show(x.lat,x.lng,x.name,12);}
   function renderSug(list){
     sugs=list;
     var ul=$("dmSug");
@@ -4581,7 +4581,7 @@ if (mobileMenuButton && mainNav) {
     $("dmErr").textContent="Localisation…";
     navigator.geolocation.getCurrentPosition(function(p){
       $("dmErr").textContent="";
-      openAudienceChoice(p.coords.latitude,p.coords.longitude,"Ta position",12);
+      selectedAudience="public";show(p.coords.latitude,p.coords.longitude,"Ta position",12);
     },function(){$("dmErr").textContent="Position refusée : écris ton lieu ci-dessus.";},{timeout:8000});
   };
 })();
