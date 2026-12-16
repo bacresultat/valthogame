@@ -7415,65 +7415,84 @@ $("admTeamsBody").addEventListener("click",async e=>{
 <script>
 (() => {
   const INACTIVITY_LIMIT = 10 * 60 * 1000;
-  let inactivityTimer = null;
-  let inactivitySigningOut = false;
+  const CHECK_INTERVAL = 5000;
+  let lastActivityAt = Date.now();
+  let activeSessionUser = null;
+  let checkTimer = null;
+  let signingOut = false;
 
-  function clearInactivityTimer() {
-    if (inactivityTimer !== null) {
-      clearTimeout(inactivityTimer);
-      inactivityTimer = null;
+  function clearCheck() {
+    if (checkTimer !== null) {
+      clearInterval(checkTimer);
+      checkTimer = null;
     }
   }
 
-  function resetInactivityTimer() {
-    clearInactivityTimer();
-    if (typeof currentUser === "undefined" || !currentUser || !supabaseClient || inactivitySigningOut) return;
-
-    inactivityTimer = setTimeout(async () => {
-      if (!currentUser || !supabaseClient || inactivitySigningOut) return;
-      inactivitySigningOut = true;
-      try {
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) throw error;
-        currentUser = null;
-        currentProfile = null;
-        const adminButton = document.getElementById("adminButton");
-        if (adminButton) adminButton.classList.add("hidden");
-        const accountModal = document.getElementById("accountModal");
-        if (accountModal) accountModal.classList.remove("open");
-        if (typeof showView === "function") showView("choiceView");
-        if (typeof message === "function") message("Session déconnectée après 10 minutes d'inactivité. Reconnecte-toi pour continuer.");
-      } catch (error) {
-        console.error("Déconnexion après inactivité :", error);
-        // En cas d'erreur réseau, on réessaie après une nouvelle période d'inactivité.
-        inactivitySigningOut = false;
-        resetInactivityTimer();
-      }
-    }, INACTIVITY_LIMIT);
+  function startCheck() {
+    clearCheck();
+    if (!activeSessionUser || !supabaseClient || signingOut) return;
+    checkTimer = setInterval(checkInactivity, CHECK_INTERVAL);
   }
 
-  ["click", "pointerdown", "keydown", "touchstart", "scroll", "input", "change", "submit"]
-    .forEach(eventName => window.addEventListener(eventName, resetInactivityTimer, { passive: true, capture: true }));
+  function registerActivity() {
+    if (!activeSessionUser || signingOut) return;
+    lastActivityAt = Date.now();
+  }
 
-  window.addEventListener("storage", resetInactivityTimer);
+  async function checkInactivity() {
+    if (!activeSessionUser || !supabaseClient || signingOut) return;
+    if (Date.now() - lastActivityAt < INACTIVITY_LIMIT) return;
+
+    signingOut = true;
+    clearCheck();
+    try {
+      const { error } = await supabaseClient.auth.signOut();
+      if (error) throw error;
+      activeSessionUser = null;
+      if (typeof currentUser !== "undefined") currentUser = null;
+      if (typeof currentProfile !== "undefined") currentProfile = null;
+      const adminButton = document.getElementById("adminButton");
+      if (adminButton) adminButton.classList.add("hidden");
+      const accountModal = document.getElementById("accountModal");
+      if (accountModal) accountModal.classList.remove("open");
+      if (typeof showView === "function") showView("choiceView");
+      if (typeof message === "function") message("Déconnexion automatique : 10 minutes sans activité. Reconnecte-toi pour continuer.");
+    } catch (error) {
+      console.error("Déconnexion après inactivité :", error);
+      lastActivityAt = Date.now();
+      signingOut = false;
+      startCheck();
+    }
+  }
+
+  ["click", "pointerdown", "keydown", "touchstart", "scroll", "input", "change", "submit", "wheel"]
+    .forEach(eventName => window.addEventListener(eventName, registerActivity, { passive: true, capture: true }));
+
+  window.addEventListener("focus", registerActivity);
+  window.addEventListener("pageshow", registerActivity);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkInactivity();
+  });
 
   function syncAuthActivity(event, session) {
     if (session && session.user) {
-      inactivitySigningOut = false;
-      resetInactivityTimer();
-    } else {
-      clearInactivityTimer();
-      inactivitySigningOut = false;
+      activeSessionUser = session.user;
+      if (event === "SIGNED_IN" || event === "INITIAL_SESSION") lastActivityAt = Date.now();
+      signingOut = false;
+      startCheck();
+    } else if (event === "SIGNED_OUT" || !session) {
+      activeSessionUser = null;
+      clearCheck();
+      signingOut = false;
     }
   }
 
-  // Le listener est enregistré aussi après l'initialisation du client Supabase.
   const waitForAuth = setInterval(() => {
     if (typeof supabaseClient !== "undefined" && supabaseClient && supabaseClient.auth) {
       clearInterval(waitForAuth);
-      supabaseClient.auth.getSession().then(({ data }) => {
-        syncAuthActivity("INITIAL_SESSION", data && data.session);
-      }).catch(() => {});
+      supabaseClient.auth.getSession().then(({ data, error }) => {
+        if (!error) syncAuthActivity("INITIAL_SESSION", data && data.session);
+      }).catch(error => console.error("Vérification de session :", error));
       supabaseClient.auth.onAuthStateChange(syncAuthActivity);
     }
   }, 250);
