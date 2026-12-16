@@ -8349,6 +8349,14 @@ html.pf-noscroll{overflow:hidden}
   .pf-ct{font-size:14px}
   .pf-acts .pf-btn{flex:1}
 }
+@media (max-width:860px){
+  .pf-back{min-height:44px;padding:10px 18px 10px 14px;font-size:14px}
+  .pf-wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+  .pf-dr{width:100%;border-left:0;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}
+  .pf-lb-info{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+}
+.pf,.pf-lb,.pf-dr{-webkit-overflow-scrolling:touch}
+.pf button,.pf-back{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){
   .pf-pass{animation:none}
   .pf.open,.pf-lb.open,.pf-dr-bg.open,.pf-dr{animation:none}
@@ -8412,7 +8420,7 @@ html.pf-noscroll{overflow:hidden}
   var $=function(id){return document.getElementById(id);};
   var body=$("pfBody"),lb=$("pfLb"),drBg=$("pfDrBg"),dr=$("pfDr");
   var anon=null;
-  var S={name:"",data:null,filter:"all",shown:PAGE,urls:{},pushed:false,token:0,list:[],idx:-1,lastFocus:null};
+  var S={name:"",data:null,filter:"all",shown:PAGE,urls:{},pushed:false,layer:false,after:null,token:0,list:[],idx:-1,lastFocus:null};
 
   var MARK='<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M3 32L15.2 11.5L22 22L26.1 15.8L37 32H3Z" stroke="#38d8f5" stroke-width="2.4" stroke-linejoin="round"/><path d="M10.8 32L19.1 18.2L27.4 32" stroke="#dff8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.1 16.7L15.2 11.5L18.3 16.2" stroke="#dff8ff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   var MARK_DARK='<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M3 32L15.2 11.5L22 22L26.1 15.8L37 32H3Z" stroke="#0b2a4a" stroke-width="2.6" stroke-linejoin="round"/><path d="M10.8 32L19.1 18.2L27.4 32" stroke="#1d6fa5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.1 16.7L15.2 11.5L18.3 16.2" stroke="#1d6fa5" stroke-width="2" stroke-linejoin="round"/></svg>';
@@ -8463,36 +8471,79 @@ html.pf-noscroll{overflow:hidden}
     opts=opts||{};
     name=String(name||"").trim();
     if(!name)return;
+    var wasOpen=root.classList.contains("open");
+    hideLb();hideDrawer();S.layer=false;
     S.name=name;S.filter="all";S.shown=PAGE;S.urls={};S.data=null;
     root.classList.add("open");root.setAttribute("aria-hidden","false");
     document.documentElement.classList.add("pf-noscroll");
     root.scrollTop=0;
     skeleton();
     if(!opts.fromPop){
-      try{history.pushState({pf:1},"",setParam(name));S.pushed=true;}catch(e){}
+      try{
+        /* déjà sur un profil : on remplace l'entrée, on n'empile pas une 2e fois */
+        if(wasOpen&&S.pushed)history.replaceState({pf:1},"",setParam(name));
+        else{history.pushState({pf:1},"",setParam(name));S.pushed=true;}
+      }catch(e){}
     }
     load();
     try{root.focus({preventScroll:true});}catch(e){}
   }
-  function close(fromPop){
-    if(!root.classList.contains("open"))return;
-    closeLb();closeDrawer();
+  /* Ferme le profil en une seule fois, quel que soit le nombre d'entrées d'historique empilées
+     (profil + visionneuse/tiroir). cb est appelé une fois la page d'origine réaffichée. */
+  function close(fromPop,cb){
+    if(typeof fromPop==="function"){cb=fromPop;fromPop=false;}
+    if(!root.classList.contains("open")){if(cb)cb();return;}
+    hideLb();hideDrawer();
     root.classList.remove("open");root.setAttribute("aria-hidden","true");
     document.documentElement.classList.remove("pf-noscroll");
     S.token++;
-    if(!fromPop){
-      if(S.pushed){S.pushed=false;history.back();}
-      else{try{history.replaceState(null,"",setParam(null));}catch(e){}}
+    var n=(S.layer?1:0)+(S.pushed?1:0);
+    S.layer=false;S.pushed=false;
+    if(fromPop){if(cb)cb();return;}
+    if(n>0){
+      S.after=cb||null;
+      history.go(-n);
+      setTimeout(runAfter,450); /* sécurité si popstate ne vient pas */
+    }else{
+      try{history.replaceState(null,"",setParam(null));}catch(e){}
+      if(cb)cb();
     }
   }
+  function runAfter(){var f=S.after;S.after=null;if(f)f();}
   window.vtgOpenProfile=function(n){open(n);};
   window.vtgCloseProfile=function(){close();};
   $("pfBack").addEventListener("click",function(){close();});
 
   window.addEventListener("popstate",function(){
     var j=new URLSearchParams(location.search).get("joueur");
-    if(j){S.pushed=true;open(j,{fromPop:true});}else close(true);
+    var isOpen=root.classList.contains("open");
+    if(isOpen&&(lb.classList.contains("open")||drBg.classList.contains("open"))){
+      /* Retour = d'abord on ferme la visionneuse / le tiroir, on reste sur le profil */
+      hideLb();hideDrawer();S.layer=false;
+      if(j)return;
+    }
+    if(j){
+      if(isOpen&&j===S.name){runAfter();return;}
+      S.pushed=true;open(j,{fromPop:true});
+    }else{
+      if(isOpen)close(true);
+      runAfter();
+    }
   });
+  /* Clic sur un onglet du menu (ou le logo) pendant qu'un profil est ouvert :
+     on ferme proprement le profil puis on glisse vers la section demandée. */
+  document.addEventListener("click",function(e){
+    if(!root.classList.contains("open"))return;
+    var a=e.target.closest&&e.target.closest("header a[href^='#']");
+    if(!a)return;
+    var id=a.getAttribute("href").slice(1);
+    var target=id&&document.getElementById(id);
+    if(!target)return;
+    e.preventDefault();
+    close(function(){
+      try{target.scrollIntoView({behavior:"smooth",block:"start"});}catch(x){target.scrollIntoView();}
+    });
+  },true);
   document.addEventListener("keydown",function(e){
     if(!root.classList.contains("open"))return;
     if(e.key==="Escape"){
@@ -8679,13 +8730,19 @@ html.pf-noscroll{overflow:hidden}
     if(i<0||i>=S.list.length)return;
     S.idx=i;S.lastFocus=from||document.activeElement;
     paintLb();
+    if(!lb.classList.contains("open")&&!S.layer){try{history.pushState({pf:2},"",location.href);S.layer=true;}catch(e){}}
     lb.classList.add("open");
     var x=$("pfLbX");if(x)x.focus({preventScroll:true});
   }
-  function closeLb(){
+  function hideLb(){
     if(!lb.classList.contains("open"))return;
     lb.classList.remove("open");
     if(S.lastFocus&&S.lastFocus.focus){try{S.lastFocus.focus({preventScroll:true});}catch(e){}}
+  }
+  function closeLb(){
+    if(!lb.classList.contains("open"))return;
+    hideLb();
+    if(S.layer){S.layer=false;history.back();}
   }
   function step(n){
     var j=S.idx+n;
@@ -8756,11 +8813,17 @@ html.pf-noscroll{overflow:hidden}
       '<div class="pf-fld"><label for="pfBio">Présentation</label><textarea id="pfBio" maxlength="160" placeholder="Quelques mots sur toi, ta saison, tes défis préférés…">'+esc(st.bio||"")+'</textarea><div class="pf-count" id="pfCount"></div></div>'+
       '<div class="pf-msg" id="pfMsg" role="status" aria-live="polite"></div>'+
       '<div class="pf-dr-acts"><button type="button" class="pf-btn ghost" id="pfDrCancel">Annuler</button><button type="button" class="pf-btn main" id="pfDrSave">Enregistrer</button></div>';
+    if(!drBg.classList.contains("open")&&!S.layer){try{history.pushState({pf:2},"",location.href);S.layer=true;}catch(e){}}
     drBg.classList.add("open");
     syncDrawer();
     var first=$("pfSwPublic");if(first)first.focus({preventScroll:true});
   }
-  function closeDrawer(){drBg.classList.remove("open");}
+  function hideDrawer(){drBg.classList.remove("open");}
+  function closeDrawer(){
+    if(!drBg.classList.contains("open"))return;
+    hideDrawer();
+    if(S.layer){S.layer=false;history.back();}
+  }
   function syncDrawer(){
     var pub=$("pfSwPublic");if(!pub)return;
     ["pfSwPhotos","pfSwName","pfSwCompany"].forEach(function(id){
