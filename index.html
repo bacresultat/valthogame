@@ -1776,7 +1776,7 @@ body {
 </style>
 <style>
 #vtgHome{display:none;background:#07111e;padding:26px 16px 120px;min-height:80vh}
-body.vtg-in #vtgHome{display:block}body.vtg-in main.vtgx{display:none!important}
+#vtgHome{display:none!important}
 .sc-wrapx{max-width:1040px;margin:0 auto;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){.sc-wrapx{grid-template-columns:330px minmax(0,1fr);align-items:start}.sc-side{position:sticky;top:calc(var(--header-height,88px) + 16px)}}
 .sc-side,.sc-main{min-width:0}.sc-hello{background:linear-gradient(135deg,#12304a,#0b1d30);border:1px solid #1f3a54;border-radius:18px;padding:20px;text-align:center}
@@ -1892,9 +1892,8 @@ async function mine(){var n=($("spName")||{}).textContent,el=$("spFollow");if(!e
 window.scMine=mine;
 var sn=$("spName");if(sn)new MutationObserver(function(){mine();gate()}).observe(sn,{childList:true,characterData:true,subtree:true});
 async function gate(){var u=await user(),on=!!u,h=$("vtgHome"),m=document.querySelector("main.vtgx");
- document.body.classList.toggle("vtg-in",on);
- if(m&&h){m.id=on?"accueil-public":"accueil";h.id=on?"accueil":"vtgHome"}
- if(on){var n=($("spName")||{}).textContent;var g=document.getElementById("scHi");if(g&&n&&n!=="Joueur")g.textContent="Salut "+n.trim()+" 👋";mine();if(!F.loaded){F.loaded=1;feed()}}else{F.loaded=0}}
+
+ if(on){var n=($("spName")||{}).textContent;var g=document.getElementById("scHi");if(g&&n&&n!=="Joueur")g.textContent="Salut "+n.trim()+" 👋";mine();}}
 window.scGate=gate;
 function init(){if(!sb())return setTimeout(init,400);gate();try{sb().auth.onAuthStateChange(function(){gate()})}catch(e){}}
 setTimeout(init,300);
@@ -2210,13 +2209,13 @@ setTimeout(init,300);
     <p class="sp-hint" id="uxPlanHint"></p>
 
     <div class="sp-actions">
-      <button class="sp-btn main hidden" id="adminButton">Administration</button>
+      <button class="sp-btn main" type="button" data-go="defis">Faire un défi</button>
       <button class="sp-btn" id="viewPublicProfile" type="button">Voir mon profil public</button>
+      <button class="sp-btn main hidden" id="adminButton">Administration</button>
     </div>
   </aside>
 
   <div class="pv-main">
-    <div class="pv-quick"><button type="button" class="sc-tile" data-go="defis"><i>🎯</i><span>Faire un défi</span></button><button type="button" class="sc-tile" data-go="fil"><i>📰</i><span>Fil d’actu</span></button><button type="button" class="sc-tile" data-go="public"><i>🌍</i><span>Profil public</span></button><button type="button" class="sc-tile" data-go="team"><i>👥</i><span>Ma team</span></button><button type="button" class="sc-tile" data-go="classement"><i>🏆</i><span>Classement</span></button><button type="button" class="sc-tile" data-go="set"><i>⚙️</i><span>Réglages</span></button></div>
     <div class="pv-tabs" role="tablist">
       <button type="button" class="on" data-pv="defis">Mes défis</button>
       <button type="button" class="hidden" id="pvTeamTab" data-pv="team">Ma team<i class="pv-dot hidden" id="pvTeamDot"></i></button>
@@ -9081,18 +9080,42 @@ html.pf-noscroll{overflow:hidden}
 .set-danger{margin-top:34px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);max-width:420px}
 .set-danger small{display:block;margin-bottom:10px;color:#9db6cf;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px}
 </style>
-<style id="vtgProfileCenter">
-html body #profileView .pv-side{align-items:center;text-align:center}
-html body #profileView .sp-hero{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%}
-html body #profileView .sp-stats{width:100%;justify-items:center;text-align:center}
-html body #profileView .sp-bar,html body #profileView .sp-hint{width:100%;text-align:center}
-html body #profileView .sp-actions{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:10px}
-html body #profileView .pv-main{width:100%;max-width:860px;margin-left:auto;margin-right:auto}
-html body #profileView .pv-tabs{justify-content:center;margin-right:0}
-.pv-quick{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 56px 18px 0}
-.pv-quick .sc-tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#eaf4ff;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
-.pv-quick .sc-tile i{font-style:normal;font-size:20px}.pv-quick .sc-tile:hover{border-color:#38d8f5;background:rgba(56,216,245,.1)}
-@media(max-width:760px){.pv-quick{grid-template-columns:repeat(3,1fr);margin-right:0}.set-list,.set-danger{margin-left:auto;margin-right:auto}}
+<style id="vtgProfileLayout">
+/* Mon espace : une seule colonne centrée (hero, stats, actions, onglets, contenu) */
+#profileView .sp-hero{margin-bottom:18px}
+#profileView .sp-hero h2{text-transform:none}
+#profileView .sp-follow{text-align:center}
+#profileView .sp-actions{flex-direction:row;flex-wrap:wrap;justify-content:center;margin-top:20px}
+#profileView .sp-actions .sp-btn{width:auto;flex:1 1 180px;max-width:260px}
+#profileView .pv-tabs{width:max-content;max-width:100%;margin:26px auto 18px;justify-content:center}
+#profileView .pv-tabs button{flex:0 0 auto;padding:11px 20px}
+#profileView .sp-stats{max-width:520px;margin:0 auto}
+#profileView .sp-bar{max-width:520px;margin-left:auto;margin-right:auto}
+#profileView .sp-hint{text-align:center}
+#profileView .sp-challenge-cta{display:flex;justify-content:center;margin-top:16px}
+#profileView .sp-challenge-cta .sp-btn{width:auto;min-width:220px}
+#profileView .set-list,#profileView .set-danger{margin-left:auto;margin-right:auto;text-align:center}
+#profileView #pvSet .sc-h{text-align:center}
+@media (min-width:900px){
+  html body #accountModal #profileView:not(.hidden){
+    display:flex!important;flex-direction:column;align-items:center;
+    height:100%;overflow-y:auto;padding:56px 24px 70px;grid-template-columns:none;
+  }
+  html body #accountModal #profileView .pv-side{
+    width:100%;max-width:680px;overflow:visible;padding:0;background:none;border:0;
+    align-items:center;text-align:center;flex:none;
+  }
+  html body #accountModal #profileView .pv-side .sp-actions{margin-top:20px;padding-top:0}
+  html body #accountModal #profileView .pv-main{
+    display:block;width:100%;max-width:760px;padding:0;margin:0 auto;flex:none;
+  }
+  html body #accountModal #profileView .pv-main>.pv-pane:not(.hidden){overflow:visible;flex:none;padding:0}
+  html body #accountModal #profileView #uxMine{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+}
+@media (max-width:899px){
+  #profileView .pv-tabs{width:100%;justify-content:flex-start}
+  #profileView .sp-actions .sp-btn{max-width:none}
+}
 </style>
 </body>
 </html>
