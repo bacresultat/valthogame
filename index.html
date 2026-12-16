@@ -1746,160 +1746,6 @@ body {
 
 </style>
 
-<section id="vtgHome" class="sc">
-<style>
-.sc{color:#eaf4ff;padding:4px 0 20px}
-.sc *{box-sizing:border-box}.sc-in{max-width:680px;margin:0 auto;text-align:left}.sc-h{margin:0 0 4px;font-size:22px}
-.sc-sub{margin:0 0 16px;color:#9db6cf;font-size:14px}
-.sc-searchbox{position:relative}.sc-searchbox input{width:100%;padding:15px 16px;font-size:16px;border-radius:12px;border:1px solid #31475d;background:#0b1d30;color:#fff}
-.sc-searchbox input:focus{outline:none;border-color:#38d8f5}
-.sc-res{margin-top:8px}.sc-user,.sc-card{background:#0b1d30;border:1px solid #1f3a54;border-radius:14px}
-.sc-user{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-top:8px}
-.sc-ulink{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;min-width:0}
-.sc-ulink b{display:block;font-size:15px}.sc-ulink small{color:#9db6cf;font-size:12.5px}
-.sc-av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#17364c;color:#38d8f5;font-weight:800}
-.sc-fol{flex:none;padding:9px 16px;border-radius:999px;border:1px solid #38d8f5;background:#38d8f5;color:#06121d;font-weight:800;font-size:13px;cursor:pointer;min-height:38px}
-.sc-fol.on{background:transparent;color:#38d8f5}
-.sc-tabs{display:flex;gap:8px;margin:28px 0 14px}.sc-tab{flex:1;padding:12px;border-radius:12px;border:1px solid #1f3a54;background:#0b1d30;color:#a9bbce;font-weight:700;cursor:pointer;font-size:14px}
-.sc-tab.on{background:#17364c;color:#fff;border-color:#38d8f5}
-.sc-card{margin-bottom:16px;overflow:hidden}.sc-head{padding:12px 14px}
-.sc-card h3{margin:0;padding:0 14px 12px;font-size:17px}.sc-img{display:block;width:100%;max-height:480px;object-fit:cover;background:#071321}
-.sc-act{display:flex;gap:6px;padding:8px 10px}.sc-act button{background:none;border:0;color:#a9bbce;font:inherit;font-weight:700;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px}
-.sc-act button:hover{background:#12304a}.sc-like.on{color:#ff6b8b}
-.sc-cms{padding:4px 14px 14px;border-top:1px solid #1f3a54}.sc-cm{display:flex;gap:9px;margin-top:12px;font-size:14px;line-height:1.45}
-.sc-cm .sc-av{width:30px;height:30px;font-size:13px}.sc-cm b{margin-right:6px}.sc-cm small{color:#9db6cf;margin-left:6px}.sc-cm button{background:none;border:0;color:#9db6cf;cursor:pointer;margin-left:6px}
-.sc-form{display:flex;gap:8px;margin-top:14px}.sc-form input{flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid #31475d;background:#071321;color:#fff;font-size:16px}
-.sc-form button{padding:0 16px;border-radius:10px;border:0;background:#38d8f5;color:#06121d;font-weight:800;cursor:pointer}
-.sc-empty{text-align:center;padding:26px 10px;color:#9db6cf}.sc-more{display:block;margin:6px auto 0;padding:12px 22px;border-radius:999px;border:1px solid #31546c;background:none;color:#eaf8ff;font-weight:700;cursor:pointer}
-.sc-cnt{align-self:center;font-size:13.5px;color:#c4d6e6;margin-left:4px}#scPfFol{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
-.pf-lb-info .sc-wrap{margin-top:14px;border-top:1px solid rgba(143,199,255,.16);padding-top:6px}
-</style>
-<style>
-#vtgHome{display:none;background:#07111e;padding:26px 16px 120px;min-height:80vh}
-#vtgHome{display:none!important}
-.sc-wrapx{max-width:1040px;margin:0 auto;display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:960px){.sc-wrapx{grid-template-columns:330px minmax(0,1fr);align-items:start}.sc-side{position:sticky;top:calc(var(--header-height,88px) + 16px)}}
-.sc-side,.sc-main{min-width:0}.sc-hello{background:linear-gradient(135deg,#12304a,#0b1d30);border:1px solid #1f3a54;border-radius:18px;padding:20px;text-align:center}
-.sc-hello h2{margin:0 0 6px;font-size:22px}.sc-hello p{margin:0;color:#c4d6e6;font-size:13.5px}.sc-hello b{color:#fff}
-.sc-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
-.sc-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px;border-radius:14px;border:1px solid #1f3a54;background:#0b1d30;color:#eaf4ff;font:inherit;font-weight:700;font-size:13px;cursor:pointer;min-height:76px}
-.sc-tile i{font-style:normal;font-size:22px}.sc-tile:hover{border-color:#38d8f5;background:#12304a}
-.sc-main .sc-tabs{margin-top:0}
-@media(max-width:959px){.sc-tiles{grid-template-columns:repeat(4,1fr)}.sc-tile{font-size:11.5px;padding:10px 4px;min-height:68px}}
-</style>
-<div class="sc-wrapx">
- <div class="sc-side">
-  <div class="sc-hello"><h2 id="scHi">Salut 👋</h2><p id="spFollow2">Ton fil d’actu et tes amis, au même endroit.</p></div>
-  <div class="sc-tiles"><button type="button" class="sc-tile" data-go="defis"><i>🎯</i><span>Faire un défi</span></button><button type="button" class="sc-tile" data-go="classement"><i>🏆</i><span>Classement</span></button><button type="button" class="sc-tile" data-go="espace"><i>👤</i><span>Mon espace</span></button><button type="button" class="sc-tile" data-go="team"><i>👥</i><span>Ma team</span></button></div>
-  <div class="sc-searchbox"><input id="scQ" type="search" placeholder="Rechercher un joueur…" autocomplete="off" aria-label="Rechercher un joueur"></div>
-  <div class="sc-res" id="scRes"></div>
- </div>
- <div class="sc-main">
-  <div class="sc-tabs" role="tablist"><button class="sc-tab on" data-tab="0" type="button">Mes abonnements</button><button class="sc-tab" data-tab="1" type="button">Tout le monde</button></div>
-  <div id="scFeed"></div>
- </div>
-</div>
-<script>
-(function(){
-"use strict";
-var $=function(i){return document.getElementById(i)},BUCKET="challenge-proofs";
-function sb(){try{if(supabaseClient)return supabaseClient}catch(e){}return null}
-function toast(t){if(typeof showToast==="function")showToast(t)}
-function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]})}
-function av(u,n){return u?'<img class="sc-av" src="'+esc(u)+'" alt="" loading="lazy">':'<span class="sc-av">'+esc(String(n||"?").charAt(0).toUpperCase())+'</span>'}
-function ago(d){var s=(Date.now()-new Date(d))/1e3;if(s<60)return"à l’instant";if(s<3600)return Math.floor(s/60)+" min";if(s<86400)return Math.floor(s/3600)+" h";if(s<604800)return Math.floor(s/86400)+" j";return new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}
-async function user(){var c=sb();if(!c)return null;try{return(await c.auth.getSession()).data.session?.user||null}catch(e){return null}}
-async function need(){var u=await user();if(!u){toast("Connecte-toi pour participer.");try{openModal()}catch(e){}}return u}
-async function rpc(n,a){var c=sb();if(!c)throw new Error("Connexion indisponible");var r=await c.rpc(n,a||{});if(r.error)throw r.error;return r.data}
-function fail(e){console.error(e);toast(/social|function|does not exist/i.test(String(e&&e.message))?"Active d’abord social.sql dans Supabase.":"Action impossible, réessaie.")}
-
-/* Recherche */
-var qT;
-function fbtn(n,on){return'<button type="button" class="sc-fol'+(on?" on":"")+'" data-fol="'+esc(n)+'">'+(on?"Abonné":"Suivre")+"</button>"}
-$("scQ").addEventListener("input",function(){clearTimeout(qT);var q=this.value.trim();if(q.length<2){$("scRes").innerHTML="";return}
- qT=setTimeout(async function(){try{var a=await rpc("search_users",{p_q:q});if($("scQ").value.trim()!==q)return;
-  $("scRes").innerHTML=a.length?a.map(function(u){return'<div class="sc-user"><button type="button" class="sc-ulink" data-u="'+esc(u.username)+'">'+av(u.avatar_url,u.username)+"<span><b>"+esc(u.username)+"</b><small>"+(u.points||0)+" pts</small></span></button>"+(u.is_me?"":fbtn(u.username,u.is_following))+"</div>"}).join(""):'<p class="sc-empty">Aucun joueur trouvé.</p>'}catch(e){fail(e)}},250)});
-
-/* Likes + commentaires (réutilisé dans le fil et dans la visionneuse du profil) */
-function wrap(id,likes,cms,liked){return'<div class="sc-wrap" data-sub="'+esc(id)+'"><div class="sc-act"><button type="button" class="sc-like'+(liked?" on":"")+'" data-like aria-label="J’aime">'+(liked?"♥":"♡")+' <span>'+likes+'</span></button><button type="button" data-cm aria-label="Commentaires">💬 <span>'+cms+'</span></button></div><div class="sc-cms" hidden></div></div>'}
-async function like(w){if(!await need())return;var b=w.querySelector("[data-like]"),n=b.querySelector("span"),on=!b.classList.contains("on");
- function set(o,c){document.querySelectorAll('.sc-wrap[data-sub="'+w.dataset.sub+'"] [data-like]').forEach(function(x){x.classList.toggle("on",o);x.innerHTML=(o?"♥":"♡")+" <span>"+c+"</span>"})}
- set(on,+n.textContent+(on?1:-1));try{var r=await rpc("toggle_like",{p_sub:w.dataset.sub});set(r.liked,r.count)}catch(e){set(!on,+n.textContent+(on?-1:1));fail(e)}}
-async function comments(w){var box=w.querySelector(".sc-cms");if(!box.hidden){box.hidden=true;return}box.hidden=false;box.innerHTML='<p class="sc-empty">Chargement…</p>';
- try{var a=await rpc("comments_for",{p_sub:w.dataset.sub});box.innerHTML=a.map(function(m){return'<div class="sc-cm">'+av(m.avatar_url,m.username)+"<div><b>"+esc(m.username)+"</b>"+esc(m.body)+"<small>"+ago(m.at)+"</small>"+(m.mine?'<button type="button" data-del="'+m.id+'">Supprimer</button>':"")+"</div></div>"}).join("")+
-  '<div class="sc-form"><input type="text" maxlength="400" placeholder="Ajouter un commentaire…" aria-label="Commentaire"><button type="button" data-send>Envoyer</button></div>'}catch(e){box.hidden=true;fail(e)}}
-async function send(w){var i=w.querySelector(".sc-form input"),t=i.value.trim();if(!t||!await need())return;i.disabled=true;
- try{await rpc("add_comment",{p_sub:w.dataset.sub,p_body:t});w.querySelector(".sc-cms").hidden=true;await comments(w);var s=w.querySelector("[data-cm] span");s.textContent=+s.textContent+1}catch(e){i.disabled=false;fail(e)}}
-
-/* Fil d'actu */
-var F={tab:0,last:null,busy:false,urls:{}};
-async function feed(more){if(F.busy)return;F.busy=true;var box=$("scFeed");
- if(!more){F.last=null;box.innerHTML='<p class="sc-empty">Chargement…</p>'}
- try{if(F.tab===0&&!await user()){box.innerHTML='<p class="sc-empty">Connecte-toi pour voir l’activité de tes abonnements.<br><br><button class="sc-fol" type="button" id="scLogin">Se connecter</button></p>';return}
-  var a=await rpc("social_feed",{p_all:F.tab===1,p_limit:12,p_before:F.last});
-  if(!more&&F.tab===0&&!a.length&&!F.auto){F.auto=1;F.tab=1;document.querySelectorAll(".sc-tab").forEach(function(b){b.classList.toggle("on",b.dataset.tab==="1")});F.busy=false;return feed()}
-  var paths=a.map(function(x){return x.image_path}).filter(Boolean);
-  if(paths.length){var r=await sb().storage.from(BUCKET).createSignedUrls(paths,3600);(r.data||[]).forEach(function(x){if(x.signedUrl)F.urls[x.path]=x.signedUrl})}
-  var h=a.map(function(x){var u=x.image_path&&F.urls[x.image_path];return'<article class="sc-card"><div class="sc-head"><button type="button" class="sc-ulink" data-u="'+esc(x.username)+'">'+av(x.avatar_url,x.username)+"<span><b>"+esc(x.username)+"</b><small>"+ago(x.at)+" · +"+x.points+" pts</small></span></button></div><h3>"+esc(x.title||"Défi")+"</h3>"+(u?'<img class="sc-img" src="'+esc(u)+'" alt="" loading="lazy">':"")+wrap(x.id,x.likes,x.comments,x.liked)+"</article>"}).join("");
-  if(more){var o=box.querySelector(".sc-more");if(o)o.remove();box.insertAdjacentHTML("beforeend",h)}
-  else box.innerHTML=h||'<p class="sc-empty">'+(F.tab===0?"Ton fil est vide. Cherche des joueurs ci-dessus et abonne-toi, ou regarde l’onglet « Tout le monde ».":"Aucun défi validé pour le moment.")+"</p>";
-  if(a.length){F.last=a[a.length-1].at}
-  if(a.length>=12)box.insertAdjacentHTML("beforeend",'<button type="button" class="sc-more">Voir plus</button>')
- }catch(e){box.innerHTML='<p class="sc-empty">Fil indisponible. Vérifie que social.sql est bien exécuté.</p>';console.error(e)}finally{F.busy=false}}
-
-function openP(n){try{closeModal()}catch(e){}if(window.vtgOpenProfile)window.vtgOpenProfile(n)}
-document.addEventListener("click",function(e){var g=e.target.closest&&e.target.closest("[data-go]");if(!g)return;var k=g.dataset.go;
- function sc(id){var t=$(id);if(t)t.scrollIntoView({behavior:"smooth",block:"start"})}
- function shut(){try{closeModal()}catch(x){}}
- var pv=$("profileView"),shown=pv&&!pv.classList.contains("hidden");
- if(k==="defis"){shut();setTimeout(function(){sc("carte-defis")},80)}
- else if(k==="classement"){shut();setTimeout(function(){sc("classement")},80)}
- else if(k==="fil"){shut();setTimeout(function(){window.scrollTo({top:0,behavior:"smooth"})},80)}
- else if(k==="public"){var n=($("spName")||{}).textContent;shut();if(n&&window.vtgOpenProfile)window.vtgOpenProfile(n.trim())}
- else if(k==="team"||k==="set"){if(!shown){try{openModal()}catch(x){}}setTimeout(function(){try{pvTab(k)}catch(x){}},shown?0:400)}
- else if(k==="espace"){try{openModal()}catch(x){}}
-});
-/* Clics */
-document.addEventListener("click",async function(e){var t=e.target,x;
- if(x=t.closest(".sc-tab")){document.querySelectorAll(".sc-tab").forEach(function(b){b.classList.toggle("on",b===x)});F.tab=+x.dataset.tab;return feed()}
- if(t.closest(".sc-more"))return feed(true);
- if(t.closest("#scLogin")){try{openModal()}catch(_){}return}
- if(x=t.closest("[data-fol]")){if(!await need())return;var n=x.dataset.fol;try{var on=await rpc("toggle_follow",{p_username:n});
-  document.querySelectorAll('[data-fol="'+n+'"]').forEach(function(b){b.classList.toggle("on",on);b.textContent=on?"Abonné":"Suivre"});
-  toast(on?"Tu suis "+n+".":"Tu ne suis plus "+n+".");if(document.querySelector("#scPfFol"))pfFollow(true);mine();feed()}catch(err){fail(err)}return}
- if(x=t.closest("#scFeed [data-u]")){openP(x.dataset.u);return}
- if(x=t.closest("#scRes [data-u]")){openP(x.dataset.u);return}
- var w=t.closest(".sc-wrap");if(!w)return;
- if(t.closest("[data-like]"))return like(w);if(t.closest("[data-cm]"))return comments(w);if(t.closest("[data-send]"))return send(w);
- if(x=t.closest("[data-del]")){try{await rpc("delete_comment",{p_id:+x.dataset.del});w.querySelector(".sc-cms").hidden=true;await comments(w);var s=w.querySelector("[data-cm] span");s.textContent=Math.max(0,+s.textContent-1)}catch(err){fail(err)}}
-});
-document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.closest&&e.target.closest(".sc-form")){var w=e.target.closest(".sc-wrap");if(w)send(w)}});
-
-/* Profil : bouton Suivre + compteurs */
-async function pfFollow(force){var acts=document.querySelector("#pfBody .pf-acts");if(!acts||acts.querySelector('[data-act="settings"]'))return;
- var name=new URLSearchParams(location.search).get("joueur");if(!name)return;var el=$("scPfFol");
- if(el&&!force&&el.dataset.n===name)return;if(!el){el=document.createElement("span");el.id="scPfFol";acts.parentNode.insertBefore(el,acts.nextSibling)}el.dataset.n=name;
- try{var i=await rpc("follow_info",{p_username:name});if(!i)return;el.innerHTML=(i.is_me?"":fbtn(name,i.is_following))+'<span class="sc-cnt"><b>'+i.followers+"</b> abonné"+(i.followers>1?"s":"")+" · <b>"+i.following+"</b> abonnement"+(i.following>1?"s":"")+"</span>"}catch(e){}}
-var pb=$("pfBody");if(pb)new MutationObserver(function(){pfFollow()}).observe(pb,{childList:true});
-
-/* Visionneuse : likes + commentaires sur la photo d'un défi */
-document.addEventListener("vtg:lb",async function(ev){var it=ev.detail.it,info=$("pfLbInfo");if(!it||!info)return;info.insertAdjacentHTML("beforeend",wrap(it.id,0,0,false));
- try{var st=await rpc("sub_stats",{p_sub:String(it.id)}),w=info.querySelector(".sc-wrap");if(w&&w.dataset.sub===String(it.id)){w.querySelector("[data-like]").classList.toggle("on",st.liked);w.querySelector("[data-like]").innerHTML=(st.liked?"♥":"♡")+" <span>"+st.likes+"</span>";w.querySelector("[data-cm] span").textContent=st.comments}}catch(e){}});
-
-window.scOpen=function(){feed()};
-async function mine(){var n=($("spName")||{}).textContent,el=$("spFollow");if(!el||!n||n==="Joueur")return;
- try{var i=await rpc("follow_info",{p_username:n.trim()});if(i)var f1=$("spFollowers"),f2=$("spFollowing");if(f1)f1.textContent=i.followers;if(f2)f2.textContent=i.following;var t="<b>"+i.followers+"</b> abonné"+(i.followers>1?"s":"")+" · <b>"+i.following+"</b> abonnement"+(i.following>1?"s":"");el.innerHTML=t;var h2=$("spFollow2");if(h2)h2.innerHTML=t}catch(e){}}
-window.scMine=mine;
-var sn=$("spName");if(sn)new MutationObserver(function(){mine();gate()}).observe(sn,{childList:true,characterData:true,subtree:true});
-async function gate(){var u=await user(),on=!!u,h=$("vtgHome"),m=document.querySelector("main.vtgx");
-
- if(on){var n=($("spName")||{}).textContent;var g=document.getElementById("scHi");if(g&&n&&n!=="Joueur")g.textContent="Salut "+n.trim()+" 👋";mine();}}
-window.scGate=gate;
-function init(){if(!sb())return setTimeout(init,400);gate();try{sb().auth.onAuthStateChange(function(){gate()})}catch(e){}}
-setTimeout(init,300);
-})();
-</script>
-</section>
 <main class="vtgx" id="accueil">
 
   <!-- HERO -->
@@ -2195,7 +2041,6 @@ setTimeout(init,300);
       </label>
       <input type="file" id="avatarInput" accept="image/*" hidden>
       <h2 id="spName">Joueur</h2>
-      <div class="sp-follow" id="spFollow"></div>
       <a class="sp-plan" id="spPlanBadge" href="#abonnement">Sans abonnement</a>
       <small class="sp-hint" id="spCommit"></small>
     </div>
@@ -2204,17 +2049,16 @@ setTimeout(init,300);
       <div><strong id="uxPoints">–</strong><small>Points</small></div>
       <div><strong id="uxRank">–</strong><small>Classement</small></div>
       <div><strong id="uxToday">–</strong><small>Défis aujourd'hui</small></div>
-      <div><strong id="spFollowers">–</strong><small>Abonnés</small></div>
-      <div><strong id="spFollowing">–</strong><small>Abonnements</small></div>
     </div>
     <div class="sp-bar"><i id="uxBar"></i></div>
     <p class="sp-hint" id="uxPlanHint"></p>
 
     <div class="sp-actions">
-      <button class="sp-btn main" type="button" data-go="defis">Faire un défi</button>
-      <button class="sp-btn" id="viewPublicProfile" type="button">Mon profil public</button>
-      <button class="sp-btn" type="button" data-go="classement">Classement</button>
       <button class="sp-btn main hidden" id="adminButton">Administration</button>
+      <button class="sp-btn" id="editProfile">Modifier mon profil</button>
+      <button class="sp-btn ghost hidden" id="cancelPlan">Résilier mon abonnement</button>
+      <button class="sp-btn ghost" id="logoutButton">Me déconnecter</button>
+      <button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button>
     </div>
   </aside>
 
@@ -2222,7 +2066,7 @@ setTimeout(init,300);
     <div class="pv-tabs" role="tablist">
       <button type="button" class="on" data-pv="defis">Mes défis</button>
       <button type="button" class="hidden" id="pvTeamTab" data-pv="team">Ma team<i class="pv-dot hidden" id="pvTeamDot"></i></button>
-      <button type="button" data-pv="set">Réglages</button>
+      <button type="button" data-pv="info">Mes informations</button>
     </div>
 
     <div class="pv-pane" id="pvDefis">
@@ -2239,16 +2083,7 @@ setTimeout(init,300);
   </div>
 </div>
     <div class="pv-pane hidden" id="pvTeam"><div id="tmBox"><p class="sp-hint">Chargement…</p></div></div>
-    <div class="pv-pane hidden" id="pvSet">
-      <h3 class="sc-h">Réglages</h3>
-      <div class="set-cols"><div id="profileDetails" class="sp-info"></div>
-      <div class="set-right"><div class="set-list">
-        <button class="sp-btn" id="editProfile" type="button">Modifier mon profil</button>
-        <button class="sp-btn ghost hidden" id="cancelPlan" type="button">Résilier mon abonnement</button>
-        <button class="sp-btn ghost" id="logoutButton" type="button">Me déconnecter</button>
-      </div>
-      <div class="set-danger"><small>Zone sensible</small><button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button></div></div></div>
-    </div>
+    <div class="pv-pane hidden" id="pvInfo"><div id="profileDetails" class="sp-info"></div></div>
   </div>
 </section>
 
@@ -4989,9 +4824,36 @@ if (mobileMenuButton && mainNav) {
 <style>
 .leaderboard-player{cursor:pointer;transition:transform .15s,box-shadow .15s}
 .leaderboard-player:hover,.leaderboard-player:focus-visible{transform:translateY(-2px);box-shadow:0 10px 26px rgba(11,34,54,.14);outline:none}
-
+.lp-modal{position:fixed;inset:0;background:rgba(5,12,22,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:9997}
+.lp-modal.open{display:flex}
+.lp-box{position:relative;width:min(440px,100%);max-height:92vh;overflow:auto;padding:30px 22px 24px;border-radius:24px;text-align:center;color:#eaf4ff;background:linear-gradient(165deg,#10294a,#0a1727 65%);border:1px solid rgba(56,216,245,.25);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.lp-x{position:absolute;top:12px;right:14px;border:0;background:none;color:#9db6cf;font-size:26px;cursor:pointer;line-height:1}
+.lp-av{width:92px;height:92px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#38d8f5,#2a7fd6);box-shadow:0 0 0 4px rgba(56,216,245,.25);font-size:38px;font-weight:900;color:#071321}
+.lp-av img{width:100%;height:100%;object-fit:cover}
+.lp-name{margin:0;font-size:26px;color:#fff;letter-spacing:-.02em}
+.lp-plan{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:30px;font-size:12px;font-weight:800;color:#38d8f5;background:rgba(56,216,245,.12);border:1px solid rgba(56,216,245,.35)}
+.lp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0 6px}
+.lp-stats div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px 6px}
+.lp-stats strong{display:block;font-size:24px;color:#fff;line-height:1.1}
+.lp-stats small{display:block;margin-top:4px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#9db6cf}
+.lp-h{margin:22px 0 8px;text-align:left;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#38d8f5}
+.lp-item{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px;text-align:left}
+.lp-item small{display:block;color:#9db6cf;font-size:12px}.lp-item b{color:#38d8f5;white-space:nowrap}
+.lp-empty{color:#9db6cf;font-size:14px;text-align:left}
 </style>
-
+<div class="lp-modal" id="lpModal" aria-hidden="true"><div class="lp-box" role="dialog" aria-modal="true" aria-label="Profil du joueur">
+  <button class="lp-x" id="lpClose" aria-label="Fermer">×</button>
+  <div class="lp-av" id="lpAv"></div>
+  <h3 class="lp-name" id="lpName"></h3>
+  <span class="lp-plan" id="lpPlan"></span>
+  <div class="lp-stats">
+    <div><strong id="lpPts">–</strong><small>Points</small></div>
+    <div><strong id="lpRank">–</strong><small>Classement</small></div>
+    <div><strong id="lpDone">–</strong><small>Défis validés</small></div>
+  </div>
+  <div class="lp-h">Derniers défis validés</div>
+  <div id="lpRecent"><p class="lp-empty">Chargement…</p></div>
+</div></div>
 
   <script>
     (() => {
@@ -5106,7 +4968,38 @@ if (mobileMenuButton && mainNav) {
       search.addEventListener("input", renderPlayers);
 
       /* ===== Profil public d'un joueur ===== */
-      const openProfile = username => { if (window.vtgOpenProfile) window.vtgOpenProfile(username); };
+      const $m = id => document.getElementById(id);
+      function closeProfile(){ $m("lpModal").classList.remove("open"); }
+      async function openProfile(username){
+        $m("lpModal").classList.add("open");
+        $m("lpName").textContent = username;
+        $m("lpPlan").textContent = "";
+        $m("lpPts").textContent = $m("lpRank").textContent = $m("lpDone").textContent = "–";
+        $m("lpRecent").innerHTML = '<p class="lp-empty">Chargement…</p>';
+        const av = $m("lpAv");
+        av.textContent = (username || "?").charAt(0).toUpperCase();
+        const { data, error } = await db.rpc("public_player", { p_username: username });
+        if (error || !data) {
+          $m("lpRecent").innerHTML = '<p class="lp-empty">Profil indisponible pour l\'instant.</p>';
+          console.error("Profil joueur :", error);
+          return;
+        }
+        $m("lpName").textContent = data.username || username;
+        $m("lpPlan").textContent = data.plan || "Sans abonnement";
+        $m("lpPts").textContent = data.points ?? 0;
+        $m("lpRank").textContent = data.rank ? "#" + data.rank : "–";
+        $m("lpDone").textContent = data.validated ?? 0;
+        if (data.avatar_url && /^https:\/\//.test(data.avatar_url)) {
+          const img = new Image();
+          img.alt = "";
+          img.onload = () => { av.textContent = ""; av.appendChild(img); };
+          img.src = data.avatar_url;
+        }
+        const recent = data.recent || [];
+        $m("lpRecent").innerHTML = recent.length
+          ? recent.map(r => `<div class="lp-item"><div>${escapeHTML(r.title || "Défi")}<small>${r.date ? new Date(r.date).toLocaleDateString("fr-FR") : ""}</small></div><b>+${Number(r.points) || 0} pts</b></div>`).join("")
+          : '<p class="lp-empty">Aucun défi validé pour l\'instant.</p>';
+      }
       container.addEventListener("click", e => {
         const row = e.target.closest(".leaderboard-player[data-user]");
         if (row) openProfile(row.dataset.user);
@@ -5116,6 +5009,9 @@ if (mobileMenuButton && mainNav) {
         const row = e.target.closest(".leaderboard-player[data-user]");
         if (row) { e.preventDefault(); openProfile(row.dataset.user); }
       });
+      $m("lpClose").onclick = closeProfile;
+      $m("lpModal").addEventListener("click", e => { if (e.target.id === "lpModal") closeProfile(); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape") closeProfile(); });
 
       loadLeaderboard();
       // Vérification régulière en arrière-plan, sans réaffichage si rien n'a changé.
@@ -6667,11 +6563,9 @@ function jpegBlob(file,maxSide){
 /* ---------- Onglets de l'espace joueur ---------- */
 function pvTab(n){
  document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.pv===n));
- const ids={defis:"pvDefis",team:"pvTeam",set:"pvSet"};
+ const ids={defis:"pvDefis",team:"pvTeam",info:"pvInfo"};
  Object.keys(ids).forEach(k=>$(ids[k]).classList.toggle("hidden",k!==n));
  if(n==="team"){loadTeam();startPoll();}else stopPoll();
- if(n==="fil"&&window.scOpen)window.scOpen();
- if(window.scMine)window.scMine();
 }
 document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.onclick=()=>pvTab(b.dataset.pv));
 
@@ -8311,874 +8205,10 @@ html body #dmProof .dmp-game-top{
 @media(max-width:420px){#admValidate .av-information-grid{grid-template-columns:1fr}#admValidate .av-card-header{align-items:flex-start;flex-direction:column}}
 </style>
 
-<!-- ============================================================
-     PROFIL JOUEUR (page profil publique + confidentialité)
-     Nécessite profil_public.sql exécuté dans Supabase.
-     ============================================================ -->
-<style>
-/* ---------- Page profil ---------- */
-html.pf-noscroll{overflow:hidden}
-.pf{
-  --pf-bg:#071321;--pf-ink:#0b2a4a;--pf-c:#38d8f5;--pf-ice:#dff8ff;--pf-gl:#8fc7ff;
-  --pf-mute:#9db6cf;--pf-line:rgba(143,199,255,.16);
-  position:fixed;left:0;right:0;bottom:0;top:var(--pf-top,var(--header-height,88px));z-index:9990;
-  display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
-  background:var(--pf-bg);color:#eaf4ff;font-family:Arial,sans-serif;text-align:left;
-  -webkit-font-smoothing:antialiased
-}
-.pf.open{display:block;animation:pfFade .3s ease both}
-@keyframes pfFade{from{opacity:0}to{opacity:1}}
-.pf *,.pf *::before,.pf *::after{box-sizing:border-box}
-:where(.pf) h1,:where(.pf) h2,:where(.pf) h3,:where(.pf) p,:where(.pf) dl,:where(.pf) dd,:where(.pf) dt{margin:0}
-:where(.pf) button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-:where(.pf) img{display:block}
-.pf:focus{outline:none}
-:where(.pf) :focus-visible{outline:2px solid var(--pf-c);outline-offset:3px}
-
-.pf-cover{position:absolute;left:0;right:0;top:0;height:310px;overflow:hidden;pointer-events:none;
-  background:radial-gradient(ellipse at 82% 6%,rgba(143,199,255,.34),transparent 48%),
-             linear-gradient(180deg,#0a2a52 0%,#0d3560 46%,#071321 100%)}
-.pf-cover svg{position:absolute;inset:0;width:100%;height:100%}
-
-.pf-wrap{position:relative;width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 90px}
-.pf-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 0}
-.pf-back{display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:999px;
-  background:rgba(7,19,33,.55);border:1px solid rgba(255,255,255,.18);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:13px;font-weight:700;transition:border-color .2s,background .2s}
-.pf-back:hover{border-color:var(--pf-c);background:rgba(56,216,245,.14)}
-.pf-back svg{width:16px;height:16px}
-
-/* ---------- En-tête ---------- */
-.pf-head{--cable:170px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:start}
-.pf-ident{padding-top:112px;min-width:0}
-.pf-av{width:128px;height:128px;border-radius:50%;display:grid;place-items:center;overflow:hidden;
-  background:linear-gradient(135deg,#38d8f5,#2a7fd6);color:#071321;font-size:54px;font-weight:900;
-  box-shadow:0 0 0 4px var(--pf-bg),0 0 0 6px var(--pf-c)}
-.pf-av img{width:100%;height:100%;object-fit:cover}
-.pf-name{margin-top:22px!important;font-size:clamp(30px,5vw,56px);line-height:.98;font-weight:900;
-  text-transform:uppercase;letter-spacing:-.04em;overflow-wrap:anywhere;color:#fff}
-.pf-handle{margin-top:8px!important;font-size:15px;color:var(--pf-mute)}
-.pf-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.pf-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;font-size:12.5px;font-weight:700;
-  border:1px solid var(--pf-line);color:#cfe3f3;background:rgba(255,255,255,.04)}
-.pf-chip.plan{border-color:rgba(56,216,245,.45);color:var(--pf-c);background:rgba(56,216,245,.08)}
-.pf-chip.warn{border-color:rgba(245,166,35,.5);color:#f7c168;background:rgba(245,166,35,.08)}
-.pf-chip svg{width:13px;height:13px}
-.pf-bio{margin-top:18px!important;max-width:560px;font-size:16px;line-height:1.65;color:#c4d6e6}
-.pf-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.pf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:999px;
-  font-size:13px;font-weight:900;letter-spacing:.3px;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s}
-.pf-btn.main{background:var(--pf-c);color:#06121d;box-shadow:0 10px 28px rgba(56,216,245,.28)}
-.pf-btn.main:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(56,216,245,.42)}
-.pf-btn.ghost{border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06)}
-.pf-btn.ghost:hover{border-color:var(--pf-c);background:rgba(56,216,245,.12)}
-.pf-btn[disabled]{opacity:.55;pointer-events:none}
-
-/* ---------- Le forfait ---------- */
-.pf-passwrap{justify-self:end;width:min(360px,100%);padding-top:var(--cable)}
-.pf-pass{position:relative;transform-origin:50% calc(var(--cable) * -1);
-  filter:drop-shadow(0 26px 30px rgba(0,0,0,.45));animation:pfSwing 2.4s cubic-bezier(.25,.7,.3,1) both}
-.pf-pass::before{content:"";position:absolute;left:50%;top:calc(var(--cable) * -1);width:2px;height:var(--cable);margin-left:-1px;background:linear-gradient(180deg,rgba(169,187,206,.2),#a9bbce)}
-@keyframes pfSwing{0%{transform:rotate(-9deg)}28%{transform:rotate(3.2deg)}52%{transform:rotate(-3.4deg)}76%{transform:rotate(-1.1deg)}100%{transform:rotate(0)}}
-.pf-card-in{position:relative;transform:rotate(-3deg);transform-origin:50% 0;border-radius:18px;padding:20px 22px 18px;color:var(--pf-ink);
-  background:linear-gradient(135deg,#fff,#e3f3fc 55%,#bfe3f7);box-shadow:inset 0 0 0 1px rgba(11,42,74,.16)}
-.pf-pass-top{display:flex;align-items:center;justify-content:space-between}
-.pf-brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:900;letter-spacing:-.2px}
-.pf-brand svg{width:34px;height:24px}
-.pf-brand b{color:#1d6fa5}
-.pf-hole{width:34px;height:11px;border-radius:99px;background:#071321;opacity:.4}
-.pf-pts{display:flex;align-items:baseline;gap:10px;margin:20px 0 14px}
-.pf-pts strong{font-size:clamp(46px,9vw,62px);line-height:.9;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.pf-pts span{font-size:15px;font-weight:700;color:#1d6fa5}
-.pf-pass-row{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;
-  padding-top:14px;border-top:1px dashed rgba(11,42,74,.28)}
-.pf-pass-row dt{font-size:11.5px;font-weight:700;color:#1d6fa5}
-.pf-pass-row dd{margin-top:3px!important;font-size:18px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.pf-pass-foot{display:flex;align-items:center;gap:12px;margin-top:16px}
-.pf-chipic{flex:none;width:36px;height:27px;border-radius:6px;background:linear-gradient(135deg,#f3d78a,#c79a3b)}
-.pf-bars{flex:1;height:26px;color:var(--pf-ink);opacity:.88}
-.pf-bars svg{width:100%;height:100%;display:block}
-
-.pf-note{margin-top:34px;padding:14px 18px;border-radius:14px;border:1px solid rgba(245,166,35,.35);
-  background:rgba(245,166,35,.07);font-size:14px;line-height:1.55;color:#f2d29a}
-
-/* ---------- Galerie ---------- */
-.pf-gal{margin-top:72px;padding-top:34px;border-top:1px solid var(--pf-line)}
-.pf-gal-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:30px}
-.pf-gal h2{font-size:clamp(24px,3.4vw,34px);font-weight:900;letter-spacing:-.035em;color:#fff}
-.pf-gal-sub{margin-top:6px!important;font-size:14px;color:var(--pf-mute)}
-.pf-filters{display:flex;flex-wrap:wrap;gap:8px}
-.pf-f{padding:8px 15px;border-radius:999px;border:1px solid var(--pf-line);font-size:13px;font-weight:700;color:#cfe3f3;transition:background .2s,border-color .2s,color .2s}
-.pf-f:hover{border-color:var(--pf-c)}
-.pf-f.on{background:var(--pf-c);border-color:var(--pf-c);color:#06121d}
-.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:30px 20px}
-.pf-item{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;align-self:start;width:100%;text-align:left}
-.pf-ph{position:relative;display:block;aspect-ratio:4/5;border-radius:14px;overflow:hidden;
-  background:linear-gradient(160deg,#0f3358,#0a1f36);box-shadow:inset 0 0 0 1px rgba(143,199,255,.14)}
-.pf-ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
-.pf-item:hover .pf-ph img{transform:scale(1.04)}
-.pf-ph.noimg{display:grid;place-items:center}
-.pf-ph.noimg svg{width:46%;opacity:.5}
-.pf-ph.dim img{opacity:.45;filter:grayscale(.6)}
-.pf-tag{position:absolute;left:10px;bottom:10px;padding:5px 11px;border-radius:999px;background:var(--pf-ice);color:var(--pf-ink);font-size:12px;font-weight:900}
-.pf-flag{position:absolute;right:10px;top:10px;padding:5px 10px;border-radius:999px;background:rgba(7,19,33,.82);border:1px solid rgba(255,255,255,.22);font-size:11.5px;font-weight:700}
-.pf-ct{display:-webkit-box;margin-top:12px;font-size:15px;font-weight:700;line-height:1.3;color:#fff;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pf-cm{display:block;margin-top:4px;font-size:12.5px;color:var(--pf-mute)}
-.pf-more{display:flex;justify-content:center;margin-top:40px}
-
-.pf-empty{padding:44px 24px;border:1px dashed rgba(143,199,255,.3);border-radius:18px;text-align:center}
-.pf-empty svg{display:block;width:54px;margin:0 auto 14px;opacity:.55}
-.pf-empty strong{display:block;font-size:17px;color:#fff}
-.pf-empty p{margin:8px auto 0!important;max-width:420px;font-size:14.5px;line-height:1.6;color:var(--pf-mute)}
-.pf-empty .pf-btn{margin-top:20px}
-
-/* ---------- Profil privé / introuvable ---------- */
-.pf-lock{display:grid;place-items:center;text-align:center;padding:90px 0 40px}
-.pf-lock .pf-av{margin:0 auto}
-.pf-lock-box{max-width:440px;margin-top:34px}
-.pf-lock-box svg{display:block;width:44px;margin:0 auto 14px;color:var(--pf-c)}
-.pf-lock-box h2{font-size:24px;font-weight:900;letter-spacing:-.03em}
-.pf-lock-box p{margin-top:10px!important;font-size:15px;line-height:1.65;color:var(--pf-mute)}
-.pf-tech{margin-top:14px!important;font-size:12px!important;color:#6f89a1!important}
-
-/* ---------- Chargement ---------- */
-.pf-sk{border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));background-size:200% 100%;animation:pfSk 1.4s linear infinite}
-@keyframes pfSk{to{background-position:-200% 0}}
-
-/* ---------- Visionneuse ---------- */
-.pf-lb{position:fixed;left:0;right:0;bottom:0;top:var(--pf-top,var(--header-height,88px));z-index:30;display:none;
-  grid-template-columns:minmax(0,1fr) 340px;background:#040a12}
-.pf-lb.open{display:grid;animation:pfFade .2s ease both}
-.pf-lb-stage{position:relative;display:grid;place-items:center;padding:24px 64px;min-height:0}
-.pf-lb-stage img{max-width:100%;max-height:calc(100vh - var(--header-height,88px) - 60px);border-radius:12px;object-fit:contain}
-.pf-lb-none{display:grid;place-items:center;gap:12px;color:var(--pf-mute);font-size:14px;text-align:center}
-.pf-lb-none svg{width:90px;opacity:.5}
-.pf-nav{position:absolute;top:50%;width:46px;height:46px;margin-top:-23px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);transition:background .2s,border-color .2s}
-.pf-nav:hover{background:rgba(56,216,245,.18);border-color:var(--pf-c)}
-.pf-nav svg{width:20px;height:20px}
-.pf-nav.prev{left:12px}.pf-nav.next{right:12px}
-.pf-nav[hidden]{display:none}
-.pf-lb-info{display:flex;flex-direction:column;gap:14px;padding:28px 26px;overflow-y:auto;border-left:1px solid var(--pf-line);background:#0a1a2c}
-.pf-lb-x{align-self:flex-end;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);font-size:13px;font-weight:700}
-.pf-lb-x:hover{border-color:var(--pf-c)}
-.pf-lb-info h3{font-size:24px;line-height:1.15;font-weight:900;letter-spacing:-.03em;color:#fff}
-.pf-lb-pts{align-self:flex-start;padding:6px 14px;border-radius:999px;background:var(--pf-ice);color:var(--pf-ink);font-size:14px;font-weight:900}
-.pf-lb-meta{font-size:13.5px;color:var(--pf-mute)}
-.pf-lb-desc{font-size:15px;line-height:1.65;color:#c4d6e6}
-.pf-lb-own{margin-top:auto;padding-top:18px;border-top:1px solid var(--pf-line)}
-.pf-lb-own p{margin-bottom:12px!important;font-size:13px;line-height:1.55;color:var(--pf-mute)}
-
-/* ---------- Tiroir de confidentialité ---------- */
-.pf-dr-bg{position:fixed;left:0;right:0;bottom:0;top:var(--pf-top,var(--header-height,88px));z-index:40;display:none;background:rgba(4,10,18,.66)}
-.pf-dr-bg.open{display:block;animation:pfFade .2s ease both}
-.pf-dr{position:absolute;right:0;top:0;bottom:0;width:min(450px,100%);overflow-y:auto;padding:30px 26px 34px;
-  background:#0b1d30;border-left:1px solid var(--pf-line);animation:pfSlide .3s cubic-bezier(.2,.8,.2,1) both}
-@keyframes pfSlide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
-.pf-dr h3{font-size:24px;font-weight:900;letter-spacing:-.03em;color:#fff}
-.pf-dr-lead{margin-top:10px!important;font-size:14px;line-height:1.6;color:var(--pf-mute)}
-.pf-sw{position:relative;display:flex;gap:14px;align-items:flex-start;padding:17px 0;border-bottom:1px solid var(--pf-line);cursor:pointer;transition:opacity .2s}
-.pf-sw input{position:absolute;opacity:0;width:1px;height:1px}
-.pf-sw .k{flex:none;width:46px;height:27px;margin-top:1px;border-radius:99px;background:#27415a;position:relative;transition:background .2s}
-.pf-sw .k::after{content:"";position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s,background .2s}
-.pf-sw input:checked+.k{background:var(--pf-c)}
-.pf-sw input:checked+.k::after{transform:translateX(19px);background:#06121d}
-.pf-sw input:focus-visible+.k{outline:2px solid #fff;outline-offset:3px}
-.pf-sw strong{display:block;font-size:15px;color:#fff}
-.pf-sw small{display:block;margin-top:4px;font-size:13px;line-height:1.5;color:var(--pf-mute)}
-.pf-sw.off{opacity:.4;pointer-events:none}
-.pf-fld{margin-top:22px}
-.pf-fld label{display:block;margin-bottom:8px;font-size:13.5px;font-weight:700;color:#fff}
-.pf-fld textarea{width:100%;min-height:92px;resize:vertical;padding:13px;border-radius:10px;border:1px solid #31475d;background:#071321;color:#fff;font:inherit;font-size:15px;line-height:1.5}
-.pf-fld textarea:focus{outline:none;border-color:var(--pf-c)}
-.pf-count{margin-top:6px;text-align:right;font-size:12px;color:var(--pf-mute)}
-.pf-dr-acts{display:flex;gap:10px;margin-top:26px}
-.pf-dr-acts .pf-btn{flex:1}
-.pf-msg{min-height:20px;margin-top:14px;font-size:13.5px;line-height:1.5;color:var(--pf-c)}
-.pf-msg.bad{color:#ff9b9b}
-
-@media (max-width:860px){
-  .pf-head{--cable:46px;grid-template-columns:minmax(0,1fr);gap:8px}
-  .pf-ident{padding-top:92px}
-  .pf-passwrap{justify-self:center;margin-top:18px;width:min(340px,calc(100% - 14px))}
-  .pf-cover{height:250px}
-  .pf-lb{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
-  .pf-lb-stage{padding:16px 12px}
-  .pf-lb-stage img{max-height:52vh}
-  .pf-lb-info{border-left:0;border-top:1px solid var(--pf-line);max-height:46vh;padding:20px 18px}
-  .pf-nav{width:40px;height:40px;margin-top:-20px}
-  .pf-nav.prev{left:6px}.pf-nav.next{right:6px}
-}
-@media (max-width:520px){
-  .pf-av{width:104px;height:104px;font-size:44px}
-  .pf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}
-  .pf-ct{font-size:14px}
-  .pf-acts .pf-btn{flex:1}
-}
-@media (max-width:860px){
-  .pf-back{min-height:44px;padding:10px 18px 10px 14px;font-size:14px}
-  .pf-wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
-  .pf-dr{width:100%;border-left:0;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))}
-  .pf-lb-info{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
-}
-.pf,.pf-lb,.pf-dr{-webkit-overflow-scrolling:touch}
-.pf button,.pf-back{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-@media (prefers-reduced-motion:reduce){
-  .pf-pass{animation:none}
-  .pf.open,.pf-lb.open,.pf-dr-bg.open,.pf-dr{animation:none}
-  .pf-ph img{transition:none}
-}
-</style>
-
-<div class="pf" id="pfPage" role="dialog" aria-modal="true" aria-label="Profil du joueur" aria-hidden="true">
-  <div class="pf-cover" aria-hidden="true">
-    <svg viewBox="0 0 1440 310" preserveAspectRatio="xMidYMax slice">
-      <g fill="none" stroke="#dff8ff" transform="rotate(-12 1120 96)">
-        <ellipse cx="1120" cy="96" rx="70"  ry="29"  stroke-opacity=".16"/>
-        <ellipse cx="1120" cy="96" rx="140" ry="59"  stroke-opacity=".12"/>
-        <ellipse cx="1120" cy="96" rx="210" ry="88"  stroke-opacity=".12"/>
-        <ellipse cx="1120" cy="96" rx="280" ry="118" stroke-opacity=".12"/>
-        <ellipse cx="1120" cy="96" rx="350" ry="147" stroke-opacity=".26" stroke-width="1.6"/>
-        <ellipse cx="1120" cy="96" rx="420" ry="176" stroke-opacity=".1"/>
-        <ellipse cx="1120" cy="96" rx="490" ry="206" stroke-opacity=".1"/>
-        <ellipse cx="1120" cy="96" rx="560" ry="235" stroke-opacity=".1"/>
-        <ellipse cx="1120" cy="96" rx="630" ry="265" stroke-opacity=".22" stroke-width="1.6"/>
-      </g>
-      <text x="1010" y="64" fill="#dff8ff" fill-opacity=".5" font-size="12" font-weight="700" font-family="Arial,sans-serif" letter-spacing="1">2 300 m</text>
-      <path d="M0 310V232L110 202 205 234 350 182 470 228 610 192 770 240 910 200 1050 242 1190 212 1310 242 1440 220V310Z" fill="#0b2a4a" fill-opacity=".75"/>
-      <path d="M0 310V262L140 238 260 266 420 222 560 270 720 234 880 276 1040 240 1200 274 1330 250 1440 268V310Z" fill="#071321"/>
-      <path d="M0 262L140 238 260 266 420 222 560 270 720 234 880 276 1040 240 1200 274 1330 250 1440 268" fill="none" stroke="#dff8ff" stroke-opacity=".4" stroke-width="2"/>
-    </svg>
-  </div>
-
-  <div class="pf-wrap">
-    <div class="pf-bar">
-      <button type="button" class="pf-back" id="pfBack">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg>
-        Retour
-      </button>
-    </div>
-    <div id="pfBody"></div>
-  </div>
-
-  <div class="pf-lb" id="pfLb" role="dialog" aria-modal="true" aria-label="Détail du défi">
-    <div class="pf-lb-stage" id="pfLbStage"></div>
-    <div class="pf-lb-info" id="pfLbInfo"></div>
-  </div>
-
-  <div class="pf-dr-bg" id="pfDrBg">
-    <div class="pf-dr" id="pfDr" role="dialog" aria-modal="true" aria-label="Confidentialité du profil"></div>
-  </div>
-</div>
-
-<script>
-(function(){
-  "use strict";
-  var SB_URL="https://qlnxqmvlvlviqjgpetpt.supabase.co";
-  var SB_KEY="sb_publishable_SXVwp09CpybRw1n6kwe4nA__qW1HqlS";
-  var BUCKET="challenge-proofs",PAGE=24;
-  var PLAN={explorer:"Explorer",adventurer:"Adventurer",legend:"Legend"};
-  var TIER={classic:"Classique"};
-
-  var root=document.getElementById("pfPage");
-  if(!root)return;
-  root.setAttribute("tabindex","-1");
-  var $=function(id){return document.getElementById(id);};
-  var body=$("pfBody"),lb=$("pfLb"),drBg=$("pfDrBg"),dr=$("pfDr");
-  var anon=null;
-  var S={name:"",data:null,filter:"all",shown:PAGE,urls:{},pushed:false,layer:false,after:null,token:0,list:[],idx:-1,lastFocus:null};
-
-  var MARK='<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M3 32L15.2 11.5L22 22L26.1 15.8L37 32H3Z" stroke="#38d8f5" stroke-width="2.4" stroke-linejoin="round"/><path d="M10.8 32L19.1 18.2L27.4 32" stroke="#dff8ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.1 16.7L15.2 11.5L18.3 16.2" stroke="#dff8ff" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-  var MARK_DARK='<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M3 32L15.2 11.5L22 22L26.1 15.8L37 32H3Z" stroke="#0b2a4a" stroke-width="2.6" stroke-linejoin="round"/><path d="M10.8 32L19.1 18.2L27.4 32" stroke="#1d6fa5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.1 16.7L15.2 11.5L18.3 16.2" stroke="#1d6fa5" stroke-width="2" stroke-linejoin="round"/></svg>';
-  var LOCK='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="21" width="30" height="21" rx="5"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><path d="M24 29v6"/></svg>';
-  var CHEV_L='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg>';
-  var CHEV_R='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4l6 6-6 6"/></svg>';
-
-  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c];});}
-  function fmtDate(d,short){
-    var x=new Date(d);if(isNaN(x.getTime()))return "";
-    return x.toLocaleDateString("fr-FR",short?{month:"long",year:"numeric"}:{day:"numeric",month:"long",year:"numeric"});
-  }
-  function fmtMonth(d){
-    var x=new Date(d);if(isNaN(x.getTime()))return "";
-    return x.toLocaleDateString("fr-FR",{month:"short",year:"numeric"});
-  }
-  function num(n){return (Number(n)||0).toLocaleString("fr-FR");}
-  function tierLabel(t){t=String(t||"");return TIER[t]||(t?t.charAt(0).toUpperCase()+t.slice(1):"");}
-  function toast(t){if(typeof showToast==="function")showToast(t);}
-
-  function sb(){
-    try{if(typeof supabaseClient!=="undefined"&&supabaseClient)return supabaseClient;}catch(e){}
-    if(!anon)anon=window.supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:"vtg-public-profile",persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-    return anon;
-  }
-
-  /* Code-barres du forfait : dérivé du pseudo, donc stable pour un même joueur */
-  function bars(seed){
-    var h=2166136261,i;
-    for(i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
-    var x=0,out="";
-    for(i=0;i<46;i++){
-      h=Math.imul(h^(h>>>15),2246822519)>>>0;
-      var w=1+(h%3),gap=1+((h>>>5)%2);
-      out+='<rect x="'+x+'" y="0" width="'+w+'" height="30"/>';
-      x+=w+gap;
-    }
-    return '<svg viewBox="0 0 '+x+' 30" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">'+out+'</svg>';
-  }
-
-  /* ---------- Ouverture / fermeture ---------- */
-  function fitTop(){
-    var h=document.querySelector("body > header");
-    if(h)root.style.setProperty("--pf-top",Math.max(0,Math.round(h.getBoundingClientRect().bottom))+"px");
-  }
-  window.addEventListener("resize",function(){if(root.classList.contains("open"))fitTop();});
-  function setParam(name){
-    var u=new URL(location.href);
-    if(name)u.searchParams.set("joueur",name);else u.searchParams.delete("joueur");
-    return u.pathname+u.search+u.hash;
-  }
-  function open(name,opts){
-    opts=opts||{};
-    name=String(name||"").trim();
-    if(!name)return;
-    var wasOpen=root.classList.contains("open");
-    fitTop();
-    hideLb();hideDrawer();S.layer=false;
-    S.name=name;S.filter="all";S.shown=PAGE;S.urls={};S.data=null;
-    root.classList.add("open");root.setAttribute("aria-hidden","false");
-    document.documentElement.classList.add("pf-noscroll");
-    root.scrollTop=0;
-    skeleton();
-    if(!opts.fromPop){
-      try{
-        /* déjà sur un profil : on remplace l'entrée, on n'empile pas une 2e fois */
-        if(wasOpen&&S.pushed)history.replaceState({pf:1},"",setParam(name));
-        else{history.pushState({pf:1},"",setParam(name));S.pushed=true;}
-      }catch(e){}
-    }
-    load();
-    try{root.focus({preventScroll:true});}catch(e){}
-  }
-  /* Ferme le profil en une seule fois, quel que soit le nombre d'entrées d'historique empilées
-     (profil + visionneuse/tiroir). cb est appelé une fois la page d'origine réaffichée. */
-  function close(fromPop,cb){
-    if(typeof fromPop==="function"){cb=fromPop;fromPop=false;}
-    if(!root.classList.contains("open")){if(cb)cb();return;}
-    hideLb();hideDrawer();
-    root.classList.remove("open");root.setAttribute("aria-hidden","true");
-    document.documentElement.classList.remove("pf-noscroll");
-    S.token++;
-    var n=(S.layer?1:0)+(S.pushed?1:0);
-    S.layer=false;S.pushed=false;
-    if(fromPop){if(cb)cb();return;}
-    if(n>0){
-      S.after=cb||null;
-      history.go(-n);
-      setTimeout(runAfter,450); /* sécurité si popstate ne vient pas */
-    }else{
-      try{history.replaceState(null,"",setParam(null));}catch(e){}
-      if(cb)cb();
-    }
-  }
-  function runAfter(){var f=S.after;S.after=null;if(f)f();}
-  window.vtgOpenProfile=function(n){open(n);};
-  window.vtgCloseProfile=function(cb){close(typeof cb==="function"?cb:undefined);};
-  $("pfBack").addEventListener("click",function(){close();});
-
-  window.addEventListener("popstate",function(){
-    var j=new URLSearchParams(location.search).get("joueur");
-    var isOpen=root.classList.contains("open");
-    if(isOpen&&(lb.classList.contains("open")||drBg.classList.contains("open"))){
-      /* Retour = d'abord on ferme la visionneuse / le tiroir, on reste sur le profil */
-      hideLb();hideDrawer();S.layer=false;
-      if(j)return;
-    }
-    if(j){
-      if(isOpen&&j===S.name){runAfter();return;}
-      S.pushed=true;open(j,{fromPop:true});
-    }else{
-      if(isOpen)close(true);
-      runAfter();
-    }
-  });
-  document.addEventListener("keydown",function(e){
-    if(!root.classList.contains("open"))return;
-    if(e.key==="Escape"){
-      if(drBg.classList.contains("open"))closeDrawer();
-      else if(lb.classList.contains("open"))closeLb();
-      else close();
-    }else if(lb.classList.contains("open")){
-      if(e.key==="ArrowLeft")step(-1);
-      if(e.key==="ArrowRight")step(1);
-    }
-  });
-
-  /* ---------- Chargement ---------- */
-  function skeleton(){
-    body.innerHTML='<div class="pf-head"><div class="pf-ident"><div class="pf-sk" style="width:128px;height:128px;border-radius:50%"></div>'+
-      '<div class="pf-sk" style="width:min(340px,80%);height:48px;margin-top:22px"></div>'+
-      '<div class="pf-sk" style="width:180px;height:18px;margin-top:14px"></div></div>'+
-      '<div class="pf-passwrap"><div class="pf-sk" style="height:210px;border-radius:18px"></div></div></div>'+
-      '<div class="pf-gal"><div class="pf-grid">'+
-      '<div class="pf-sk" style="aspect-ratio:4/5"></div><div class="pf-sk" style="aspect-ratio:4/5"></div><div class="pf-sk" style="aspect-ratio:4/5"></div>'+
-      '</div></div>';
-  }
-  async function load(){
-    var t=++S.token;
-    var r;
-    try{r=await sb().rpc("public_profile",{p_username:S.name});}catch(e){r={error:e};}
-    if(t!==S.token)return;
-    if(r.error){console.error("Profil :",r.error);return fail(r.error);}
-    if(!r.data)return notFound();
-    S.data=r.data;
-    if(r.data.private&&!r.data.is_owner)return privateView();
-    await sign(t);
-    if(t!==S.token)return;
-    render();
-  }
-  async function sign(t){
-    var items=(S.data.items||[]).filter(function(i){return i.image_path;});
-    S.urls={};
-    if(!items.length)return;
-    try{
-      var r=await sb().storage.from(BUCKET).createSignedUrls(items.map(function(i){return i.image_path;}),3600);
-      if(t!==S.token)return;
-      if(r.error)console.warn("Photos :",r.error);
-      (r.data||[]).forEach(function(x){if(x&&x.signedUrl)S.urls[x.path]=x.signedUrl;});
-    }catch(e){console.warn("Photos :",e);}
-  }
-
-  /* ---------- Rendu ---------- */
-  function avatar(d,cls){
-    var url=d.avatar_url&&/^https:\/\//.test(d.avatar_url)?d.avatar_url:"";
-    var ini=esc((d.username||"?").trim().charAt(0).toUpperCase()||"?");
-    return '<div class="pf-av'+(cls?" "+cls:"")+'">'+(url?'<img src="'+esc(url)+'" alt="" data-ini="'+ini+'" onerror="this.parentNode.textContent=this.getAttribute(\'data-ini\')">':ini)+'</div>';
-  }
-  function fail(err){
-    var m=String(err&&err.message||"");
-    var hint=/public_profile|function|does not exist/i.test(m)?"La fonction public_profile est absente : exécute profil_public.sql dans Supabase.":m;
-    body.innerHTML='<div class="pf-lock"><div class="pf-lock-box"><h2>Profil indisponible</h2><p>Le profil n’a pas pu être chargé. Réessaie dans un instant.</p>'+(hint?'<p class="pf-tech">'+esc(hint)+'</p>':"")+'</div></div>';
-  }
-  function notFound(){
-    body.innerHTML='<div class="pf-lock"><div class="pf-lock-box"><h2>Joueur introuvable</h2><p>Aucun joueur ne porte le pseudo « '+esc(S.name)+' ». Vérifie l’orthographe ou retourne au classement.</p></div></div>';
-  }
-  function privateView(){
-    var d=S.data;
-    body.innerHTML='<div class="pf-lock">'+avatar(d)+'<div class="pf-lock-box">'+LOCK+
-      '<h2>'+esc(d.username)+'</h2><p>Ce profil est privé. Ce joueur a choisi de ne pas montrer ses défis.</p></div></div>';
-  }
-
-  function render(){
-    var d=S.data,own=!!d.is_owner,st=d.settings||{};
-    var title=d.full_name||d.username;
-    var chips="";
-    if(d.plan&&PLAN[d.plan])chips+='<span class="pf-chip plan">'+esc(PLAN[d.plan])+'</span>';
-    if(d.company)chips+='<span class="pf-chip">'+esc(d.company)+'</span>';
-    if(own&&st.profile_public===false)chips+='<span class="pf-chip warn">'+LOCK+'Profil privé</span>';
-
-    var notes=[];
-    if(own&&st.profile_public===false)notes.push("Ton profil est privé : seul toi vois cette page. Les autres joueurs voient uniquement ton pseudo et ta photo dans le classement.");
-    else if(own&&st.show_photos===false)notes.push("Les photos de tes défis sont masquées pour les autres joueurs. Ton profil, lui, reste public.");
-
-    var h='<div class="pf-head"><div class="pf-ident">'+avatar(d)+
-      '<h1 class="pf-name">'+esc(title)+'</h1>'+
-      (d.full_name?'<p class="pf-handle">@'+esc(d.username)+'</p>':"")+
-      (chips?'<div class="pf-chips">'+chips+'</div>':"")+
-      (d.bio?'<p class="pf-bio">'+esc(d.bio)+'</p>':"")+
-      '<div class="pf-acts">'+
-        (own?'<button type="button" class="pf-btn main" data-act="settings">Modifier mon profil</button>':"")+
-        '<button type="button" class="pf-btn ghost" data-act="copy">Copier le lien</button>'+
-      '</div></div>'+
-      '<div class="pf-passwrap"><div class="pf-pass" aria-label="Pass joueur de '+esc(d.username)+'"><div class="pf-card-in">'+
-        '<div class="pf-pass-top"><span class="pf-brand">'+MARK_DARK+'<span>ValTho<b>Game</b></span></span><i class="pf-hole"></i></div>'+
-        '<div class="pf-pts"><strong>'+num(d.points)+'</strong><span>points</span></div>'+
-        '<dl class="pf-pass-row">'+
-          '<div><dt>Classement</dt><dd>'+(d.rank?"#"+num(d.rank):"–")+'</dd></div>'+
-          '<div><dt>Défis validés</dt><dd>'+num(d.validated)+'</dd></div>'+
-          '<div><dt>Membre depuis</dt><dd>'+(d.member_since?esc(fmtMonth(d.member_since)):"–")+'</dd></div>'+
-        '</dl>'+
-        '<div class="pf-pass-foot"><i class="pf-chipic"></i><span class="pf-bars">'+bars(String(d.username).toLowerCase())+'</span></div>'+
-      '</div></div></div></div>';
-
-    notes.forEach(function(n){h+='<div class="pf-note">'+esc(n)+'</div>';});
-    h+='<section class="pf-gal" id="pfGal"></section>';
-    body.innerHTML=h;
-    renderGallery();
-  }
-
-  function tiersOf(items){
-    var seen={},out=[];
-    items.forEach(function(i){var t=i.tier||"";if(t&&!seen[t]){seen[t]=1;out.push(t);}});
-    return out;
-  }
-  function renderGallery(){
-    var g=$("pfGal");if(!g||!S.data)return;
-    var d=S.data,own=!!d.is_owner,all=d.items||[];
-    var tiers=tiersOf(all);
-    if(S.filter!=="all"&&tiers.indexOf(S.filter)<0)S.filter="all";
-    var list=S.filter==="all"?all:all.filter(function(i){return i.tier===S.filter;});
-    S.list=list;
-
-    var h='<div class="pf-gal-head"><div><h2>Défis réalisés</h2><p class="pf-gal-sub">'+
-      (d.validated?num(d.validated)+(d.validated>1?" défis validés":" défi validé")+" par l’équipe ValThoGame":"Aucun défi validé pour le moment")+
-      '</p></div>';
-    if(tiers.length>1){
-      h+='<div class="pf-filters" role="group" aria-label="Filtrer par niveau"><button type="button" class="pf-f'+(S.filter==="all"?" on":"")+'" data-filter="all">Tous</button>';
-      tiers.forEach(function(t){h+='<button type="button" class="pf-f'+(S.filter===t?" on":"")+'" data-filter="'+esc(t)+'">'+esc(tierLabel(t))+'</button>';});
-      h+='</div>';
-    }
-    h+='</div>';
-
-    if(!all.length){
-      h+='<div class="pf-empty">'+MARK+'<strong>'+(own?"Ta galerie est vide":"Pas encore de défi à montrer")+'</strong><p>'+
-        (own?"Chaque défi validé par l’équipe s’ajoute ici avec sa photo. Relève ton premier défi pour commencer.":"Les défis validés par l’équipe apparaîtront ici avec leur photo.")+'</p>'+
-        (own?'<button type="button" class="pf-btn main" data-act="challenge">Relever un défi</button>':"")+'</div>';
-      g.innerHTML=h;return;
-    }
-
-    h+='<div class="pf-grid">';
-    list.slice(0,S.shown).forEach(function(it,i){
-      var url=it.image_path?S.urls[it.image_path]:null;
-      h+='<button type="button" class="pf-item" data-i="'+i+'" aria-label="Voir le défi '+esc(it.title||"")+'">'+
-        '<span class="pf-ph'+(url?(own&&it.hidden?" dim":""):" noimg")+'">'+
-          (url?'<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\');this.remove()">':MARK)+
-          '<span class="pf-tag">+'+num(it.points)+' pts</span>'+
-          (own&&it.hidden?'<span class="pf-flag">Masquée</span>':"")+
-        '</span>'+
-        '<span class="pf-ct">'+esc(it.title||"Défi")+'</span>'+
-        '<span class="pf-cm">'+esc(fmtDate(it.date))+'</span></button>';
-    });
-    h+='</div>';
-    if(list.length>S.shown)h+='<div class="pf-more"><button type="button" class="pf-btn ghost" data-act="more">Afficher plus de défis</button></div>';
-    g.innerHTML=h;
-  }
-
-  /* ---------- Clics dans la page ---------- */
-  body.addEventListener("click",function(e){
-    var f=e.target.closest("[data-filter]");
-    if(f){S.filter=f.getAttribute("data-filter");S.shown=PAGE;renderGallery();return;}
-    var it=e.target.closest(".pf-item[data-i]");
-    if(it){openLb(parseInt(it.getAttribute("data-i"),10),it);return;}
-    var a=e.target.closest("[data-act]");
-    if(!a)return;
-    var act=a.getAttribute("data-act");
-    if(act==="more"){S.shown+=PAGE;renderGallery();}
-    else if(act==="copy")copyLink();
-    else if(act==="settings")openDrawer();
-    else if(act==="challenge"){
-      close();
-      setTimeout(function(){var c=$("carte-defis");if(c)c.scrollIntoView({behavior:"smooth"});},60);
-    }
-  });
-  function copyLink(){
-    var url=location.origin+location.pathname+"?joueur="+encodeURIComponent(S.data?S.data.username:S.name);
-    function ok(){toast("Lien du profil copié.");}
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok,function(){legacy();});}else legacy();
-    function legacy(){
-      var t=document.createElement("textarea");t.value=url;t.style.position="fixed";t.style.opacity="0";
-      document.body.appendChild(t);t.select();
-      try{document.execCommand("copy");ok();}catch(e){window.prompt("Copie ce lien :",url);}
-      t.remove();
-    }
-  }
-
-  /* ---------- Visionneuse ---------- */
-  function openLb(i,from){
-    if(i<0||i>=S.list.length)return;
-    S.idx=i;S.lastFocus=from||document.activeElement;
-    paintLb();
-    if(!lb.classList.contains("open")&&!S.layer){try{history.pushState({pf:2},"",location.href);S.layer=true;}catch(e){}}
-    lb.classList.add("open");
-    var x=$("pfLbX");if(x)x.focus({preventScroll:true});
-  }
-  function hideLb(){
-    if(!lb.classList.contains("open"))return;
-    lb.classList.remove("open");
-    if(S.lastFocus&&S.lastFocus.focus){try{S.lastFocus.focus({preventScroll:true});}catch(e){}}
-  }
-  function closeLb(){
-    if(!lb.classList.contains("open"))return;
-    hideLb();
-    if(S.layer){S.layer=false;history.back();}
-  }
-  function step(n){
-    var j=S.idx+n;
-    if(j<0||j>=S.list.length)return;
-    S.idx=j;paintLb();
-  }
-  function paintLb(){
-    var it=S.list[S.idx];if(!it)return;
-    var own=!!(S.data&&S.data.is_owner);
-    var url=it.image_path?S.urls[it.image_path]:null;
-    $("pfLbStage").innerHTML=
-      (url?'<img src="'+esc(url)+'" alt="Photo du défi '+esc(it.title||"")+'" onerror="this.outerHTML=\'<div class=&quot;pf-lb-none&quot;>Photo indisponible</div>\'">'
-          :'<div class="pf-lb-none">'+MARK+'<span>'+(own?"Aucune photo pour ce défi":"Pas de photo affichée pour ce défi")+'</span></div>')+
-      '<button type="button" class="pf-nav prev" id="pfPrev" aria-label="Défi précédent"'+(S.idx===0?" hidden":"")+'>'+CHEV_L+'</button>'+
-      '<button type="button" class="pf-nav next" id="pfNext" aria-label="Défi suivant"'+(S.idx>=S.list.length-1?" hidden":"")+'>'+CHEV_R+'</button>';
-    var tl=tierLabel(it.tier);
-    var info='<button type="button" class="pf-lb-x" id="pfLbX">Fermer</button>'+
-      '<h3>'+esc(it.title||"Défi")+'</h3>'+
-      '<span class="pf-lb-pts">+'+num(it.points)+' points</span>'+
-      '<p class="pf-lb-meta">Validé le '+esc(fmtDate(it.date))+(tl?" · niveau "+esc(tl.toLowerCase()):"")+'</p>'+
-      (it.description?'<p class="pf-lb-desc">'+esc(it.description)+'</p>':"");
-    if(own&&it.image_path){
-      info+='<div class="pf-lb-own"><p>'+(it.hidden?"Cette photo est masquée : les autres joueurs ne la voient pas.":"Cette photo est visible par les autres joueurs si ton profil est public.")+'</p>'+
-        '<button type="button" class="pf-btn ghost" id="pfHide">'+(it.hidden?"Afficher cette photo":"Masquer cette photo")+'</button></div>';
-    }
-    $("pfLbInfo").innerHTML=info;
-    try{document.dispatchEvent(new CustomEvent("vtg:lb",{detail:{it:it}}));}catch(e){}
-  }
-  lb.addEventListener("click",function(e){
-    if(e.target.closest("#pfLbX")||e.target===lb||e.target.id==="pfLbStage")return closeLb();
-    if(e.target.closest("#pfPrev"))return step(-1);
-    if(e.target.closest("#pfNext"))return step(1);
-    var h=e.target.closest("#pfHide");
-    if(h)toggleHide(h);
-  });
-  async function toggleHide(btn){
-    var it=S.list[S.idx];if(!it||!S.data||!S.data.settings)return;
-    btn.disabled=true;
-    try{
-      var u=(await sb().auth.getUser()).data.user;
-      if(!u)throw new Error("Connexion expirée. Reconnecte-toi puis réessaie.");
-      var set=(S.data.settings.hidden_proofs||[]).slice();
-      var k=set.indexOf(it.id);
-      if(k>=0)set.splice(k,1);else set.push(it.id);
-      var r=await sb().from("profiles").update({hidden_proofs:set}).eq("id",u.id);
-      if(r.error)throw r.error;
-      S.data.settings.hidden_proofs=set;
-      it.hidden=k<0;
-      paintLb();renderGallery();
-      toast(it.hidden?"Photo masquée sur ton profil.":"Photo de nouveau visible.");
-    }catch(e){
-      console.error(e);toast("Action impossible : "+(e.message||e));
-      btn.disabled=false;
-    }
-  }
-
-  /* ---------- Tiroir : confidentialité ---------- */
-  function sw(id,label,hint,on){
-    return '<label class="pf-sw" data-sw="'+id+'"><input type="checkbox" id="'+id+'"'+(on?" checked":"")+'><span class="k"></span><span><strong>'+label+'</strong><small>'+hint+'</small></span></label>';
-  }
-  function openDrawer(){
-    var st=(S.data&&S.data.settings)||{};
-    dr.innerHTML='<h3>Mon profil</h3>'+
-      '<p class="pf-dr-lead">Choisis ce que les autres joueurs peuvent voir. Ton e-mail, ton téléphone et ta date de naissance ne sont jamais affichés.</p>'+
-      sw("pfSwPublic","Profil public","Si tu le désactives, seuls ton pseudo et ta photo restent visibles dans le classement. Tes défis et tes statistiques sont cachés.",st.profile_public!==false)+
-      sw("pfSwPhotos","Photos de mes défis","Les photos validées par l’équipe s’affichent sur ton profil. Tu peux aussi masquer une photo précise depuis sa fiche.",st.show_photos!==false)+
-      sw("pfSwName","Mon nom et mon prénom","Affiche ton nom complet à côté de ton pseudo."+(st.has_name?"":" Renseigne-les d’abord dans ton compte."),!!st.show_name)+
-      (st.has_company?sw("pfSwCompany","Mon entreprise","Affiche le nom de ton entreprise sur ton profil.",!!st.show_company):"")+
-      '<div class="pf-fld"><label for="pfBio">Présentation</label><textarea id="pfBio" maxlength="160" placeholder="Quelques mots sur toi, ta saison, tes défis préférés…">'+esc(st.bio||"")+'</textarea><div class="pf-count" id="pfCount"></div></div>'+
-      '<div class="pf-msg" id="pfMsg" role="status" aria-live="polite"></div>'+
-      '<div class="pf-dr-acts"><button type="button" class="pf-btn ghost" id="pfDrCancel">Annuler</button><button type="button" class="pf-btn main" id="pfDrSave">Enregistrer</button></div>';
-    if(!drBg.classList.contains("open")&&!S.layer){try{history.pushState({pf:2},"",location.href);S.layer=true;}catch(e){}}
-    drBg.classList.add("open");
-    syncDrawer();
-    var first=$("pfSwPublic");if(first)first.focus({preventScroll:true});
-  }
-  function hideDrawer(){drBg.classList.remove("open");}
-  function closeDrawer(){
-    if(!drBg.classList.contains("open"))return;
-    hideDrawer();
-    if(S.layer){S.layer=false;history.back();}
-  }
-  function syncDrawer(){
-    var pub=$("pfSwPublic");if(!pub)return;
-    ["pfSwPhotos","pfSwName","pfSwCompany"].forEach(function(id){
-      var el=$(id);if(!el)return;
-      var row=el.closest(".pf-sw");row.classList.toggle("off",!pub.checked);
-    });
-    var nm=$("pfSwName");
-    if(nm&&!(S.data.settings&&S.data.settings.has_name)){nm.disabled=true;nm.closest(".pf-sw").classList.add("off");}
-    var b=$("pfBio"),c=$("pfCount");if(b&&c)c.textContent=b.value.length+" / 160";
-  }
-  dr.addEventListener("input",syncDrawer);
-  dr.addEventListener("change",syncDrawer);
-  drBg.addEventListener("click",function(e){
-    if(e.target===drBg||e.target.closest("#pfDrCancel"))return closeDrawer();
-    if(e.target.closest("#pfDrSave"))saveSettings(e.target.closest("#pfDrSave"));
-  });
-  async function saveSettings(btn){
-    var msg=$("pfMsg");
-    function say(t,bad){msg.textContent=t;msg.classList.toggle("bad",!!bad);}
-    btn.disabled=true;say("Enregistrement…");
-    try{
-      var u=(await sb().auth.getUser()).data.user;
-      if(!u)throw new Error("Connexion expirée. Reconnecte-toi puis réessaie.");
-      var company=$("pfSwCompany");
-      var patch={
-        profile_public:$("pfSwPublic").checked,
-        show_photos:$("pfSwPhotos").checked,
-        show_name:$("pfSwName").checked,
-        bio:($("pfBio").value.trim()||null)
-      };
-      if(company)patch.show_company=company.checked;
-      var r=await sb().from("profiles").update(patch).eq("id",u.id);
-      if(r.error)throw r.error;
-      closeDrawer();
-      toast("Profil mis à jour.");
-      var t=++S.token;
-      var d=await sb().rpc("public_profile",{p_username:S.name});
-      if(t!==S.token)return;
-      if(d.data){S.data=d.data;await sign(t);if(t!==S.token)return;render();}
-    }catch(e){
-      console.error(e);
-      var m=String(e&&e.message||e);
-      say(/column|schema/i.test(m)?"Les réglages de confidentialité ne sont pas encore activés : exécute profil_public.sql dans Supabase.":"Enregistrement impossible : "+m,true);
-      btn.disabled=false;
-    }
-  }
-
-  /* ---------- Points d'entrée ---------- */
-  var mine=$("viewPublicProfile");
-  if(mine)mine.addEventListener("click",function(){
-    var u="";
-    try{u=currentProfile&&currentProfile.username;}catch(e){}
-    if(!u)return;
-    try{closeModal();}catch(e){}
-    open(u);
-  });
-  var first=new URLSearchParams(location.search).get("joueur");
-  if(first)setTimeout(function(){open(first,{fromPop:true});},60);
-})();
-</script>
-
-<style id="vtgLayerFix">
-@media (max-width:760px){
-  .pf-wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
-  .pf-dr{padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))!important}
-  .pf-lb-info{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}
-  .sc{padding-bottom:120px}
-}
-.sc{scroll-margin-top:calc(var(--header-height,88px) + 10px)}
-</style>
-<script id="vtgLayerFixScript">
-(function(){
-  var $=function(i){return document.getElementById(i)};
-  /* Un seul gestionnaire pour tous les liens de navigation (menu du haut, logo, barre mobile du bas) :
-     ferme ce qui est ouvert par-dessus (profil, Mon espace, pages légales) puis glisse vers la section. */
-  document.addEventListener("click",function(e){
-    var el=e.target.closest?e.target:e.target.parentElement;if(!el)return;
-    var pf=$("pfPage"),am=$("accountModal"),lg=$("lgOv");
-    var pfOpen=pf&&pf.classList.contains("open"),amOpen=am&&am.classList.contains("open"),lgOpen=lg&&lg.classList.contains("open");
-    if(!pfOpen&&!amOpen&&!lgOpen)return;
-    var btn=el.closest("#vtgMobileProfile,#accountButton,#mainAccountButton");
-    if(btn){if(pfOpen&&window.vtgCloseProfile)window.vtgCloseProfile();return;}
-    var a=el.closest("header a[href^='#'],.vtg-mobile-bottom-nav a[href^='#']");if(!a)return;
-    var t=$(a.getAttribute("href").slice(1));if(!t)return;
-    e.preventDefault();
-    if(amOpen){try{closeModal()}catch(x){am.classList.remove("open")}}
-    if(lgOpen){lg.classList.remove("open");lg.setAttribute("aria-hidden","true")}
-    function go(){setTimeout(function(){try{t.scrollIntoView({behavior:"smooth",block:"start"})}catch(x){t.scrollIntoView()}},30)}
-    if(pfOpen&&window.vtgCloseProfile)window.vtgCloseProfile(go);else go();
-  },true);
-})();
-</script>
-<style id="vtgProfileTabs">
-.pv-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pv-tabs::-webkit-scrollbar{display:none}
-.pv-tabs button{flex:none;white-space:nowrap}
-.sp-follow{margin:6px 0 2px;font-size:13.5px;color:#c4d6e6}.sp-follow b{color:#fff}
-.set-list{display:flex;flex-direction:column;gap:10px;max-width:420px;margin-top:18px}
-.set-danger{margin-top:34px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);max-width:420px}
-.set-danger small{display:block;margin-bottom:10px;color:#9db6cf;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px}
-</style>
-<style id="vtgDashboard">
-/* Quand « Mon Compte » est ouvert : le lien actif du menu n'est plus « Accueil » */
-body:has(#accountModal.open) .nav-link.active{color:#a9bbce}
-body:has(#accountModal.open) .nav-link.active::after{width:0}
-body:has(#accountModal.open) #accountButton{border-color:#38d8f5;color:#fff;box-shadow:0 0 0 1px rgba(56,216,245,.35)}
-
-#profileView .sp-follow{display:block;margin:0;font-size:14px;color:#c4d6e6}
-#profileView .sp-follow:empty{display:none}#profileView .sp-follow b{color:#fff;font-weight:800}
-#profileView .sp-hero h2{text-transform:uppercase;font-weight:900;letter-spacing:-.01em}
-#profileView .sp-stats>div:nth-child(n+4){display:none}
-#profileView .sp-stats{grid-template-columns:repeat(3,1fr);gap:0;padding:16px 0;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
-#profileView .sp-stats>div{background:none;border:0;border-radius:0;padding:2px 6px}
-#profileView .sp-stats>div+div{border-left:1px solid rgba(255,255,255,.12)}
-#profileView .sp-stats small{color:#38d8f5;letter-spacing:.12em;font-weight:700}
-#profileView .sp-actions .sp-btn:first-child{text-transform:uppercase;letter-spacing:.08em}
-#profileView .sp-actions .sp-btn:not(:first-child){background:transparent;color:#38d8f5;border:1px solid rgba(56,216,245,.5)}
-#profileView .sp-actions .sp-btn:not(:first-child):hover{background:rgba(56,216,245,.12)}
-#profileView .set-cols{display:grid;grid-template-columns:1fr;gap:20px}
-#profileView .set-list{display:flex;flex-direction:column;gap:10px}
-#profileView .set-danger{margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);text-align:center}
-#profileView #pvSet .sc-h{margin:0 0 14px;font-size:20px}
-
-/* ===== PC : tableau de bord d'un seul écran, sans aucune barre de défilement ===== */
-@media (min-width:900px){
-  html body #accountModal #profileView:not(.hidden){
-    display:grid!important;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:stretch;
-    width:100%;max-width:1180px;margin:0 auto;height:100%;padding:64px 28px 26px;overflow:hidden;
-  }
-  html body #accountModal #profileView .pv-side{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-    padding:22px 22px;overflow:hidden;min-height:0;
-    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:22px;
-  }
-  #profileView .sp-hero{margin:0 0 4px;gap:6px}
-  #profileView .sp-avatar{width:92px;height:92px}
-  #profileView .sp-avatar span{font-size:36px}
-  #profileView .sp-hero h2{font-size:26px!important;margin:6px 0 0!important}
-  #profileView .sp-stats{width:100%;margin:14px 0 0}
-  #profileView .sp-stats strong{font-size:26px;font-weight:900}
-  #profileView .sp-bar{width:100%;margin:12px 0 0}
-  #profileView .sp-hint{margin:8px 0 0;font-size:12px;text-align:center}
-  html body #accountModal #profileView .pv-side .sp-actions{display:flex;flex-direction:column;gap:8px;width:100%;margin:16px 0 0;padding:0}
-  #profileView .sp-actions .sp-btn{width:100%;padding:11px;font-size:13.5px}
-  #profileView .sp-actions .sp-btn:first-child{padding:15px;font-size:14.5px}
-  #profileView .sp-actions .sp-btn:not(:first-child){border-radius:12px}
-
-  html body #accountModal #profileView .pv-main{
-    display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:20px 24px;overflow:hidden;
-    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:22px;text-align:left;
-  }
-  html body #accountModal #profileView .pv-main>.pv-tabs{display:flex;width:max-content;max-width:100%;margin:0 0 16px;position:static;flex:0 0 auto}
-  html body #accountModal #profileView .pv-main>.pv-tabs button{flex:0 0 auto;padding:11px 22px;font-size:14px}
-  html body #accountModal #profileView .pv-main>.pv-pane:not(.hidden){flex:1 1 auto;min-height:0;overflow:hidden;padding:0}
-  html body #accountModal #profileView #uxMine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
-  #profileView #uxMine>*:nth-child(n+7){display:none}
-  #profileView .sp-challenge-cta{display:none}
-  html body #accountModal #profileView #pvSet:not(.hidden){overflow:hidden}
-  #profileView .set-cols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:start}
-  #profileView #pvSet .sp-info{grid-template-columns:1fr;gap:8px}
-}
-@media (min-width:900px) and (max-height:720px){
-  html body #accountModal #profileView:not(.hidden){padding-top:56px;padding-bottom:16px}
-  #profileView .sp-avatar{width:68px;height:68px}#profileView .sp-avatar span{font-size:28px}
-  #profileView .sp-hero h2{font-size:22px!important}
-  #profileView .sp-hint,#profileView .sp-follow{display:none}
-  #profileView .sp-stats strong{font-size:22px}
-}
-/* ===== Mobile : colonne unique, défilement naturel du panneau ===== */
-@media (max-width:899px){
-  #profileView .pv-side,#profileView .pv-main{text-align:center}
-  #profileView .sp-stats{margin:18px 0 0}
-  #profileView .sp-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
-  #profileView .pv-tabs{width:max-content;max-width:100%;margin:22px auto 16px}
-  #profileView .pv-tabs button{flex:0 0 auto;padding:11px 18px;font-size:13px}
-  #profileView .pv-pane{text-align:left}
-  #profileView #uxMine>*:nth-child(n+9){display:none}
-  #profileView #pvSet{text-align:center}
-}
-</style>
-<script id="vtgNoBehindScroll">
-/* PC : « Mon Compte » ne défile pas, et la page derrière ne bouge pas non plus */
-document.addEventListener("wheel",function(e){
-  var am=document.getElementById("accountModal");
-  if(!am||!am.classList.contains("open")||window.innerWidth<900)return;
-  var el=e.target.nodeType===1?e.target:e.target.parentElement;
-  if(!el||!el.closest("#accountModal"))return;
-  for(;el&&el!==am;el=el.parentElement){
-    var o=getComputedStyle(el).overflowY;
-    if((o==="auto"||o==="scroll")&&el.scrollHeight>el.clientHeight+1)return; /* zone qui défile vraiment (chat, admin) */
-  }
-  e.preventDefault();
-},{passive:false});
-</script>
 </body>
 </html>
 
 <style id="vtgRetryButtonPolish">
 .ux-defi-retry{cursor:pointer!important;font-weight:800!important}
 </style>
+
