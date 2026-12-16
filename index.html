@@ -8198,6 +8198,19 @@ html body #dmProof .dmp-game-top{
 
 
 <style id="vtgDashboard">
+/* Un seul défilement quand "Mon compte" est ouvert */
+html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!important;overscroll-behavior:none}
+@media (max-width:899px){
+  html body #accountModal.open:has(#profileView:not(.hidden)){overflow:hidden!important;overscroll-behavior:none}
+  html body #accountModal.open:has(#profileView:not(.hidden)) .panel{max-height:100%!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  html body #accountModal #profileView,
+  html body #accountModal #profileView .pv-main,
+  html body #accountModal #profileView .pv-pane,
+  html body #accountModal #profileView #uxMine,
+  html body #accountModal #profileView #tmBox,
+  html body #accountModal #profileView .ux-defi-grid{height:auto!important;max-height:none!important;overflow:visible!important}
+}
+
 #profileView a.vtg-cta{display:block;box-sizing:border-box;text-align:center;text-decoration:none;color:#06111d}
 .vtg-filtres{display:none}
 @media (max-width:899px),(max-height:599px){
