@@ -2161,18 +2161,10 @@ body {
         </div>
         <label for="chValidationType" class="ad-field-label">Type de validation du défi</label>
         <select id="chValidationType" required>
-          <option value="photo_camera">Photo uniquement · appareil photo du téléphone</option>
-          <option value="photo_gallery">Photo uniquement · appareil photo ou galerie</option>
-          <option value="photo_camera_gps">Photo appareil photo + position GPS</option>
-          <option value="photo_gallery_gps">Photo (appareil ou galerie) + position GPS</option>
-          <option value="file">Fichier uniquement · GPX, PDF, document…</option>
-          <option value="file_gps">Fichier + position GPS</option>
-          <option value="photo_file_camera">Photo appareil photo + fichier</option>
-          <option value="photo_file_gallery">Photo (appareil ou galerie) + fichier</option>
-          <option value="photo_file_camera_gps">Photo appareil photo + fichier + position GPS</option>
-          <option value="photo_file_gallery_gps">Photo (appareil ou galerie) + fichier + position GPS</option>
+          <option value="photo_camera">Photo · prise obligatoirement dans l'application</option>
+          <option value="sport_file">Performance sportive · fichier FIT, GPX ou TCX</option>
         </select>
-        <p class="ad-field-help">La position GPS est toujours un complément : elle ne peut jamais être demandée seule. Les modes « appareil photo » nécessitent un téléphone.</p>
+        <p class="ad-field-help" id="chProofHelp">Photo : le joueur doit prendre une nouvelle photo avec la caméra ouverte dans ValThoGame. Performance : fichier d'activité obligatoire ; capture Strava/Garmin facultative.</p>
         <div id="chGeo" class="ch-location hidden">
           <label for="chPlaceSearch">Lieu du défi</label>
           <div class="ch-place-wrap">
@@ -3229,154 +3221,168 @@ $("adminLogout").onclick=logout;
 ========================================== */
 
 async function loadChallengeSubmissions() {
-  if (
-    !currentUser ||
-    !currentProfile ||
-    String(currentProfile.role).toLowerCase() !== "admin"
-  ) return;
-
-  let container = $("challengeAdminList");
-
-  if (!container) {
-    const panel = document.createElement("section");
-    panel.id = "challengeAdminPanel";
-    panel.style.cssText = `
-      margin:30px 0;
-      padding:25px;
-      background:#f4f7fc;
-      border-radius:18px;
-      color:#172033;
-    `;
-
-    panel.innerHTML = `
-      <h2>Validation des défis</h2>
-      <p>Consulte les preuves envoyées par les joueurs.</p>
-      <div id="challengeAdminList">Chargement...</div>
-    `;
-
-    $("adminView").appendChild(panel);
-    container = $("challengeAdminList");
-  }
-
-  container.innerHTML = "Chargement des preuves...";
+  if (!currentUser || !currentProfile || String(currentProfile.role).toLowerCase() !== "admin") return;
+  const container = $("challengeAdminList");
+  if (!container) return;
+  container.innerHTML = '<div class="av-loading">Chargement des dossiers de preuve…</div>';
 
   try {
     const { data, error } = await supabaseClient
       .from("challenge_submissions")
       .select(`
-        id,
-        user_id,
-        image_path,
-        proof_file_path,
-        proof_type,
-        latitude,
-        longitude,
-        location_accuracy,
-        comment,
-        status,
-        submitted_at,
-        challenge_attempts (
-          challenge_id,
-          challenges (
-            title,
-            description,
-            points,
-            proof_type,
-            kind,
-            tier
-          )
-        )
+        id, user_id, image_path, proof_file_path, proof_type,
+        latitude, longitude, location_accuracy, comment, status, submitted_at,
+        challenge_attempts ( id, challenge_id, challenges ( title, description, points, proof_type, kind, tier ) )
       `)
-      .order("submitted_at", { ascending: false });
-
+      .eq("status", "pending")
+      .order("submitted_at", { ascending: true });
     if (error) throw error;
 
-    const pending = (data || []).filter(
-      item => item.status === "pending"
-    );
-
+    const pending = data || [];
     if (!pending.length) {
       container.innerHTML = `
         <div class="av-empty">
           <div class="av-empty-icon">✓</div>
-          <strong>Tout est à jour</strong>
-          <span>Aucune preuve à traiter.</span>
+          <strong>Aucun dossier en attente</strong>
+          <span>Toutes les preuves ont été traitées. Les nouvelles participations apparaîtront ici.</span>
         </div>`;
       return;
     }
 
+    const userIds = [...new Set(pending.map(x => x.user_id).filter(Boolean))];
+    let profiles = [];
+    if (userIds.length) {
+      const result = await supabaseClient.from("profiles").select("id,username,first_name,last_name").in("id", userIds);
+      if (result.error) throw result.error;
+      profiles = result.data || [];
+    }
+    const profileMap = Object.fromEntries(profiles.map(p => [p.id, p]));
+
     container.innerHTML = `
-      <div class="av-heading">
-        <div><span class="av-kicker">CENTRE DE VALIDATION</span><h2>Preuves à examiner</h2></div>
-        <span class="av-count">${pending.length} en attente</span>
-      </div>`;
-
-    const userIds = [...new Set(pending.map(item => item.user_id))];
-
-    const { data: profiles, error: profileError } =
-      await supabaseClient
-        .from("profiles")
-        .select("id,username")
-        .in("id", userIds);
-
-    if (profileError) throw profileError;
-
-    const profileMap = Object.fromEntries(
-      (profiles || []).map(p => [p.id, p.username])
-    );
+      <header class="av-center-head">
+        <span class="av-kicker">ESPACE ADMINISTRATEUR · CONTRÔLE MANUEL</span>
+        <h2>Centre de vérification</h2>
+        <p>Examine chaque preuve avant d'accepter ou de refuser la participation.</p>
+        <div class="av-total"><strong>${pending.length}</strong><span>${pending.length > 1 ? 'dossiers à examiner' : 'dossier à examiner'}</span></div>
+      </header>
+      <div class="av-tools">
+        <label class="av-search-wrap"><span>Rechercher</span><input id="avSearch" type="search" placeholder="Pseudo, joueur, défi ou identifiant…"></label>
+        <label class="av-filter-wrap"><span>Type de preuve</span><select id="avTypeFilter"><option value="all">Toutes les preuves</option><option value="photo">Photos</option><option value="sport">Fichiers sportifs</option></select></label>
+      </div>
+      <div class="av-list" id="avPendingList"></div>`;
 
     const cards = await Promise.all(pending.map(async item => {
+      const profile = profileMap[item.user_id] || {};
+      const username = profile.username || "Joueur sans pseudo";
+      const fullName = [profile.first_name, profile.last_name].filter(Boolean).join(" ");
+      const challenge = item.challenge_attempts?.challenges || {};
+      const attempt = item.challenge_attempts || {};
       const photoPath = item.image_path || null;
-      const filePath = item.proof_file_path || (!photoPath ? null : null);
-      const challenge = item.challenge_attempts?.challenges;
-      async function signedProof(path){if(!path)return null;const r=await supabaseClient.storage.from("challenge-proofs").createSignedUrl(path,3600);if(r.error)console.error(r.error);return r.data?.signedUrl||null;}
+      const filePath = item.proof_file_path && item.proof_file_path !== photoPath ? item.proof_file_path : null;
+      async function signedProof(path) {
+        if (!path) return null;
+        const result = await supabaseClient.storage.from("challenge-proofs").createSignedUrl(path, 3600);
+        if (result.error) console.warn("Lien de preuve indisponible", result.error);
+        return result.data?.signedUrl || null;
+      }
       const photoUrl = await signedProof(photoPath);
-      const fileUrl = filePath && filePath!==photoPath ? await signedProof(filePath) : null;
-      function renderProof(url,path,label){if(!url)return "";const ext=String(path||"").split(".").pop().toLowerCase(),isImage=["jpg","jpeg","png","webp","gif","heic"].includes(ext);return isImage?`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" alt="${label}"></a>`:`<a class="ad-proof-file" href="${url}" target="_blank" rel="noopener" download>Ouvrir ${label} (${escapeHTML(ext.toUpperCase())})</a>`;}
-      const proofPreview = (renderProof(photoUrl,photoPath,"la preuve")+renderProof(fileUrl,filePath,"le fichier complémentaire")) || `<div class="ad-noimg">Preuve indisponible</div>`;
-
-      const submitted = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString("fr-FR", {day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}) : "Date inconnue";
+      const fileUrl = await signedProof(filePath);
+      const submittedDate = item.submitted_at ? new Date(item.submitted_at) : null;
+      const submitted = submittedDate && !Number.isNaN(submittedDate.getTime())
+        ? submittedDate.toLocaleString("fr-FR", { day:"2-digit", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit", second:"2-digit" })
+        : "Date non disponible";
+      const isSport = item.proof_type === "sport_file" || (!!filePath && !photoPath);
+      const proofLabel = isSport ? "Performance sportive · fichier original" : "Photo prise dans l'application";
       const hasGPS = item.latitude != null && item.longitude != null;
       const gpsLink = hasGPS ? `https://www.google.com/maps?q=${Number(item.latitude)},${Number(item.longitude)}` : "";
-      const proofLabels = {photo_camera:"Photo prise avec l'appareil",photo_gallery:"Photo importée",photo_camera_gps:"Photo + GPS",photo_gallery_gps:"Photo importée + GPS",file:"Fichier joint",file_gps:"Fichier + GPS",photo_file_camera:"Photo + fichier",photo_file_gallery:"Photo importée + fichier",photo_file_camera_gps:"Photo + fichier + GPS",photo_file_gallery_gps:"Photo importée + fichier + GPS"};
-      const proofLabel = proofLabels[item.proof_type] || item.proof_type || "Type de preuve non précisé";
-      const challengeDescription = String(challenge?.description || "").trim();
+      const fileExt = filePath ? String(filePath).split(".").pop().toUpperCase() : "";
+      const safeId = escapeHTML(String(item.id));
+      const safeUserId = escapeHTML(String(item.user_id || "Non disponible"));
+      const safeAttemptId = escapeHTML(String(attempt.id || "Non disponible"));
+      const safeChallengeId = escapeHTML(String(attempt.challenge_id || "Non disponible"));
+      const proofMarkup = photoUrl
+        ? `<div class="av-media-block"><div class="av-section-label">PHOTO TRANSMISE</div><a class="av-photo-link" href="${escapeHTML(photoUrl)}" target="_blank" rel="noopener"><img src="${escapeHTML(photoUrl)}" alt="Photo envoyée par ${escapeHTML(username)}"><span>Ouvrir l'image en grand ↗</span></a></div>`
+        : "";
+      const fileMarkup = fileUrl
+        ? `<div class="av-file-block"><div class="av-section-label">FICHIER SPORTIF ORIGINAL</div><div class="av-file-card"><div class="av-file-icon">${escapeHTML(fileExt || "FILE")}</div><div class="av-file-details"><strong>Fichier d'activité · ${escapeHTML(fileExt || "format inconnu")}</strong><small>Fichier transmis par le joueur · lien privé temporaire</small></div><a href="${escapeHTML(fileUrl)}" target="_blank" rel="noopener" download>Télécharger / ouvrir</a></div></div>`
+        : "";
+      const missingProof = !photoUrl && !fileUrl ? '<div class="av-missing">La preuve n’est pas accessible. Vérifie le stockage Supabase et le chemin du fichier.</div>' : "";
+      const gpsMarkup = hasGPS
+        ? `<div class="av-detail"><span>Coordonnées GPS</span><strong>${Number(item.latitude).toFixed(6)}, ${Number(item.longitude).toFixed(6)}</strong><a href="${gpsLink}" target="_blank" rel="noopener">Afficher sur la carte ↗</a>${item.location_accuracy != null ? `<small>Précision annoncée : ±${Math.round(Number(item.location_accuracy))} m</small>` : ""}</div>`
+        : `<div class="av-detail"><span>Coordonnées GPS</span><strong>Aucune position transmise</strong></div>`;
+      const commentMarkup = item.comment
+        ? `<div class="av-player-comment"><span>COMMENTAIRE DU JOUEUR</span><p>${escapeHTML(item.comment)}</p></div>`
+        : `<div class="av-player-comment av-no-comment"><span>COMMENTAIRE DU JOUEUR</span><p>Aucun commentaire fourni.</p></div>`;
+      const searchText = [username, fullName, challenge.title, item.id, item.user_id].join(" ").toLowerCase();
       return `
-        <article class="av-card">
-          <div class="av-card-top">
-            <div class="av-player"><span class="av-player-icon">${escapeHTML((profileMap[item.user_id] || "J").trim().charAt(0).toUpperCase())}</span><div><strong>${escapeHTML(profileMap[item.user_id] || "Joueur")}</strong><small>${submitted}</small></div></div>
-            <span class="av-points">+${Number(challenge?.points || 0)} <small>PTS</small></span>
+        <article class="av-card" data-proof-kind="${isSport ? "sport" : "photo"}" data-search="${escapeHTML(searchText)}">
+          <div class="av-card-header">
+            <div class="av-card-index"><span>DOSSIER DE PREUVE</span><strong>${escapeHTML(String(item.id).slice(-8).toUpperCase())}</strong></div>
+            <span class="av-status-pending">EN ATTENTE DE DÉCISION</span>
           </div>
-          <div class="av-challenge-title">${escapeHTML(challenge?.title || "Défi")}</div>
-          ${challengeDescription ? `<div class="av-challenge-instructions"><strong>Consigne du défi</strong><p>${escapeHTML(challengeDescription)}</p></div>` : ""}
-          <div class="av-proof-preview">${proofPreview}</div>
-          <div class="av-meta">
-            <span class="av-chip">${escapeHTML(proofLabel)}</span>
-            <span class="av-chip">Envoi : ${escapeHTML(submitted)}</span>
-            ${hasGPS ? `<a class="av-chip av-gps" href="${gpsLink}" target="_blank" rel="noopener">⌖ Voir la position · ${Number(item.latitude).toFixed(5)}, ${Number(item.longitude).toFixed(5)}${item.location_accuracy != null ? ` · précision ±${Math.round(Number(item.location_accuracy))} m` : ""}</a>` : `<span class="av-chip av-no-gps">Aucune position GPS jointe</span>`}
-            ${item.comment ? `<div class="av-comment"><strong>Commentaire du joueur</strong><p>“${escapeHTML(item.comment)}”</p></div>` : `<span class="av-comment">Aucun commentaire ajouté.</span>`}
-            <small class="av-submission-id">Référence de preuve : ${escapeHTML(String(item.id).slice(-8))}</small>
+          <div class="av-player-block">
+            <div class="av-avatar">${escapeHTML(username.trim().charAt(0).toUpperCase() || "J")}</div>
+            <div class="av-player-identity"><span>JOUEUR</span><strong>${escapeHTML(username)}</strong>${fullName ? `<small>${escapeHTML(fullName)}</small>` : ""}<small class="av-player-uuid">ID compte : ${safeUserId}</small></div>
+            <div class="av-submitted"><span>DATE DE RÉCEPTION</span><strong>${escapeHTML(submitted)}</strong></div>
           </div>
-          <div class="av-actions">
-            <button type="button" class="av-reject" onclick="reviewChallenge('${item.id}','rejected')">Refuser</button>
-            <button type="button" class="av-approve" onclick="reviewChallenge('${item.id}','approved')"><span>✓</span> Valider la preuve</button>
+          <div class="av-challenge-block">
+            <div><span class="av-section-label">DÉFI CONCERNÉ</span><h3>${escapeHTML(challenge.title || "Défi non retrouvé")}</h3>${challenge.description ? `<p>${escapeHTML(challenge.description)}</p>` : ""}</div>
+            <div class="av-points-box"><strong>+${Number(challenge.points || 0)}</strong><span>POINTS</span></div>
           </div>
-        </article>
-      `;
+          <div class="av-type-line"><span class="av-type-dot ${isSport ? "sport" : "photo"}"></span>${proofLabel}</div>
+          <div class="av-proof-content">${proofMarkup}${fileMarkup}${missingProof}</div>
+          <div class="av-information-grid">
+            <div class="av-detail"><span>TYPE DE DÉFI</span><strong>${challenge.kind === "site" ? "Lieu précis" : challenge.kind === "anywhere" ? "Partout" : "Non renseigné"}</strong></div>
+            <div class="av-detail"><span>NIVEAU</span><strong>${escapeHTML(challenge.tier || "Non renseigné")}</strong></div>
+            ${gpsMarkup}
+          </div>
+          ${commentMarkup}
+          <details class="av-identifiers"><summary>Informations techniques et identifiants</summary><div class="av-id-grid"><div><span>ID DE SOUMISSION</span><code>${safeId}</code></div><div><span>ID DU JOUEUR</span><code>${safeUserId}</code></div><div><span>ID DE PARTICIPATION</span><code>${safeAttemptId}</code></div><div><span>ID DU DÉFI</span><code>${safeChallengeId}</code></div><div><span>CHEMIN PHOTO</span><code>${escapeHTML(photoPath || "Aucun")}</code></div><div><span>CHEMIN FICHIER</span><code>${escapeHTML(filePath || "Aucun")}</code></div></div></details>
+          <div class="av-reject-box" id="avRejectBox-${safeId}" hidden><label for="avRejectReason-${safeId}">Motif du refus à communiquer au joueur</label><textarea id="avRejectReason-${safeId}" rows="3" placeholder="Explique clairement ce qui ne va pas dans la preuve…"></textarea><div><button type="button" class="av-cancel-reject" onclick="toggleRejectBox('${safeId}')">Annuler</button><button type="button" class="av-confirm-reject" onclick="confirmRejectChallenge('${safeId}')">Confirmer le refus</button></div></div>
+          <div class="av-actions"><button type="button" class="av-reject" onclick="toggleRejectBox('${safeId}')">Refuser la preuve</button><button type="button" class="av-approve" onclick="reviewChallenge('${safeId}','approved')">✓ Valider et attribuer les points</button></div>
+        </article>`;
     }));
 
-    container.innerHTML += cards.join("");
-
+    const list = $("avPendingList");
+    list.innerHTML = cards.join("");
+    const applyFilters = () => {
+      const q = ($("avSearch")?.value || "").trim().toLowerCase();
+      const type = $("avTypeFilter")?.value || "all";
+      let visible = 0;
+      list.querySelectorAll(".av-card").forEach(card => {
+        const match = (!q || card.dataset.search.includes(q)) && (type === "all" || card.dataset.proofKind === type);
+        card.hidden = !match;
+        if (match) visible++;
+      });
+      let empty = list.querySelector(".av-filter-empty");
+      if (!visible) {
+        if (!empty) { empty = document.createElement("div"); empty.className = "av-filter-empty"; empty.textContent = "Aucun dossier ne correspond à ta recherche."; list.appendChild(empty); }
+      } else if (empty) empty.remove();
+    };
+    $("avSearch").addEventListener("input", applyFilters);
+    $("avTypeFilter").addEventListener("change", applyFilters);
   } catch (error) {
     console.error(error);
-    container.textContent =
-      "Erreur de chargement : " + error.message;
+    container.innerHTML = `<div class="av-error">Impossible de charger les preuves : ${escapeHTML(error.message || "Erreur inconnue")}</div>`;
   }
+}
+
+function toggleRejectBox(id) {
+  const box = document.getElementById("avRejectBox-" + id);
+  if (!box) return;
+  box.hidden = !box.hidden;
+  if (!box.hidden) document.getElementById("avRejectReason-" + id)?.focus();
+}
+
+async function confirmRejectChallenge(id) {
+  const reason = document.getElementById("avRejectReason-" + id)?.value.trim() || "";
+  if (!reason) { alert("Indique un motif de refus pour expliquer la décision au joueur."); return; }
+  await reviewChallenge(id, "rejected", reason);
 }
 
 /* VALIDATION OU REFUS */
 
-async function reviewChallenge(id, status) {
+async function reviewChallenge(id, status, providedComment) {
   if (
     !currentUser ||
     !currentProfile ||
@@ -3389,8 +3395,9 @@ async function reviewChallenge(id, status) {
   let adminComment = "";
 
   if (status === "rejected") {
-    adminComment = prompt("Pourquoi refuses-tu cette preuve ?");
+    adminComment = typeof providedComment === "string" ? providedComment.trim() : prompt("Pourquoi refuses-tu cette preuve ?");
     if (adminComment === null) return;
+    if (!adminComment.trim()) { alert("Un motif est nécessaire pour refuser cette preuve."); return; }
   }
 
   try {
@@ -3747,7 +3754,7 @@ async function loadPlayerSpace(data) {
           <h4>${escapeHTML(challenge.title || "Défi")}</h4>
           <p class="ux-defi-date">Envoyé le ${dateLabel(x.submitted_at)}</p>
           ${challenge.description ? `<p class="ux-defi-description">${escapeHTML(challenge.description)}</p>` : ""}
-          ${x.proof_type ? `<p class="ux-defi-proof-type">Preuve : ${escapeHTML(({photo_camera:"Photo appareil",photo_gallery:"Photo importée",photo_camera_gps:"Photo + GPS",photo_gallery_gps:"Photo importée + GPS",file:"Fichier",file_gps:"Fichier + GPS",photo_file_camera:"Photo + fichier",photo_file_gallery:"Photo importée + fichier",photo_file_camera_gps:"Photo + fichier + GPS",photo_file_gallery_gps:"Photo importée + fichier + GPS"})[x.proof_type] || x.proof_type)}</p>` : ""}
+          ${x.proof_type ? `<p class="ux-defi-proof-type">Preuve : ${escapeHTML(({sport_file:"Fichier sportif FIT / GPX / TCX",photo_camera:"Photo prise dans l’application",photo_gallery:"Photo importée",photo_camera_gps:"Photo + GPS",photo_gallery_gps:"Photo importée + GPS",file:"Fichier",file_gps:"Fichier + GPS",photo_file_camera:"Photo + fichier",photo_file_gallery:"Photo importée + fichier",photo_file_camera_gps:"Photo + fichier + GPS",photo_file_gallery_gps:"Photo importée + fichier + GPS"})[x.proof_type] || x.proof_type)}</p>` : ""}
           ${x.comment ? `<p class="ux-defi-description">Ton commentaire : ${escapeHTML(x.comment)}</p>` : ""}
           ${x.status !== "pending" && x.reviewed_at ? `<p class="ux-defi-date">Réponse reçue le ${dateLabel(x.reviewed_at)}</p>` : ""}
           ${x.status === "rejected" && x.admin_comment
@@ -3851,7 +3858,7 @@ async function loadAdminChallenges(){
  const {data,error}=await supabaseClient.from("challenges").select("*").eq("archived",false).order("title");
  if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé admin.sql ?)";return;}
  const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};
- box.innerHTML=(data||[]).map(c=>`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
+ box.innerHTML=(data||[]).map(c=>`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.proof_type==="sport_file"?"Fichier sportif":"Photo dans l’application"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
 }
 async function toggleChallenge(id,on){
  const {error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id);
@@ -3880,6 +3887,12 @@ $("admChForm").onsubmit=async e=>{
  const {error}=await supabaseClient.from("challenges").insert(row);
  if(error)return alert("Erreur : "+error.message);
  e.target.reset();$("chValidationType").value="photo_camera";$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
+};
+$("chValidationType").onchange=()=>{
+ const sport=$("chValidationType").value==="sport_file";
+ $("chProofHelp").textContent=sport
+  ?"Le joueur devra importer son fichier d’activité FIT, GPX ou TCX. Une capture d’écran Strava/Garmin pourra être ajoutée en complément, mais ne remplacera jamais le fichier."
+  :"Le joueur devra prendre une nouvelle photo avec la caméra ouverte directement dans ValThoGame. Aucun import depuis la galerie ne sera proposé.";
 };
 $("chKind").onchange=()=>{
  const precise=$("chKind").value==="site";
@@ -4045,6 +4058,12 @@ if (mobileMenuButton && mainNav) {
 .dmp-step>span{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:50%;background:#dff3fa;color:#17617b;font-weight:900}
 .dmp-step b{display:block;color:#183a52;font-size:13px}.dmp-step small{display:block;color:#718697;font-size:11px;margin-top:2px}
 .dmp-file-label{margin:8px 0 0;border:1px dashed #7caec5;background:#f0f9fc;color:#14516b;border-radius:12px;padding:13px}
+.dmp-camera-box{margin-top:10px;padding:10px;border:1px solid #d5e5ee;border-radius:14px;background:#f4faff}
+.dmp-camera-box video{display:block;width:100%;max-height:300px;min-height:180px;object-fit:cover;background:#102b3c;border-radius:10px}
+.dmp-camera-actions{display:grid;gap:8px;margin-top:9px}
+.dmp-camera-actions .dmp-file-label{width:100%;box-sizing:border-box;text-align:center;cursor:pointer;font:inherit;font-weight:800}
+.dmp-camera-actions small{color:#60798b;font-size:12px}
+
 .dmp-game-box #dmpFile,.dmp-game-box #dmpExtraFile{width:100%;margin:5px 0 0;font-size:12px;color:#587084}
 .dmp-game-box #dmpComment{margin-top:12px;min-height:62px;background:#fff}
 .dmp-game-foot{margin-top:12px}.dmp-points{font-size:12px;font-weight:900;color:#34748b;margin:5px 0 9px}
@@ -4210,8 +4229,8 @@ if (mobileMenuButton && mainNav) {
   <div class="dmp-progress"><span>TA MISSION</span><strong id="dmpObjective">Prépare ta preuve pour gagner tes points</strong><div class="dmp-progress-track"><i></i><i></i><i></i></div><small>Prépare ta preuve · Confirme ta position si demandé · Envoie</small></div>
   <div id="dmpEvidenceHelp" class="dmp-evidence-help"><span class="dmp-help-icon">✦</span><span>Prépare les éléments demandés pour valider ta mission.</span></div>
   <div id="dmpDesktopNotice" class="dmp-evidence-help hidden" style="padding:14px;border:1px solid #e6c77a;background:#fff8e6;border-radius:12px;color:#684b0b"></div>
-  <div id="dmpPhotoBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>1</span><div><b id="dmpMainProofTitle">Ta photo</b><small id="dmpMainProofHint">Montre que tu as réalisé le défi.</small></div></div><label id="dmpFileLabel" for="dmpFile" class="dmp-file-label">Ajouter une photo</label><input type="file" id="dmpFile" accept="image/*" capture="environment"><img id="dmpPrev" class="dm-prev" alt="Aperçu de ta photo"></div>
-  <div id="dmpExtraFileBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>2</span><div><b>Ton fichier</b><small>Ajoute le document ou le tracé demandé.</small></div></div><label id="dmpExtraFileLabel" for="dmpExtraFile" class="dmp-file-label">Choisir le fichier</label><input type="file" id="dmpExtraFile"></div>
+  <div id="dmpPhotoBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>1</span><div><b id="dmpMainProofTitle">Ta photo</b><small id="dmpMainProofHint">Montre que tu as réalisé le défi.</small></div></div><div id="dmpCameraBox" class="dmp-camera-box hidden"><video id="dmpCameraVideo" autoplay playsinline muted></video><div class="dmp-camera-actions"><button type="button" id="dmpStartCamera" class="dmp-file-label">Activer la caméra</button><button type="button" id="dmpCapturePhoto" class="dmp-file-label hidden">Prendre la photo</button><small id="dmpCameraStatus">La photo sera prise directement avec ton appareil.</small></div></div><label id="dmpFileLabel" for="dmpFile" class="dmp-file-label">Ajouter une photo</label><input type="file" id="dmpFile" accept="image/*"><img id="dmpPrev" class="dm-prev" alt="Aperçu de ta preuve"></div>
+  <div id="dmpExtraFileBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>2</span><div><b id="dmpExtraProofTitle">Ton fichier</b><small id="dmpExtraProofHint">Ajoute le document ou le tracé demandé.</small></div></div><label id="dmpExtraFileLabel" for="dmpExtraFile" class="dmp-file-label">Choisir le fichier</label><input type="file" id="dmpExtraFile"></div>
   <div id="dmpLocation" class="dmp-location hidden"><div class="dmp-step"><span>3</span><div><b>Ta position</b><small>Confirme que tu es bien sur le lieu du défi.</small></div></div><button class="dm-btn ghost" type="button" id="dmpGetLocation">📍 Confirmer ma position</button><p id="dmpLocationStatus" class="dmp-location-status">Ta position sera utilisée uniquement comme preuve de ce défi.</p></div>
   <label class="dmp-comment-label" for="dmpComment">UN PETIT MOT POUR L’ÉQUIPE <span>(facultatif)</span></label><textarea id="dmpComment" rows="2" placeholder="Raconte-nous rapidement ta réalisation…"></textarea>
   <div class="dmp-game-foot"><div class="dmp-points">Prêt à valider ton défi ?</div><div class="dm-msg" id="dmpMsg"></div><button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button><button class="dm-btn ghost" type="button" id="dmpCancelBottom">Retour aux défis</button></div>
@@ -4459,33 +4478,46 @@ if (mobileMenuButton && mainNav) {
     return /Android|iPhone|iPad|iPod|Mobile|Tablet|IEMobile|Windows Phone/i.test(ua) ||
       (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
   }
-  function openProof(c){
-    cur=c;proofPosition=null;
-    var type=c.validationType||"photo_gallery",photo=type.indexOf("photo_")===0,fileOnly=type.indexOf("file")===0,needsPhoto=photo,needsFile=type.indexOf("photo_file_")===0||fileOnly,needsGPS=type.endsWith("_gps"),cameraOnly=type.indexOf("camera")>=0;
-    var file=$("dmpFile"),extra=$("dmpExtraFile"),help=$("dmpEvidenceHelp"),loc=$("dmpLocation"),desktopNotice=$("dmpDesktopNotice"),sendBtn=$("dmpSend");
-    $("dmpTitle").textContent=c.n;
-    $("dmpInfo").textContent=(c.d||"Relève le défi, prépare ta preuve et gagne "+c.p+" points.");
-    $("dmpPointsLabel").textContent="+"+c.p+" points à gagner";
-    file.value="";extra.value="";$("dmpComment").value="";$("dmpPrev").style.display="none";$("dmpLocationStatus").textContent="Ta position sera utilisée uniquement comme preuve de ce défi.";msg("");
-    $("dmpPhotoBlock").classList.toggle("hidden",!(needsPhoto||fileOnly));
-    $("dmpExtraFileBlock").classList.toggle("hidden",!needsFile||!photo);
-    loc.classList.toggle("hidden",!needsGPS);
-    file.required=needsPhoto||fileOnly;extra.required=needsFile&&photo;
-    $("dmpMainProofTitle").textContent=fileOnly?"Ton fichier":"Ta photo";
-    $("dmpMainProofHint").textContent=fileOnly?"Ajoute le document ou le tracé demandé.":"Montre que tu as réalisé le défi.";
-    desktopNotice.classList.add("hidden");sendBtn.classList.remove("hidden");
-    if(needsPhoto){file.accept="image/*";if(cameraOnly){file.setAttribute("capture","environment");$("dmpFileLabel").textContent="Ouvrir l'appareil photo";help.textContent="Prends une photo pendant le défi. La galerie n'est pas proposée.";}else{file.removeAttribute("capture");$("dmpFileLabel").textContent="Prendre ou choisir une photo";help.textContent="Prends une photo ou sélectionne-la dans ta galerie.";}}
-    if(needsFile){extra.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";$("dmpExtraFileLabel").textContent="Ajouter le fichier demandé";}
-    if(fileOnly){file.accept=".gpx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";file.removeAttribute("capture");$("dmpFileLabel").textContent="Choisir le fichier";help.textContent="Ajoute le fichier qui prouve ta réalisation (GPX, PDF, document…).";}
-    if(needsGPS)help.textContent+=(help.textContent?" ":"")+"La position GPS est également obligatoire pour cette mission.";
-    if(cameraOnly&&!isPhoneOrTablet()){
-      $("dmpPhotoBlock").classList.add("hidden");$("dmpExtraFileBlock").classList.add("hidden");loc.classList.add("hidden");
-      desktopNotice.textContent="Cette mission est disponible uniquement sur téléphone ou tablette. Ouvre ValThoGame depuis ton mobile pour prendre la photo et valider ce défi.";
-      desktopNotice.classList.remove("hidden");sendBtn.classList.add("hidden");help.textContent="Cette mission nécessite l'appareil photo d'un téléphone.";
-    }
-    $("dmpObjective").textContent=needsPhoto&&needsFile?"Photo + fichier à fournir":needsPhoto&&needsGPS?"Photo + position GPS à confirmer":needsPhoto?"Une photo pour prouver ton défi":needsGPS?"Fichier + position GPS à confirmer":"Un fichier pour prouver ton défi";
-    $("dmProof").classList.add("open");
+  var cameraCapturedPhoto=null,proofCameraStream=null;
+  function stopProofCamera(){if(proofCameraStream){proofCameraStream.getTracks().forEach(function(t){t.stop();});proofCameraStream=null;}var v=$("dmpCameraVideo");if(v)v.srcObject=null;}
+  async function startProofCamera(){
+    try{
+      stopProofCamera();
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("La caméra n’est pas accessible dans ce navigateur. Ouvre ValThoGame avec un navigateur récent en HTTPS.");
+      proofCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+      var video=$("dmpCameraVideo");video.srcObject=proofCameraStream;await video.play();
+      $("dmpCapturePhoto").classList.remove("hidden");$("dmpCameraStatus").textContent="Caméra activée. Cadre ton défi puis prends la photo.";
+    }catch(err){stopProofCamera();$("dmpCameraStatus").textContent=err.message||"Impossible d’ouvrir la caméra. Vérifie l’autorisation du navigateur.";}
   }
+  function openProof(c){
+    cur=c;proofPosition=null;cameraCapturedPhoto=null;stopProofCamera();
+    var type=c.validationType||"photo_gallery",sportFile=type==="sport_file",photo=type.indexOf("photo_")===0,fileOnly=type.indexOf("file")===0||sportFile,needsPhoto=photo,needsFile=sportFile||type.indexOf("photo_file_")===0||fileOnly,needsGPS=type.endsWith("_gps"),cameraOnly=type.indexOf("photo_camera")===0||type.indexOf("photo_file_camera")===0;
+    var file=$("dmpFile"),extra=$("dmpExtraFile"),help=$("dmpEvidenceHelp"),loc=$("dmpLocation"),desktopNotice=$("dmpDesktopNotice"),sendBtn=$("dmpSend");
+    $("dmpTitle").textContent=c.n;$("dmpInfo").textContent=(c.d||"Relève le défi, prépare ta preuve et gagne "+c.p+" points.");$("dmpPointsLabel").textContent="+"+c.p+" points à gagner";
+    file.value="";extra.value="";$("dmpComment").value="";$("dmpPrev").style.display="none";$("dmpPrev").removeAttribute("src");$("dmpLocationStatus").textContent="Ta position sera utilisée uniquement comme preuve de ce défi.";$("dmpCameraStatus").textContent="La photo sera prise directement avec ton appareil.";$("dmpCapturePhoto").classList.add("hidden");msg("");
+    $("dmpPhotoBlock").classList.toggle("hidden",!(needsPhoto||fileOnly));$("dmpExtraFileBlock").classList.toggle("hidden",sportFile?false:(!needsFile||!photo));loc.classList.toggle("hidden",!needsGPS);
+    file.required=needsPhoto||fileOnly;extra.required=needsFile&&photo;
+    $("dmpCameraBox").classList.toggle("hidden",!cameraOnly);$("dmpFileLabel").classList.toggle("hidden",cameraOnly);file.classList.toggle("hidden",cameraOnly);
+    $("dmpMainProofTitle").textContent=sportFile?"Ton activité sportive":fileOnly?"Ton fichier":"Ta photo";
+    $("dmpMainProofHint").textContent=sportFile?"Importe le fichier original exporté depuis Garmin, Strava ou ton application sportive.":fileOnly?"Ajoute le document ou le tracé demandé.":"Montre que tu as réalisé le défi.";
+    desktopNotice.classList.add("hidden");sendBtn.classList.remove("hidden");
+    if(cameraOnly){file.accept="";file.required=false;help.textContent="La caméra s’ouvre dans ValThoGame. La galerie et l’import de photo sont désactivés.";}
+    else if(needsPhoto){file.accept="image/*";file.removeAttribute("capture");$("dmpFileLabel").textContent="Prendre ou choisir une photo";help.textContent="Ajoute la photo demandée.";}
+    if(sportFile){file.accept=".fit,.gpx,.tcx,application/octet-stream,application/gpx+xml,application/vnd.ant.fit";file.required=true;$("dmpFileLabel").textContent="Importer mon fichier FIT / GPX / TCX";$("dmpExtraProofTitle").textContent="Capture d’écran (facultative)";$("dmpExtraProofHint").textContent="Tu peux ajouter une capture Strava ou Garmin pour faciliter la vérification.";$("dmpExtraFileLabel").textContent="Ajouter une capture d’écran";extra.accept="image/*";extra.required=false;help.textContent="Le fichier d’activité original est obligatoire. Une capture Strava/Garmin peut être ajoutée en complément.";}
+    else if(needsFile){extra.accept=".gpx,.fit,.tcx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";$("dmpExtraFileLabel").textContent="Ajouter le fichier demandé";}
+    if(fileOnly&&!sportFile){file.accept=".gpx,.fit,.tcx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";file.removeAttribute("capture");$("dmpFileLabel").textContent="Choisir le fichier";help.textContent="Ajoute le fichier qui prouve ta réalisation.";}
+    if(!sportFile){$("dmpExtraProofTitle").textContent="Ton fichier";$("dmpExtraProofHint").textContent="Ajoute le document ou le tracé demandé.";}
+    if(needsGPS)help.textContent+=(help.textContent?" ":"")+"La position GPS est également obligatoire pour cette mission.";
+    $("dmpObjective").textContent=sportFile?"Fichier sportif obligatoire · capture facultative":needsPhoto&&needsFile?"Photo + fichier à fournir":needsPhoto&&needsGPS?"Photo + position GPS à confirmer":needsPhoto?"Une photo pour prouver ton défi":needsGPS?"Fichier + position GPS à confirmer":"Un fichier pour prouver ton défi";
+    $("dmProof").classList.add("open");
+    if(cameraOnly)startProofCamera();
+  }
+  $("dmpStartCamera").onclick=startProofCamera;
+  $("dmpCapturePhoto").onclick=function(){
+    var video=$("dmpCameraVideo");if(!proofCameraStream||!video.videoWidth){$("dmpCameraStatus").textContent="La caméra n’est pas encore prête.";return;}
+    var canvas=document.createElement("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
+    canvas.toBlob(function(blob){if(!blob){$("dmpCameraStatus").textContent="La photo n’a pas pu être créée. Réessaie.";return;}cameraCapturedPhoto=new File([blob],"valthogame-photo-"+Date.now()+".jpg",{type:"image/jpeg"});var preview=$("dmpPrev");preview.src=URL.createObjectURL(blob);preview.style.display="block";$("dmpCameraStatus").textContent="Photo prise dans l’application. Tu peux envoyer ta preuve.";stopProofCamera();},"image/jpeg",0.9);
+  };
   // Ouvre directement la fiche d'un défi actif, même depuis Mon espace ou une notification.
   window.vtgOpenChallengeProofById=async function(id){
     var user=(typeof getLoggedUser==="function")?await getLoggedUser():null;
@@ -4509,7 +4541,7 @@ if (mobileMenuButton && mainNav) {
     if(!u){if(typeof openRegisterModal==="function")openRegisterModal();return;}
     openProof(c);
   });
-  function closeProof(){$("dmProof").classList.remove("open")}
+  function closeProof(){stopProofCamera();$("dmProof").classList.remove("open")}
   $("dmpCancel").onclick=closeProof;$("dmpCancelBottom").onclick=closeProof;
   $("dmpFile").onchange=function(){
     var f=this.files[0],p=$("dmpPrev");
@@ -4517,22 +4549,25 @@ if (mobileMenuButton && mainNav) {
   };
   $("dmpSend").onclick=async function(){
     var type=(cur&&cur.validationType)||"photo_gallery",
-      cameraOnly=type.indexOf("camera")>=0,
+      cameraOnly=type.indexOf("photo_camera")===0||type.indexOf("photo_file_camera")===0,
+      sportFile=type==="sport_file",
       needsPhoto=type.indexOf("photo_")===0,
-      needsFile=type.indexOf("file")===0||type.indexOf("photo_file_")===0,
-      fileOnly=type==="file"||type==="file_gps",
+      needsFile=sportFile||type.indexOf("file")===0||type.indexOf("photo_file_")===0,
+      fileOnly=type==="file"||type==="file_gps"||sportFile,
       needsGPS=type.endsWith("_gps"),
-      photoFile=$("dmpFile").files[0],
+      photoFile=cameraOnly?cameraCapturedPhoto:$("dmpFile").files[0],
       extraFile=$("dmpExtraFile").files[0],
-      singleFile=fileOnly?photoFile:null,
+      singleFile=fileOnly?$("dmpFile").files[0]:null,
       btn=this,paths=[];
 
     if(!cur){msg("Impossible d'identifier ce défi. Ferme puis rouvre-le.");return;}
     if(btn.disabled)return;
-    if(cameraOnly&&!isPhoneOrTablet()){msg("Cette mission est disponible uniquement sur téléphone ou tablette.");return;}
+    if(cameraOnly&&!photoFile){msg("Prends d’abord ta photo avec la caméra ouverte dans ValThoGame.");return;}
     if(needsPhoto&&!photoFile){msg("Prends ou ajoute la photo demandée pour continuer.");return;}
-    if(fileOnly&&!singleFile){msg("Ajoute le fichier demandé pour continuer.");return;}
+    if(fileOnly&&!singleFile){msg(sportFile?"Ajoute ton fichier d’activité FIT, GPX ou TCX pour continuer.":"Ajoute le fichier demandé pour continuer.");return;}
     if(needsFile&&needsPhoto&&!extraFile){msg("Ajoute également le fichier demandé.");return;}
+    if(sportFile&&singleFile&&!/\.(fit|gpx|tcx)$/i.test(singleFile.name)){msg("Format non accepté. Importe un fichier FIT, GPX ou TCX.");return;}
+    if(sportFile&&extraFile&&(!extraFile.type||extraFile.type.indexOf("image/")!==0)){msg("La capture complémentaire doit être une image.");return;}
     if(needsPhoto&&photoFile&&(!photoFile.type||photoFile.type.indexOf("image/")!==0)){msg("Le premier élément doit être une photo.");return;}
 
     btn.disabled=true;
@@ -4561,9 +4596,10 @@ if (mobileMenuButton && mainNav) {
         if(up.error)throw up.error;
         paths.push(path);return path;
       }
-      msg("Envoi de ta photo…",true);
+      msg(sportFile?"Envoi de ton activité sportive…":"Envoi de ta preuve…",true);
       var imagePath=null,filePath=null;
       if(needsPhoto)imagePath=await uploadProof(photoFile,true);
+      if(sportFile&&extraFile)imagePath=await uploadProof(extraFile,true);
       if(needsFile)filePath=await uploadProof(needsPhoto?extraFile:singleFile,false);
 
       msg("Enregistrement de ta participation…",true);
@@ -4576,6 +4612,7 @@ if (mobileMenuButton && mainNav) {
       });
       if(r.error)throw r.error;
 
+      stopProofCamera();
       msg("Preuve envoyée avec succès ! Elle est maintenant en attente de vérification.",true);
       toast("Preuve envoyée ! Elle est en attente de vérification.");
       setTimeout(closeProof,1400);
@@ -8075,9 +8112,103 @@ html body #dmProof .dmp-game-top{
 .ux-defi-approved-note{margin-top:9px;padding:9px 11px;border-radius:10px;background:rgba(39,174,111,.1);color:#269b69;font-size:12px;line-height:1.4}
 </style>
 
+
+<style id="admin-proof-center-redesign">
+/* Refonte limitée au centre de vérification des preuves */
+#accountModal:has(#adminView:not(.hidden)) .panel{width:min(1120px,calc(100vw - 36px))!important;max-width:1120px!important;max-height:calc(100vh - 36px)!important;overflow-y:auto!important;padding:30px 28px!important}
+#adminView #admValidate{width:100%;display:flex;justify-content:center}
+#adminView #admValidate.hidden{display:none!important}
+#adminView #challengeAdminPanel{width:100%;max-width:980px;margin:0 auto!important;padding:0!important;background:transparent!important;color:#fff!important}
+#adminView #challengeAdminList{width:100%;margin:0 auto}
+#admValidate .av-center-head{text-align:center;padding:12px 12px 22px;margin:0 auto;max-width:760px}
+#admValidate .av-kicker{display:block;color:#77e6f4!important;font-size:10px;font-weight:900;letter-spacing:2.4px;margin-bottom:9px}
+#admValidate .av-center-head h2{margin:0;color:#fff!important;font-size:clamp(25px,3vw,34px);font-weight:900;letter-spacing:-.8px}
+#admValidate .av-center-head p{margin:9px 0 15px;color:#d4e4f0!important;font-size:14px;line-height:1.55}
+#admValidate .av-total{display:inline-flex;align-items:center;gap:10px;padding:9px 17px;border-radius:999px;background:#123d56;border:1px solid #34718a;color:#fff}
+#admValidate .av-total strong{font-size:21px;color:#8ef0fa}.av-total span{font-size:12px;font-weight:750;color:#eaf7ff}
+#admValidate .av-tools{display:grid;grid-template-columns:1fr 230px;gap:12px;margin:0 auto 18px;max-width:900px;padding:14px;border:1px solid #38566e;border-radius:16px;background:#102b43}
+#admValidate .av-tools label{display:flex;flex-direction:column;gap:6px;color:#f3f8fc;font-size:11px;font-weight:850;letter-spacing:.5px}
+#admValidate .av-tools input,#admValidate .av-tools select{width:100%;min-height:43px;padding:10px 12px;border:1px solid #66849a;border-radius:10px;background:#fff!important;color:#142b3c!important;font:inherit;font-size:13px;outline:none}
+#admValidate .av-tools input::placeholder{color:#647789!important;opacity:1}
+#admValidate .av-list{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+#admValidate .av-card{width:100%;max-width:900px;min-width:0;display:flex;flex-direction:column;gap:15px;padding:22px;border:1px solid #42627a;border-radius:20px;background:#f7fafc!important;color:#152b3c!important;box-shadow:0 16px 38px #0003;text-align:left}
+#admValidate .av-card[hidden]{display:none!important}
+#admValidate .av-card-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:13px;border-bottom:1px solid #d5e0e8}
+#admValidate .av-card-index span,#admValidate .av-submitted span,#admValidate .av-player-identity>span,#admValidate .av-detail>span,#admValidate .av-section-label,#admValidate .av-player-comment>span,#admValidate .av-id-grid span{display:block;color:#40586b!important;font-size:10px;font-weight:900;letter-spacing:1px}
+#admValidate .av-card-index strong{display:block;margin-top:3px;color:#142c40!important;font-size:18px;letter-spacing:1px}
+#admValidate .av-status-pending{padding:7px 11px;border-radius:999px;background:#fff2cf;border:1px solid #e8c66c;color:#674500!important;font-size:10px;font-weight:900;letter-spacing:.5px;text-align:center}
+#admValidate .av-player-block{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(190px,auto);align-items:center;gap:12px;padding:14px;border:1px solid #d8e3eb;border-radius:14px;background:#edf3f7}
+#admValidate .av-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#174b68;color:#fff!important;font-size:20px;font-weight:900}
+#admValidate .av-player-identity strong{display:block;margin-top:3px;color:#102b40!important;font-size:17px;font-weight:900;overflow-wrap:anywhere}
+#admValidate .av-player-identity small{display:block;margin-top:3px;color:#40596c!important;font-size:12px}
+#admValidate .av-player-identity .av-player-uuid{font-size:10px;color:#526b7e!important;overflow-wrap:anywhere}
+#admValidate .av-submitted{text-align:right}.av-submitted strong{display:block;margin-top:5px;color:#17364c!important;font-size:13px}
+#admValidate .av-challenge-block{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:15px 16px;border-radius:14px;background:#e8f4f8;border:1px solid #c7e1eb}
+#admValidate .av-challenge-block h3{margin:5px 0;color:#12334a!important;font-size:19px;font-weight:900;line-height:1.3}
+#admValidate .av-challenge-block p{margin:5px 0 0;color:#314e62!important;font-size:13px;line-height:1.55;white-space:pre-wrap}
+#admValidate .av-points-box{flex:0 0 auto;min-width:82px;padding:10px;border-radius:12px;background:#123d56;text-align:center}
+#admValidate .av-points-box strong{display:block;color:#9cf2fa!important;font-size:23px;font-weight:950}
+#admValidate .av-points-box span{color:#fff!important;font-size:9px;font-weight:900;letter-spacing:1px}
+#admValidate .av-type-line{display:flex;align-items:center;gap:8px;color:#1b3d54!important;font-size:12px;font-weight:850}
+#admValidate .av-type-dot{width:9px;height:9px;border-radius:50%;background:#167eaa}.av-type-dot.sport{background:#18865e}
+#admValidate .av-proof-content{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+#admValidate .av-media-block,#admValidate .av-file-block{min-width:0}
+#admValidate .av-section-label{margin-bottom:7px}
+#admValidate .av-photo-link{position:relative;display:block;overflow:hidden;border:1px solid #cbd9e2;border-radius:13px;background:#e6edf2}
+#admValidate .av-photo-link img{display:block;width:100%!important;height:300px!important;max-height:none!important;object-fit:contain!important;background:#dce5eb;border-radius:12px!important}
+#admValidate .av-photo-link span{display:block;padding:9px 11px;background:#fff;color:#15516d!important;font-size:11px;font-weight:850;text-align:center}
+#admValidate .av-file-card{min-height:105px;display:flex;align-items:center;gap:11px;padding:14px;border:1px solid #c9d8e2;border-radius:13px;background:#edf4f7}
+#admValidate .av-file-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:12px;background:#174b68;color:#fff!important;font-size:10px;font-weight:950}
+#admValidate .av-file-details{flex:1;min-width:0}.av-file-details strong{display:block;color:#15364d!important;font-size:13px;overflow-wrap:anywhere}.av-file-details small{display:block;margin-top:5px;color:#52697b!important;font-size:10px;line-height:1.4}
+#admValidate .av-file-card>a{display:inline-flex;align-items:center;justify-content:center;padding:9px 11px;border-radius:9px;background:#15516d;color:#fff!important;text-decoration:none!important;font-size:11px;font-weight:850;white-space:nowrap}
+#admValidate .av-missing{grid-column:1/-1;padding:16px;border:1px dashed #bb7b35;border-radius:12px;background:#fff6e8;color:#704313!important;font-size:13px;font-weight:750}
+#admValidate .av-information-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#admValidate .av-detail{min-width:0;padding:12px;border:1px solid #d7e1e8;border-radius:12px;background:#fff}
+#admValidate .av-detail strong{display:block;margin-top:6px;color:#18384e!important;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+#admValidate .av-detail a{display:inline-block;margin-top:6px;color:#075e91!important;font-size:11px;font-weight:850;text-decoration:underline}
+#admValidate .av-detail small{display:block;margin-top:4px;color:#536c7e!important;font-size:10px}
+#admValidate .av-player-comment{padding:13px 14px;border:1px solid #cbdce6;border-radius:12px;background:#edf5f8}
+#admValidate .av-player-comment p{margin:6px 0 0;color:#1c394e!important;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+#admValidate .av-no-comment{background:#f2f4f6}
+#admValidate .av-identifiers{border:1px solid #d2dfe7;border-radius:12px;background:#fff;overflow:hidden}
+#admValidate .av-identifiers summary{padding:12px 14px;color:#1a435c!important;font-size:12px;font-weight:900;cursor:pointer}
+#admValidate .av-id-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 14px 14px}
+#admValidate .av-id-grid code{display:block;margin-top:4px;padding:7px;border-radius:7px;background:#edf2f5;color:#243f53!important;font-size:10px;overflow-wrap:anywhere;white-space:normal}
+#admValidate .av-reject-box{padding:14px;border:1px solid #e0b0a9;border-radius:13px;background:#fff3f1}
+#admValidate .av-reject-box[hidden]{display:none!important}
+#admValidate .av-reject-box label{display:block;margin-bottom:7px;color:#71342d!important;font-size:12px;font-weight:900}
+#admValidate .av-reject-box textarea{width:100%;padding:11px;border:1px solid #c99a93;border-radius:9px;background:#fff!important;color:#202b33!important;font:inherit;font-size:13px;resize:vertical}
+#admValidate .av-reject-box textarea::placeholder{color:#71808a!important}
+#admValidate .av-reject-box>div{display:flex;justify-content:flex-end;gap:8px;margin-top:9px}
+#admValidate .av-reject-box button{padding:9px 13px;border-radius:9px;font:inherit;font-size:12px;font-weight:850;cursor:pointer}
+#admValidate .av-cancel-reject{border:1px solid #b9c5cc;background:#fff;color:#263e50!important}
+#admValidate .av-confirm-reject{border:0;background:#a93636;color:#fff!important}
+#admValidate .av-actions{display:grid;grid-template-columns:minmax(130px,.7fr) minmax(220px,1.3fr);gap:10px;margin:0;padding-top:13px;border-top:1px solid #d5e0e8}
+#admValidate .av-actions button{min-height:48px;padding:11px 14px;border-radius:11px;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+#admValidate .av-reject{border:1px solid #b64b4b!important;background:#fff!important;color:#8d2929!important}
+#admValidate .av-approve{border:0!important;background:#147b59!important;color:#fff!important;box-shadow:0 5px 13px #147b5930}
+#admValidate .av-empty,#admValidate .av-loading,#admValidate .av-error,#admValidate .av-filter-empty{width:100%;max-width:900px;margin:0 auto;padding:32px 20px;border:1px solid #47677e;border-radius:18px;background:#102b43;color:#fff!important;text-align:center}
+#admValidate .av-empty strong{color:#fff!important}#admValidate .av-empty span{color:#e0edf5!important}
+#admValidate .av-error{color:#ffe0dc!important}
+@media(max-width:700px){
+ #accountModal:has(#adminView:not(.hidden)) .panel{width:calc(100vw - 16px)!important;max-height:calc(100vh - 16px)!important;padding:20px 12px!important}
+ #admValidate .av-tools{grid-template-columns:1fr}
+ #admValidate .av-player-block{grid-template-columns:44px minmax(0,1fr)}
+ #admValidate .av-submitted{grid-column:1/-1;text-align:left;padding-top:8px;border-top:1px solid #d3e0e8}
+ #admValidate .av-proof-content{grid-template-columns:1fr}
+ #admValidate .av-photo-link img{height:clamp(220px,65vw,340px)!important}
+ #admValidate .av-information-grid{grid-template-columns:1fr 1fr}
+ #admValidate .av-id-grid{grid-template-columns:1fr}
+ #admValidate .av-card{padding:15px;gap:12px}
+ #admValidate .av-actions{grid-template-columns:1fr}
+}
+@media(max-width:420px){#admValidate .av-information-grid{grid-template-columns:1fr}#admValidate .av-card-header{align-items:flex-start;flex-direction:column}}
+</style>
+
 </body>
 </html>
 
 <style id="vtgRetryButtonPolish">
 .ux-defi-retry{cursor:pointer!important;font-weight:800!important}
 </style>
+
