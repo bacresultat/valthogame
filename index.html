@@ -674,6 +674,7 @@ main[id] {
       <a class="nav-link active" href="#accueil">Accueil</a>
       <a class="nav-link" href="#carte-defis">Carte des défis</a>
       <a class="nav-link" href="#classement">Classement</a>
+      <a class="nav-link" href="#communaute">Communauté</a>
       <a class="nav-link" href="#abonnement">Abonnement</a>
     </div>
 
@@ -4999,6 +5000,121 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
+<section id="communaute" class="sc">
+<style>
+.sc{background:#07111e;color:#eaf4ff;padding:70px 16px 80px;border-top:1px solid #203247}
+.sc *{box-sizing:border-box}.sc-in{max-width:680px;margin:0 auto;text-align:left}
+.sc h2{font-size:clamp(30px,6vw,44px);margin:0 0 6px;text-align:center}.sc-sub{text-align:center;margin:0 0 24px}
+.sc-searchbox{position:relative}.sc-searchbox input{width:100%;padding:15px 16px;font-size:16px;border-radius:12px;border:1px solid #31475d;background:#0b1d30;color:#fff}
+.sc-searchbox input:focus{outline:none;border-color:#38d8f5}
+.sc-res{margin-top:8px}.sc-user,.sc-card{background:#0b1d30;border:1px solid #1f3a54;border-radius:14px}
+.sc-user{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-top:8px}
+.sc-ulink{display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0;min-width:0}
+.sc-ulink b{display:block;font-size:15px}.sc-ulink small{color:#9db6cf;font-size:12.5px}
+.sc-av{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#17364c;color:#38d8f5;font-weight:800}
+.sc-fol{flex:none;padding:9px 16px;border-radius:999px;border:1px solid #38d8f5;background:#38d8f5;color:#06121d;font-weight:800;font-size:13px;cursor:pointer;min-height:38px}
+.sc-fol.on{background:transparent;color:#38d8f5}
+.sc-tabs{display:flex;gap:8px;margin:28px 0 14px}.sc-tab{flex:1;padding:12px;border-radius:12px;border:1px solid #1f3a54;background:#0b1d30;color:#a9bbce;font-weight:700;cursor:pointer;font-size:14px}
+.sc-tab.on{background:#17364c;color:#fff;border-color:#38d8f5}
+.sc-card{margin-bottom:16px;overflow:hidden}.sc-card header{padding:12px 14px}
+.sc-card h3{margin:0;padding:0 14px 12px;font-size:17px}.sc-img{display:block;width:100%;max-height:480px;object-fit:cover;background:#071321}
+.sc-act{display:flex;gap:6px;padding:8px 10px}.sc-act button{background:none;border:0;color:#a9bbce;font:inherit;font-weight:700;padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px}
+.sc-act button:hover{background:#12304a}.sc-like.on{color:#ff6b8b}
+.sc-cms{padding:4px 14px 14px;border-top:1px solid #1f3a54}.sc-cm{display:flex;gap:9px;margin-top:12px;font-size:14px;line-height:1.45}
+.sc-cm .sc-av{width:30px;height:30px;font-size:13px}.sc-cm b{margin-right:6px}.sc-cm small{color:#9db6cf;margin-left:6px}.sc-cm button{background:none;border:0;color:#9db6cf;cursor:pointer;margin-left:6px}
+.sc-form{display:flex;gap:8px;margin-top:14px}.sc-form input{flex:1;min-width:0;padding:12px;border-radius:10px;border:1px solid #31475d;background:#071321;color:#fff;font-size:16px}
+.sc-form button{padding:0 16px;border-radius:10px;border:0;background:#38d8f5;color:#06121d;font-weight:800;cursor:pointer}
+.sc-empty{text-align:center;padding:26px 10px;color:#9db6cf}.sc-more{display:block;margin:6px auto 0;padding:12px 22px;border-radius:999px;border:1px solid #31546c;background:none;color:#eaf8ff;font-weight:700;cursor:pointer}
+.sc-cnt{align-self:center;font-size:13.5px;color:#c4d6e6;margin-left:4px}#scPfFol{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.pf-lb-info .sc-wrap{margin-top:14px;border-top:1px solid rgba(143,199,255,.16);padding-top:6px}
+</style>
+<div class="sc-in">
+ <h2>Communauté</h2><p class="sc-sub">Trouve des joueurs, abonne-toi et suis leurs défis.</p>
+ <div class="sc-searchbox"><input id="scQ" type="search" placeholder="Rechercher un joueur…" autocomplete="off" aria-label="Rechercher un joueur"></div>
+ <div class="sc-res" id="scRes"></div>
+ <div class="sc-tabs" role="tablist"><button class="sc-tab on" data-tab="0" type="button">Mes abonnements</button><button class="sc-tab" data-tab="1" type="button">Tout le monde</button></div>
+ <div id="scFeed"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)},BUCKET="challenge-proofs";
+function sb(){try{if(supabaseClient)return supabaseClient}catch(e){}return null}
+function toast(t){if(typeof showToast==="function")showToast(t)}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]})}
+function av(u,n){return u?'<img class="sc-av" src="'+esc(u)+'" alt="" loading="lazy">':'<span class="sc-av">'+esc(String(n||"?").charAt(0).toUpperCase())+'</span>'}
+function ago(d){var s=(Date.now()-new Date(d))/1e3;if(s<60)return"à l’instant";if(s<3600)return Math.floor(s/60)+" min";if(s<86400)return Math.floor(s/3600)+" h";if(s<604800)return Math.floor(s/86400)+" j";return new Date(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}
+async function user(){var c=sb();if(!c)return null;try{return(await c.auth.getSession()).data.session?.user||null}catch(e){return null}}
+async function need(){var u=await user();if(!u){toast("Connecte-toi pour participer.");try{openModal()}catch(e){}}return u}
+async function rpc(n,a){var c=sb();if(!c)throw new Error("Connexion indisponible");var r=await c.rpc(n,a||{});if(r.error)throw r.error;return r.data}
+function fail(e){console.error(e);toast(/social|function|does not exist/i.test(String(e&&e.message))?"Active d’abord social.sql dans Supabase.":"Action impossible, réessaie.")}
+
+/* Recherche */
+var qT;
+function fbtn(n,on){return'<button type="button" class="sc-fol'+(on?" on":"")+'" data-fol="'+esc(n)+'">'+(on?"Abonné":"Suivre")+"</button>"}
+$("scQ").addEventListener("input",function(){clearTimeout(qT);var q=this.value.trim();if(q.length<2){$("scRes").innerHTML="";return}
+ qT=setTimeout(async function(){try{var a=await rpc("search_users",{p_q:q});if($("scQ").value.trim()!==q)return;
+  $("scRes").innerHTML=a.length?a.map(function(u){return'<div class="sc-user"><button type="button" class="sc-ulink" data-u="'+esc(u.username)+'">'+av(u.avatar_url,u.username)+"<span><b>"+esc(u.username)+"</b><small>"+(u.points||0)+" pts</small></span></button>"+(u.is_me?"":fbtn(u.username,u.is_following))+"</div>"}).join(""):'<p class="sc-empty">Aucun joueur trouvé.</p>'}catch(e){fail(e)}},250)});
+
+/* Likes + commentaires (réutilisé dans le fil et dans la visionneuse du profil) */
+function wrap(id,likes,cms,liked){return'<div class="sc-wrap" data-sub="'+esc(id)+'"><div class="sc-act"><button type="button" class="sc-like'+(liked?" on":"")+'" data-like aria-label="J’aime">'+(liked?"♥":"♡")+' <span>'+likes+'</span></button><button type="button" data-cm aria-label="Commentaires">💬 <span>'+cms+'</span></button></div><div class="sc-cms" hidden></div></div>'}
+async function like(w){if(!await need())return;var b=w.querySelector("[data-like]"),n=b.querySelector("span"),on=!b.classList.contains("on");
+ function set(o,c){document.querySelectorAll('.sc-wrap[data-sub="'+w.dataset.sub+'"] [data-like]').forEach(function(x){x.classList.toggle("on",o);x.innerHTML=(o?"♥":"♡")+" <span>"+c+"</span>"})}
+ set(on,+n.textContent+(on?1:-1));try{var r=await rpc("toggle_like",{p_sub:w.dataset.sub});set(r.liked,r.count)}catch(e){set(!on,+n.textContent+(on?-1:1));fail(e)}}
+async function comments(w){var box=w.querySelector(".sc-cms");if(!box.hidden){box.hidden=true;return}box.hidden=false;box.innerHTML='<p class="sc-empty">Chargement…</p>';
+ try{var a=await rpc("comments_for",{p_sub:w.dataset.sub});box.innerHTML=a.map(function(m){return'<div class="sc-cm">'+av(m.avatar_url,m.username)+"<div><b>"+esc(m.username)+"</b>"+esc(m.body)+"<small>"+ago(m.at)+"</small>"+(m.mine?'<button type="button" data-del="'+m.id+'">Supprimer</button>':"")+"</div></div>"}).join("")+
+  '<div class="sc-form"><input type="text" maxlength="400" placeholder="Ajouter un commentaire…" aria-label="Commentaire"><button type="button" data-send>Envoyer</button></div>'}catch(e){box.hidden=true;fail(e)}}
+async function send(w){var i=w.querySelector(".sc-form input"),t=i.value.trim();if(!t||!await need())return;i.disabled=true;
+ try{await rpc("add_comment",{p_sub:w.dataset.sub,p_body:t});w.querySelector(".sc-cms").hidden=true;await comments(w);var s=w.querySelector("[data-cm] span");s.textContent=+s.textContent+1}catch(e){i.disabled=false;fail(e)}}
+
+/* Fil d'actu */
+var F={tab:0,last:null,busy:false,urls:{}};
+async function feed(more){if(F.busy)return;F.busy=true;var box=$("scFeed");
+ if(!more){F.last=null;box.innerHTML='<p class="sc-empty">Chargement…</p>'}
+ try{if(F.tab===0&&!await user()){box.innerHTML='<p class="sc-empty">Connecte-toi pour voir l’activité de tes abonnements.<br><br><button class="sc-fol" type="button" id="scLogin">Se connecter</button></p>';return}
+  var a=await rpc("social_feed",{p_all:F.tab===1,p_limit:12,p_before:F.last});
+  var paths=a.map(function(x){return x.image_path}).filter(Boolean);
+  if(paths.length){var r=await sb().storage.from(BUCKET).createSignedUrls(paths,3600);(r.data||[]).forEach(function(x){if(x.signedUrl)F.urls[x.path]=x.signedUrl})}
+  var h=a.map(function(x){var u=x.image_path&&F.urls[x.image_path];return'<article class="sc-card"><header><button type="button" class="sc-ulink" data-u="'+esc(x.username)+'">'+av(x.avatar_url,x.username)+"<span><b>"+esc(x.username)+"</b><small>"+ago(x.at)+" · +"+x.points+" pts</small></span></button></header><h3>"+esc(x.title||"Défi")+"</h3>"+(u?'<img class="sc-img" src="'+esc(u)+'" alt="" loading="lazy">':"")+wrap(x.id,x.likes,x.comments,x.liked)+"</article>"}).join("");
+  if(more){var o=box.querySelector(".sc-more");if(o)o.remove();box.insertAdjacentHTML("beforeend",h)}
+  else box.innerHTML=h||'<p class="sc-empty">'+(F.tab===0?"Ton fil est vide. Cherche des joueurs ci-dessus et abonne-toi, ou regarde l’onglet « Tout le monde ».":"Aucun défi validé pour le moment.")+"</p>";
+  if(a.length){F.last=a[a.length-1].at}
+  if(a.length>=12)box.insertAdjacentHTML("beforeend",'<button type="button" class="sc-more">Voir plus</button>')
+ }catch(e){box.innerHTML='<p class="sc-empty">Fil indisponible. Vérifie que social.sql est bien exécuté.</p>';console.error(e)}finally{F.busy=false}}
+
+/* Clics */
+document.addEventListener("click",async function(e){var t=e.target,x;
+ if(x=t.closest(".sc-tab")){document.querySelectorAll(".sc-tab").forEach(function(b){b.classList.toggle("on",b===x)});F.tab=+x.dataset.tab;return feed()}
+ if(t.closest(".sc-more"))return feed(true);
+ if(t.closest("#scLogin")){try{openModal()}catch(_){}return}
+ if(x=t.closest("[data-fol]")){if(!await need())return;var n=x.dataset.fol;try{var on=await rpc("toggle_follow",{p_username:n});
+  document.querySelectorAll('[data-fol="'+n+'"]').forEach(function(b){b.classList.toggle("on",on);b.textContent=on?"Abonné":"Suivre"});
+  toast(on?"Tu suis "+n+".":"Tu ne suis plus "+n+".");if(document.querySelector("#scPfFol"))pfFollow(true);feed()}catch(err){fail(err)}return}
+ if(x=t.closest("#scFeed [data-u]")){if(window.vtgOpenProfile)window.vtgOpenProfile(x.dataset.u);return}
+ if(x=t.closest("#scRes [data-u]")){if(window.vtgOpenProfile)window.vtgOpenProfile(x.dataset.u);return}
+ var w=t.closest(".sc-wrap");if(!w)return;
+ if(t.closest("[data-like]"))return like(w);if(t.closest("[data-cm]"))return comments(w);if(t.closest("[data-send]"))return send(w);
+ if(x=t.closest("[data-del]")){try{await rpc("delete_comment",{p_id:+x.dataset.del});w.querySelector(".sc-cms").hidden=true;await comments(w);var s=w.querySelector("[data-cm] span");s.textContent=Math.max(0,+s.textContent-1)}catch(err){fail(err)}}
+});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.closest&&e.target.closest(".sc-form")){var w=e.target.closest(".sc-wrap");if(w)send(w)}});
+
+/* Profil : bouton Suivre + compteurs */
+async function pfFollow(force){var acts=document.querySelector("#pfBody .pf-acts");if(!acts||acts.querySelector('[data-act="settings"]'))return;
+ var name=new URLSearchParams(location.search).get("joueur");if(!name)return;var el=$("scPfFol");
+ if(el&&!force&&el.dataset.n===name)return;if(!el){el=document.createElement("span");el.id="scPfFol";acts.parentNode.insertBefore(el,acts.nextSibling)}el.dataset.n=name;
+ try{var i=await rpc("follow_info",{p_username:name});if(!i)return;el.innerHTML=(i.is_me?"":fbtn(name,i.is_following))+'<span class="sc-cnt"><b>'+i.followers+"</b> abonné"+(i.followers>1?"s":"")+" · <b>"+i.following+"</b> abonnement"+(i.following>1?"s":"")+"</span>"}catch(e){}}
+var pb=$("pfBody");if(pb)new MutationObserver(function(){pfFollow()}).observe(pb,{childList:true});
+
+/* Visionneuse : likes + commentaires sur la photo d'un défi */
+document.addEventListener("vtg:lb",async function(ev){var it=ev.detail.it,info=$("pfLbInfo");if(!it||!info)return;info.insertAdjacentHTML("beforeend",wrap(it.id,0,0,false));
+ try{var st=await rpc("sub_stats",{p_sub:String(it.id)}),w=info.querySelector(".sc-wrap");if(w&&w.dataset.sub===String(it.id)){w.querySelector("[data-like]").classList.toggle("on",st.liked);w.querySelector("[data-like]").innerHTML=(st.liked?"♥":"♡")+" <span>"+st.likes+"</span>";w.querySelector("[data-cm] span").textContent=st.comments}}catch(e){}});
+
+function init(){if(!sb()){return setTimeout(init,400)}feed();try{sb().auth.onAuthStateChange(function(){feed()})}catch(e){}}
+setTimeout(init,300);
+})();
+</script>
+</section>
+
 <section id="abonnement" class="mountain-pricing">
 <style>
 .mountain-pricing {
@@ -8769,6 +8885,7 @@ html.pf-noscroll{overflow:hidden}
         '<button type="button" class="pf-btn ghost" id="pfHide">'+(it.hidden?"Afficher cette photo":"Masquer cette photo")+'</button></div>';
     }
     $("pfLbInfo").innerHTML=info;
+    try{document.dispatchEvent(new CustomEvent("vtg:lb",{detail:{it:it}}));}catch(e){}
   }
   lb.addEventListener("click",function(e){
     if(e.target.closest("#pfLbX")||e.target===lb||e.target.id==="pfLbStage")return closeLb();
