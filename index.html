@@ -1888,7 +1888,7 @@ document.addEventListener("vtg:lb",async function(ev){var it=ev.detail.it,info=$
 
 window.scOpen=function(){feed()};
 async function mine(){var n=($("spName")||{}).textContent,el=$("spFollow");if(!el||!n||n==="Joueur")return;
- try{var i=await rpc("follow_info",{p_username:n.trim()});if(i)var t="<b>"+i.followers+"</b> abonné"+(i.followers>1?"s":"")+" · <b>"+i.following+"</b> abonnement"+(i.following>1?"s":"");el.innerHTML=t;var h2=$("spFollow2");if(h2)h2.innerHTML=t}catch(e){}}
+ try{var i=await rpc("follow_info",{p_username:n.trim()});if(i)var f1=$("spFollowers"),f2=$("spFollowing");if(f1)f1.textContent=i.followers;if(f2)f2.textContent=i.following;var t="<b>"+i.followers+"</b> abonné"+(i.followers>1?"s":"")+" · <b>"+i.following+"</b> abonnement"+(i.following>1?"s":"");el.innerHTML=t;var h2=$("spFollow2");if(h2)h2.innerHTML=t}catch(e){}}
 window.scMine=mine;
 var sn=$("spName");if(sn)new MutationObserver(function(){mine();gate()}).observe(sn,{childList:true,characterData:true,subtree:true});
 async function gate(){var u=await user(),on=!!u,h=$("vtgHome"),m=document.querySelector("main.vtgx");
@@ -2204,6 +2204,8 @@ setTimeout(init,300);
       <div><strong id="uxPoints">–</strong><small>Points</small></div>
       <div><strong id="uxRank">–</strong><small>Classement</small></div>
       <div><strong id="uxToday">–</strong><small>Défis aujourd'hui</small></div>
+      <div><strong id="spFollowers">–</strong><small>Abonnés</small></div>
+      <div><strong id="spFollowing">–</strong><small>Abonnements</small></div>
     </div>
     <div class="sp-bar"><i id="uxBar"></i></div>
     <p class="sp-hint" id="uxPlanHint"></p>
@@ -9080,41 +9082,62 @@ html.pf-noscroll{overflow:hidden}
 .set-danger{margin-top:34px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);max-width:420px}
 .set-danger small{display:block;margin-bottom:10px;color:#9db6cf;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px}
 </style>
-<style id="vtgProfileLayout">
-/* Mon espace : une seule colonne centrée (hero, stats, actions, onglets, contenu) */
-#profileView .sp-hero{margin-bottom:18px}
-#profileView .sp-hero h2{text-transform:none}
-#profileView .sp-follow{text-align:center}
-#profileView .sp-actions{flex-direction:row;flex-wrap:wrap;justify-content:center;margin-top:20px}
-#profileView .sp-actions .sp-btn{width:auto;flex:1 1 180px;max-width:260px}
-#profileView .pv-tabs{width:max-content;max-width:100%;margin:26px auto 18px;justify-content:center}
-#profileView .pv-tabs button{flex:0 0 auto;padding:11px 20px}
-#profileView .sp-stats{max-width:520px;margin:0 auto}
-#profileView .sp-bar{max-width:520px;margin-left:auto;margin-right:auto}
-#profileView .sp-hint{text-align:center}
-#profileView .sp-challenge-cta{display:flex;justify-content:center;margin-top:16px}
+<style id="vtgDashboard">
+/* ===== Mon espace : tableau de bord ===== */
+#profileView .sp-follow{display:none}
+#profileView .sp-hero h2{text-transform:none;margin:0!important}
+#profileView .set-list,#profileView .set-danger{max-width:460px}
+#profileView .sp-stats>div{padding:16px 8px;text-align:center}
+#profileView .sp-bar{margin-top:0}
+#profileView .sp-hint{text-align:center;margin:0}
+#profileView .sp-challenge-cta{display:flex;justify-content:center;margin-top:18px}
 #profileView .sp-challenge-cta .sp-btn{width:auto;min-width:220px}
-#profileView .set-list,#profileView .set-danger{margin-left:auto;margin-right:auto;text-align:center}
-#profileView #pvSet .sc-h{text-align:center}
-@media (min-width:900px){
-  html body #accountModal #profileView:not(.hidden){
-    display:flex!important;flex-direction:column;align-items:center;
-    height:100%;overflow-y:auto;padding:56px 24px 70px;grid-template-columns:none;
-  }
-  html body #accountModal #profileView .pv-side{
-    width:100%;max-width:680px;overflow:visible;padding:0;background:none;border:0;
-    align-items:center;text-align:center;flex:none;
-  }
-  html body #accountModal #profileView .pv-side .sp-actions{margin-top:20px;padding-top:0}
-  html body #accountModal #profileView .pv-main{
-    display:block;width:100%;max-width:760px;padding:0;margin:0 auto;flex:none;
-  }
-  html body #accountModal #profileView .pv-main>.pv-pane:not(.hidden){overflow:visible;flex:none;padding:0}
-  html body #accountModal #profileView #uxMine{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-}
+#profileView #pvSet .sc-h{margin:0 0 14px}
+#profileView .sp-actions{flex-direction:column;gap:10px;margin:0}
+#profileView .sp-actions .sp-btn{width:100%}
+
+/* Mobile : tout empilé, une seule colonne */
 @media (max-width:899px){
-  #profileView .pv-tabs{width:100%;justify-content:flex-start}
-  #profileView .sp-actions .sp-btn{max-width:none}
+  #profileView .sp-stats{grid-template-columns:repeat(6,1fr)}
+  #profileView .sp-stats>div{grid-column:span 2}
+  #profileView .sp-stats>div:nth-child(n+4){grid-column:span 3}
+  #profileView .pv-tabs{width:100%;justify-content:flex-start;margin:18px 0 14px}
+  #profileView .pv-tabs button{flex:1 0 auto}
+}
+
+/* PC : un seul défilement (celui du tableau de bord) */
+@media (min-width:900px){
+  html body #accountModal:has(#profileView:not(.hidden)){overflow:hidden!important}
+  html body #accountModal #profileView:not(.hidden){
+    display:block!important;height:100%;overflow-y:auto;overflow-x:hidden;
+    padding:60px 32px 60px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;
+  }
+  /* En-tête + chiffres */
+  html body #accountModal #profileView .pv-side{
+    display:grid;grid-template-columns:minmax(0,1fr) 240px;column-gap:28px;row-gap:16px;align-items:center;
+    max-width:1060px;margin:0 auto;padding:0;overflow:visible;background:none;border:0;
+  }
+  #profileView .pv-side>.sp-hero{grid-area:1/1;display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:22px;row-gap:6px;align-items:center;justify-items:start;text-align:left;margin:0;width:auto;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:22px 26px}
+  #profileView .pv-side>.sp-hero .sp-avatar{grid-row:1/span 3}
+  #profileView .pv-side>.sp-actions{grid-area:1/2;margin:0;padding:0;width:auto}
+  #profileView .pv-side>.sp-stats{grid-area:2/1/3/3;grid-template-columns:repeat(5,1fr);max-width:none;margin:0}
+  #profileView .pv-side>.sp-bar{grid-area:3/1/4/3;max-width:none;margin:0}
+  #profileView .pv-side>#uxPlanHint{grid-area:4/1/5/3}
+  /* Menu à gauche + contenu à droite */
+  html body #accountModal #profileView .pv-main{
+    display:grid;grid-template-columns:210px minmax(0,1fr);column-gap:28px;align-items:start;
+    max-width:1060px;width:100%;margin:26px auto 0;padding:0;flex:none;
+  }
+  #profileView .pv-main>.pv-tabs{
+    grid-column:1;grid-row:1;position:sticky;top:0;display:flex;flex-direction:column;gap:6px;
+    width:auto;max-width:none;margin:0;padding:8px;border-radius:18px;overflow:visible;
+  }
+  #profileView .pv-main>.pv-tabs button{flex:none;text-align:left;padding:14px 16px;font-size:14px;border-radius:12px;width:100%}
+  html body #accountModal #profileView .pv-main>.pv-pane:not(.hidden){
+    grid-column:2;grid-row:1;overflow:visible;flex:none;min-height:0;padding:0;
+  }
+  html body #accountModal #profileView #uxMine{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 }
 </style>
 </body>
