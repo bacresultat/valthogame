@@ -8362,46 +8362,41 @@ html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!i
 </script>
 
 <style id="vtgSocial">
-#vtgFeed{max-width:1120px;margin:0 auto;padding:18px 14px 130px;color:#eaf4ff;display:grid;grid-template-columns:260px minmax(0,1fr) 280px;gap:18px;align-items:start}
-#vtgFeed[hidden]{display:none}
+/* Thème montagne : nuit d'altitude, cartes neige, couleurs des pistes */
+#vtgFeed{--nuit:#071321;--encre:#0b2236;--neige:#eef8ff;--glacier:#38d8f5;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:0 14px 130px;color:#fff;font-family:Arial,sans-serif}
+#vtgFeed[hidden],#vsLeft,#vsAsk[hidden]{display:none}
 #vtgFeed *{box-sizing:border-box}
-.vs-box,.vs-post{background:#0d1d30;border:1px solid #223a52;border-radius:18px;padding:14px;margin-bottom:14px}
+#vsCenter{order:0}#vsRight{display:contents}#vsSugg{order:1}
+.vs-head{order:-2;margin:0 -14px 16px;padding:28px 20px 70px;border-radius:0 0 28px 28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 90' preserveAspectRatio='none'%3E%3Cpath fill='%232b5d8c' d='M0 90V55L80 18l60 35 70-50 90 62 70-38 60 30 90-40v73z'/%3E%3Cpath fill='%23071321' d='M0 90V75l100-32 70 30 100-25 90 34 80-28 80 22v14z'/%3E%3C/svg%3E") bottom/100% 80px no-repeat,linear-gradient(#0d3157,#3d86b8)}
+.vs-head h2{margin:0;font-size:32px;font-weight:900;text-transform:uppercase;letter-spacing:-.03em}
+.vs-head p{margin:4px 0 0;color:#dff8ff;font-size:14px}
+#vtgFeed input[type=search]{width:100%;min-height:52px;padding:0 20px;margin-bottom:14px;border-radius:14px;border:2px solid #29506f;background:#0d2038;color:#fff;font:inherit;font-size:16px}
+#vtgFeed input[type=search]:focus{outline:0;border-color:var(--glacier)}
+#vtgFeed .vs-box,.vs-post{background:var(--neige);color:var(--encre);border-radius:20px;padding:14px;margin-bottom:16px}
 .vs-row{display:flex;align-items:center;gap:10px;text-align:left;margin:6px 0}
 .vs-row>div{flex:1;min-width:0;overflow-wrap:anywhere}
-.vs-row small,.vs-muted{color:#9db6cf;font-size:12px;display:block}
-.vs-av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#38d8f5;color:#06111d;display:grid;place-items:center;font-weight:900;flex:0 0 auto}
+.vs-row small{display:block;color:#557089;font-size:12px}
+.vs-av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--glacier,#38d8f5);color:#06111d;display:grid;place-items:center;font-weight:900;flex:0 0 auto}
 .vs-btn,.vs-counts button,.vs-stories button{font:inherit;cursor:pointer}
-.vs-btn{min-height:40px;padding:0 14px;border-radius:11px;border:1px solid #38516a;background:transparent;color:#fff;font-weight:800;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.vs-btn.go{background:#38d8f5;border-color:#38d8f5;color:#06111d}
+.vs-btn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #38516a;background:transparent;color:#fff;font-weight:900;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+#vtgFeed .vs-box .vs-btn,.vs-post .vs-btn{color:var(--encre);border-color:#b9d3e6}
+.vs-btn.go,#vtgFeed .vs-btn.go{background:#38d8f5;border-color:#38d8f5;color:#06111d}
+.vs-stories{display:flex;gap:12px;overflow-x:auto;padding:2px 0 14px}
+.vs-stories button{background:none;border:0;color:#cfe8f8;font-size:11px;width:68px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;overflow:hidden}
+.vs-stories .vs-av{width:58px;height:58px;border-radius:18px;border:3px solid #29506f}
+.vs-stories button.on .vs-av{border-color:#38d8f5}
+.vs-sommet{position:relative;margin:10px -14px;height:130px;background:linear-gradient(#bfe6fb,var(--neige))}
+.vs-sommet svg{display:block;width:100%;height:100%}
+.vs-balise{position:absolute;right:14px;top:12px;width:64px;height:64px;border-radius:50%;background:var(--piste);color:#fff;border:4px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;line-height:1.1}
+.vs-balise b{font-size:21px}
+.vs-titre{margin:0 0 4px;font-size:20px;font-weight:900;text-align:left}
+.vs-piste{display:block;margin-bottom:12px;text-align:left;font-size:12px;font-weight:900;color:var(--piste)}
+.vs-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .vs-counts{display:flex;justify-content:center;gap:14px;grid-column:1/-1}
 .vs-counts button{background:none;border:0;color:#9db6cf;font-size:12px}
 .vs-counts b{display:block;color:#fff;font-size:18px}
-.vs-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:11px;color:#9db6cf;margin-top:8px}
-.vs-week i{display:block;height:28px;border-radius:7px;background:#1b3048;margin-bottom:4px}
-.vs-week i.on{background:linear-gradient(#7be3ff,#2a7de1)}
-#vtgFeed input[type=search]{width:100%;min-height:50px;padding:0 16px;margin-bottom:12px;border-radius:25px;border:1px solid #29435d;background:#0d2038;color:#fff;font:inherit;font-size:16px}
-.vs-stories{display:flex;gap:12px;overflow-x:auto;padding:2px 0 12px}
-.vs-stories button{background:none;border:0;color:#cfe0f0;font-size:11px;width:66px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;overflow:hidden}
-.vs-stories .vs-av{width:58px;height:58px;border:3px solid #223a52}
-.vs-stories button.on .vs-av{border-color:#38d8f5}
-.vs-banner{margin:10px 0;min-height:150px;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;background:linear-gradient(160deg,transparent 45%,#07111e99 46% 62%,transparent 63%),linear-gradient(135deg,hsl(var(--h) 70% 38%),hsl(var(--h) 75% 18%))}
-.vs-banner strong{font-size:23px;line-height:1.15}
-.vs-banner b{font-size:36px;line-height:1.2}
-.vs-actions{display:flex;gap:8px;flex-wrap:wrap}
-#vsDialog{width:min(420px,92vw);max-height:75vh;border:1px solid #29435d;border-radius:18px;background:#0b1726;color:#fff;padding:16px}
+#vsDialog{width:min(420px,92vw);max-height:75vh;border:2px solid #29506f;border-radius:20px;background:#0b1726;color:#fff;padding:16px}
 #vsDialog::backdrop{background:#000b}
-@media(max-width:899px){#vtgFeed{display:flex;flex-direction:column;align-items:stretch}#vsCenter{order:1}#vsRight{order:2}#vsLeft{order:3}}
-/* Mise en page simple : une colonne */
-#vtgFeed{display:flex;flex-direction:column;align-items:stretch;max-width:520px}
-#vsLeft{display:none}
-#vsCenter{order:0}#vsRight{order:0;display:contents}
-#vsAsk{order:-1}
-#vsSugg{order:1}
-#vsAsk[hidden]{display:none}
-.vs-banner{min-height:0;padding:14px 16px;background:linear-gradient(135deg,hsl(var(--h) 60% 30%),hsl(var(--h) 65% 18%))}
-.vs-banner strong{font-size:18px}
-.vs-banner b{font-size:22px}
-.vs-banner span{display:none}
 </style>
 <script id="vtgSocialScript">
 (async function(){
@@ -8409,7 +8404,7 @@ html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!i
   if(!home||!await requireClient())return;
   var db=supabaseClient,E=escapeHTML,me=null,mine={},last=null,who=null,timer,version=0;
   var feed=document.createElement("main");feed.id="vtgFeed";feed.hidden=true;
-  feed.innerHTML='<aside id="vsLeft"><div class="vs-box" id="vsMe"></div></aside><section id="vsCenter"><input type="search" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur"><div id="vsResults"></div><div class="vs-stories" id="vsStories"></div><div id="vsList"></div><button type="button" class="vs-btn" id="vsMore" hidden>Voir plus</button></section><aside id="vsRight"><div class="vs-box" id="vsAsk" hidden></div><div class="vs-box" id="vsSugg"></div></aside>';
+  feed.innerHTML='<header class="vs-head"><h2>Le refuge</h2><p>Les exploits de ta cordée</p></header><aside id="vsLeft"><div class="vs-box" id="vsMe"></div></aside><section id="vsCenter"><input type="search" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur"><div id="vsResults"></div><div class="vs-stories" id="vsStories"></div><div id="vsList"></div><button type="button" class="vs-btn" id="vsMore" hidden>Voir plus</button></section><aside id="vsRight"><div class="vs-box" id="vsAsk" hidden></div><div class="vs-box" id="vsSugg"></div></aside>';
   home.before(feed);
   function $f(id){return document.getElementById(id);}
   var dialog=document.createElement("dialog");dialog.id="vsDialog";document.body.appendChild(dialog);
@@ -8446,14 +8441,18 @@ html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!i
     r.data.forEach(function(x){
       var post=document.createElement("article"),h=0,moi=x.user_id===me;post.className="vs-post";
       for(var c of x.titre)h=(h*31+c.charCodeAt(0))%360;
-      post.innerHTML='<div class="vs-row">'+av(x)+'<div><strong>'+E(moi?"Toi":x.username)+'</strong><small>'+new Date(x.quand).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+'</small></div></div><div class="vs-banner" style="--h:'+h+'"><strong>'+E(x.titre)+'</strong><b>+'+(Number(x.points)||0)+' pts</b><span>Défi validé</span></div><div class="vs-actions"></div>';
-      var text=function(){return "👏 Bravo"+(x.bravos?" · "+x.bravos:"");};
+      var pts=Number(x.points)||0;
+      var piste=pts<20?["verte","#16834a"]:pts<50?["bleue","#1667c7"]:pts<100?["rouge","#cc2f3a"]:["noire","#111a24"];
+      var cime=60+h%200,haut=18+h%24;
+      post.style.setProperty("--piste",piste[1]);
+      post.innerHTML='<div class="vs-row">'+av(x)+'<div><strong>'+E(moi?"Toi":x.username)+'</strong><small>'+new Date(x.quand).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+'</small></div></div><div class="vs-sommet"><svg viewBox="0 0 360 130" preserveAspectRatio="none" aria-hidden="true"><path fill="#8dbbd9" d="M0 130V90L70 55l60 35 90-55 70 45 70-30v80z"/><path fill="#173b5c" d="M0 130V112L'+cime+' '+haut+'L'+(cime+110)+' 105L360 85v45z"/><path fill="#fff" d="M'+(cime-22)+' '+(haut+22)+'L'+cime+' '+haut+'L'+(cime+27)+' '+(haut+23)+'l-13-5-12 10-11-9z"/><path stroke="#cc2f3a" stroke-width="3" fill="#cc2f3a" d="M'+cime+' '+haut+'v-16l18 5-18 6"/></svg><div class="vs-balise"><b>'+pts+'</b>pts</div></div><p class="vs-titre">'+E(x.titre)+'</p><span class="vs-piste">● Piste '+piste[0]+'</span><div class="vs-actions"></div>';
+      var text=function(){return "🏔️ Bravo"+(x.bravos?" · "+x.bravos:"");};
       var bravo=btn(text(),x.bravo?"go":"",async function(b){
         var res=x.bravo?await db.from("kudos").delete().eq("submission_id",x.id).eq("user_id",me):await db.from("kudos").insert({submission_id:x.id,user_id:me});
         if(!ok(res))return;
         x.bravo=!x.bravo;x.bravos+=x.bravo?1:-1;b.textContent=text();b.classList.toggle("go",x.bravo);
       });
-      var go=document.createElement("a");go.className="vs-btn";go.href="#carte-defis";go.textContent=moi?"Nouveau défi":"À mon tour";
+      var go=document.createElement("a");go.className="vs-btn";go.href="#carte-defis";go.textContent=moi?"Nouveau sommet":"À mon tour";
       post.querySelector(".vs-actions").append(bravo,go);
       list.appendChild(post);
     });
