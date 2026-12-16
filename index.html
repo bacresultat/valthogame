@@ -4146,6 +4146,25 @@ if (mobileMenuButton && mainNav) {
 .dm-mode-head{position:relative;max-width:650px;margin:0 auto 28px;text-align:center}.dm-mode-kicker{display:inline-flex;align-items:center;gap:10px;font-size:10px;font-weight:850;letter-spacing:2.4px;color:#70dff0}.dm-mode-kicker:before,.dm-mode-kicker:after{content:"";width:22px;height:1px;background:currentColor;opacity:.65}.dm-mode-head h3{margin:12px 0 8px;color:#fff;font-size:clamp(27px,4.2vw,39px);line-height:1.08;letter-spacing:-1.3px;font-weight:850}.dm-mode-head p{margin:0 auto;color:#b8cbd8;max-width:500px;font-size:13px;line-height:1.65}
 .dm-mode-actions{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.dm-mode-choice{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:190px;padding:22px 23px 20px;border:1px solid rgba(158,198,219,.2);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));color:#fff;text-align:left;cursor:pointer;font:inherit;overflow:hidden;transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease}.dm-mode-choice:before{content:attr(data-index);position:absolute;right:13px;top:-20px;font-size:112px;line-height:1;font-weight:900;letter-spacing:-9px;color:rgba(255,255,255,.035);pointer-events:none}.dm-mode-choice:after{content:"↗";position:absolute;right:22px;bottom:19px;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:50%;font-size:17px;color:#8ce8f3;transition:transform .2s ease,background .2s ease}.dm-mode-choice:hover{transform:translateY(-4px);border-color:rgba(93,220,239,.65);background:linear-gradient(145deg,rgba(45,180,208,.16),rgba(255,255,255,.045));box-shadow:0 14px 30px rgba(0,0,0,.18)}.dm-mode-choice:hover:after{transform:translate(2px,-2px);background:rgba(63,207,229,.13)}.dm-mode-choice .dm-mode-index{display:block;margin-bottom:25px;color:#78ddeb;font-size:10px;font-weight:900;letter-spacing:2px}.dm-mode-choice strong{position:relative;z-index:1;margin-bottom:9px;font-size:clamp(17px,2vw,20px);font-weight:800;letter-spacing:-.3px}.dm-mode-choice small{position:relative;z-index:1;max-width:270px;padding-right:24px;color:#b9cbd7;font-size:12px;line-height:1.6}.dm-mode-choice.public{border-color:rgba(80,213,235,.34);background:linear-gradient(145deg,rgba(34,151,179,.16),rgba(255,255,255,.025))}.dm-mode-choice.public .dm-mode-index{color:#8ce8f3}.dm-mode-note{position:relative;margin:19px auto 0;max-width:620px;color:#a9bfce;font-size:12px;line-height:1.65;text-align:center}.dm-mode-note button{border:0;background:none;color:#79e0ef;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:800;cursor:pointer}
 @media(max-width:600px){.dm-mode{margin-top:18px;padding:23px 16px;border-radius:21px}.dm-mode-head{margin-bottom:22px}.dm-mode-head h3{font-size:28px}.dm-mode-actions{grid-template-columns:1fr;gap:10px}.dm-mode-choice{min-height:158px;padding:18px 19px}.dm-mode-choice .dm-mode-index{margin-bottom:17px}.dm-mode-choice:before{font-size:96px}.dm-mode-note{margin-top:15px}}
+
+/* Carte interactive : filtres, repères et sélection synchronisée */
+.dm-map-tools{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;margin:0 0 2px;padding:15px 17px;border:1px solid rgba(151,194,219,.18);border-radius:17px;background:rgba(7,23,37,.62);box-shadow:0 10px 25px rgba(0,0,0,.12)}
+.dm-map-tools-top{display:flex;align-items:center;gap:10px;color:#f5fbff}.dm-map-tools-top strong{font-size:14px}.dm-map-tools-top span{font-size:11px;color:#9eb8ca}
+.dm-map-filters{display:flex;gap:5px;flex-wrap:wrap;grid-column:1;grid-row:2}
+.dm-map-filters button{border:1px solid rgba(156,198,222,.2);border-radius:30px;padding:8px 12px;background:rgba(255,255,255,.045);color:#c4d6e2;font:inherit;font-size:11px;font-weight:800;cursor:pointer;transition:.18s}
+.dm-map-filters button.active{background:#75e3f0;color:#092238;border-color:#75e3f0}
+.dm-challenge-search{grid-column:2;grid-row:1/3;width:min(250px,100%);box-sizing:border-box;padding:11px 13px;border:1px solid rgba(156,198,222,.24);border-radius:12px;background:#f4f9fc;color:#102b40;font:inherit;font-size:12px;outline:none}
+.dm-challenge-search:focus{border-color:#65ddeb;box-shadow:0 0 0 3px rgba(101,221,235,.16)}
+.dm-card{cursor:pointer;position:relative}.dm-card.selected{border-color:#6ce4f1;box-shadow:0 0 0 2px rgba(108,228,241,.18),0 14px 30px rgba(0,0,0,.22)}
+.dm-card .dm-card-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#a9c1d1;font-size:10px;font-weight:800;letter-spacing:.3px}
+.dm-card .dm-card-open{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px;color:#80e6f1;font-size:11px;font-weight:850}
+.dm-pin{width:34px;height:34px;display:grid;place-items:center;border:2px solid #fff;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);background:#28cde8;color:#08243a;box-shadow:0 5px 14px rgba(0,0,0,.35);font:900 12px/1 Arial,sans-serif}
+.dm-pin span{transform:rotate(45deg)}.dm-pin.is-selected{background:#ffcf70;color:#17283a;transform:rotate(-45deg) scale(1.18)}
+.dm-popup{min-width:190px;color:#122b40}.dm-popup strong{display:block;font-size:14px;line-height:1.3;margin-bottom:5px}.dm-popup p{font-size:12px;line-height:1.45;margin:0 0 8px;color:#53697a}.dm-popup-meta{font-size:11px;font-weight:850;color:#16748a;margin-bottom:9px}.dm-popup button{border:0;border-radius:9px;padding:9px 12px;background:#0d344e;color:#fff;font-size:11px;font-weight:850;cursor:pointer;width:100%}
+.leaflet-popup-content-wrapper{border-radius:14px!important}.leaflet-popup-content{margin:13px!important}
+@media(min-width:900px){.dm-map-tools{grid-area:tools;grid-column:1/-1}.dm-stage{grid-template-areas:"place place" "tools tools" "map list" "map empty"}}
+@media(max-width:899px){.dm-map-tools{width:100%;box-sizing:border-box}.dm-challenge-search{width:100%}}
+@media(max-width:520px){.dm-map-tools{grid-template-columns:1fr;gap:9px;padding:13px}.dm-map-tools-top,.dm-map-filters,.dm-challenge-search{grid-column:1;grid-row:auto}.dm-map-filters{display:grid;grid-template-columns:repeat(3,1fr)}.dm-map-filters button{padding:9px 5px;font-size:10px}.dm-challenge-search{width:100%}}
 </style>
 <div class="dm-in">
   <h2>CARTE DES DÉFIS</h2>
@@ -4170,6 +4189,15 @@ if (mobileMenuButton && mainNav) {
 
   <div class="dm-stage dm-hide" id="dmStage">
     <p class="dm-place" id="dmPlaceName"></p>
+    <div class="dm-map-tools">
+      <div class="dm-map-tools-top"><strong>Explore les défis</strong><span id="dmMapCount">0 défi</span></div>
+      <div class="dm-map-filters" id="dmMapFilters" role="group" aria-label="Filtrer les défis">
+        <button type="button" class="active" data-filter="all">Tous</button>
+        <button type="button" data-filter="site">Sur la carte</button>
+        <button type="button" data-filter="anywhere">Partout</button>
+      </div>
+      <input id="dmChallengeSearch" class="dm-challenge-search" type="search" placeholder="Rechercher un défi…" aria-label="Rechercher un défi">
+    </div>
     <div id="dmMap"></div>
     <div class="dm-grid" id="dmList"></div>
     <div class="dm-empty" id="dmEmpty">Les défis arrivent bientôt.</div>
@@ -4206,7 +4234,7 @@ if (mobileMenuButton && mainNav) {
     }).catch(function(e){console.warn("Défis non chargés",e)});
   }
   setTimeout(loadChallenges,600);
-  var map=null,layer=null;
+  var map=null,layer=null,mapPins={},visibleChallenges=[],mapFilter="all",searchTerm="",selectedChallengeId=null;
 
   function toast(t){if(typeof showToast==="function")showToast(t)}
   var selectedAudience="public",locationChoice=null,hasActiveTeam=false;
@@ -4231,39 +4259,68 @@ if (mobileMenuButton && mainNav) {
     actions.innerHTML=html;
     note.innerHTML=hasActiveTeam?'Tu peux choisir librement : les défis publics restent accessibles même si tu appartiens à une team.':(user?'Ton compte n’est pas membre actif d’une team SAISO. Tu peux rejoindre une équipe ou jouer aux défis publics.':'Connecte-toi pour accéder aux défis de ta team. Les défis publics sont ouverts à tous les joueurs.');
   }
+  function challengePopup(c){
+    return '<div class="dm-popup"><strong>'+esc(c.n)+'</strong><p>'+esc(c.d||"Relève ce défi et envoie ta preuve pour gagner des points.")+'</p><div class="dm-popup-meta">+'+esc(c.p)+' points · '+(c.kind==="site"?"Défi local":"Accessible partout")+'</div><button type="button" class="dm-map-action" data-id="'+esc(c.id)+'">Voir les détails et relever</button></div>';
+  }
+  function selectChallenge(c,openPopup){
+    if(!c)return;selectedChallengeId=String(c.id);
+    document.querySelectorAll(".dm-card").forEach(function(el){el.classList.toggle("selected",el.dataset.id===selectedChallengeId)});
+    var marker=mapPins[selectedChallengeId];
+    if(marker&&map){map.flyTo(marker.getLatLng(),Math.max(map.getZoom(),14),{duration:.45});if(openPopup!==false)marker.openPopup();}
+  }
+  function renderChallengeList(list){
+    var html=list.map(function(c){
+      var local=c.kind==="site"&&c.lat!=null&&c.lng!=null;
+      return '<div class="dm-card'+(String(c.id)===selectedChallengeId?' selected':'')+'" data-id="'+esc(c.id)+'" tabindex="0" role="button" aria-label="Afficher '+esc(c.n)+' sur la carte"><div class="dm-top"><b>'+esc(c.n)+'</b><span class="dm-badge">'+(local?'LOCALISÉ':'PARTOUT')+'</span></div><p>'+esc(c.d)+'</p><div class="dm-card-meta">'+(local?'Repère sur la carte':'Accessible où que tu sois')+'</div><div class="dm-card-open"><span>+'+esc(c.p)+' points</span><span>Afficher sur la carte ↗</span></div><div class="dm-top"><span></span><button type="button" class="dm-go" data-id="'+esc(c.id)+'">Je relève le défi</button></div></div>';
+    }).join("");
+    $("dmList").innerHTML=html;
+    $("dmEmpty").classList.toggle("dm-hide",list.length>0);
+    if(!list.length){$("dmEmpty").textContent=searchTerm?"Aucun défi ne correspond à ta recherche.":"Aucun défi disponible avec ce filtre pour le moment.";}
+  }
+  function applyChallengeFilters(){
+    var base=challenges.filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
+    var filtered=base.filter(function(c){
+      var local=c.kind==="site"&&c.lat!=null&&c.lng!=null&&Math.abs(Number(c.lat)-last[0])<.5&&Math.abs(Number(c.lng)-last[1])<.7;
+      var anywhere=c.kind!=="site";
+      var matchesType=(mapFilter==="all"&&(local||anywhere))||(mapFilter==="site"&&local)||(mapFilter==="anywhere"&&anywhere);
+      var term=searchTerm.toLocaleLowerCase("fr");
+      return matchesType&&(!term||(c.n+" "+c.d).toLocaleLowerCase("fr").includes(term));
+    });
+    visibleChallenges=filtered;
+    $("dmMapCount").textContent=filtered.length+" défi"+(filtered.length>1?"s":"");
+    if(layer){layer.clearLayers();mapPins={};}
+    filtered.forEach(function(c,index){
+      var local=c.kind==="site"&&c.lat!=null&&c.lng!=null&&Math.abs(Number(c.lat)-last[0])<.5&&Math.abs(Number(c.lng)-last[1])<.7;
+      if(!local)return;
+      var id=String(c.id),icon=L.divIcon({className:"",html:'<div class="dm-pin'+(id===selectedChallengeId?' is-selected':'')+'"><span>'+(index+1)+'</span></div>',iconSize:[36,40],iconAnchor:[18,38],popupAnchor:[0,-34]});
+      var marker=L.marker([Number(c.lat),Number(c.lng)],{icon:icon,keyboard:true,title:c.n}).addTo(layer).bindPopup(challengePopup(c),{maxWidth:260});
+      marker.on("click",function(){selectedChallengeId=id;document.querySelectorAll(".dm-card").forEach(function(el){el.classList.toggle("selected",el.dataset.id===id)});});
+      mapPins[id]=marker;
+    });
+    renderChallengeList(filtered);
+  }
   function show(lat,lng,name,zoom){
     last=[lat,lng,name,zoom];
-    $("dmMode").classList.add("dm-hide");
-    $("dmAsk").classList.add("dm-hide");
-    $("dmStage").classList.remove("dm-hide");
+    $("dmMode").classList.add("dm-hide");$("dmAsk").classList.add("dm-hide");$("dmStage").classList.remove("dm-hide");
     $("dmPlaceName").textContent=name;
     if(typeof L==="undefined"){$("dmMap").textContent="Carte indisponible";return;}
     if(!map){
       map=L.map("dmMap",{scrollWheelZoom:false});
       var esri="https://server.arcgisonline.com/ArcGIS/rest/services/";
-      var sat=L.layerGroup([
-        L.tileLayer(esri+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Imagerie © Esri, Maxar, Earthstar Geographics"}),
-        L.tileLayer(esri+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:18})
-      ]);
+      var sat=L.layerGroup([L.tileLayer(esri+"World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Imagerie © Esri, Maxar, Earthstar Geographics"}),L.tileLayer(esri+"Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",{maxZoom:18})]);
       var relief=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:16,attribution:"© OpenStreetMap, © OpenTopoMap"});
-      sat.addTo(map);
-      L.control.layers({"Satellite":sat,"Relief":relief},null,{collapsed:false,position:"topright"}).addTo(map);
+      sat.addTo(map);L.control.layers({"Satellite":sat,"Relief":relief},null,{collapsed:true,position:"topright"}).addTo(map);
       layer=L.layerGroup().addTo(map);
+      map.on("popupopen",function(e){var btn=e.popup.getElement().querySelector(".dm-map-action");if(btn)btn.addEventListener("click",async function(){var c=challenges.find(function(x){return String(x.id)===btn.dataset.id});if(!c)return;var u=(typeof getLoggedUser==="function")?await getLoggedUser():null;if(!u){if(typeof openRegisterModal==="function")openRegisterModal();return;}openProof(c);});});
     }
-    layer.clearLayers();
-    map.setView([lat,lng],zoom);
-    setTimeout(function(){map.invalidateSize();map.setView([lat,lng],zoom)},60);
-    var audienceList=challenges.filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
-    var near=audienceList.filter(function(c){return c.kind==="site"&&c.lat!=null&&Math.abs(c.lat-lat)<.5&&Math.abs(c.lng-lng)<.7});
-    var remote=audienceList.filter(function(c){return c.kind!=="site"});
-    near.forEach(function(c){L.circleMarker([c.lat,c.lng],{radius:11,color:"#0b2a4a",weight:3,fillColor:"#38d8f5",fillOpacity:1}).addTo(layer).bindPopup("<b>"+esc(c.n)+"</b><br>+"+c.p+" pts")});
-    var all=near.concat(remote);
-    $("dmList").innerHTML=all.map(function(c){
-      var b="";
-      return '<div class="dm-card"><div class="dm-top"><b>'+esc(c.n)+'</b>'+b+'</div><p>'+esc(c.d)+'</p><div class="dm-top"><b>+'+c.p+' pts</b><button type="button" class="dm-go" data-id="'+esc(c.id)+'">Je relève le défi</button></div></div>';
-    }).join("");
-    $("dmEmpty").classList.toggle("dm-hide",all.length>0);
+    map.setView([lat,lng],zoom);setTimeout(function(){map.invalidateSize();map.setView([lat,lng],zoom)},60);
+    applyChallengeFilters();
   }
+  $("dmMapFilters").addEventListener("click",function(e){var b=e.target.closest("[data-filter]");if(!b)return;mapFilter=b.dataset.filter;$("dmMapFilters").querySelectorAll("button").forEach(function(x){x.classList.toggle("active",x===b)});applyChallengeFilters();});
+  $("dmChallengeSearch").addEventListener("input",function(){searchTerm=this.value.trim();applyChallengeFilters();});
+  $("dmList").addEventListener("click",function(e){var go=e.target.closest(".dm-go");if(go)return;var card=e.target.closest(".dm-card");if(!card)return;var c=challenges.find(function(x){return String(x.id)===card.dataset.id});if(c)selectChallenge(c,true);});
+  $("dmList").addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;var card=e.target.closest(".dm-card");if(!card||e.target.closest("button"))return;e.preventDefault();var c=challenges.find(function(x){return String(x.id)===card.dataset.id});if(c)selectChallenge(c,true);});
+
   function setMode(m){
     document.querySelectorAll(".dm-switch button").forEach(function(b){b.classList.toggle("on",b.dataset.dm===m)});
     $("dmErr").textContent="";
