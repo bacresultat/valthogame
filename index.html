@@ -4141,6 +4141,11 @@ if (mobileMenuButton && mainNav) {
 .dm-ask form{justify-content:center;align-items:center}
 .dm-ask .dm-btn.ghost{display:block;width:fit-content;min-width:220px;margin:12px auto 0}
 @media(max-width:600px){.dm-switch{width:100%;gap:8px}.dm-switch button{flex:1;min-width:0;min-height:78px;padding:12px 8px}.dm-ask form{align-items:stretch}.dm-ask .dm-btn.ghost{width:100%}}
+.dm-mode{position:relative;overflow:hidden;max-width:900px;margin:28px auto 0;padding:clamp(22px,4vw,38px);border:1px solid rgba(142,196,224,.18);border-radius:26px;background:radial-gradient(ellipse at 100% 0%,rgba(43,190,218,.13),transparent 38%),linear-gradient(145deg,#102b40 0%,#071927 78%);box-shadow:0 24px 65px rgba(0,0,0,.28);text-align:left;color:#f4f8fc}
+.dm-mode:before{content:"";position:absolute;width:310px;height:310px;border:1px solid rgba(130,203,224,.08);border-radius:50%;right:-170px;top:-185px;box-shadow:0 0 0 28px rgba(130,203,224,.025),0 0 0 58px rgba(130,203,224,.02);pointer-events:none}
+.dm-mode-head{position:relative;max-width:650px;margin:0 auto 28px;text-align:center}.dm-mode-kicker{display:inline-flex;align-items:center;gap:10px;font-size:10px;font-weight:850;letter-spacing:2.4px;color:#70dff0}.dm-mode-kicker:before,.dm-mode-kicker:after{content:"";width:22px;height:1px;background:currentColor;opacity:.65}.dm-mode-head h3{margin:12px 0 8px;color:#fff;font-size:clamp(27px,4.2vw,39px);line-height:1.08;letter-spacing:-1.3px;font-weight:850}.dm-mode-head p{margin:0 auto;color:#b8cbd8;max-width:500px;font-size:13px;line-height:1.65}
+.dm-mode-actions{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.dm-mode-choice{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:190px;padding:22px 23px 20px;border:1px solid rgba(158,198,219,.2);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));color:#fff;text-align:left;cursor:pointer;font:inherit;overflow:hidden;transition:transform .22s ease,border-color .22s ease,background .22s ease,box-shadow .22s ease}.dm-mode-choice:before{content:attr(data-index);position:absolute;right:13px;top:-20px;font-size:112px;line-height:1;font-weight:900;letter-spacing:-9px;color:rgba(255,255,255,.035);pointer-events:none}.dm-mode-choice:after{content:"↗";position:absolute;right:22px;bottom:19px;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:50%;font-size:17px;color:#8ce8f3;transition:transform .2s ease,background .2s ease}.dm-mode-choice:hover{transform:translateY(-4px);border-color:rgba(93,220,239,.65);background:linear-gradient(145deg,rgba(45,180,208,.16),rgba(255,255,255,.045));box-shadow:0 14px 30px rgba(0,0,0,.18)}.dm-mode-choice:hover:after{transform:translate(2px,-2px);background:rgba(63,207,229,.13)}.dm-mode-choice .dm-mode-index{display:block;margin-bottom:25px;color:#78ddeb;font-size:10px;font-weight:900;letter-spacing:2px}.dm-mode-choice strong{position:relative;z-index:1;margin-bottom:9px;font-size:clamp(17px,2vw,20px);font-weight:800;letter-spacing:-.3px}.dm-mode-choice small{position:relative;z-index:1;max-width:270px;padding-right:24px;color:#b9cbd7;font-size:12px;line-height:1.6}.dm-mode-choice.public{border-color:rgba(80,213,235,.34);background:linear-gradient(145deg,rgba(34,151,179,.16),rgba(255,255,255,.025))}.dm-mode-choice.public .dm-mode-index{color:#8ce8f3}.dm-mode-note{position:relative;margin:19px auto 0;max-width:620px;color:#a9bfce;font-size:12px;line-height:1.65;text-align:center}.dm-mode-note button{border:0;background:none;color:#79e0ef;text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:800;cursor:pointer}
+@media(max-width:600px){.dm-mode{margin-top:18px;padding:23px 16px;border-radius:21px}.dm-mode-head{margin-bottom:22px}.dm-mode-head h3{font-size:28px}.dm-mode-actions{grid-template-columns:1fr;gap:10px}.dm-mode-choice{min-height:158px;padding:18px 19px}.dm-mode-choice .dm-mode-index{margin-bottom:17px}.dm-mode-choice:before{font-size:96px}.dm-mode-note{margin-top:15px}}
 </style>
 <div class="dm-in">
   <h2>CARTE DES DÉFIS</h2>
@@ -4155,6 +4160,12 @@ if (mobileMenuButton && mainNav) {
     <form id="dmForm"><div class="dm-sw"><input id="dmPlace" type="text" placeholder="Ville ou station (ex : Lyon, Tignes…)" autocomplete="off"><ul id="dmSug" class="dm-sug dm-hide"></ul></div><button class="dm-btn" type="submit">Voir la carte</button></form>
     <button type="button" class="dm-btn ghost" id="dmGeo">Utiliser ma position</button>
     <div class="dm-err" id="dmErr"></div>
+  </div>
+
+  <div class="dm-mode dm-hide" id="dmMode" aria-live="polite">
+    <div class="dm-mode-head"><span class="dm-mode-kicker">CHOISIS TON PARCOURS</span><h3>Tu joues pour qui&nbsp;?</h3><p>Deux façons de relever des défis. Choisis celle qui correspond à ton objectif.</p></div>
+    <div class="dm-mode-actions" id="dmModeActions"></div>
+    <div class="dm-mode-note" id="dmModeNote"></div>
   </div>
 
   <div class="dm-stage dm-hide" id="dmStage">
@@ -4190,16 +4201,39 @@ if (mobileMenuButton && mainNav) {
       return supabaseClient.from("challenges").select("*").eq("active",true);
     }).then(function(r){
       if(!r||r.error)return;
-      challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",lat:c.lat,lng:c.lng,validationType:c.proof_type||"photo_gallery"}});
-      if(last)show.apply(null,last);
+      challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",audience:String(c.audience||c.visibility||(c.seasonal_only?"seasonal":"public")).toLowerCase(),teamId:c.team_id||null,lat:c.lat,lng:c.lng,validationType:c.proof_type||"photo_gallery"}});
+      if(last&&!$("dmStage").classList.contains("dm-hide"))show.apply(null,last);
     }).catch(function(e){console.warn("Défis non chargés",e)});
   }
   setTimeout(loadChallenges,600);
   var map=null,layer=null;
 
   function toast(t){if(typeof showToast==="function")showToast(t)}
+  var selectedAudience="public",locationChoice=null,hasActiveTeam=false;
+  async function checkActiveTeam(){
+    if(!currentUser||!currentProfile||currentProfile.account_type!=="seasonal")return false;
+    try{var r=await rpc("team_overview");return !!(r&&r.data&&r.data.me&&r.data.me.status==="active");}catch(e){return false;}
+  }
+  async function openAudienceChoice(lat,lng,name,zoom){
+    locationChoice={lat:lat,lng:lng,name:name,zoom:zoom};
+    $("dmAsk").classList.add("dm-hide");$("dmStage").classList.add("dm-hide");
+    $("dmMode").classList.remove("dm-hide");
+    var user=(typeof getLoggedUser==="function")?await getLoggedUser():null;
+    hasActiveTeam=!!user&&await checkActiveTeam();
+    var actions=$("dmModeActions"),note=$("dmModeNote");
+    var html='';
+    if(hasActiveTeam){
+      html+='<button type="button" class="dm-mode-choice" data-index="01" data-audience="seasonal"><span class="dm-mode-index">COLLECTIF · SAISO</span><strong>Défis de ma team</strong><small>Relève les missions de ton équipe et fais avancer son classement.</small></button>';
+    }else{
+      html+='<button type="button" class="dm-mode-choice" data-index="01" data-audience="seasonal"><span class="dm-mode-index">COLLECTIF · SAISO</span><strong>Défis SAISO</strong><small>Réservés aux membres d’une équipe saisonnière.</small></button>';
+    }
+    html+='<button type="button" class="dm-mode-choice public" data-index="02" data-audience="public"><span class="dm-mode-index">INDIVIDUEL · OUVERT À TOUS</span><strong>Défis publics</strong><small>Joue où tu veux, gagne des points et fais progresser ton classement personnel.</small></button>';
+    actions.innerHTML=html;
+    note.innerHTML=hasActiveTeam?'Tu peux choisir librement : les défis publics restent accessibles même si tu appartiens à une team.':(user?'Ton compte n’est pas membre actif d’une team SAISO. Tu peux rejoindre une équipe ou jouer aux défis publics.':'Connecte-toi pour accéder aux défis de ta team. Les défis publics sont ouverts à tous les joueurs.');
+  }
   function show(lat,lng,name,zoom){
     last=[lat,lng,name,zoom];
+    $("dmMode").classList.add("dm-hide");
     $("dmAsk").classList.add("dm-hide");
     $("dmStage").classList.remove("dm-hide");
     $("dmPlaceName").textContent=name;
@@ -4219,8 +4253,9 @@ if (mobileMenuButton && mainNav) {
     layer.clearLayers();
     map.setView([lat,lng],zoom);
     setTimeout(function(){map.invalidateSize();map.setView([lat,lng],zoom)},60);
-    var near=challenges.filter(function(c){return c.kind==="site"&&c.lat!=null&&Math.abs(c.lat-lat)<.5&&Math.abs(c.lng-lng)<.7});
-    var remote=challenges.filter(function(c){return c.kind!=="site"});
+    var audienceList=challenges.filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
+    var near=audienceList.filter(function(c){return c.kind==="site"&&c.lat!=null&&Math.abs(c.lat-lat)<.5&&Math.abs(c.lng-lng)<.7});
+    var remote=audienceList.filter(function(c){return c.kind!=="site"});
     near.forEach(function(c){L.circleMarker([c.lat,c.lng],{radius:11,color:"#0b2a4a",weight:3,fillColor:"#38d8f5",fillOpacity:1}).addTo(layer).bindPopup("<b>"+esc(c.n)+"</b><br>+"+c.p+" pts")});
     var all=near.concat(remote);
     $("dmList").innerHTML=all.map(function(c){
@@ -4232,10 +4267,24 @@ if (mobileMenuButton && mainNav) {
   function setMode(m){
     document.querySelectorAll(".dm-switch button").forEach(function(b){b.classList.toggle("on",b.dataset.dm===m)});
     $("dmErr").textContent="";
-    if(m==="site"){show(VT.lat,VT.lng,"Val Thorens",13);}
-    else{$("dmStage").classList.add("dm-hide");$("dmAsk").classList.remove("dm-hide");$("dmPlace").focus();}
+    if(m==="site"){openAudienceChoice(VT.lat,VT.lng,"Val Thorens",13);}
+    else{$("dmMode").classList.add("dm-hide");$("dmStage").classList.add("dm-hide");$("dmAsk").classList.remove("dm-hide");$("dmPlace").focus();}
   }
   document.querySelectorAll(".dm-switch button").forEach(function(b){b.onclick=function(){setMode(b.dataset.dm)}});
+  $("dmModeActions").addEventListener("click",function(e){
+    var b=e.target.closest("[data-audience]");if(!b||!locationChoice)return;
+    var audience=b.dataset.audience;
+    if(audience==="seasonal"&&!hasActiveTeam){
+      $("dmModeNote").innerHTML='Pour accéder aux défis SAISO, rejoins une équipe saisonnière. <button type="button" id="dmJoinTeam">Découvrir les équipes</button><br><button type="button" id="dmBackPublic">Voir les défis publics</button>';
+      return;
+    }
+    selectedAudience=audience;
+    show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);
+  });
+  $("dmModeNote").addEventListener("click",function(e){
+    if(e.target.id==="dmJoinTeam"){if(typeof window.vtgGoTeam==="function")window.vtgGoTeam();else toast("Ouvre Mon espace puis Ma team pour rejoindre une équipe.");}
+    if(e.target.id==="dmBackPublic"){selectedAudience="public";if(locationChoice)show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);}
+  });
 
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   var LOCAL=[["Paris","France",48.8566,2.3522],["Lyon","France",45.764,4.8357],["Marseille","France",43.2965,5.3698],["Toulouse","France",43.6047,1.4442],["Nice","France",43.7102,7.262],["Nantes","France",47.2184,-1.5536],["Strasbourg","France",48.5734,7.7521],["Montpellier","France",43.6108,3.8767],["Bordeaux","France",44.8378,-0.5792],["Lille","France",50.6292,3.0573],["Rennes","France",48.1173,-1.6778],["Grenoble","France",45.1885,5.7245],["Annecy","France",45.8992,6.1294],["Chambéry","France",45.5646,5.9178],["Dijon","France",47.322,5.0415],["Reims","France",49.2583,4.0317],["Rouen","France",49.4432,1.0993],["Le Havre","France",49.4944,0.1079],["Toulon","France",43.1242,5.928],["Saint-Étienne","France",45.4397,4.3872],["Clermont-Ferrand","France",45.7772,3.087],["Metz","France",49.1193,6.1757],["Nancy","France",48.6921,6.1844],["Tours","France",47.3941,0.6848],["Angers","France",47.4784,-0.5632],["Brest","France",48.3904,-4.4861],["Limoges","France",45.8336,1.2611],["Perpignan","France",42.6887,2.8948],["Avignon","France",43.9493,4.8055],["Genève","Suisse",46.2044,6.1432],["Lausanne","Suisse",46.5197,6.6323],["Bruxelles","Belgique",50.8503,4.3517],["Londres","Royaume-Uni",51.5072,-0.1276],["Milan","Italie",45.4642,9.19],["Turin","Italie",45.0703,7.6869],["Barcelone","Espagne",41.3874,2.1686],["Madrid","Espagne",40.4168,-3.7038],["Berlin","Allemagne",52.52,13.405],["Amsterdam","Pays-Bas",52.3676,4.9041],["Luxembourg","Luxembourg",49.6116,6.1319],
@@ -4283,7 +4332,7 @@ if (mobileMenuButton && mainNav) {
     });
   }
   function hideSug(){$("dmSug").classList.add("dm-hide");}
-  function pick(x){hideSug();$("dmErr").textContent="";$("dmPlace").value=x.name;show(x.lat,x.lng,x.name,12);}
+  function pick(x){hideSug();$("dmErr").textContent="";$("dmPlace").value=x.name;openAudienceChoice(x.lat,x.lng,x.name,12);}
   function renderSug(list){
     sugs=list;
     var ul=$("dmSug");
@@ -4475,7 +4524,7 @@ if (mobileMenuButton && mainNav) {
     $("dmErr").textContent="Localisation…";
     navigator.geolocation.getCurrentPosition(function(p){
       $("dmErr").textContent="";
-      show(p.coords.latitude,p.coords.longitude,"Ta position",12);
+      openAudienceChoice(p.coords.latitude,p.coords.longitude,"Ta position",12);
     },function(){$("dmErr").textContent="Position refusée : écris ton lieu ci-dessus.";},{timeout:8000});
   };
 })();
