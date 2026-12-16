@@ -8361,6 +8361,118 @@ html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!i
 })();
 </script>
 
+<style id="vtgSocial">
+#vtgFeed{max-width:620px;margin:0 auto;padding:20px 14px 130px;color:#eaf4ff}
+#vtgFeed[hidden]{display:none}
+#vtgFeed input{box-sizing:border-box;width:100%;min-height:52px;padding:0 18px;border-radius:14px;border:1px solid #29435d;background:#0d2038;color:#fff;font:inherit;font-size:16px}
+#vtgFeed h2{margin:22px 0 12px;font-size:22px}
+.vs-card{background:#0d1d30;border:1px solid #223a52;border-radius:16px;padding:14px;margin-bottom:12px}
+.vs-row{display:flex;align-items:center;gap:12px;text-align:left}
+.vs-row>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.vs-row small{display:block;color:#9db6cf}
+.vs-av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#38d8f5;color:#06111d;display:grid;place-items:center;font-weight:900;flex:0 0 auto}
+.vs-btn{min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#38d8f5;color:#06111d;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.vs-btn.on{background:transparent;color:#fff;border:1px solid #38516a}
+.vs-exploit{margin:12px 0;font-size:18px;font-weight:800}
+.vs-exploit b{color:#38d8f5;white-space:nowrap}
+.vs-counts{display:flex;justify-content:center;gap:8px;grid-column:1/-1}
+.vs-counts button{background:none;border:0;color:#9db6cf;font:inherit;font-size:13px;cursor:pointer;min-height:36px}
+.vs-counts b{color:#fff}
+#vsDialog{width:min(420px,92vw);max-height:75vh;border:1px solid #29435d;border-radius:18px;background:#0b1726;color:#fff;padding:16px}
+#vsDialog::backdrop{background:rgba(0,0,0,.7)}
+</style>
+<script id="vtgSocialScript">
+(async function(){
+  var home=document.getElementById("accueil");
+  if(!home||!await requireClient())return;
+  var feed=document.createElement("main");
+  feed.id="vtgFeed";feed.hidden=true;
+  feed.innerHTML='<input type="search" placeholder="Rechercher un joueur par pseudo" aria-label="Rechercher un joueur"><div id="vsResults"></div><h2>Fil d’actualité</h2><div id="vsList"></div><button type="button" class="vs-btn on" id="vsMore" hidden>Voir plus</button>';
+  home.before(feed);
+  var dialog=document.createElement("dialog");dialog.id="vsDialog";document.body.appendChild(dialog);
+  var counts=document.createElement("div");counts.className="vs-counts";
+  document.querySelector("#profileView .sp-hero").appendChild(counts);
+  var list=feed.querySelector("#vsList"),results=feed.querySelector("#vsResults"),more=feed.querySelector("#vsMore"),input=feed.querySelector("input"),last=null,me=null,timer;
+  var E=escapeHTML;
+  function avatar(u){return u.avatar_url?'<img class="vs-av" alt="" src="'+E(u.avatar_url)+'">':'<span class="vs-av">'+E((u.username||"?").charAt(0).toUpperCase())+'</span>';}
+  function person(u){
+    var row=document.createElement("div");row.className="vs-card vs-row";
+    row.innerHTML=avatar(u)+'<div>'+E(u.username)+'</div><button type="button"></button>';
+    var b=row.querySelector("button");
+    function paint(){b.className="vs-btn"+(u.suivi?" on":"");b.textContent=u.suivi?"Abonné":"Suivre";}
+    b.onclick=async function(){
+      b.disabled=true;
+      var q=supabaseClient.from("follows");
+      var r=u.suivi?await q.delete().eq("follower_id",me).eq("followed_id",u.id):await q.insert({follower_id:me,followed_id:u.id});
+      b.disabled=false;
+      if(r.error){showToast("Action impossible, réessaie.");return;}
+      u.suivi=!u.suivi;paint();load(true);countFollows();
+    };
+    paint();return row;
+  }
+  async function load(reset){
+    if(reset)last=null;
+    var r=await supabaseClient.rpc("vtg_feed",{p_avant:last});
+    if(r.error){list.textContent="Impossible de charger le fil pour le moment.";return;}
+    if(reset)list.innerHTML="";
+    r.data.forEach(function(x){
+      var c=document.createElement("article");c.className="vs-card";
+      c.innerHTML='<div class="vs-row">'+avatar(x)+'<div><strong>'+E(x.user_id===me?"Toi":x.username)+'</strong><small>'+new Date(x.quand).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+'</small></div></div><p class="vs-exploit">'+E(x.titre)+' <b>+'+(Number(x.points)||0)+' pts</b></p><a class="vs-btn on" href="#carte-defis">'+(x.user_id===me?"Faire un autre défi":"À mon tour")+'</a>';
+      list.appendChild(c);
+    });
+    if(reset&&!r.data.length)list.innerHTML='<p class="vs-card">Ton fil est encore vide. Cherche un joueur ci-dessus et abonne-toi, ou <a class="vs-btn" href="#carte-defis">lance un défi</a></p>';
+    if(r.data.length)last=r.data[r.data.length-1].quand;
+    more.hidden=r.data.length<20;
+  }
+  async function countFollows(){
+    var r=await Promise.all([supabaseClient.rpc("vtg_follows",{p_abonnes:true}),supabaseClient.rpc("vtg_follows",{p_abonnes:false})]);
+    counts.innerHTML="";
+    if(r[0].error||r[1].error)return;
+    ["abonnés","abonnements"].forEach(function(label,i){
+      var b=document.createElement("button");b.type="button";
+      b.innerHTML="<b>"+r[i].data.length+"</b> "+label;
+      b.onclick=function(){
+        dialog.innerHTML='<form method="dialog" class="vs-row"><div><strong>Mes '+label+'</strong></div><button class="vs-btn on">Fermer</button></form><p></p>';
+        r[i].data.forEach(function(u){dialog.appendChild(person(u));});
+        if(!r[i].data.length)dialog.querySelector("p").textContent="Personne pour le moment.";
+        dialog.showModal();
+      };
+      counts.appendChild(b);
+    });
+  }
+  input.oninput=function(){
+    clearTimeout(timer);
+    timer=setTimeout(async function(){
+      var q=input.value.trim();
+      if(q.length<2){results.innerHTML="";return;}
+      var r=await supabaseClient.rpc("vtg_search",{q:q});
+      if(input.value.trim()!==q)return;
+      results.innerHTML="";
+      if(r.error||!r.data.length){results.textContent=r.error?"Recherche indisponible.":"Aucun joueur trouvé.";return;}
+      r.data.forEach(function(u){results.appendChild(person(u));});
+    },300);
+  };
+  more.onclick=function(){load(false);};
+  /* Fil si connecté ; la page d'accueil reste accessible par les liens du menu */
+  function route(){
+    var id=location.hash.slice(1),target=id&&document.getElementById(id);
+    var landing=!me||(target&&target!==home&&home.contains(target));
+    feed.hidden=!!landing;
+    home.style.display=landing?"":"none";
+    if(me&&landing&&target)target.scrollIntoView();
+  }
+  window.addEventListener("hashchange",route);
+  function session(s){
+    var id=s&&s.user?s.user.id:null;
+    if(id===me)return;
+    me=id;input.value="";results.innerHTML="";list.innerHTML="";counts.innerHTML="";
+    route();
+    if(me){load(true);countFollows();}
+  }
+  supabaseClient.auth.onAuthStateChange(function(e,s){setTimeout(function(){session(s);},0);});
+  document.getElementById("accountButton").addEventListener("click",function(){if(me)countFollows();});
+})();
+</script>
 </body>
 </html>
 
