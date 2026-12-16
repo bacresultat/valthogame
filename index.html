@@ -2055,6 +2055,7 @@ body {
 
     <div class="sp-actions">
       <button class="sp-btn main hidden" id="adminButton">Administration</button>
+      <a class="sp-btn main vtg-cta" href="#carte-defis" onclick="closeModal()">Effectuer un défi</a>
       <button class="sp-btn" id="editProfile">Modifier mon profil</button>
       <button class="sp-btn ghost hidden" id="cancelPlan">Résilier mon abonnement</button>
       <button class="sp-btn ghost" id="logoutButton">Me déconnecter</button>
@@ -2071,16 +2072,6 @@ body {
 
     <div class="pv-pane" id="pvDefis">
   <div id="uxMine" class="sp-list">Chargement…</div>
-
-  <div class="sp-challenge-cta">
-    <a
-      class="sp-btn main"
-      href="#carte-defis"
-      onclick="closeModal()"
-    >
-      Effectuer un défi
-    </a>
-  </div>
 </div>
     <div class="pv-pane hidden" id="pvTeam"><div id="tmBox"><p class="sp-hint">Chargement…</p></div></div>
     <div class="pv-pane hidden" id="pvInfo"><div id="profileDetails" class="sp-info"></div></div>
@@ -8207,6 +8198,29 @@ html body #dmProof .dmp-game-top{
 
 
 <style id="vtgDashboard">
+#profileView a.vtg-cta{display:block;box-sizing:border-box;text-align:center;text-decoration:none;color:#06111d}
+.vtg-filtres{display:none}
+@media (max-width:899px),(max-height:599px){
+  #profileView .vtg-filtres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 12px}
+  #profileView .vtg-filtres button{min-height:56px;padding:7px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#9db6cf;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+  #profileView .vtg-filtres strong{display:block;font-size:19px;color:#fff}
+  #profileView .vtg-filtres button[aria-pressed="true"]{border-color:#38d8f5;background:rgba(56,216,245,.16);color:#fff}
+  #accountModal #profileView #uxMine[data-show] .ux-defi-section{display:none}
+  #accountModal #profileView #uxMine[data-show="pending"] .ux-defi-pending,
+  #accountModal #profileView #uxMine[data-show="rejected"] .ux-defi-rejected,
+  #accountModal #profileView #uxMine[data-show="approved"] .ux-defi-approved{display:block}
+}
+@media (max-width:899px){
+  #profileView .sp-hero{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:4px;justify-items:start;align-items:center;text-align:left;margin:0 0 14px;padding-right:40px}
+  #profileView .sp-avatar{grid-row:1/4;width:72px;height:72px}
+  #profileView .sp-hero h2{margin:0!important;font-size:21px!important;overflow-wrap:anywhere}
+  #profileView .sp-hero .sp-hint{margin:0}
+  #profileView .sp-stats{gap:6px}
+  #profileView .sp-stats>div{padding:10px 4px}
+  #profileView .pv-side>.vtg-cta{order:4;width:100%;min-height:52px;margin:12px 0 16px;font-size:16px}
+  #profileView .pv-tabs button{min-height:44px}
+}
+
 /* TABLEAU DE BORD "MON COMPTE" : ordinateur, sans défilement de page */
 .vtg-kpis,.vtg-pager{display:none}
 @media (min-width:900px) and (min-height:600px){
@@ -8251,6 +8265,31 @@ html body #dmProof .dmp-game-top{
   var side=view.querySelector(".pv-side"),main=view.querySelector(".pv-main");
   var mq=window.matchMedia("(min-width:900px) and (min-height:600px)");
   var blocks=[".sp-stats",".sp-bar","#uxPlanHint"].map(function(s){return side.querySelector(s);});
+  var cta=side.querySelector(".vtg-cta");
+  var noms={pending:"En vérification",rejected:"À recommencer",approved:"Réalisés"},choix=null;
+  var filtres=document.createElement("div");
+  filtres.className="vtg-filtres";
+  mine.before(filtres);
+  function majFiltres(){
+    var sections=mine.querySelectorAll(".ux-defi-section");
+    filtres.hidden=!sections.length;
+    if(!sections.length){filtres.innerHTML="";delete mine.dataset.show;return;}
+    var n={};
+    Object.keys(noms).forEach(function(c){
+      n[c]=mine.querySelectorAll(".ux-defi-"+c+" .ux-defi-card").length;
+    });
+    var actif=choix||(n.rejected?"rejected":n.pending?"pending":"approved");
+    mine.dataset.show=actif;
+    filtres.innerHTML="";
+    Object.keys(noms).forEach(function(c){
+      var b=document.createElement("button");
+      b.type="button";
+      b.setAttribute("aria-pressed",c===actif);
+      b.innerHTML="<strong>"+n[c]+"</strong>"+noms[c];
+      b.onclick=function(){choix=c;majFiltres();};
+      filtres.appendChild(b);
+    });
+  }
   var kpis=document.createElement("div");
   kpis.className="vtg-kpis";
   main.prepend(kpis);
@@ -8287,9 +8326,13 @@ html body #dmProof .dmp-game-top{
     pager.hidden=start===0&&i>=cards.length;
   }
   function refresh(){
+    majFiltres();
     if(mq.matches)mine.querySelectorAll(".ux-defi-section").forEach(fill);
   }
   function place(){
+    var actions0=side.querySelector(".sp-actions");
+    if(window.matchMedia("(max-width:899px)").matches)side.insertBefore(cta,actions0);
+    else actions0.insertBefore(cta,actions0.querySelector("#editProfile"));
     if(mq.matches)blocks.forEach(function(el){kpis.appendChild(el);});
     else{
       var actions=side.querySelector(".sp-actions");
@@ -8298,6 +8341,7 @@ html body #dmProof .dmp-game-top{
     refresh();
   }
   mq.addEventListener("change",place);
+  window.matchMedia("(max-width:899px)").addEventListener("change",place);
   new MutationObserver(refresh).observe(mine,{childList:true});
   new ResizeObserver(function(){requestAnimationFrame(refresh);}).observe(mine);
   place();
