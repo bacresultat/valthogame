@@ -8362,115 +8362,183 @@ html:has(#accountModal.open),html:has(#accountModal.open) body{overflow:hidden!i
 </script>
 
 <style id="vtgSocial">
-#vtgFeed{max-width:620px;margin:0 auto;padding:20px 14px 130px;color:#eaf4ff}
+#vtgFeed{max-width:1120px;margin:0 auto;padding:18px 14px 130px;color:#eaf4ff;display:grid;grid-template-columns:260px minmax(0,1fr) 280px;gap:18px;align-items:start}
 #vtgFeed[hidden]{display:none}
-#vtgFeed input{box-sizing:border-box;width:100%;min-height:52px;padding:0 18px;border-radius:14px;border:1px solid #29435d;background:#0d2038;color:#fff;font:inherit;font-size:16px}
-#vtgFeed h2{margin:22px 0 12px;font-size:22px}
-.vs-card{background:#0d1d30;border:1px solid #223a52;border-radius:16px;padding:14px;margin-bottom:12px}
-.vs-row{display:flex;align-items:center;gap:12px;text-align:left}
+#vtgFeed *{box-sizing:border-box}
+.vs-box,.vs-post{background:#0d1d30;border:1px solid #223a52;border-radius:18px;padding:14px;margin-bottom:14px}
+.vs-row{display:flex;align-items:center;gap:10px;text-align:left;margin:6px 0}
 .vs-row>div{flex:1;min-width:0;overflow-wrap:anywhere}
-.vs-row small{display:block;color:#9db6cf}
-.vs-av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#38d8f5;color:#06111d;display:grid;place-items:center;font-weight:900;flex:0 0 auto}
-.vs-btn{min-height:40px;padding:0 16px;border-radius:10px;border:0;background:#38d8f5;color:#06111d;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-.vs-btn.on{background:transparent;color:#fff;border:1px solid #38516a}
-.vs-exploit{margin:12px 0;font-size:18px;font-weight:800}
-.vs-exploit b{color:#38d8f5;white-space:nowrap}
-.vs-counts{display:flex;justify-content:center;gap:8px;grid-column:1/-1}
-.vs-counts button{background:none;border:0;color:#9db6cf;font:inherit;font-size:13px;cursor:pointer;min-height:36px}
-.vs-counts b{color:#fff}
+.vs-row small,.vs-muted{color:#9db6cf;font-size:12px;display:block}
+.vs-av{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#38d8f5;color:#06111d;display:grid;place-items:center;font-weight:900;flex:0 0 auto}
+.vs-btn,.vs-counts button,.vs-stories button{font:inherit;cursor:pointer}
+.vs-btn{min-height:40px;padding:0 14px;border-radius:11px;border:1px solid #38516a;background:transparent;color:#fff;font-weight:800;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.vs-btn.go{background:#38d8f5;border-color:#38d8f5;color:#06111d}
+.vs-counts{display:flex;justify-content:center;gap:14px;grid-column:1/-1}
+.vs-counts button{background:none;border:0;color:#9db6cf;font-size:12px}
+.vs-counts b{display:block;color:#fff;font-size:18px}
+.vs-week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;font-size:11px;color:#9db6cf;margin-top:8px}
+.vs-week i{display:block;height:28px;border-radius:7px;background:#1b3048;margin-bottom:4px}
+.vs-week i.on{background:linear-gradient(#7be3ff,#2a7de1)}
+#vtgFeed input[type=search]{width:100%;min-height:50px;padding:0 16px;margin-bottom:12px;border-radius:25px;border:1px solid #29435d;background:#0d2038;color:#fff;font:inherit;font-size:16px}
+.vs-stories{display:flex;gap:12px;overflow-x:auto;padding:2px 0 12px}
+.vs-stories button{background:none;border:0;color:#cfe0f0;font-size:11px;width:66px;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;overflow:hidden}
+.vs-stories .vs-av{width:58px;height:58px;border:3px solid #223a52}
+.vs-stories button.on .vs-av{border-color:#38d8f5}
+.vs-banner{margin:10px 0;min-height:150px;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;background:linear-gradient(160deg,transparent 45%,#07111e99 46% 62%,transparent 63%),linear-gradient(135deg,hsl(var(--h) 70% 38%),hsl(var(--h) 75% 18%))}
+.vs-banner strong{font-size:23px;line-height:1.15}
+.vs-banner b{font-size:36px;line-height:1.2}
+.vs-actions{display:flex;gap:8px;flex-wrap:wrap}
 #vsDialog{width:min(420px,92vw);max-height:75vh;border:1px solid #29435d;border-radius:18px;background:#0b1726;color:#fff;padding:16px}
-#vsDialog::backdrop{background:rgba(0,0,0,.7)}
+#vsDialog::backdrop{background:#000b}
+@media(max-width:899px){#vtgFeed{display:flex;flex-direction:column;align-items:stretch}#vsCenter{order:1}#vsRight{order:2}#vsLeft{order:3}}
 </style>
 <script id="vtgSocialScript">
 (async function(){
   var home=document.getElementById("accueil");
   if(!home||!await requireClient())return;
-  var feed=document.createElement("main");
-  feed.id="vtgFeed";feed.hidden=true;
-  feed.innerHTML='<input type="search" placeholder="Rechercher un joueur par pseudo" aria-label="Rechercher un joueur"><div id="vsResults"></div><h2>Fil d’actualité</h2><div id="vsList"></div><button type="button" class="vs-btn on" id="vsMore" hidden>Voir plus</button>';
+  var db=supabaseClient,E=escapeHTML,me=null,mine={},last=null,who=null,timer,version=0;
+  var feed=document.createElement("main");feed.id="vtgFeed";feed.hidden=true;
+  feed.innerHTML='<aside id="vsLeft"><div class="vs-box" id="vsMe"></div><div class="vs-box"><strong>Ma semaine</strong><div class="vs-week" id="vsWeek"></div></div></aside><section id="vsCenter"><input type="search" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur"><div id="vsResults"></div><div class="vs-stories" id="vsStories"></div><div id="vsList"></div><button type="button" class="vs-btn" id="vsMore" hidden>Voir plus</button></section><aside id="vsRight"><div class="vs-box" id="vsAsk" hidden></div><div class="vs-box" id="vsSugg"></div></aside>';
   home.before(feed);
+  function $f(id){return document.getElementById(id);}
   var dialog=document.createElement("dialog");dialog.id="vsDialog";document.body.appendChild(dialog);
-  var counts=document.createElement("div");counts.className="vs-counts";
-  document.querySelector("#profileView .sp-hero").appendChild(counts);
-  var list=feed.querySelector("#vsList"),results=feed.querySelector("#vsResults"),more=feed.querySelector("#vsMore"),input=feed.querySelector("input"),last=null,me=null,timer;
-  var E=escapeHTML;
-  function avatar(u){return u.avatar_url?'<img class="vs-av" alt="" src="'+E(u.avatar_url)+'">':'<span class="vs-av">'+E((u.username||"?").charAt(0).toUpperCase())+'</span>';}
-  function person(u){
-    var row=document.createElement("div");row.className="vs-card vs-row";
-    row.innerHTML=avatar(u)+'<div>'+E(u.username)+'</div><button type="button"></button>';
-    var b=row.querySelector("button");
-    function paint(){b.className="vs-btn"+(u.suivi?" on":"");b.textContent=u.suivi?"Abonné":"Suivre";}
-    b.onclick=async function(){
-      b.disabled=true;
-      var q=supabaseClient.from("follows");
-      var r=u.suivi?await q.delete().eq("follower_id",me).eq("followed_id",u.id):await q.insert({follower_id:me,followed_id:u.id});
-      b.disabled=false;
-      if(r.error){showToast("Action impossible, réessaie.");return;}
-      u.suivi=!u.suivi;paint();load(true);countFollows();
-    };
-    paint();return row;
+  var profil=document.createElement("div");profil.className="vs-counts";
+  document.querySelector("#profileView .sp-hero").appendChild(profil);
+  function av(u){return u.avatar_url?'<img class="vs-av" alt="" src="'+E(u.avatar_url)+'">':'<span class="vs-av">'+E((u.username||"?").charAt(0).toUpperCase())+'</span>';}
+  function btn(text,cls,fn){var b=document.createElement("button");b.type="button";b.className="vs-btn "+cls;b.textContent=text;b.onclick=async function(){b.disabled=true;await fn(b);b.disabled=false;};return b;}
+  function ok(r){if(r.error)showToast("Action impossible, réessaie.");return !r.error;}
+  function row(u,request){
+    var el=document.createElement("div");el.className="vs-row";
+    el.innerHTML=av(u)+'<div>'+E(u.username)+'</div>';
+    if(request){
+      el.append(btn("Accepter","go",async function(){if(ok(await db.from("follows").update({status:"accepted"}).eq("follower_id",u.id).eq("followed_id",me)))social();}),
+        btn("Refuser","",async function(){if(ok(await db.from("follows").delete().eq("follower_id",u.id).eq("followed_id",me)))social();}));
+    }else{
+      var label=function(){return u.statut==="accepted"?"Abonné":u.statut==="pending"?"Demandé":"Suivre";};
+      el.append(btn(label(),u.statut?"":"go",async function(b){
+        var r=u.statut?await db.from("follows").delete().eq("follower_id",me).eq("followed_id",u.id):await db.from("follows").insert({follower_id:me,followed_id:u.id}).select("status").single();
+        if(!ok(r))return;
+        u.statut=u.statut?null:r.data.status;
+        b.textContent=label();b.classList.toggle("go",!u.statut);
+        social();load(true);
+      }));
+    }
+    return el;
   }
   async function load(reset){
-    if(reset)last=null;
-    var r=await supabaseClient.rpc("vtg_feed",{p_avant:last});
-    if(r.error){list.textContent="Impossible de charger le fil pour le moment.";return;}
+    if(reset){last=null;version++;}
+    var v=version,r=await db.rpc("vtg_feed",{p_avant:last,p_user:who});
+    if(v!==version)return;
+    var list=$f("vsList");
+    if(r.error){list.textContent="Impossible de charger le fil.";return;}
     if(reset)list.innerHTML="";
     r.data.forEach(function(x){
-      var c=document.createElement("article");c.className="vs-card";
-      c.innerHTML='<div class="vs-row">'+avatar(x)+'<div><strong>'+E(x.user_id===me?"Toi":x.username)+'</strong><small>'+new Date(x.quand).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})+'</small></div></div><p class="vs-exploit">'+E(x.titre)+' <b>+'+(Number(x.points)||0)+' pts</b></p><a class="vs-btn on" href="#carte-defis">'+(x.user_id===me?"Faire un autre défi":"À mon tour")+'</a>';
-      list.appendChild(c);
+      var post=document.createElement("article"),h=0,moi=x.user_id===me;post.className="vs-post";
+      for(var c of x.titre)h=(h*31+c.charCodeAt(0))%360;
+      post.innerHTML='<div class="vs-row">'+av(x)+'<div><strong>'+E(moi?"Toi":x.username)+'</strong><small>'+new Date(x.quand).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+'</small></div></div><div class="vs-banner" style="--h:'+h+'"><strong>'+E(x.titre)+'</strong><b>+'+(Number(x.points)||0)+' pts</b><span>Défi validé</span></div><div class="vs-actions"></div>';
+      var text=function(){return "👏 Bravo"+(x.bravos?" · "+x.bravos:"");};
+      var bravo=btn(text(),x.bravo?"go":"",async function(b){
+        var res=x.bravo?await db.from("kudos").delete().eq("submission_id",x.id).eq("user_id",me):await db.from("kudos").insert({submission_id:x.id,user_id:me});
+        if(!ok(res))return;
+        x.bravo=!x.bravo;x.bravos+=x.bravo?1:-1;b.textContent=text();b.classList.toggle("go",x.bravo);
+      });
+      var go=document.createElement("a");go.className="vs-btn";go.href="#carte-defis";go.textContent=moi?"Nouveau défi":"À mon tour";
+      post.querySelector(".vs-actions").append(bravo,go);
+      list.appendChild(post);
     });
-    if(reset&&!r.data.length)list.innerHTML='<p class="vs-card">Ton fil est encore vide. Cherche un joueur ci-dessus et abonne-toi, ou <a class="vs-btn" href="#carte-defis">lance un défi</a></p>';
+    if(reset&&!r.data.length)list.innerHTML='<div class="vs-box">Rien à afficher pour le moment. Suis des joueurs ou <a class="vs-btn go" href="#carte-defis">lance ton premier défi</a></div>';
     if(r.data.length)last=r.data[r.data.length-1].quand;
-    more.hidden=r.data.length<20;
+    $f("vsMore").hidden=r.data.length<20;
   }
-  async function countFollows(){
-    var r=await Promise.all([supabaseClient.rpc("vtg_follows",{p_abonnes:true}),supabaseClient.rpc("vtg_follows",{p_abonnes:false})]);
-    counts.innerHTML="";
-    if(r[0].error||r[1].error)return;
-    ["abonnés","abonnements"].forEach(function(label,i){
-      var b=document.createElement("button");b.type="button";
-      b.innerHTML="<b>"+r[i].data.length+"</b> "+label;
-      b.onclick=function(){
-        dialog.innerHTML='<form method="dialog" class="vs-row"><div><strong>Mes '+label+'</strong></div><button class="vs-btn on">Fermer</button></form><p></p>';
-        r[i].data.forEach(function(u){dialog.appendChild(person(u));});
-        if(!r[i].data.length)dialog.querySelector("p").textContent="Personne pour le moment.";
+  function counts(box,a,b){
+    box.innerHTML="";
+    [["abonnés",a],["abonnements",b]].forEach(function(c){
+      var el=document.createElement("button");el.type="button";el.innerHTML="<b>"+c[1].length+"</b>"+c[0];
+      el.onclick=function(){
+        dialog.innerHTML='<form method="dialog" class="vs-row"><div><strong>Mes '+c[0]+'</strong></div><button class="vs-btn">Fermer</button></form>';
+        c[1].forEach(function(u){dialog.appendChild(row(u));});
+        if(!c[1].length)dialog.append("Personne pour le moment.");
         dialog.showModal();
       };
-      counts.appendChild(b);
+      box.appendChild(el);
     });
   }
+  function privacy(){
+    return btn(mine.is_private?"🔒 Compte privé":"🌍 Compte public","",async function(){
+      var value=!mine.is_private;
+      if(!value&&!await confirmer())return;
+      if(ok(await db.from("profiles").update({is_private:value}).eq("id",me).select().single())){mine.is_private=value;social();}
+    });
+  }
+  function confirmer(){
+    return new Promise(function(done){
+      dialog.innerHTML='<p>En public, tout joueur connecté peut te suivre et voir tes défis validés.</p><form method="dialog" class="vs-row"><button class="vs-btn" value="non">Annuler</button><button class="vs-btn go" value="oui">Passer en public</button></form>';
+      dialog.returnValue="";dialog.onclose=function(){dialog.onclose=null;done(dialog.returnValue==="oui");};dialog.showModal();
+    });
+  }
+  async function social(){
+    var id=me,r=await Promise.all(["abonnes","abonnements","demandes"].map(function(t){return db.rpc("vtg_follows",{p_type:t});}).concat(db.rpc("vtg_search",{q:""}),db.from("profiles").select("username,avatar_url,is_private").eq("id",id).single()));
+    if(id!==me||r.some(function(x){return x.error;}))return;
+    var subs=r[1].data,asks=r[2].data;mine=r[4].data;
+    var card=$f("vsMe");card.innerHTML='<div class="vs-row">'+av(mine)+'<div><strong>'+E(mine.username)+'</strong></div></div><div class="vs-counts"></div>';
+    counts(card.lastChild,r[0].data,subs);card.appendChild(privacy());
+    counts(profil,r[0].data,subs);profil.appendChild(privacy());
+    var ask=$f("vsAsk");ask.hidden=!asks.length;ask.innerHTML="<strong>Demandes d’abonnement ("+asks.length+")</strong>";
+    asks.forEach(function(u){ask.appendChild(row(u,true));});
+    var sugg=$f("vsSugg");sugg.innerHTML="<strong>Joueurs à suivre</strong>";
+    r[3].data.slice(0,5).forEach(function(u){sugg.appendChild(row(u));});
+    var st=$f("vsStories");st.innerHTML="";
+    [{id:null,username:"Tous"}].concat(subs).forEach(function(u){
+      var b=document.createElement("button");b.type="button";b.className=u.id===who?"on":"";b.innerHTML=av(u)+E(u.username);
+      b.onclick=function(){who=u.id;st.querySelectorAll("button").forEach(function(o){o.classList.toggle("on",o===b);});load(true);};
+      st.appendChild(b);
+    });
+  }
+  async function week(){
+    var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);
+    var r=await db.from("challenge_submissions").select("submitted_at").eq("user_id",me).eq("status","approved").gte("submitted_at",d.toISOString());
+    var days=(r.data||[]).map(function(s){return (new Date(s.submitted_at).getDay()+6)%7;});
+    $f("vsWeek").innerHTML="LMMJVSD".split("").map(function(l,i){return '<span><i class="'+(days.includes(i)?"on":"")+'"></i>'+l+'</span>';}).join("");
+  }
+  var input=feed.querySelector("input");
   input.oninput=function(){
     clearTimeout(timer);
     timer=setTimeout(async function(){
-      var q=input.value.trim();
-      if(q.length<2){results.innerHTML="";return;}
-      var r=await supabaseClient.rpc("vtg_search",{q:q});
+      var q=input.value.trim(),box=$f("vsResults");
+      if(q.length<2){box.innerHTML="";return;}
+      var r=await db.rpc("vtg_search",{q:q});
       if(input.value.trim()!==q)return;
-      results.innerHTML="";
-      if(r.error||!r.data.length){results.textContent=r.error?"Recherche indisponible.":"Aucun joueur trouvé.";return;}
-      r.data.forEach(function(u){results.appendChild(person(u));});
+      box.className="vs-box";box.innerHTML="";
+      if(r.error||!r.data.length){box.textContent=r.error?"Recherche indisponible.":"Aucun joueur trouvé.";return;}
+      r.data.forEach(function(u){box.appendChild(row(u));});
     },300);
+    if(input.value.trim().length<2){$f("vsResults").className="";$f("vsResults").innerHTML="";}
   };
-  more.onclick=function(){load(false);};
-  /* Fil si connecté ; la page d'accueil reste accessible par les liens du menu */
+  $f("vsMore").onclick=function(){load(false);};
   function route(){
     var id=location.hash.slice(1),target=id&&document.getElementById(id);
     var landing=!me||(target&&target!==home&&home.contains(target));
-    feed.hidden=!!landing;
-    home.style.display=landing?"":"none";
-    if(me&&landing&&target)target.scrollIntoView();
+    feed.hidden=!!landing;home.style.display=landing?"":"none";
   }
   window.addEventListener("hashchange",route);
+  /* "Accueil" (menu, logo, barre mobile) ramène toujours au fil */
+  document.addEventListener("click",function(e){
+    var link=e.target.closest&&e.target.closest('a[href="#accueil"]');
+    if(!link||!me)return;
+    e.preventDefault();closeModal();closeMobileMenu();
+    history.pushState(null,"","#accueil");route();window.scrollTo({top:0,behavior:"smooth"});
+    load(true);social();week();
+  },true);
   function session(s){
     var id=s&&s.user?s.user.id:null;
     if(id===me)return;
-    me=id;input.value="";results.innerHTML="";list.innerHTML="";counts.innerHTML="";
+    me=id;who=null;version++;profil.innerHTML="";input.value="";
+    ["vsResults","vsList","vsMe","vsWeek","vsStories","vsSugg","vsAsk"].forEach(function(n){$f(n).innerHTML="";});
     route();
-    if(me){load(true);countFollows();}
+    if(me){load(true);social();week();}
   }
-  supabaseClient.auth.onAuthStateChange(function(e,s){setTimeout(function(){session(s);},0);});
-  document.getElementById("accountButton").addEventListener("click",function(){if(me)countFollows();});
+  db.auth.onAuthStateChange(function(e,s){setTimeout(function(){session(s);},0);});
+  document.getElementById("accountButton").addEventListener("click",function(){if(me)social();});
 })();
 </script>
 </body>
