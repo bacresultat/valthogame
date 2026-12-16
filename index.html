@@ -2212,7 +2212,8 @@ setTimeout(init,300);
 
     <div class="sp-actions">
       <button class="sp-btn main" type="button" data-go="defis">Faire un défi</button>
-      <button class="sp-btn" id="viewPublicProfile" type="button">Voir mon profil public</button>
+      <button class="sp-btn" id="viewPublicProfile" type="button">Mon profil public</button>
+      <button class="sp-btn" type="button" data-go="classement">Classement</button>
       <button class="sp-btn main hidden" id="adminButton">Administration</button>
     </div>
   </aside>
@@ -2240,13 +2241,13 @@ setTimeout(init,300);
     <div class="pv-pane hidden" id="pvTeam"><div id="tmBox"><p class="sp-hint">Chargement…</p></div></div>
     <div class="pv-pane hidden" id="pvSet">
       <h3 class="sc-h">Réglages</h3>
-      <div id="profileDetails" class="sp-info"></div>
-      <div class="set-list">
+      <div class="set-cols"><div id="profileDetails" class="sp-info"></div>
+      <div class="set-right"><div class="set-list">
         <button class="sp-btn" id="editProfile" type="button">Modifier mon profil</button>
         <button class="sp-btn ghost hidden" id="cancelPlan" type="button">Résilier mon abonnement</button>
         <button class="sp-btn ghost" id="logoutButton" type="button">Me déconnecter</button>
       </div>
-      <div class="set-danger"><small>Zone sensible</small><button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button></div>
+      <div class="set-danger"><small>Zone sensible</small><button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button></div></div></div>
     </div>
   </div>
 </section>
@@ -9083,70 +9084,98 @@ html.pf-noscroll{overflow:hidden}
 .set-danger small{display:block;margin-bottom:10px;color:#9db6cf;text-transform:uppercase;letter-spacing:.08em;font-size:11.5px}
 </style>
 <style id="vtgDashboard">
-/* ===== Verrou de défilement : quand « Mon Compte » est ouvert, seule sa barre existe ===== */
-html:has(#accountModal.open),body:has(#accountModal.open){overflow:hidden!important}
+/* Quand « Mon Compte » est ouvert : le lien actif du menu n'est plus « Accueil » */
 body:has(#accountModal.open) .nav-link.active{color:#a9bbce}
 body:has(#accountModal.open) .nav-link.active::after{width:0}
 body:has(#accountModal.open) #accountButton{border-color:#38d8f5;color:#fff;box-shadow:0 0 0 1px rgba(56,216,245,.35)}
 
-/* ===== Mon espace : une colonne centrée, lue de haut en bas ===== */
-#profileView .pv-side,#profileView .pv-main{max-width:720px;width:100%;margin-left:auto;margin-right:auto;text-align:center}
-#profileView .pv-side{display:flex;flex-direction:column;align-items:center;padding:0;background:none;border:0;overflow:visible}
-#profileView .sp-hero{margin:0 0 6px;gap:10px}
-#profileView .sp-avatar{width:112px;height:112px}
-#profileView .sp-hero h2{font-size:clamp(30px,5vw,44px)!important;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;margin:8px 0 0!important}
-#profileView .sp-follow{display:block;margin:0;font-size:15px;color:#c4d6e6}
-#profileView .sp-follow:empty{display:none}
-#profileView .sp-follow b{color:#fff;font-weight:800}
-
-/* Chiffres clés : bandeau sans cases */
-#profileView .sp-stats{width:100%;max-width:560px;margin:26px auto 0;grid-template-columns:repeat(3,1fr);gap:0;padding:20px 0;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
-#profileView .sp-stats>div{background:none;border:0;border-radius:0;padding:4px 8px}
-#profileView .sp-stats>div+div{border-left:1px solid rgba(255,255,255,.12)}
+#profileView .sp-follow{display:block;margin:0;font-size:14px;color:#c4d6e6}
+#profileView .sp-follow:empty{display:none}#profileView .sp-follow b{color:#fff;font-weight:800}
+#profileView .sp-hero h2{text-transform:uppercase;font-weight:900;letter-spacing:-.01em}
 #profileView .sp-stats>div:nth-child(n+4){display:none}
-#profileView .sp-stats strong{font-size:clamp(28px,6vw,40px);font-weight:900}
-#profileView .sp-stats small{color:#38d8f5;letter-spacing:.14em;font-weight:700;margin-top:6px}
-#profileView .sp-bar{width:100%;max-width:560px;margin:18px auto 0}
-#profileView .sp-hint{text-align:center;margin:10px 0 0}
-
-/* Actions : un bouton principal, le reste en pastilles */
-#profileView .sp-actions{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 0;padding:0;width:100%}
-#profileView .sp-actions .sp-btn:first-child{flex:1 1 100%;max-width:360px;padding:16px;font-size:15px;text-transform:uppercase;letter-spacing:.08em;margin:0 auto}
-#profileView .sp-actions .sp-btn:not(:first-child){flex:0 0 auto;width:auto;padding:11px 22px;border-radius:30px;background:transparent;color:#38d8f5;border:1px solid rgba(56,216,245,.5);font-size:13.5px}
+#profileView .sp-stats{grid-template-columns:repeat(3,1fr);gap:0;padding:16px 0;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12)}
+#profileView .sp-stats>div{background:none;border:0;border-radius:0;padding:2px 6px}
+#profileView .sp-stats>div+div{border-left:1px solid rgba(255,255,255,.12)}
+#profileView .sp-stats small{color:#38d8f5;letter-spacing:.12em;font-weight:700}
+#profileView .sp-actions .sp-btn:first-child{text-transform:uppercase;letter-spacing:.08em}
+#profileView .sp-actions .sp-btn:not(:first-child){background:transparent;color:#38d8f5;border:1px solid rgba(56,216,245,.5)}
 #profileView .sp-actions .sp-btn:not(:first-child):hover{background:rgba(56,216,245,.12)}
-
-/* Onglets : sélecteur centré, puis contenu */
-#profileView .pv-main{margin-top:34px;padding:0;display:block}
-#profileView .pv-tabs{display:flex;width:max-content;max-width:100%;margin:0 auto 22px;padding:5px;justify-content:center;overflow-x:auto}
-#profileView .pv-tabs button{flex:0 0 auto;padding:12px 24px;font-size:14px}
-#profileView .pv-pane{text-align:left}
-#profileView #uxMine{display:grid;grid-template-columns:1fr;gap:10px}
-#profileView .sp-challenge-cta{display:flex;justify-content:center;margin-top:18px}
-#profileView .sp-challenge-cta .sp-btn{width:auto;min-width:240px}
-#profileView #pvSet{text-align:center}
+#profileView .set-cols{display:grid;grid-template-columns:1fr;gap:20px}
+#profileView .set-list{display:flex;flex-direction:column;gap:10px}
+#profileView .set-danger{margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);text-align:center}
 #profileView #pvSet .sc-h{margin:0 0 14px;font-size:20px}
-#profileView #pvSet .sp-info{text-align:left;grid-template-columns:1fr}
-#profileView .set-list,#profileView .set-danger{max-width:420px;margin-left:auto;margin-right:auto}
-#profileView .set-list{margin-top:22px}
 
+/* ===== PC : tableau de bord d'un seul écran, sans aucune barre de défilement ===== */
 @media (min-width:900px){
-  /* un seul défilement : celui de ce tableau */
-  html body #accountModal:has(#profileView:not(.hidden)){overflow:hidden!important}
   html body #accountModal #profileView:not(.hidden){
-    display:block!important;height:100%;overflow-y:auto;overflow-x:hidden;grid-template-columns:none;
-    padding:64px 24px 80px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;
+    display:grid!important;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:stretch;
+    width:100%;max-width:1180px;margin:0 auto;height:100%;padding:64px 28px 26px;overflow:hidden;
   }
-  html body #accountModal #profileView .pv-side{flex:none;grid-template-columns:none}
-  html body #accountModal #profileView .pv-main{display:block;flex:none;padding:0;margin:34px auto 0}
-  html body #accountModal #profileView .pv-main>.pv-pane:not(.hidden){overflow:visible;flex:none;min-height:0;padding:0}
-  html body #accountModal #profileView .pv-main>.pv-tabs{margin:0 auto 22px;position:static}
-  html body #accountModal #profileView #uxMine{grid-template-columns:1fr}
+  html body #accountModal #profileView .pv-side{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:22px 22px;overflow:hidden;min-height:0;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:22px;
+  }
+  #profileView .sp-hero{margin:0 0 4px;gap:6px}
+  #profileView .sp-avatar{width:92px;height:92px}
+  #profileView .sp-avatar span{font-size:36px}
+  #profileView .sp-hero h2{font-size:26px!important;margin:6px 0 0!important}
+  #profileView .sp-stats{width:100%;margin:14px 0 0}
+  #profileView .sp-stats strong{font-size:26px;font-weight:900}
+  #profileView .sp-bar{width:100%;margin:12px 0 0}
+  #profileView .sp-hint{margin:8px 0 0;font-size:12px;text-align:center}
+  html body #accountModal #profileView .pv-side .sp-actions{display:flex;flex-direction:column;gap:8px;width:100%;margin:16px 0 0;padding:0}
+  #profileView .sp-actions .sp-btn{width:100%;padding:11px;font-size:13.5px}
+  #profileView .sp-actions .sp-btn:first-child{padding:15px;font-size:14.5px}
+  #profileView .sp-actions .sp-btn:not(:first-child){border-radius:12px}
+
+  html body #accountModal #profileView .pv-main{
+    display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding:20px 24px;overflow:hidden;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:22px;text-align:left;
+  }
+  html body #accountModal #profileView .pv-main>.pv-tabs{display:flex;width:max-content;max-width:100%;margin:0 0 16px;position:static;flex:0 0 auto}
+  html body #accountModal #profileView .pv-main>.pv-tabs button{flex:0 0 auto;padding:11px 22px;font-size:14px}
+  html body #accountModal #profileView .pv-main>.pv-pane:not(.hidden){flex:1 1 auto;min-height:0;overflow:hidden;padding:0}
+  html body #accountModal #profileView #uxMine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+  #profileView #uxMine>*:nth-child(n+7){display:none}
+  #profileView .sp-challenge-cta{display:none}
+  html body #accountModal #profileView #pvSet:not(.hidden){overflow:hidden}
+  #profileView .set-cols{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:start}
+  #profileView #pvSet .sp-info{grid-template-columns:1fr;gap:8px}
 }
+@media (min-width:900px) and (max-height:720px){
+  html body #accountModal #profileView:not(.hidden){padding-top:56px;padding-bottom:16px}
+  #profileView .sp-avatar{width:68px;height:68px}#profileView .sp-avatar span{font-size:28px}
+  #profileView .sp-hero h2{font-size:22px!important}
+  #profileView .sp-hint,#profileView .sp-follow{display:none}
+  #profileView .sp-stats strong{font-size:22px}
+}
+/* ===== Mobile : colonne unique, défilement naturel du panneau ===== */
 @media (max-width:899px){
-  #profileView .pv-tabs button{padding:11px 16px;font-size:13px}
-  #profileView .sp-actions .sp-btn:first-child{max-width:none}
+  #profileView .pv-side,#profileView .pv-main{text-align:center}
+  #profileView .sp-stats{margin:18px 0 0}
+  #profileView .sp-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+  #profileView .pv-tabs{width:max-content;max-width:100%;margin:22px auto 16px}
+  #profileView .pv-tabs button{flex:0 0 auto;padding:11px 18px;font-size:13px}
+  #profileView .pv-pane{text-align:left}
+  #profileView #uxMine>*:nth-child(n+9){display:none}
+  #profileView #pvSet{text-align:center}
 }
 </style>
+<script id="vtgNoBehindScroll">
+/* PC : « Mon Compte » ne défile pas, et la page derrière ne bouge pas non plus */
+document.addEventListener("wheel",function(e){
+  var am=document.getElementById("accountModal");
+  if(!am||!am.classList.contains("open")||window.innerWidth<900)return;
+  var el=e.target.nodeType===1?e.target:e.target.parentElement;
+  if(!el||!el.closest("#accountModal"))return;
+  for(;el&&el!==am;el=el.parentElement){
+    var o=getComputedStyle(el).overflowY;
+    if((o==="auto"||o==="scroll")&&el.scrollHeight>el.clientHeight+1)return; /* zone qui défile vraiment (chat, admin) */
+  }
+  e.preventDefault();
+},{passive:false});
+</script>
 </body>
 </html>
 
