@@ -2083,7 +2083,22 @@ body {
   </div>
 </div>
     <div class="pv-pane hidden" id="pvTeam"><div id="tmBox"><p class="sp-hint">Chargement…</p></div></div>
-    <div class="pv-pane hidden" id="pvInfo"><div id="profileDetails" class="sp-info"></div></div>
+    <div class="pv-pane hidden" id="pvInfo">
+      <section class="vtg-privacy-card" aria-labelledby="vtgPrivacyTitle">
+        <div class="vtg-privacy-copy">
+          <span class="vtg-privacy-kicker">CONFIDENTIALITÉ</span>
+          <h3 id="vtgPrivacyTitle">Visibilité de mes défis</h3>
+          <p>Choisis si les autres joueurs peuvent voir les photos et les défis que tu as réussis sur ton profil.</p>
+          <small id="vtgPrivacyStatus" aria-live="polite">Chargement du réglage…</small>
+        </div>
+        <label class="vtg-switch" for="vtgPublicChallenges">
+          <input type="checkbox" id="vtgPublicChallenges" onchange="setChallengePrivacy(this.checked)">
+          <span class="vtg-switch-track" aria-hidden="true"></span>
+          <span class="vtg-switch-label" id="vtgPrivacyLabel">Public</span>
+        </label>
+      </section>
+      <div id="profileDetails" class="sp-info"></div>
+    </div>
   </div>
 </section>
 
@@ -2907,7 +2922,7 @@ async function loadProfile(){
 
   const {data,error}=await supabaseClient
    .from("profiles")
-   .select("id,first_name,last_name,username,birth_date,phone,account_type,company_name,role")
+   .select("id,first_name,last_name,username,birth_date,phone,account_type,company_name,role,public_challenges")
    .eq("id",userId)
    .maybeSingle();
 
@@ -3109,6 +3124,16 @@ function renderProfile(data){
    </div>`
   ).join("");
  loadPlayerSpace(data);
+ const privacyToggle=$("vtgPublicChallenges");
+ const privacyLabel=$("vtgPrivacyLabel");
+ const privacyStatus=$("vtgPrivacyStatus");
+ if(privacyToggle){
+  privacyToggle.checked=data.public_challenges!==false;
+  if(privacyLabel)privacyLabel.textContent=privacyToggle.checked?"Public":"Privé";
+  if(privacyStatus)privacyStatus.textContent=privacyToggle.checked
+   ?"Tes défis validés et leurs photos sont visibles sur ton profil public."
+   :"Tes défis validés et leurs photos sont masqués aux autres joueurs.";
+ }
 
  $("editFirstName").value=data.first_name||"";
  $("editLastName").value=data.last_name||"";
@@ -3124,6 +3149,38 @@ function renderProfile(data){
  $("adminButton").classList.toggle("hidden",!isAdmin);
 
  showView("profileView");
+}
+
+/* CONFIDENTIALITÉ DU FIL DES DÉFIS */
+async function setChallengePrivacy(isPublic){
+ const toggle=$("vtgPublicChallenges");
+ const label=$("vtgPrivacyLabel");
+ const status=$("vtgPrivacyStatus");
+ if(!currentUser||!currentProfile){
+  if(toggle)toggle.checked=!isPublic;
+  if(status)status.textContent="Connecte-toi pour modifier ce réglage.";
+  return;
+ }
+ if(toggle)toggle.disabled=true;
+ if(status)status.textContent="Enregistrement du réglage…";
+ try{
+  const {error}=await supabaseClient.from("profiles")
+   .update({public_challenges:!!isPublic})
+   .eq("id",currentUser.id);
+  if(error)throw error;
+  currentProfile.public_challenges=!!isPublic;
+  if(label)label.textContent=isPublic?"Public":"Privé";
+  if(status)status.textContent=isPublic
+   ?"Tes défis validés et leurs photos sont visibles sur ton profil public."
+   :"Tes défis validés et leurs photos sont masqués aux autres joueurs.";
+  toast(isPublic?"Tes défis sont maintenant publics.":"Tes défis sont maintenant privés.");
+ }catch(error){
+  console.error("Réglage de confidentialité :",error);
+  if(toggle)toggle.checked=currentProfile.public_challenges!==false;
+  if(label)label.textContent=toggle&&toggle.checked?"Public":"Privé";
+  if(status)status.textContent="Impossible d'enregistrer. Vérifie que le script SQL de confidentialité a été exécuté dans Supabase.";
+ }
+ if(toggle)toggle.disabled=false;
 }
 
 /* ACCÈS ADMINISTRATEUR */
@@ -4839,6 +4896,16 @@ if (mobileMenuButton && mainNav) {
 .lp-h{margin:22px 0 8px;text-align:left;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#38d8f5}
 .lp-item{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:6px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px;text-align:left}
 .lp-item small{display:block;color:#9db6cf;font-size:12px}.lp-item b{color:#38d8f5;white-space:nowrap}
+.lp-feed{display:grid;gap:12px;text-align:left}
+.lp-feed-card{overflow:hidden;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.055)}
+.lp-feed-photo{display:block;width:100%;max-height:300px;object-fit:cover;background:#071321}
+.lp-feed-body{padding:13px 14px}
+.lp-feed-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lp-feed-title{margin:0;color:#fff;font-size:15px;font-weight:800}
+.lp-feed-date{margin:4px 0 0;color:#9db6cf;font-size:11px}
+.lp-feed-points{color:#38d8f5;font-weight:900;font-size:13px;white-space:nowrap}
+.lp-feed-comment{margin:10px 0 0;color:#d7e5f2;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.lp-feed-no-photo{padding:15px;color:#9db6cf;font-size:12px;border-bottom:1px solid rgba(255,255,255,.08)}
 .lp-empty{color:#9db6cf;font-size:14px;text-align:left}
 </style>
 <div class="lp-modal" id="lpModal" aria-hidden="true"><div class="lp-box" role="dialog" aria-modal="true" aria-label="Profil du joueur">
@@ -4851,7 +4918,7 @@ if (mobileMenuButton && mainNav) {
     <div><strong id="lpRank">–</strong><small>Classement</small></div>
     <div><strong id="lpDone">–</strong><small>Défis validés</small></div>
   </div>
-  <div class="lp-h">Derniers défis validés</div>
+  <div class="lp-h">Fil des défis</div>
   <div id="lpRecent"><p class="lp-empty">Chargement…</p></div>
 </div></div>
 
@@ -4995,10 +5062,39 @@ if (mobileMenuButton && mainNav) {
           img.onload = () => { av.textContent = ""; av.appendChild(img); };
           img.src = data.avatar_url;
         }
-        const recent = data.recent || [];
-        $m("lpRecent").innerHTML = recent.length
-          ? recent.map(r => `<div class="lp-item"><div>${escapeHTML(r.title || "Défi")}<small>${r.date ? new Date(r.date).toLocaleDateString("fr-FR") : ""}</small></div><b>+${Number(r.points) || 0} pts</b></div>`).join("")
-          : '<p class="lp-empty">Aucun défi validé pour l\'instant.</p>';
+        // Fil public : uniquement les preuves validées, avec leurs photos et commentaires.
+        try {
+          const feedResult = await db.rpc("public_player_feed", { p_username: username });
+          if (feedResult.error) throw feedResult.error;
+          const feedData = feedResult.data || {};
+          if (feedData.challenges_public === false) {
+            $m("lpRecent").innerHTML = '<div class="lp-empty lp-private-feed"><strong>Défis privés</strong><br>Ce joueur a choisi de ne pas afficher ses défis réalisés sur son profil.</div>';
+            return;
+          }
+          const posts = Array.isArray(feedData.submissions) ? feedData.submissions : [];
+          const cards = await Promise.all(posts.map(async post => {
+            let photoUrl = null;
+            if (post.image_path) {
+              const signed = await db.storage.from("challenge-proofs").createSignedUrl(post.image_path, 3600);
+              if (!signed.error) photoUrl = signed.data?.signedUrl || null;
+              else console.warn("Photo du profil non accessible :", signed.error);
+            }
+            const date = post.submitted_at ? new Date(post.submitted_at).toLocaleDateString("fr-FR", {day:"2-digit",month:"long",year:"numeric"}) : "";
+            const photo = photoUrl
+              ? `<a href="${escapeHTML(photoUrl)}" target="_blank" rel="noopener"><img class="lp-feed-photo" src="${escapeHTML(photoUrl)}" alt="Photo de preuve du défi" loading="lazy"></a>`
+              : (post.image_path ? '<div class="lp-feed-no-photo">Photo momentanément indisponible.</div>' : '');
+            return `<article class="lp-feed-card">${photo}<div class="lp-feed-body"><div class="lp-feed-top"><div><h4 class="lp-feed-title">${escapeHTML(post.title || "Défi réalisé")}</h4><p class="lp-feed-date">${escapeHTML(date)}</p></div><span class="lp-feed-points">+${Number(post.points)||0} pts</span></div>${post.comment ? `<p class="lp-feed-comment">${escapeHTML(post.comment)}</p>` : ""}</div></article>`;
+          }));
+          $m("lpRecent").innerHTML = cards.length
+            ? `<div class="lp-feed">${cards.join("")}</div>`
+            : '<p class="lp-empty">Aucun défi publié sur ce profil pour le moment.</p>';
+        } catch (feedError) {
+          console.error("Fil du profil public :", feedError);
+          const recent = data.recent || [];
+          $m("lpRecent").innerHTML = recent.length
+            ? recent.map(r => `<div class="lp-item"><div>${escapeHTML(r.title || "Défi")}<small>${r.date ? new Date(r.date).toLocaleDateString("fr-FR") : ""}</small></div><b>+${Number(r.points) || 0} pts</b></div>`).join("")
+            : '<p class="lp-empty">Le fil des défis n’est pas encore disponible.</p>';
+        }
       }
       container.addEventListener("click", e => {
         const row = e.target.closest(".leaderboard-player[data-user]");
@@ -8210,5 +8306,27 @@ html body #dmProof .dmp-game-top{
 
 <style id="vtgRetryButtonPolish">
 .ux-defi-retry{cursor:pointer!important;font-weight:800!important}
+
+/* Réglage de confidentialité des défis sur le profil */
+#profileView .vtg-privacy-card{
+ display:flex;align-items:center;justify-content:space-between;gap:22px;
+ padding:20px 22px;margin:0 0 20px;border:1px solid rgba(126,177,225,.2);
+ border-radius:18px;background:linear-gradient(135deg,rgba(24,49,78,.92),rgba(14,29,49,.96));
+ box-shadow:0 12px 30px rgba(0,0,0,.12);text-align:left;
+}
+#profileView .vtg-privacy-copy{min-width:0}
+#profileView .vtg-privacy-kicker{display:block;color:#62c8ee;font-size:10px;font-weight:850;letter-spacing:1.6px;margin-bottom:7px}
+#profileView .vtg-privacy-copy h3{margin:0 0 6px;color:#f3f8ff;font-size:16px;font-weight:800}
+#profileView .vtg-privacy-copy p{margin:0;color:#a9bdd2;font-size:12px;line-height:1.55;max-width:510px}
+#profileView .vtg-privacy-copy small{display:block;margin-top:8px;color:#7f9bb7;font-size:11px;line-height:1.4}
+#profileView .vtg-switch{display:flex;align-items:center;gap:10px;flex-shrink:0;cursor:pointer;color:#eaf5ff;font-size:12px;font-weight:800}
+#profileView .vtg-switch input{position:absolute;opacity:0;width:1px;height:1px}
+#profileView .vtg-switch-track{width:46px;height:26px;border-radius:20px;background:#42536a;position:relative;transition:background .2s}
+#profileView .vtg-switch-track:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 5px #0005}
+#profileView .vtg-switch input:checked + .vtg-switch-track{background:#18a9d6}
+#profileView .vtg-switch input:checked + .vtg-switch-track:after{transform:translateX(20px)}
+#profileView .vtg-switch input:focus-visible + .vtg-switch-track{outline:2px solid #fff;outline-offset:3px}
+#profileView .vtg-switch input:disabled + .vtg-switch-track{opacity:.55}
+@media(max-width:600px){#profileView .vtg-privacy-card{align-items:flex-start;flex-direction:column;padding:17px}.vtg-switch{align-self:flex-end}}
 </style>
 
