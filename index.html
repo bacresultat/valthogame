@@ -8843,82 +8843,41 @@ html.pf-noscroll{overflow:hidden}
 
 <!-- CORRECTION : PROFIL AVEC UN SEUL DEFILEMENT -->
 <style id="profileSingleScrollFix">
-/* Le profil utilise une seule zone de défilement : la fenêtre du compte. */
+/* Le profil suit le défilement normal de la page : aucune barre interne. */
 html body #accountModal:has(#profileView:not(.hidden)) {
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  -webkit-overflow-scrolling: touch !important;
-  overscroll-behavior-y: contain;
+  position: absolute !important;
+  inset: var(--header-height) 0 auto 0 !important;
+  height: auto !important;
+  min-height: calc(100vh - var(--header-height)) !important;
+  display: none;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  overflow: visible !important;
+  padding: 25px 15px !important;
 }
-
+html body #accountModal:has(#profileView:not(.hidden)).open {
+  display: flex !important;
+}
 html body #accountModal:has(#profileView:not(.hidden)) .panel {
   height: auto !important;
-  min-height: 100% !important;
+  min-height: 0 !important;
   max-height: none !important;
   overflow: visible !important;
+  margin: 0 auto !important;
 }
-
-/* Sur ordinateur, on conserve les deux colonnes du profil,
-   mais elles défilent ensemble avec la fenêtre du compte. */
-@media (min-width: 900px) {
-  html body #accountModal:has(#profileView:not(.hidden)) .panel {
-    display: flex !important;
-    flex-direction: column !important;
-  }
-
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView {
-    height: auto !important;
-    min-height: calc(100vh - var(--header-height)) !important;
-    flex: 0 0 auto !important;
-  }
-
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side {
-    height: auto !important;
-    min-height: 100% !important;
-    overflow: visible !important;
-  }
-
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main {
-    height: auto !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-  }
-
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane,
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane:not(.hidden) {
-    height: auto !important;
-    max-height: none !important;
-    min-height: 0 !important;
-    flex: 0 0 auto !important;
-    overflow: visible !important;
-    padding-right: 0 !important;
-  }
+html body #accountModal:has(#profileView:not(.hidden)) #profileView {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
 }
-
-/* Sur mobile, le profil reste empilé et son contenu s'allonge naturellement. */
-@media (max-width: 899px) {
-  html body #accountModal:has(#profileView:not(.hidden)) .panel {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView {
-    height: auto !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-  }
-
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side,
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main,
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane,
-  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane:not(.hidden) {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
+html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side,
+html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main,
+html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane,
+html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane:not(.hidden) {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
 }
 </style>
 
