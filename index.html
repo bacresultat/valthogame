@@ -556,15 +556,6 @@ p {
   margin-top: 10px;
 }
 
-/* ÉLARGISSEMENT DES ESPACES PROFIL ET ADMIN */
-
-#accountModal:has(#profileView:not(.hidden)) .panel,
-#accountModal:has(#adminView:not(.hidden)) .panel {
-  width: min(1180px, calc(100vw - 40px)) !important;
-  max-width: 1180px !important;
-  padding: 38px !important;
-}
-
 /* ANCRAGES SOUS LE MENU FIXE */
 
 section[id],
@@ -654,6 +645,83 @@ main[id] {
 
 </style>
 
+<style id="profileSingleScrollFinal">
+/* ===== Profil / compte : une seule page et un seul défilement ===== */
+html body.vtg-account-open{overflow:hidden!important}
+html body #accountModal:has(#profileView:not(.hidden)),
+html body #accountModal:has(#adminView:not(.hidden)){
+  position:fixed!important;top:var(--header-height)!important;right:0!important;bottom:0!important;left:0!important;
+  display:none;align-items:stretch!important;justify-content:flex-start!important;
+  padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;
+  background:#07111e!important;
+}
+html body #accountModal.open:has(#profileView:not(.hidden)),
+html body #accountModal.open:has(#adminView:not(.hidden)){display:block!important}
+html body #accountModal:has(#profileView:not(.hidden)) .panel,
+html body #accountModal:has(#adminView:not(.hidden)) .panel{
+  position:relative!important;width:100%!important;max-width:none!important;min-height:100%!important;
+  height:auto!important;max-height:none!important;margin:0!important;padding:0 0 36px!important;
+  overflow:visible!important;border:0!important;border-radius:0!important;
+  background:radial-gradient(1200px 600px at 85% -10%,#10335a 0%,transparent 60%),#07111e!important;
+  box-shadow:none!important;
+}
+html body #accountModal:has(#profileView:not(.hidden)) .close,
+html body #accountModal:has(#adminView:not(.hidden)) .close{
+  position:fixed!important;top:calc(var(--header-height) + 14px)!important;right:18px!important;z-index:100005!important;
+  width:42px!important;height:42px!important;border-radius:50%!important;display:grid!important;place-items:center!important;
+  background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;font-size:25px!important;
+}
+#profileView:not(.hidden),#adminView:not(.hidden){width:100%;min-width:0;box-sizing:border-box}
+#profileView *,#adminView *{min-width:0;box-sizing:border-box}
+#profileView .pv-side,#profileView .pv-main{overflow:visible!important;min-width:0}
+#profileView .pv-main>.pv-pane:not(.hidden){overflow:visible!important;max-height:none!important}
+#profileView #uxMine{min-width:0;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+#profileView .sp-item,#profileView .sp-item>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#profileView .pv-tabs{margin-right:56px;min-width:0}
+@media(max-width:899px){
+  html body #accountModal:has(#profileView:not(.hidden)) .panel,
+  html body #accountModal:has(#adminView:not(.hidden)) .panel{padding:0 0 28px!important}
+  #profileView:not(.hidden),#adminView:not(.hidden){display:flex;flex-direction:column;gap:0}
+  #profileView .pv-side{display:contents}
+  #profileView .sp-hero{order:1;margin:26px 18px 18px}
+  #profileView .sp-stats{order:2;margin:0 16px 14px;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  #profileView .sp-stats>div{padding:13px 5px}
+  #profileView .sp-stats strong{font-size:clamp(18px,5vw,24px)}
+  #profileView .sp-stats small{font-size:9px;letter-spacing:.5px}
+  #profileView .sp-bar,#profileView .pv-side>.sp-hint{order:3;margin-left:18px;margin-right:18px}
+  #profileView .pv-main{order:4;margin:0;padding:20px 16px 24px}
+  #profileView .pv-tabs{margin:0 48px 16px 0;gap:4px}
+  #profileView .pv-tabs button{padding:11px 8px;font-size:12px;flex:1 1 0}
+  #profileView .pv-main>.pv-pane:not(.hidden){overflow:visible!important}
+  #profileView .sp-info{grid-template-columns:minmax(0,1fr)}
+  #profileView .sp-actions{order:5;margin:10px 16px 0}
+  #profileView .sp-actions .sp-btn{min-height:46px}
+  #profileView .sp-del{min-height:42px}
+  #profileView #uxMine{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  #profileView .sp-challenge-cta{margin-top:14px}
+}
+@media(max-width:380px){
+  #profileView .pv-tabs{margin-right:44px}
+  #profileView .pv-tabs button{font-size:11px;padding:10px 5px}
+  #profileView .sp-stats small{font-size:8px}
+}
+/* L'espace administrateur conserve son comportement antérieur. */
+@media(min-width:900px){
+  html body #accountModal:has(#adminView:not(.hidden)){top:var(--header-height)!important;padding:0!important;align-items:stretch!important;justify-content:stretch!important;background:#07111e!important}
+  html body #accountModal:has(#adminView:not(.hidden)) .panel{
+    width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;padding:0!important;
+    border:0!important;border-radius:0!important;overflow:hidden!important;display:flex!important;flex-direction:column;
+  }
+  #adminView:not(.hidden){display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr);flex:1 1 auto;min-height:0;height:100%}
+  #adminView .pv-side{overflow-y:auto;padding:30px 26px;display:flex;flex-direction:column}
+  #adminView .pv-main{display:flex;flex-direction:column;min-width:0;min-height:0;padding:24px 34px 22px;margin-top:0}
+  #adminView .pv-main>.ad-pane:not(.hidden){flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px}
+}
+@media(max-width:899px){
+  #adminView:not(.hidden){display:flex;flex-direction:column}
+}
+
+</style>
 </head>
 
 <body>
@@ -2372,6 +2440,15 @@ function showView(view){
   $(id).classList.toggle("hidden",id!==view);
  });
 
+ if(view!=="profileView"){
+  if(typeof stopPoll==="function")stopPoll();
+  ["pvDefis","pvTeam","pvInfo"].forEach(id=>$(id)?.classList.add("hidden"));
+  document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.classList.remove("on"));
+ }else{
+  ["pvTeam","pvInfo"].forEach(id=>$(id)?.classList.add("hidden"));
+  $("pvDefis")?.classList.remove("hidden");
+  document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.pv==="defis"));
+ }
  message("");
 }
 
@@ -2389,6 +2466,7 @@ function closeMobileMenu(){
 async function openModal(){
  closeMobileMenu();
  if(!currentUser)rememberReturn(null);
+ document.body.classList.add("vtg-account-open");
  $("accountModal").classList.add("open");
 
  if(!await requireClient())return;
@@ -2414,6 +2492,8 @@ async function openModal(){
 
 function closeModal(){
  $("accountModal").classList.remove("open");
+ document.body.classList.remove("vtg-account-open");
+ if(typeof stopPoll==="function")stopPoll();
 }
 
 /* Le menu du haut reste cliquable : un clic ferme l'espace compte et va à la section */
@@ -5469,16 +5549,6 @@ document.addEventListener("DOMContentLoaded", () => {
    DASHBOARDS ValThoGame
 ================================== */
 
-#accountModal:has(#profileView:not(.hidden)) .panel,
-#accountModal:has(#adminView:not(.hidden)) .panel {
-  width: min(1180px, calc(100vw - 40px)) !important;
-  max-width: 1180px !important;
-  max-height: calc(100vh - 40px) !important;
-  overflow-y: auto !important;
-  padding: 38px !important;
-  border-radius: 24px !important;
-}
-
 .dashboard-view {
   width: 100%;
   color: #17243a;
@@ -5837,9 +5907,7 @@ document.addEventListener("DOMContentLoaded", () => {
 <style id="spStyle">
 #accountModal:has(#profileView:not(.hidden)) .panel,
 #accountModal:has(#adminView:not(.hidden)) .panel{
-  width:min(640px,100%)!important;max-width:640px!important;padding:34px 28px 30px!important;
   background:linear-gradient(165deg,#10294a 0%,#0a1727 60%)!important;
-  border:1px solid rgba(56,216,245,.25)!important;border-radius:26px!important;
   color:#eaf4ff!important;box-shadow:0 30px 80px rgba(0,0,0,.55)!important;
 }
 #profileView,#adminView{color:#eaf4ff;text-align:center}
@@ -5901,7 +5969,6 @@ document.addEventListener("DOMContentLoaded", () => {
 .ch-location{display:flex;flex-direction:column;gap:8px;text-align:left}.ch-location.hidden{display:none!important}.ch-location label{font-size:13px;font-weight:800;color:#d9e8f5}.ch-place-wrap{position:relative}.ad-form .ch-place-wrap input{box-sizing:border-box}.ch-place-suggestions{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:10020;background:#10243a;border:1px solid #42617d;border-radius:12px;max-height:230px;overflow:auto;box-shadow:0 12px 28px #0008}.ch-place-suggestions.hidden{display:none}.ch-place-option{display:block;width:100%;padding:11px 13px;border:0;border-bottom:1px solid #29435d;background:transparent;color:#fff;text-align:left;cursor:pointer;font:inherit}.ch-place-option:hover{background:#1b3b58}.ch-place-option small{display:block;color:#a8bed2;font-size:11px;margin-top:3px}.ch-map-help{margin:0;color:#a8bed2;font-size:12px;line-height:1.45}#chAdminMap{height:300px;width:100%;border-radius:13px;overflow:hidden;border:1px solid #42617d;background:#dce8f1;z-index:1}.ch-place-selected{font-size:12px;color:#38d8f5;min-height:18px;overflow-wrap:anywhere}
 
 @media(max-width:600px){
-  #accountModal:has(#profileView:not(.hidden)) .panel,#accountModal:has(#adminView:not(.hidden)) .panel{padding:28px 16px 24px!important;border-radius:22px!important}
   .sp-info{grid-template-columns:1fr}.ad-proof{flex-direction:column}.ad-proof img,.ad-noimg{width:100%;height:210px}.ad-row{flex-direction:column}
   .sp-stats strong{font-size:22px}
 }
@@ -5952,12 +6019,13 @@ document.addEventListener("DOMContentLoaded", () => {
 <style id="modalUnderHeader">
 /* L'espace compte démarre SOUS le menu (le menu reste visible et cliquable) */
 html body #accountModal{top:var(--header-height)!important;bottom:0!important;z-index:99998!important}
-html body #accountModal .panel{max-height:calc(100vh - var(--header-height) - 30px)!important}
 </style>
 <style id="flakeStyle">
 .vtg-flake{animation:vtgspin 1.1s linear infinite;vertical-align:middle;display:inline-block}
 @keyframes vtgspin{to{transform:rotate(360deg)}}
 .plan-button[data-busy]{pointer-events:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+
+
 </style>
 <!-- ===== PRÉ-LANCEMENT (s'éteint tout seul le 1er janvier 2027) ===== -->
 <style>
@@ -6284,12 +6352,11 @@ body{padding-bottom:46px}
   }
   html body #accountModal:has(#profileView:not(.hidden)) .panel,
   html body #accountModal:has(#adminView:not(.hidden)) .panel{
-    width:100%!important;max-width:none!important;
-    height:100%!important;max-height:none!important;
-    padding:0!important;border:0!important;border-radius:0!important;
-    overflow:hidden!important;box-shadow:none!important;
+    width:100%!important;max-width:none!important;min-height:100%!important;
+    height:auto!important;max-height:none!important;margin:0!important;padding:0 0 36px!important;
+    border:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important;
     background:radial-gradient(1200px 600px at 85% -10%,#10335a 0%,transparent 60%),#07111e!important;
-    display:flex!important;flex-direction:column;
+    display:block!important;position:relative!important;
   }
   html body #accountModal:has(#profileView:not(.hidden)) .close,
   html body #accountModal:has(#adminView:not(.hidden)) .close{
@@ -6304,22 +6371,22 @@ body{padding-bottom:46px}
   html body #accountModal:has(#adminView:not(.hidden)) .message:empty{display:none}
 
   #profileView:not(.hidden),#adminView:not(.hidden){
-    display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr);
-    flex:1 1 auto;min-height:0;height:100%;
+    display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);
+    align-items:start;min-height:100%;height:auto;width:100%;
   }
   .pv-side{
-    overflow-y:auto;padding:30px 26px;display:flex;flex-direction:column;
+    overflow:visible;padding:34px 26px;display:flex;flex-direction:column;align-self:stretch;
     background:rgba(0,0,0,.2);border-right:1px solid rgba(255,255,255,.08);
   }
   .pv-side .sp-actions{margin-top:auto;padding-top:22px}
   .pv-main{
     display:flex;flex-direction:column;min-width:0;min-height:0;
-    padding:24px 34px 22px;margin-top:0;
+    padding:30px 34px 36px;margin-top:0;
   }
   .pv-tabs{margin-right:56px;flex:0 0 auto}
   .pv-main>.sp-stats{flex:0 0 auto;margin:0 56px 16px 0}
   .pv-main>.pv-pane:not(.hidden),
-  .pv-main>.ad-pane:not(.hidden){flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px}
+  .pv-main>.ad-pane:not(.hidden){flex:0 0 auto;min-height:0;overflow:visible;padding-right:0}
   .pv-main>.pv-pane::-webkit-scrollbar,.pv-main>.ad-pane::-webkit-scrollbar,.pv-side::-webkit-scrollbar,.tm-side::-webkit-scrollbar,.tm-msgs::-webkit-scrollbar{width:8px}
   .pv-main>.pv-pane::-webkit-scrollbar-thumb,.pv-main>.ad-pane::-webkit-scrollbar-thumb,.pv-side::-webkit-scrollbar-thumb,.tm-side::-webkit-scrollbar-thumb,.tm-msgs::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:8px}
 
@@ -6345,7 +6412,7 @@ body{padding-bottom:46px}
 
 /* ---------- MOBILE : l'onglet actif vient avant les boutons du bas ---------- */
 @media (max-width:899px){
-  #profileView:not(.hidden),#adminView:not(.hidden){display:flex;flex-direction:column}
+  #profileView:not(.hidden),#adminView:not(.hidden){display:flex;flex-direction:column;min-height:0;height:auto}
   .pv-side{display:contents}
   .pv-side>.sp-hero{order:1}
   .pv-side>.sp-stats{order:2}
@@ -6502,11 +6569,17 @@ function jpegBlob(file,maxSide){
 
 /* ---------- Onglets de l'espace joueur ---------- */
 function pvTab(n){
- document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.pv===n));
  const ids={defis:"pvDefis",team:"pvTeam",info:"pvInfo"};
- Object.keys(ids).forEach(k=>$(ids[k]).classList.toggle("hidden",k!==n));
+ if(!Object.prototype.hasOwnProperty.call(ids,n))n="defis";
+ document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>{
+  const active=b.dataset.pv===n;
+  b.classList.toggle("on",active);
+  b.setAttribute("aria-selected",active?"true":"false");
+ });
+ Object.entries(ids).forEach(([key,id])=>$(id).classList.toggle("hidden",key!==n));
  if(n==="team"){loadTeam();startPoll();}else stopPoll();
 }
+
 document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.onclick=()=>pvTab(b.dataset.pv));
 
 const _renderProfile=renderProfile;
