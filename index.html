@@ -8841,43 +8841,79 @@ html.pf-noscroll{overflow:hidden}
 
 
 
-<!-- CORRECTION : PROFIL AVEC UN SEUL DEFILEMENT -->
+<!-- PROFIL : UNE SEULE BARRE DANS LA FENETRE, SANS DEFILEMENT DE LA PAGE DERRIERE -->
 <style id="profileSingleScrollFix">
-/* Le profil suit le défilement normal de la page : aucune barre interne. */
+/* Le profil reste une vraie fenêtre superposée à la page. */
 html body #accountModal:has(#profileView:not(.hidden)) {
-  position: absolute !important;
-  inset: var(--header-height) 0 auto 0 !important;
-  height: auto !important;
-  min-height: calc(100vh - var(--header-height)) !important;
+  position: fixed !important;
+  inset: var(--header-height) 0 0 0 !important;
   display: none;
   align-items: flex-start !important;
   justify-content: center !important;
-  overflow: visible !important;
-  padding: 25px 15px !important;
+  overflow: hidden !important;
+  padding: 15px !important;
 }
 html body #accountModal:has(#profileView:not(.hidden)).open {
   display: flex !important;
 }
+/* Une seule zone défilante : le panneau du profil. */
 html body #accountModal:has(#profileView:not(.hidden)) .panel {
+  width: min(1180px, calc(100vw - 30px)) !important;
+  max-width: 1180px !important;
   height: auto !important;
+  max-height: 100% !important;
   min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
-  margin: 0 auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch;
 }
 html body #accountModal:has(#profileView:not(.hidden)) #profileView {
   height: auto !important;
   min-height: 0 !important;
-  overflow: visible !important;
+  flex: 0 0 auto !important;
 }
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side,
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main,
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane,
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane:not(.hidden) {
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
+/* Ordinateur : on garde les deux colonnes, mais sans scroll interne. */
+@media (min-width: 900px) {
+  html body #accountModal:has(#profileView:not(.hidden)) .panel {
+    width: min(1180px, calc(100vw - 40px)) !important;
+    padding: 38px !important;
+  }
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView {
+    display: grid !important;
+    grid-template-columns: minmax(300px, 350px) minmax(0, 1fr) !important;
+    align-items: start !important;
+  }
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side,
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main,
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane:not(.hidden) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+  }
+}
+/* Mobile : le profil s'empile normalement, et le panneau défile d'un seul bloc. */
+@media (max-width: 899px) {
+  html body #accountModal:has(#profileView:not(.hidden)) {
+    padding: 8px !important;
+  }
+  html body #accountModal:has(#profileView:not(.hidden)) .panel {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 20px 12px calc(116px + env(safe-area-inset-bottom)) !important;
+  }
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView,
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side,
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main,
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane:not(.hidden) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+  }
 }
 </style>
 
