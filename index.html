@@ -8151,12 +8151,14 @@ html body #dmProof .dmp-game-top{
      ============================================================ -->
 <style>
 /* ---------- Page profil ---------- */
-html.pf-noscroll{overflow:hidden}
+html.pf-noscroll,html.pf-noscroll body{overflow:hidden!important;overscroll-behavior:none}
+/* Profil ouvert : il remplace les sections du site, la page garde sa barre de défilement */
+html.pf-on #accueil,html.pf-on #carte-defis,html.pf-on #classement,html.pf-on #abonnement,html.pf-on .site-footer{display:none!important}
 .pf{
   --pf-bg:#071321;--pf-ink:#0b2a4a;--pf-c:#38d8f5;--pf-ice:#dff8ff;--pf-gl:#8fc7ff;
   --pf-mute:#9db6cf;--pf-line:rgba(143,199,255,.16);
-  position:fixed;left:0;right:0;bottom:0;top:var(--header-height,88px);z-index:9990;
-  display:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  position:relative;z-index:1;min-height:calc(100vh - var(--header-height,88px));
+  display:none;overflow-x:clip;
   background:var(--pf-bg);color:#eaf4ff;font-family:Arial,sans-serif;text-align:left;
   -webkit-font-smoothing:antialiased
 }
@@ -8175,8 +8177,8 @@ html.pf-noscroll{overflow:hidden}
 .pf-cover svg{position:absolute;inset:0;width:100%;height:100%}
 
 .pf-wrap{position:relative;width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px) 90px}
-.pf-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 0}
-.pf-back{display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:999px;
+.pf-bar{height:64px}
+.pf-back{position:fixed;z-index:5;top:calc(var(--header-height,88px) + 14px);left:calc(max(0px,(100% - 1120px) / 2) + clamp(18px,4vw,40px));display:inline-flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:999px;
   background:rgba(7,19,33,.55);border:1px solid rgba(255,255,255,.18);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font-size:13px;font-weight:700;transition:border-color .2s,background .2s}
 .pf-back:hover{border-color:var(--pf-c);background:rgba(56,216,245,.14)}
@@ -8280,6 +8282,7 @@ html.pf-noscroll{overflow:hidden}
 @keyframes pfSk{to{background-position:-200% 0}}
 
 /* ---------- Visionneuse ---------- */
+.pf-lb,.pf-dr-bg{overscroll-behavior:contain}
 .pf-lb{position:fixed;left:0;right:0;bottom:0;top:var(--header-height,88px);z-index:30;display:none;
   grid-template-columns:minmax(0,1fr) 340px;background:#040a12}
 .pf-lb.open{display:grid;animation:pfFade .2s ease both}
@@ -8464,9 +8467,10 @@ html.pf-noscroll{overflow:hidden}
     name=String(name||"").trim();
     if(!name)return;
     S.name=name;S.filter="all";S.shown=PAGE;S.urls={};S.data=null;
+    S.scrollY=window.scrollY||0;
+    document.documentElement.classList.add("pf-on");
     root.classList.add("open");root.setAttribute("aria-hidden","false");
-    document.documentElement.classList.add("pf-noscroll");
-    root.scrollTop=0;
+    window.scrollTo({top:0,behavior:"instant"});
     skeleton();
     if(!opts.fromPop){
       try{history.pushState({pf:1},"",setParam(name));S.pushed=true;}catch(e){}
@@ -8477,18 +8481,22 @@ html.pf-noscroll{overflow:hidden}
   function hide(){
     closeLb();closeDrawer();
     root.classList.remove("open");root.setAttribute("aria-hidden","true");
-    document.documentElement.classList.remove("pf-noscroll");
+    document.documentElement.classList.remove("pf-on","pf-noscroll");
     S.token++;
+  }
+  function restoreScroll(){
+    var go=function(){window.scrollTo({top:S.scrollY||0,behavior:"instant"});};
+    go();requestAnimationFrame(go);setTimeout(go,80);
   }
   /* Retour : un seul clic suffit. On repasse par l'historique seulement
      si l'entrée créée à l'ouverture est bien celle où l'on se trouve. */
   function close(fromPop){
     if(!root.classList.contains("open"))return;
-    hide();
+    hide();restoreScroll();
     if(fromPop){S.pushed=false;return;}
     var mine=S.pushed&&history.state&&history.state.pf;
     S.pushed=false;
-    if(mine){try{history.back();return;}catch(e){}}
+    if(mine){try{history.back();restoreScroll();return;}catch(e){}}
     try{history.replaceState(null,"",setParam(null));}catch(e){}
   }
   /* Fermeture silencieuse : on quitte le profil pour aller ailleurs sur le site */
@@ -8692,16 +8700,17 @@ html.pf-noscroll{overflow:hidden}
   }
 
   /* ---------- Visionneuse ---------- */
+  function freeze(){document.documentElement.classList.toggle("pf-noscroll",lb.classList.contains("open")||drBg.classList.contains("open"));}
   function openLb(i,from){
     if(i<0||i>=S.list.length)return;
     S.idx=i;S.lastFocus=from||document.activeElement;
     paintLb();
-    lb.classList.add("open");
+    lb.classList.add("open");freeze();
     var x=$("pfLbX");if(x)x.focus({preventScroll:true});
   }
   function closeLb(){
     if(!lb.classList.contains("open"))return;
-    lb.classList.remove("open");
+    lb.classList.remove("open");freeze();
     if(S.lastFocus&&S.lastFocus.focus){try{S.lastFocus.focus({preventScroll:true});}catch(e){}}
   }
   function step(n){
@@ -8773,11 +8782,11 @@ html.pf-noscroll{overflow:hidden}
       '<div class="pf-fld"><label for="pfBio">Présentation</label><textarea id="pfBio" maxlength="160" placeholder="Quelques mots sur toi, ta saison, tes défis préférés…">'+esc(st.bio||"")+'</textarea><div class="pf-count" id="pfCount"></div></div>'+
       '<div class="pf-msg" id="pfMsg" role="status" aria-live="polite"></div>'+
       '<div class="pf-dr-acts"><button type="button" class="pf-btn ghost" id="pfDrCancel">Annuler</button><button type="button" class="pf-btn main" id="pfDrSave">Enregistrer</button></div>';
-    drBg.classList.add("open");
+    drBg.classList.add("open");freeze();
     syncDrawer();
     var first=$("pfSwPublic");if(first)first.focus({preventScroll:true});
   }
-  function closeDrawer(){drBg.classList.remove("open");}
+  function closeDrawer(){drBg.classList.remove("open");freeze();}
   function syncDrawer(){
     var pub=$("pfSwPublic");if(!pub)return;
     ["pfSwPhotos","pfSwName","pfSwCompany"].forEach(function(id){
