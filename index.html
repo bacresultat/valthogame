@@ -8841,126 +8841,84 @@ html.pf-noscroll{overflow:hidden}
 
 
 
-<!-- PROFIL : UNE SEULE BARRE DANS LA FENETRE, SANS DEFILEMENT DE LA PAGE DERRIERE -->
-<style id="profileDashboardFit">
-/* MON COMPTE — tableau de bord sans éléments superposés */
+<!-- CORRECTION : PROFIL AVEC UN SEUL DEFILEMENT -->
+<style id="profileSingleScrollFix">
+/* Le profil utilise une seule zone de défilement : la fenêtre du compte. */
 html body #accountModal:has(#profileView:not(.hidden)) {
-  position:fixed!important; inset:var(--header-height,0px) 0 0!important;
-  display:none; align-items:flex-start!important; justify-content:center!important;
-  overflow-y:auto!important; overflow-x:hidden!important;
-  padding:0!important; background:rgba(3,10,20,.96)!important;
-  -webkit-overflow-scrolling:touch!important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain;
 }
-html body #accountModal:has(#profileView:not(.hidden)).open {display:flex!important}
+
 html body #accountModal:has(#profileView:not(.hidden)) .panel {
-  position:relative!important; box-sizing:border-box!important;
-  width:100%!important; max-width:none!important; min-height:100%!important;
-  height:auto!important; max-height:none!important; margin:0!important;
-  padding:24px 28px 32px!important; overflow:visible!important;
-  border:0!important; border-radius:0!important; box-shadow:none!important;
-  background:radial-gradient(900px 420px at 85% 0%,rgba(24,78,125,.28),transparent 65%),#07111e!important;
+  height: auto !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  overflow: visible !important;
 }
-html body #accountModal:has(#profileView:not(.hidden)) .close {
-  position:fixed!important; z-index:100!important; top:calc(var(--header-height,0px) + 14px)!important;
-  right:18px!important; width:42px!important; height:42px!important;
-  border-radius:50%!important; background:rgba(255,255,255,.12)!important;
+
+/* Sur ordinateur, on conserve les deux colonnes du profil,
+   mais elles défilent ensemble avec la fenêtre du compte. */
+@media (min-width: 900px) {
+  html body #accountModal:has(#profileView:not(.hidden)) .panel {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView {
+    height: auto !important;
+    min-height: calc(100vh - var(--header-height)) !important;
+    flex: 0 0 auto !important;
+  }
+
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow: visible !important;
+  }
+
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane,
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane:not(.hidden) {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+    padding-right: 0 !important;
+  }
 }
-html body #accountModal:has(#profileView:not(.hidden)) #profileView:not(.hidden) {
-  box-sizing:border-box!important; display:grid!important;
-  grid-template-columns:minmax(260px,310px) minmax(0,1fr)!important;
-  align-items:start!important; gap:0!important; width:100%!important;
-  height:auto!important; min-height:calc(100vh - var(--header-height,0px) - 56px)!important;
-  overflow:visible!important; padding:0!important;
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side {
-  box-sizing:border-box!important; position:relative!important; display:flex!important;
-  flex-direction:column!important; align-self:stretch!important; min-width:0!important;
-  min-height:0!important; height:auto!important; overflow:visible!important;
-  padding:28px 22px!important; border:0!important;
-  border-right:1px solid rgba(255,255,255,.10)!important;
-  background:rgba(255,255,255,.035)!important; border-radius:18px 0 0 18px!important;
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main {
-  box-sizing:border-box!important; display:flex!important; flex-direction:column!important;
-  min-width:0!important; min-height:0!important; height:auto!important;
-  margin:0!important; padding:24px 34px!important; overflow:visible!important;
-  background:rgba(255,255,255,.018)!important; border-radius:0 18px 18px 0!important;
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-tabs {
-  display:flex!important; flex-wrap:wrap!important; gap:8px!important;
-  margin:0 54px 22px 0!important; flex:0 0 auto!important;
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-pane:not(.hidden) {
-  display:block!important; flex:0 0 auto!important; width:100%!important;
-  min-width:0!important; min-height:0!important; height:auto!important;
-  max-height:none!important; overflow:visible!important; padding:0!important;
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvDefis {
-  display:block!important; width:100%!important;
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxMine {
-  display:grid!important; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;
-  align-content:start!important; gap:14px!important; width:100%!important;
-  min-height:0!important; height:auto!important; overflow:visible!important;
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxMine .sp-item {
-  box-sizing:border-box!important; min-width:0!important; width:100%!important;
-  height:auto!important; padding:16px!important; overflow-wrap:anywhere!important;
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions {
-  margin-top:24px!important; padding-top:16px!important; flex:0 0 auto!important;
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvInfo .sp-info {
-  display:grid!important; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;
-  gap:12px!important;
-}
-/* Tablettes et téléphones : une seule colonne, aucune grille écrasée */
-@media(max-width:899px){
- html body #accountModal:has(#profileView:not(.hidden)) {inset:0!important; padding:0!important}
- html body #accountModal:has(#profileView:not(.hidden)) .panel {
-   min-height:100%!important; padding:16px 14px 28px!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) .close {
-   position:absolute!important; top:12px!important; right:12px!important;
-   width:38px!important; height:38px!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView:not(.hidden) {
-   display:flex!important; flex-direction:column!important; gap:14px!important;
-   width:100%!important; height:auto!important; min-height:0!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side {
-   display:flex!important; width:100%!important; height:auto!important;
-   align-self:auto!important; padding:18px 14px!important;
-   border:1px solid rgba(255,255,255,.09)!important; border-radius:16px!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main {
-   width:100%!important; height:auto!important; padding:16px 12px!important;
-   border:1px solid rgba(255,255,255,.08)!important; border-radius:16px!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-tabs {
-   margin:0 0 16px!important; display:grid!important;
-   grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:7px!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-tabs button {
-   min-width:0!important; white-space:normal!important; padding:10px 7px!important;
-   font-size:12px!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxMine {
-   grid-template-columns:minmax(0,1fr)!important; gap:9px!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvInfo .sp-info {
-   grid-template-columns:minmax(0,1fr)!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions {
-   display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
-   gap:8px!important; margin-top:16px!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions>* {min-width:0!important}
-}
-@media(max-width:380px){
- html body #accountModal:has(#profileView:not(.hidden)) .panel {padding-left:9px!important;padding-right:9px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main {padding:12px 9px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions {grid-template-columns:minmax(0,1fr)!important}
+
+/* Sur mobile, le profil reste empilé et son contenu s'allonge naturellement. */
+@media (max-width: 899px) {
+  html body #accountModal:has(#profileView:not(.hidden)) .panel {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side,
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main,
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane,
+  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main > .pv-pane:not(.hidden) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
 }
 </style>
 
