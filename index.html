@@ -8995,6 +8995,17 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
 }
 </style>
 
+
+
+<style id="vtgHideNotificationPanelOutsideMobilePopup">
+/* Le panneau est créé dans le body par JavaScript : il ne doit jamais
+   apparaître dans le flux normal de la page, notamment sous le footer. */
+#vtgMobileNotificationPanel { display: none !important; }
+@media (max-width: 760px) {
+  #vtgMobileNotificationPanel.open { display: block !important; }
+}
+</style>
+
 </body>
 </html>
 
