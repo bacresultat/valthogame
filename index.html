@@ -8843,140 +8843,124 @@ html.pf-noscroll{overflow:hidden}
 
 <!-- PROFIL : UNE SEULE BARRE DANS LA FENETRE, SANS DEFILEMENT DE LA PAGE DERRIERE -->
 <style id="profileDashboardFit">
-/* MON COMPTE : tableau de bord plein écran, sans scroll imbriqué */
+/* MON COMPTE — tableau de bord sans éléments superposés */
 html body #accountModal:has(#profileView:not(.hidden)) {
-  position:fixed!important; inset:var(--header-height,0px) 0 0 0!important;
-  display:none; padding:0!important; overflow:hidden!important;
-  align-items:stretch!important; justify-content:stretch!important;
-  background:#07111e!important;
+  position:fixed!important; inset:var(--header-height,0px) 0 0!important;
+  display:none; align-items:flex-start!important; justify-content:center!important;
+  overflow-y:auto!important; overflow-x:hidden!important;
+  padding:0!important; background:rgba(3,10,20,.96)!important;
+  -webkit-overflow-scrolling:touch!important;
 }
 html body #accountModal:has(#profileView:not(.hidden)).open {display:flex!important}
 html body #accountModal:has(#profileView:not(.hidden)) .panel {
-  width:100%!important; max-width:none!important; height:100%!important;
-  max-height:none!important; min-height:0!important; margin:0!important;
-  padding:0!important; border:0!important; border-radius:0!important;
-  overflow:hidden!important; box-shadow:none!important;
-  display:flex!important; flex-direction:column!important;
-  background:radial-gradient(1100px 550px at 85% -10%,#12365d 0%,transparent 62%),#07111e!important;
+  position:relative!important; box-sizing:border-box!important;
+  width:100%!important; max-width:none!important; min-height:100%!important;
+  height:auto!important; max-height:none!important; margin:0!important;
+  padding:24px 28px 32px!important; overflow:visible!important;
+  border:0!important; border-radius:0!important; box-shadow:none!important;
+  background:radial-gradient(900px 420px at 85% 0%,rgba(24,78,125,.28),transparent 65%),#07111e!important;
 }
 html body #accountModal:has(#profileView:not(.hidden)) .close {
-  z-index:20!important; top:14px!important; right:18px!important;
-  width:40px!important;height:40px!important;border-radius:50%!important;
-  background:rgba(255,255,255,.1)!important;
+  position:fixed!important; z-index:100!important; top:calc(var(--header-height,0px) + 14px)!important;
+  right:18px!important; width:42px!important; height:42px!important;
+  border-radius:50%!important; background:rgba(255,255,255,.12)!important;
 }
 html body #accountModal:has(#profileView:not(.hidden)) #profileView:not(.hidden) {
-  display:grid!important; grid-template-columns:minmax(260px,310px) minmax(0,1fr)!important;
-  flex:1 1 auto!important; width:100%!important; height:100%!important;
-  min-height:0!important; overflow:hidden!important; align-items:stretch!important;
+  box-sizing:border-box!important; display:grid!important;
+  grid-template-columns:minmax(260px,310px) minmax(0,1fr)!important;
+  align-items:start!important; gap:0!important; width:100%!important;
+  height:auto!important; min-height:calc(100vh - var(--header-height,0px) - 56px)!important;
+  overflow:visible!important; padding:0!important;
 }
 html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side {
-  min-width:0!important; min-height:0!important; height:100%!important;
-  overflow:hidden!important; padding:26px 22px 18px!important;
-  display:flex!important; flex-direction:column!important;
-  background:rgba(0,0,0,.2)!important; border-right:1px solid rgba(255,255,255,.09)!important;
+  box-sizing:border-box!important; position:relative!important; display:flex!important;
+  flex-direction:column!important; align-self:stretch!important; min-width:0!important;
+  min-height:0!important; height:auto!important; overflow:visible!important;
+  padding:28px 22px!important; border:0!important;
+  border-right:1px solid rgba(255,255,255,.10)!important;
+  background:rgba(255,255,255,.035)!important; border-radius:18px 0 0 18px!important;
 }
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-hero {gap:5px!important;margin:0 0 14px!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-avatar {width:76px!important;height:76px!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-hero h2 {font-size:23px!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-stats {gap:7px!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-stats>div {padding:11px 5px!important;border-radius:12px!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-stats strong {font-size:22px!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-stats small {font-size:9px!important;letter-spacing:.5px!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions {
-  margin-top:auto!important;padding-top:14px!important;gap:7px!important;flex:0 0 auto!important
-}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-btn {padding:11px 12px!important;font-size:12px!important;border-radius:11px!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-del {font-size:11px!important;padding:7px!important}
 html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main {
-  min-width:0!important;min-height:0!important;height:100%!important;
-  margin:0!important;padding:22px 34px 18px!important;
-  display:flex!important;flex-direction:column!important;overflow:hidden!important;
+  box-sizing:border-box!important; display:flex!important; flex-direction:column!important;
+  min-width:0!important; min-height:0!important; height:auto!important;
+  margin:0!important; padding:24px 34px!important; overflow:visible!important;
+  background:rgba(255,255,255,.018)!important; border-radius:0 18px 18px 0!important;
 }
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-tabs {flex:0 0 auto!important;margin:0 54px 14px 0!important}
+html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-tabs {
+  display:flex!important; flex-wrap:wrap!important; gap:8px!important;
+  margin:0 54px 22px 0!important; flex:0 0 auto!important;
+}
 html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-pane:not(.hidden) {
-  flex:1 1 auto!important;min-height:0!important;height:auto!important;
-  max-height:none!important;overflow:hidden!important;padding:0!important;
+  display:block!important; flex:0 0 auto!important; width:100%!important;
+  min-width:0!important; min-height:0!important; height:auto!important;
+  max-height:none!important; overflow:visible!important; padding:0!important;
 }
-html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvDefis {display:flex!important;flex-direction:column!important}
+html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvDefis {
+  display:block!important; width:100%!important;
+}
 html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxMine {
-  flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;
-  display:grid!important;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))!important;
-  align-content:start!important;gap:10px!important;
+  display:grid!important; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;
+  align-content:start!important; gap:14px!important; width:100%!important;
+  min-height:0!important; height:auto!important; overflow:visible!important;
 }
 html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxMine .sp-item {
-  padding:12px 14px!important;min-width:0!important;gap:7px!important;border-radius:12px!important;
+  box-sizing:border-box!important; min-width:0!important; width:100%!important;
+  height:auto!important; padding:16px!important; overflow-wrap:anywhere!important;
 }
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-challenge-cta {margin:12px 0 0!important;flex:0 0 auto!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-challenge-cta .sp-btn {width:auto!important;padding:12px 24px!important}
-html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvInfo .sp-info {grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
-/* Mobile : barre latérale transformée en bandeau, commandes compactes, contenu adapté */
+html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions {
+  margin-top:24px!important; padding-top:16px!important; flex:0 0 auto!important;
+}
+html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvInfo .sp-info {
+  display:grid!important; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))!important;
+  gap:12px!important;
+}
+/* Tablettes et téléphones : une seule colonne, aucune grille écrasée */
 @media(max-width:899px){
- html body #accountModal:has(#profileView:not(.hidden)) {inset:0!important}
- html body #accountModal:has(#profileView:not(.hidden)) .panel {padding:0 0 env(safe-area-inset-bottom)!important}
- html body #accountModal:has(#profileView:not(.hidden)) .close {top:8px!important;right:9px!important;width:34px!important;height:34px!important}
+ html body #accountModal:has(#profileView:not(.hidden)) {inset:0!important; padding:0!important}
+ html body #accountModal:has(#profileView:not(.hidden)) .panel {
+   min-height:100%!important; padding:16px 14px 28px!important;
+ }
+ html body #accountModal:has(#profileView:not(.hidden)) .close {
+   position:absolute!important; top:12px!important; right:12px!important;
+   width:38px!important; height:38px!important;
+ }
  html body #accountModal:has(#profileView:not(.hidden)) #profileView:not(.hidden) {
-   display:flex!important;flex-direction:column!important;gap:0!important;
-   height:100%!important;min-height:0!important;overflow:hidden!important;
-   padding:10px 12px 8px!important;
+   display:flex!important; flex-direction:column!important; gap:14px!important;
+   width:100%!important; height:auto!important; min-height:0!important;
  }
  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side {
-   display:flex!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;
-   padding:8px 42px 10px 4px!important;overflow:hidden!important;
-   border:0!important;border-bottom:1px solid rgba(255,255,255,.1)!important;
-   background:transparent!important;
+   display:flex!important; width:100%!important; height:auto!important;
+   align-self:auto!important; padding:18px 14px!important;
+   border:1px solid rgba(255,255,255,.09)!important; border-radius:16px!important;
  }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-hero {
-   display:grid!important;grid-template-columns:54px minmax(0,1fr)!important;
-   grid-template-rows:auto auto;column-gap:12px!important;row-gap:2px!important;
-   align-items:center!important;text-align:left!important;margin:0 0 9px!important;
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-avatar {
-   width:52px!important;height:52px!important;grid-row:1/3!important;grid-column:1!important
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-avatar span {font-size:23px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-plus {width:19px!important;height:19px!important;line-height:19px!important;font-size:14px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-hero h2 {font-size:18px!important;margin:0!important;grid-column:2!important;grid-row:1!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-plan {font-size:10px!important;padding:4px 9px!important;justify-self:start!important;grid-column:2!important;grid-row:2!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView #spCommit,
- html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxPlanHint,
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-bar {display:none!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-stats {gap:6px!important;margin:0!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-stats>div {padding:8px 4px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-stats strong {font-size:19px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-stats small {font-size:8px!important;margin-top:3px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions {
-   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-   gap:5px!important;margin:8px 0 0!important;padding:0!important
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions .sp-btn {
-   padding:8px 6px!important;font-size:10px!important;border-radius:9px!important;min-height:34px!important
- }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-del {grid-column:1/-1!important;padding:4px!important}
  html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main {
-   flex:1 1 auto!important;width:100%!important;min-height:0!important;height:auto!important;
-   padding:10px 0 0!important;margin:0!important;overflow:hidden!important
+   width:100%!important; height:auto!important; padding:16px 12px!important;
+   border:1px solid rgba(255,255,255,.08)!important; border-radius:16px!important;
  }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-tabs {margin:0 0 9px!important;gap:4px!important;padding:4px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-tabs button {font-size:11px!important;padding:9px 5px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-pane:not(.hidden) {overflow:hidden!important;min-height:0!important}
+ html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-tabs {
+   margin:0 0 16px!important; display:grid!important;
+   grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:7px!important;
+ }
+ html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-tabs button {
+   min-width:0!important; white-space:normal!important; padding:10px 7px!important;
+   font-size:12px!important;
+ }
  html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxMine {
-   grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;overflow:hidden!important
+   grid-template-columns:minmax(0,1fr)!important; gap:9px!important;
  }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxMine .sp-item {
-   padding:9px 7px!important;font-size:11px!important;gap:5px!important
+ html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvInfo .sp-info {
+   grid-template-columns:minmax(0,1fr)!important;
  }
- html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxMine .sp-item small {font-size:9px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView #uxMine .sp-item .sp-pill {font-size:9px!important;padding:4px 7px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-challenge-cta {margin:8px 0 0!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-challenge-cta .sp-btn {font-size:11px!important;padding:10px 16px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvInfo .sp-info {grid-template-columns:1fr!important;gap:5px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView #pvInfo .profile-line {padding:7px 9px!important}
+ html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions {
+   display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   gap:8px!important; margin-top:16px!important;
+ }
+ html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions>* {min-width:0!important}
 }
-@media(max-height:700px) and (min-width:900px){
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-side {padding-top:14px!important;padding-bottom:10px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-avatar {width:62px!important;height:62px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-hero {margin-bottom:8px!important}
- html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions {gap:5px!important;padding-top:8px!important}
+@media(max-width:380px){
+ html body #accountModal:has(#profileView:not(.hidden)) .panel {padding-left:9px!important;padding-right:9px!important}
+ html body #accountModal:has(#profileView:not(.hidden)) #profileView .pv-main {padding:12px 9px!important}
+ html body #accountModal:has(#profileView:not(.hidden)) #profileView .sp-actions {grid-template-columns:minmax(0,1fr)!important}
 }
 </style>
 
