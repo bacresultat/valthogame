@@ -1814,7 +1814,390 @@ body {
 
 </style>
 
+<style id="vtgFeedCss">
+/* ===== ValThoGame : FIL DE LA STATION (accueil quand on est connecté) ===== */
+#vtgFeed{display:none}
+body.vtg-in #vtgFeed{display:block}
+body.vtg-in #accueil>section{display:none!important}
+body.vtg-in #accueil{overflow:visible;overflow-x:clip;text-align:left;background:#071321}
+
+#vtgFeed{
+  --c:#38d8f5;--deep:#071321;--panel:#0e2236;--panel2:#12293f;--line:#223c54;--line2:#2c4a66;
+  --mute:#a9bbce;--soft:#cfe3f3;--ink:#0b2a4a;--acc:#1d6fa5;--flag:#e8453c;
+  position:relative;color:#fff;font-family:Arial,sans-serif;text-align:left;
+  background:
+    radial-gradient(900px 480px at 0% 38%,rgba(56,216,245,.06),transparent 62%),
+    var(--deep);
+}
+#vtgFeed *,#vtgFeed *::before,#vtgFeed *::after{box-sizing:border-box}
+#vtgFeed h1,#vtgFeed h2,#vtgFeed h3,#vtgFeed h4{margin:0;text-transform:none;font-weight:800;letter-spacing:0}
+#vtgFeed p{margin:0;font-size:inherit;line-height:1.5;color:inherit}
+#vtgFeed button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#vtgFeed svg{display:block}
+#vtgFeed :focus-visible{outline:2px solid var(--c);outline-offset:2px}
+#vtgFeed .hidden{display:none!important}
+
+/* ---------- Bandeau d'accueil ---------- */
+.vf-band{
+  position:relative;overflow:hidden;
+  padding:clamp(34px,6vw,62px) 0 clamp(64px,8vw,96px);
+  background:
+    radial-gradient(ellipse at 86% 6%,rgba(255,255,255,.26),transparent 44%),
+    linear-gradient(180deg,#0a2a52 0%,#124a82 48%,#2f7fc0 100%);
+}
+.vf-band .vtgx-snow{opacity:.42}
+.vf-ridge{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(46px,6vw,78px);z-index:2;pointer-events:none}
+.vf-wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.vf-band .vf-wrap{position:relative;z-index:4}
+.vf-hello{font-size:15px;font-weight:700;color:#e8f4ff;text-shadow:0 2px 14px rgba(0,0,0,.4);margin-bottom:10px}
+#vtgFeed .vf-title{
+  font-size:clamp(34px,6vw,68px);line-height:.96;font-weight:900;letter-spacing:-.045em;
+  text-transform:uppercase;text-shadow:0 8px 40px rgba(0,0,0,.45);text-wrap:balance;
+}
+#vtgFeed .vf-title span{display:block;color:var(--c);text-shadow:0 0 36px rgba(56,216,245,.55);overflow-wrap:anywhere}
+#vtgFeed .vf-lead{margin-top:16px;max-width:520px;color:#e0eaf2;font-size:15px;line-height:1.6}
+
+/* ---------- Grille ---------- */
+.vf-grid{
+  display:grid;grid-template-columns:minmax(0,640px) 330px;justify-content:center;gap:34px;
+  align-items:start;padding-top:8px;padding-bottom:96px;
+}
+.vf-main{min-width:0}
+.vf-side{position:sticky;top:calc(var(--header-height,88px) + 18px);display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ---------- Avatars ---------- */
+.vf-av{
+  --s:42px;flex:none;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;overflow:hidden;
+  background:linear-gradient(135deg,#38d8f5,#2a7fd6);color:#071321;font-size:calc(var(--s) * .42);font-weight:900;
+  border:0;padding:0;
+}
+.vf-av img{width:100%;height:100%;object-fit:cover;display:block}
+button.vf-av{cursor:pointer}
+
+/* ---------- Rangée « en piste » ---------- */
+.vf-stories{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scrollbar-width:none}
+.vf-stories::-webkit-scrollbar{display:none}
+.vf-story{flex:0 0 auto;width:72px;background:none;border:0;padding:0;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:700}
+.vf-story>span{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vf-ring{width:68px;height:68px;border-radius:50%;padding:3px;background:var(--line2);display:grid;place-items:center;transition:transform .2s}
+.vf-story:hover .vf-ring{transform:scale(1.05)}
+.vf-ring.new{background:conic-gradient(from 210deg,#38d8f5,#8fc7ff,#2a7fd6,#38d8f5)}
+.vf-ring .vf-av{--s:100%;width:100%;height:100%;font-size:24px;border:3px solid var(--deep)}
+.vf-story.add .vf-ring{background:none;border:2px dashed rgba(56,216,245,.6);padding:0}
+.vf-story.add .vf-ring svg{width:26px;height:26px;color:var(--c)}
+
+/* ---------- Bloc « prochain défi » ---------- */
+.vf-cta{
+  display:flex;align-items:center;gap:16px;padding:16px 18px;margin-bottom:18px;border-radius:16px;
+  border:1px solid var(--line2);background:linear-gradient(145deg,#14263a,#0b1726);
+}
+.vf-cta-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(56,216,245,.1);border:1px solid rgba(56,216,245,.3);color:var(--c)}
+.vf-cta-ic svg{width:26px;height:26px}
+.vf-cta-tx{flex:1;min-width:0}
+.vf-cta-tx strong{display:block;font-size:15px;font-weight:800}
+.vf-cta-tx span{display:block;margin-top:3px;font-size:13px;color:var(--mute)}
+
+/* ---------- Boutons ---------- */
+.vf-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;border:0;
+  background:var(--c);color:#06121d;font-size:13px;font-weight:900;letter-spacing:.2px;text-decoration:none;white-space:nowrap;
+  box-shadow:0 10px 28px rgba(56,216,245,.26);transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;
+}
+.vf-btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(56,216,245,.42)}
+.vf-btn.ghost{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:none}
+.vf-btn.ghost:hover{border-color:var(--c);background:rgba(56,216,245,.12)}
+.vf-btn.full{width:100%}
+.vf-fbtn{
+  flex:none;padding:8px 15px;border-radius:999px;border:1px solid var(--c);background:var(--c);color:#06121d;
+  font-size:12.5px;font-weight:900;min-width:84px;transition:background .2s,color .2s,border-color .2s;
+}
+.vf-fbtn:hover{background:#7ae6f9;border-color:#7ae6f9}
+.vf-fbtn.on{background:transparent;color:var(--soft);border-color:var(--line2)}
+.vf-fbtn.on:hover{border-color:#ff8c8c;color:#ff8c8c;background:rgba(255,140,140,.06)}
+.vf-fbtn[disabled]{opacity:.55;pointer-events:none}
+
+/* ---------- Onglets ---------- */
+.vf-tabs{scroll-margin-top:100px;display:flex;align-items:center;gap:26px;margin:4px 0 16px;border-bottom:1px solid var(--line)}
+.vf-tab{position:relative;background:none;border:0;padding:12px 0;color:var(--mute);font-size:14px;font-weight:700;transition:color .2s}
+.vf-tab:hover,.vf-tab.on{color:#fff}
+.vf-tab::after{content:"";position:absolute;left:0;bottom:-1px;width:0;height:3px;border-radius:5px;background:var(--c);transition:width .25s ease}
+.vf-tab.on::after{width:100%}
+.vf-find-toggle{display:none;margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--soft);place-items:center}
+.vf-find-toggle svg{width:18px;height:18px}
+
+/* ---------- Pastille « nouvelles activités » ---------- */
+.vf-new{position:sticky;top:calc(var(--header-height,88px) + 12px);z-index:6;display:flex;justify-content:center;height:0;overflow:visible}
+.vf-new button{margin-top:-4px;padding:10px 18px;border-radius:999px;border:0;background:var(--c);color:#06121d;font-size:13px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:vfDrop .35s ease both}
+@keyframes vfDrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+
+/* ---------- LE BILLET : une activité validée ---------- */
+.vf-post{position:relative;margin-bottom:22px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.vf-ph{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.vf-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vf-name{align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;color:#fff;font-size:15px;font-weight:800;text-align:left}
+.vf-name:hover{color:var(--c)}
+.vf-sub{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vf-ok{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;color:var(--c);background:rgba(56,216,245,.09);border:1px solid rgba(56,216,245,.32)}
+.vf-ok svg{width:13px;height:13px}
+
+.vf-visual{position:relative;aspect-ratio:3/2;background:#0a2a52;overflow:hidden;isolation:isolate}
+.vf-visual.photo{aspect-ratio:4/5;max-height:620px}
+.vf-scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.vf-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.vf-visual::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(0deg,rgba(5,14,26,.86) 0%,rgba(5,14,26,.25) 42%,transparent 66%);pointer-events:none}
+.vf-vt{position:absolute;left:18px;right:116px;bottom:16px;z-index:3}
+#vtgFeed .vf-vt h3{font-size:clamp(20px,3.4vw,27px);line-height:1.05;font-weight:900;letter-spacing:-.025em;text-transform:uppercase;text-shadow:0 4px 24px rgba(0,0,0,.55);overflow-wrap:anywhere}
+.vf-stamp{
+  position:absolute;right:16px;bottom:16px;z-index:3;width:86px;height:86px;border-radius:50%;
+  display:grid;place-content:center;text-align:center;transform:rotate(-9deg);
+  background:rgba(7,19,33,.55);border:2px dashed var(--c);color:var(--c);backdrop-filter:blur(3px);
+  box-shadow:0 0 0 4px rgba(7,19,33,.35);
+}
+.vf-stamp b{display:block;font-size:26px;line-height:1;font-weight:900;letter-spacing:-.04em;color:#fff}
+.vf-stamp small{display:block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:1.6px}
+
+/* le talon perforé */
+.vf-stub{position:relative;padding:22px 18px 14px;color:var(--ink);background:linear-gradient(135deg,#ffffff,#e3f3fc 55%,#bfe3f7)}
+.vf-stub::before{content:"";position:absolute;left:20px;right:20px;top:0;border-top:2px dashed rgba(11,42,74,.3)}
+.vf-notch{position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--deep);box-shadow:inset 0 0 0 1px var(--line)}
+.vf-notch.l{left:-11px}
+.vf-notch.r{right:-11px}
+.vf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.vf-stats div{min-width:0}
+.vf-stats dt{font-size:12px;font-weight:700;color:var(--acc)}
+.vf-stats dd{margin:3px 0 0;font-size:22px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vf-stats dd.sm{font-size:17px;padding-top:4px}
+.vf-acts{display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px dashed rgba(11,42,74,.22)}
+.vf-act{display:inline-flex;align-items:center;gap:7px;padding:8px 13px 8px 11px;border-radius:999px;border:1px solid rgba(11,42,74,.22);background:rgba(255,255,255,.55);color:var(--ink);font-size:13px;font-weight:800;transition:transform .15s,background .2s,border-color .2s,color .2s}
+.vf-act:hover{background:#fff;border-color:rgba(11,42,74,.45)}
+.vf-act:active{transform:scale(.95)}
+.vf-act svg{width:19px;height:19px;flex:none}
+.vf-act b{font-weight:900;font-variant-numeric:tabular-nums;min-width:1ch}
+.vf-act.like.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.vf-act.like.on svg path.fillable{fill:var(--c);stroke:var(--c)}
+.vf-act.like.pop svg{animation:vfPop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes vfPop{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.28) rotate(4deg)}100%{transform:none}}
+.vf-act.cm.open{border-color:var(--ink)}
+.vf-bars{flex:1;min-width:34px;height:26px;margin-left:6px;color:var(--ink);opacity:.82}
+.vf-bars svg{width:100%;height:100%}
+
+/* commentaires */
+.vf-cmts{padding:14px 16px 16px;background:#0a1b2d;border-top:1px solid var(--line)}
+.vf-cmt{display:flex;gap:10px;margin-bottom:12px}
+.vf-cmt .vf-av{--s:30px}
+.vf-cmt-b{flex:1;min-width:0;font-size:14px;line-height:1.45;color:var(--soft)}
+.vf-cmt-b b{color:#fff;font-weight:800;margin-right:6px;cursor:pointer;background:none;border:0;padding:0;font-size:14px}
+.vf-cmt-b b:hover{color:var(--c)}
+.vf-cmt-b .t{display:block;margin-top:2px;font-size:11.5px;color:#7f96ab}
+.vf-cmt-b .x{margin-left:10px;background:none;border:0;padding:0;font-size:11.5px;color:#7f96ab}
+.vf-cmt-b .x:hover{color:#ff8c8c}
+.vf-cmt-b span.tx{overflow-wrap:anywhere}
+.vf-cmt-empty{margin:0 0 12px;font-size:13px;color:#7f96ab}
+.vf-cmt-form{display:flex;gap:8px}
+.vf-cmt-form input{flex:1;min-width:0;padding:11px 14px;border-radius:999px;border:1px solid #31475d;background:#071321;color:#fff;font:inherit;font-size:14px;outline:none}
+.vf-cmt-form input:focus{border-color:var(--c)}
+.vf-cmt-form button{padding:0 18px;border-radius:999px;border:0;background:var(--c);color:#06121d;font-size:13px;font-weight:900}
+.vf-cmt-form button[disabled]{opacity:.5}
+
+/* ---------- États vides / chargement / erreurs ---------- */
+.vf-empty{padding:34px 24px;text-align:center;border-radius:20px;border:1px dashed var(--line2);background:rgba(14,34,54,.55)}
+.vf-empty svg{width:54px;height:54px;margin:0 auto 14px;color:var(--c)}
+#vtgFeed .vf-empty h3{font-size:19px;font-weight:800}
+#vtgFeed .vf-empty p{margin:8px auto 0;max-width:380px;font-size:14px;line-height:1.6;color:var(--mute)}
+.vf-empty .vf-btn{margin-top:18px}
+.vf-empty-list{margin:22px auto 0;max-width:420px;text-align:left}
+.vf-setup{border-style:solid;border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.07)}
+.vf-setup svg{color:#f7c168}
+.vf-sk{border-radius:20px;border:1px solid var(--line);background:linear-gradient(100deg,var(--panel) 30%,#143049 50%,var(--panel) 70%);background-size:220% 100%;animation:vfSk 1.4s linear infinite;margin-bottom:22px}
+@keyframes vfSk{to{background-position:-220% 0}}
+.vf-more{display:flex;justify-content:center;padding:6px 0 10px}
+.vf-end{padding:14px 0 6px;text-align:center;font-size:13px;color:#7f96ab}
+
+/* ---------- Colonne de droite ---------- */
+.vf-box{padding:18px;border-radius:18px;border:1px solid var(--line);background:var(--panel)}
+#vtgFeed .vf-box h3{font-size:15px;font-weight:800;margin-bottom:12px}
+
+/* mon forfait */
+.vf-pass{position:relative;border-radius:18px;padding:18px 20px 16px;color:var(--ink);background:linear-gradient(135deg,#fff,#e3f3fc 55%,#bfe3f7);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.vf-pass-top{display:flex;align-items:center;justify-content:space-between}
+.vf-brand{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:900;letter-spacing:-.2px}
+.vf-brand svg{width:32px;height:23px}
+.vf-brand b{color:var(--acc)}
+.vf-hole{width:34px;height:11px;border-radius:99px;background:#071321;opacity:.4}
+.vf-me-id{display:flex;align-items:center;gap:12px;margin-top:16px}
+.vf-me-id .vf-av{--s:46px;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--acc)}
+.vf-me-id strong{display:block;font-size:16px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px}
+.vf-me-id span{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:var(--acc)}
+.vf-pts{display:flex;align-items:baseline;gap:9px;margin:14px 0 12px}
+.vf-pts strong{font-size:40px;line-height:.92;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.vf-pts span{font-size:14px;font-weight:700;color:var(--acc)}
+.vf-pts em{margin-left:auto;font-style:normal;font-size:14px;font-weight:900;padding:4px 10px;border-radius:999px;background:var(--ink);color:#fff}
+.vf-pass-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding-top:12px;border-top:1px dashed rgba(11,42,74,.28)}
+.vf-pass-row div{min-width:0}
+.vf-pass-row .k{display:block;font-size:11.5px;font-weight:700;color:var(--acc)}
+.vf-pass-row .v{display:block;margin-top:2px;font-size:19px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vf-pass-row button{background:none;border:0;padding:0;color:inherit;text-align:left;font:inherit}
+.vf-pass-row button:hover .v{color:var(--acc)}
+.vf-pass-foot{display:flex;align-items:center;gap:12px;margin-top:14px}
+.vf-chip{flex:none;width:34px;height:25px;border-radius:6px;background:linear-gradient(135deg,#f3d78a,#c79a3b)}
+.vf-pass-foot .vf-bars{margin:0;height:24px}
+.vf-me-act{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+
+/* recherche + suggestions */
+.vf-search{position:relative;margin-bottom:12px}
+.vf-search svg{position:absolute;left:13px;top:50%;width:17px;height:17px;margin-top:-8.5px;color:var(--mute);pointer-events:none}
+.vf-search input{width:100%;padding:12px 14px 12px 38px;border-radius:999px;border:1px solid #31475d;background:#071321;color:#fff;font:inherit;font-size:14px;outline:none}
+.vf-search input:focus{border-color:var(--c)}
+.vf-rows{display:flex;flex-direction:column;gap:2px}
+.vf-row{display:flex;align-items:center;gap:11px;padding:8px 0}
+.vf-row .vf-av{--s:40px}
+.vf-row-t{flex:1;min-width:0}
+.vf-row-n{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;color:#fff;font-size:14px;font-weight:800;text-align:left}
+.vf-row-n:hover{color:var(--c)}
+.vf-row-s{display:block;margin-top:2px;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vf-none{padding:10px 0;font-size:13px;color:#7f96ab}
+.vf-side-link{display:block;margin-top:10px;padding:10px 0 0;border-top:1px solid var(--line);font-size:13px;font-weight:800;color:var(--c);text-decoration:none}
+.vf-side-link:hover{text-decoration:underline}
+
+/* ---------- Fenêtre des abonnés / abonnements ---------- */
+.vf-modal{position:fixed;inset:0;z-index:100010;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,8,18,.72);font-family:Arial,sans-serif}
+.vf-modal.open{display:flex}
+.vf-mp{position:relative;width:100%;max-width:440px;max-height:min(620px,calc(100svh - 40px));display:flex;flex-direction:column;border-radius:20px;border:1px solid var(--line2,#2c4a66);background:#101e30;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+.vf-mh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0}
+.vf-mh strong{font-size:18px;font-weight:800}
+.vf-mx{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.vf-mtabs{display:flex;gap:22px;padding:6px 18px 0;border-bottom:1px solid #223c54}
+.vf-mtab{position:relative;background:none;border:0;padding:12px 0;color:#a9bbce;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.vf-mtab.on{color:#fff}
+.vf-mtab::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;width:0;border-radius:5px;background:#38d8f5;transition:width .25s}
+.vf-mtab.on::after{width:100%}
+.vf-mb{flex:1;overflow-y:auto;padding:8px 18px 18px;overscroll-behavior:contain}
+html.vf-noscroll{overflow:hidden}
+
+/* ---------- Ajouts sur le profil public d'un joueur ---------- */
+.vf-pfstats{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px}
+.vf-pfstats button{background:none;border:0;padding:0;color:#a9bbce;font:inherit;font-size:15px;cursor:pointer}
+.vf-pfstats button b{color:#fff;font-weight:900;margin-right:5px}
+.vf-pfstats button:hover{color:#38d8f5}
+
+#vtgFeed .vf-hello b{font-weight:900;color:#fff}
+.vf-modal *,.vf-modal *::before,.vf-modal *::after{box-sizing:border-box}
+.vf-modal .vf-av{--s:40px;flex:none;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#38d8f5,#2a7fd6);color:#071321;font-size:17px;font-weight:900}
+.vf-modal .vf-av img{width:100%;height:100%;object-fit:cover;display:block}
+.vf-modal .vf-rows{display:flex;flex-direction:column;gap:2px}
+.vf-modal .vf-row{display:flex;align-items:center;gap:11px;padding:9px 0}
+.vf-modal .vf-row-t{flex:1;min-width:0}
+.vf-modal .vf-row-n{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;color:#fff;font:inherit;font-size:14px;font-weight:800;text-align:left;cursor:pointer}
+.vf-modal .vf-row-n:hover{color:#38d8f5}
+.vf-modal .vf-row-s{display:block;margin-top:2px;font-size:12px;color:#a9bbce}
+.vf-modal .vf-none{padding:14px 0;font-size:13px;color:#7f96ab;margin:0}
+.vf-modal .vf-fbtn{flex:none;padding:8px 15px;border-radius:999px;border:1px solid #38d8f5;background:#38d8f5;color:#06121d;font:inherit;font-size:12.5px;font-weight:900;min-width:92px;cursor:pointer}
+.vf-modal .vf-fbtn.on{background:transparent;color:#cfe3f3;border-color:#2c4a66}
+.vf-modal .vf-fbtn.on:hover{border-color:#ff8c8c;color:#ff8c8c}
+
+/* ---------- Mobile ---------- */
+@media(max-width:1000px){
+  .vf-grid{display:flex;flex-direction:column;gap:16px;padding-bottom:150px}
+  .vf-side{display:contents}
+  .vf-me{order:1}
+  .vf-find{order:2;display:none}
+  .vf-find.open{display:block}
+  .vf-main{order:3}
+  .vf-find-toggle{display:grid}
+  .vf-new{top:92px}
+  .vf-rows.scroll{flex-direction:row;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .vf-rows.scroll::-webkit-scrollbar{display:none}
+  .vf-rows.scroll .vf-row{flex:0 0 150px;flex-direction:column;text-align:center;padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:#0a1b2d}
+  .vf-rows.scroll .vf-row-t{width:100%}
+  .vf-rows.scroll .vf-row-n{margin:0 auto}
+  .vf-rows.scroll .vf-row .vf-av{--s:54px}
+}
+@media(max-width:640px){
+  .vf-band{padding-bottom:70px}
+  .vf-cta{flex-wrap:wrap}
+  .vf-cta .vf-btn{width:100%}
+  .vf-post{border-radius:18px}
+  .vf-vt{right:100px;left:14px;bottom:14px}
+  .vf-stamp{width:74px;height:74px;right:12px;bottom:12px}
+  .vf-stamp b{font-size:22px}
+  .vf-stats dd{font-size:20px}
+  .vf-stats dd.sm{font-size:15px}
+  .vf-ok{font-size:11px;padding:5px 9px}
+  .vf-act{padding:8px 11px 8px 9px}
+  .vf-me-id strong{max-width:170px}
+}
+@media(max-width:380px){
+  .vf-ok span{display:none}
+  .vf-bars{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .vf-sk,.vf-new button,.vf-act.like.pop svg{animation:none}
+  .vf-btn,.vf-ring,.vf-act,.vf-tab::after{transition:none}
+}
+</style>
+
 <main class="vtgx" id="accueil">
+  <!-- ============ FIL DE LA STATION : affiché à la place de l'accueil quand on est connecté ============ -->
+  <script>try{if(sessionStorage.getItem('sb-qlnxqmvlvlviqjgpetpt-auth-token'))document.body.classList.add('vtg-in')}catch(e){}</script>
+  <div id="vtgFeed" aria-label="Fil d'actualité">
+
+    <div class="vf-band">
+      <div class="vtgx-snow" aria-hidden="true"></div>
+      <div class="vtgx-snow s3" aria-hidden="true"></div>
+      <div class="vf-wrap">
+        <p class="vf-hello" id="vfHello">Salut !</p>
+        <h1 class="vf-title">Le fil<span>de la station.</span></h1>
+        <p class="vf-lead">Les défis validés des joueurs que tu suis, en direct de la montagne.</p>
+      </div>
+      <svg class="vf-ridge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 80V52L180 30 380 58 600 26 820 60 1040 24 1240 54 1440 32V80Z" fill="#071321"/>
+        <path d="M0 52L180 30 380 58 600 26 820 60 1040 24 1240 54 1440 32" fill="none" stroke="#dff8ff" stroke-opacity=".65" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </div>
+
+    <div class="vf-wrap vf-grid">
+
+      <div class="vf-main">
+        <div class="vf-stories" id="vfStories" aria-label="Joueurs que tu suis"></div>
+
+        <div class="vf-cta">
+          <span class="vf-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 7-13 4 7 3-5 4 11z"/><path d="M10 7V3l4 1.6L10 6"/></svg></span>
+          <div class="vf-cta-tx"><strong>Prêt pour le prochain défi ?</strong><span>Chaque défi validé apparaît ici, sur le fil de tes abonnés.</span></div>
+          <a class="vf-btn" href="#carte-defis">Relever un défi</a>
+        </div>
+
+        <div class="vf-tabs" role="tablist" aria-label="Type de fil">
+          <button type="button" class="vf-tab on" role="tab" aria-selected="true" data-scope="following">Abonnements</button>
+          <button type="button" class="vf-tab" role="tab" aria-selected="false" data-scope="all">Découvrir</button>
+          <button type="button" class="vf-find-toggle" id="vfFindToggle" aria-label="Trouver des joueurs" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+        </div>
+
+        <div class="vf-new hidden" id="vfNew"><button type="button">Nouvelles activités</button></div>
+        <div id="vfList" aria-live="polite"></div>
+        <div class="vf-more" id="vfMore"></div>
+      </div>
+
+      <aside class="vf-side">
+        <div class="vf-me" id="vfMe"></div>
+
+        <div class="vf-box vf-find" id="vfFind">
+          <h3>Trouver des joueurs</h3>
+          <div class="vf-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="vfSearch" type="search" placeholder="Chercher un pseudo" autocomplete="off" aria-label="Chercher un joueur par pseudo">
+          </div>
+          <div class="vf-rows scroll" id="vfFindList"></div>
+          <a class="vf-side-link" href="#classement">Voir le classement</a>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+  <!-- ============ /FIL DE LA STATION ============ -->
+
+
 
   <!-- HERO -->
   <section class="vtgx-hero">
@@ -9006,6 +9389,733 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
 }
 </style>
 
+<script id="vtgFeedJs">
+/* ===== ValThoGame : FIL DE LA STATION (abonnements, bravos, commentaires) =====
+   Dépend de : supabaseClient, showToast, openRegisterModal, window.vtgOpenProfile (déjà dans la page)
+   Base de données : fil_actualite.sql */
+(function(){
+  "use strict";
+  if(window.__vtgFeedInstalled)return;
+  window.__vtgFeedInstalled=true;
+
+  var root=document.getElementById("vtgFeed");
+  if(!root)return;
+
+  var BUCKET="challenge-proofs",PAGE=10;
+  var $=function(id){return document.getElementById(id);};
+  var S={
+    user:null,me:null,scope:"following",items:[],urls:{},done:false,loading:false,token:0,searchToken:0,
+    following:{},followingList:[],stats:{followers:0,following:0},pts:null,rank:null,validated:null,
+    sugg:[],missing:false,pollTimer:null,reloadTimer:null,io:null,started:null
+  };
+
+  var MARK='<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M3 32L15.2 11.5L22 22L26.1 15.8L37 32H3Z" stroke="#1d6fa5" stroke-width="2.6" stroke-linejoin="round"/><path d="M10.8 32L19.1 18.2L27.4 32" stroke="#0b2a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.1 16.7L15.2 11.5L18.3 16.2" stroke="#0b2a4a" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  var ICON_PEAK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="fillable" d="m3 20 7-13 4 7 3-5 4 11z"/><path d="M10 7V3l4 1.6L10 6"/></svg>';
+  var ICON_CMT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg>';
+  var ICON_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  var ICON_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  var ICON_MTN='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 40 18 14l8 14 5-8 13 20z"/><path d="M18 14V6l9 3.4L18 12"/></svg>';
+
+  /* ---------- Utilitaires ---------- */
+  function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c];});}
+  function num(n){return (Number(n)||0).toLocaleString("fr-FR");}
+  function lower(s){return String(s||"").toLowerCase();}
+  function sb(){try{return (typeof supabaseClient!=="undefined"&&supabaseClient)?supabaseClient:null;}catch(e){return null;}}
+  function toast(t){if(typeof showToast==="function")showToast(t);else console.log(t);}
+  function errMsg(e){return String((e&&e.message)||e||"Erreur inconnue");}
+  function isMissing(e){return /could not find the function|function .* does not exist|schema cache|relation .* does not exist/i.test(errMsg(e));}
+
+  async function rpc(name,args){
+    var c=sb();
+    if(!c)return {error:{message:"Connexion indisponible"}};
+    try{
+      var r=await c.rpc(name,args||{});
+      if(r.error&&isMissing(r.error))S.missing=true;
+      return r;
+    }catch(e){return {error:e};}
+  }
+
+  function ago(d){
+    var t=new Date(d).getTime();
+    if(isNaN(t))return "";
+    var s=Math.max(0,Math.round((Date.now()-t)/1000));
+    if(s<60)return "à l’instant";
+    var m=Math.round(s/60);
+    if(m<60)return "il y a "+m+" min";
+    var h=Math.round(m/60);
+    if(h<24)return "il y a "+h+" h";
+    var j=Math.round(h/24);
+    if(j===1)return "hier";
+    if(j<7)return "il y a "+j+" j";
+    return new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  }
+  function shortDate(d){
+    var x=new Date(d);
+    return isNaN(x.getTime())?"–":x.toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  }
+  function tierLabel(t){
+    t=String(t||"").trim();
+    if(!t)return "–";
+    if(lower(t)==="classic")return "Classique";
+    return t.charAt(0).toUpperCase()+t.slice(1);
+  }
+
+  /* Pseudo-aléatoire stable à partir d'un texte : même activité = même décor, même code-barres */
+  function rng(seed){
+    var h=2166136261,i;
+    for(i=0;i<seed.length;i++){h^=seed.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+    return function(){
+      h=(h+0x6D2B79F5)>>>0;
+      var t=h;
+      t=Math.imul(t^(t>>>15),t|1);
+      t^=t+Math.imul(t^(t>>>7),t|61);
+      return((t^(t>>>14))>>>0)/4294967296;
+    };
+  }
+  function bars(seed){
+    var r=rng(seed),x=0,out="",i;
+    for(i=0;i<46;i++){
+      var w=1+Math.floor(r()*3),gap=1+Math.floor(r()*2);
+      out+='<rect x="'+x+'" y="0" width="'+w+'" height="30"/>';
+      x+=w+gap;
+    }
+    return '<svg viewBox="0 0 '+x+' 30" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">'+out+'</svg>';
+  }
+
+  /* Décor de montagne généré pour chaque défi sans photo */
+  var PAL=[["#0a2a52","#1d5f9f","#8cc8f0"],["#0b1f3d","#1c4f8f","#5fd0f0"],["#14264a","#2f6aa8","#f3dca4"],["#071b33","#12507d","#38d8f5"]];
+  function scene(seed){
+    var r=rng(seed),p=PAL[Math.floor(r()*PAL.length)],uid="vf"+Math.floor(r()*1e9).toString(36);
+    function ridge(base,amp,step){
+      var pts=[],x=-20,top=[200,base];
+      while(x<=420){
+        var y=Math.round(base-r()*amp);
+        pts.push(x+" "+y);
+        if(y<top[1]&&x>=40&&x<=360)top=[x,y];
+        x+=Math.round(step*(0.7+r()*0.6));
+      }
+      return {d:"M-20 300L"+pts.join("L")+"L420 300Z",line:"M"+pts.join("L"),top:top};
+    }
+    var back=ridge(170,90,46),mid=ridge(205,100,58),front=ridge(268,28,70);
+    var sunX=60+Math.round(r()*280),sunY=40+Math.round(r()*60);
+    var px=mid.top[0],py=mid.top[1];
+    var ex=Math.max(30,Math.min(370,px+Math.round((r()-.5)*160)));
+    var cx=Math.max(20,Math.min(380,px+Math.round((r()-.5)*220)));
+    var dx=Math.round(.25*px+.5*cx+.25*ex),dy=Math.round(.25*py+.5*((py+268)/2)+.25*268);
+    return '<svg class="vf-scene" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+      '<defs><linearGradient id="g'+uid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+p[0]+'"/><stop offset=".55" stop-color="'+p[1]+'"/><stop offset="1" stop-color="'+p[2]+'"/></linearGradient>'+
+      '<radialGradient id="s'+uid+'"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'+
+      '<rect width="400" height="300" fill="url(#g'+uid+')"/>'+
+      '<circle cx="'+sunX+'" cy="'+sunY+'" r="64" fill="url(#s'+uid+')"/>'+
+      '<path d="'+back.d+'" fill="#8fb6d6" opacity=".65"/>'+
+      '<path d="'+mid.d+'" fill="#d9ecf9"/>'+
+      '<path d="M'+px+" "+py+"Q"+cx+" "+Math.round((py+268)/2)+" "+ex+' 268" fill="none" stroke="#1d6fa5" stroke-opacity=".55" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>'+
+      '<circle cx="'+dx+'" cy="'+dy+'" r="4" fill="#e8453c"/>'+
+      '<path d="M'+px+" "+py+'v-26" stroke="#1c2d40" stroke-width="2" stroke-linecap="round"/><path d="M'+px+" "+(py-26)+'l15 5-15 5z" fill="#e8453c"/>'+
+      '<path d="'+front.d+'" fill="#071321"/><path d="'+front.line+'" fill="none" stroke="#dff8ff" stroke-opacity=".65" stroke-width="2.5"/>'+
+      '</svg>';
+  }
+
+  /* ---------- Briques d'interface ---------- */
+  function av(u,size){
+    var url=u&&u.avatar_url&&/^https:\/\//.test(u.avatar_url)?u.avatar_url:"";
+    var ini=esc(((u&&u.username)||"?").trim().charAt(0).toUpperCase()||"?");
+    return '<span class="vf-av"'+(size?' style="--s:'+size+'px"':"")+(u&&u.username?' data-user="'+esc(u.username)+'"':"")+'>'+
+      (url?'<img src="'+esc(url)+'" alt="" loading="lazy" data-ini="'+ini+'">':ini)+'</span>';
+  }
+  function fbtn(username){
+    var on=!!S.following[lower(username)];
+    return '<button type="button" class="vf-fbtn'+(on?" on":"")+'" data-vf-follow="'+esc(username)+'" aria-pressed="'+on+'">'+(on?"Abonné":"S’abonner")+'</button>';
+  }
+  function paintBtn(el){
+    var on=!!S.following[lower(el.getAttribute("data-vf-follow"))];
+    if(el.classList.contains("pf-btn")){
+      el.classList.toggle("main",!on);
+      el.classList.toggle("ghost",on);
+      el.textContent=on?"Abonné ✓":"S’abonner";
+    }else{
+      el.classList.toggle("on",on);
+      el.textContent=on?"Abonné":"S’abonner";
+    }
+    el.setAttribute("aria-pressed",on?"true":"false");
+  }
+  function paintAllButtons(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-vf-follow]"),paintBtn);
+  }
+  function userRow(u,sub){
+    return '<div class="vf-row">'+av(u)+
+      '<div class="vf-row-t"><button type="button" class="vf-row-n" data-user="'+esc(u.username)+'">@'+esc(u.username)+'</button>'+
+      '<span class="vf-row-s">'+esc(sub||"")+'</span></div>'+
+      (u.is_me?"":fbtn(u.username))+'</div>';
+  }
+  function suggSub(u){
+    if(u.company)return u.company;
+    var v=Number(u.validated)||0;
+    return v?v+(v>1?" défis validés":" défi validé"):"Nouveau joueur";
+  }
+
+  /* ---------- Chargement du contexte du joueur ---------- */
+  async function loadMe(){
+    var c=sb();
+    try{
+      var r=await c.from("profiles").select("id,username,first_name,avatar_url,company_name,account_type").eq("id",S.user.id).maybeSingle();
+      S.me=r.data||{id:S.user.id};
+    }catch(e){S.me={id:S.user.id};}
+    var name=S.me.username||S.me.first_name||"";
+    $("vfHello").innerHTML=name?'Salut <b>'+esc(S.me.username?"@"+S.me.username:S.me.first_name)+'</b>':"Salut !";
+  }
+  async function loadStats(){
+    var r=await rpc("vtg_follow_stats",{p_username:null});
+    var d=Array.isArray(r.data)?r.data[0]:r.data;
+    if(d)S.stats={followers:Number(d.followers)||0,following:Number(d.following)||0};
+  }
+  async function loadFollowing(){
+    var r=await rpc("vtg_follow_list",{p_kind:"following",p_username:null});
+    if(r.error)return;
+    S.following={};
+    S.followingList=r.data||[];
+    S.followingList.forEach(function(u){S.following[lower(u.username)]=true;});
+  }
+  async function loadPoints(){
+    var c=sb(),uname=S.me&&S.me.username;
+    try{
+      var lb=await c.from("leaderboard").select("username,points").order("points",{ascending:false}).limit(1000);
+      var list=lb.data||[],i=list.findIndex(function(x){return x.username===uname;});
+      S.pts=i>=0?Number(list[i].points)||0:0;
+      S.rank=i>=0?i+1:null;
+    }catch(e){S.pts=0;}
+    try{
+      var q=await c.from("challenge_submissions").select("id",{count:"exact",head:true}).eq("user_id",S.user.id).eq("status","approved");
+      S.validated=q.count==null?0:q.count;
+    }catch(e){S.validated=0;}
+  }
+  async function loadSuggestions(){
+    var r=await rpc("vtg_suggestions",{p_limit:8});
+    S.sugg=r.error?[]:(r.data||[]);
+  }
+
+  /* ---------- Rendu : mon forfait ---------- */
+  function renderMe(){
+    var u=S.me||{},name=u.username||u.first_name||"Joueur";
+    var sub=u.company_name&&u.account_type==="seasonal"?u.company_name:(u.account_type==="seasonal"?"Saisonnier":"Grand public");
+    $("vfMe").innerHTML=
+      '<div class="vf-pass">'+
+        '<div class="vf-pass-top"><span class="vf-brand">'+MARK+'<span>ValTho<b>Game</b></span></span><i class="vf-hole"></i></div>'+
+        '<div class="vf-me-id">'+av(u)+'<div><strong>'+esc(u.username?"@"+u.username:name)+'</strong><span>'+esc(sub)+'</span></div></div>'+
+        '<div class="vf-pts"><strong>'+(S.pts==null?"–":num(S.pts))+'</strong><span>points</span>'+(S.rank?'<em>#'+num(S.rank)+'</em>':"")+'</div>'+
+        '<div class="vf-pass-row">'+
+          '<div><button type="button" data-vf-list="followers"><span class="k">Abonnés</span><span class="v">'+num(S.stats.followers)+'</span></button></div>'+
+          '<div><button type="button" data-vf-list="following"><span class="k">Abonnements</span><span class="v">'+num(S.stats.following)+'</span></button></div>'+
+          '<div><span class="k">Défis</span><span class="v">'+(S.validated==null?"–":num(S.validated))+'</span></div>'+
+        '</div>'+
+        '<div class="vf-pass-foot"><i class="vf-chip"></i><span class="vf-bars">'+bars(lower(name))+'</span></div>'+
+      '</div>'+
+      '<div class="vf-me-act">'+
+        (u.username?'<button type="button" class="vf-btn ghost full" data-user="'+esc(u.username)+'">Voir mon profil</button>':"")+
+      '</div>';
+  }
+
+  /* ---------- Rendu : rangée « en piste » ---------- */
+  function seenKey(){return "vtg_story_seen_"+(S.user?S.user.id:"x");}
+  function readSeen(){try{return JSON.parse(localStorage.getItem(seenKey())||"{}")||{};}catch(e){return {};}}
+  function markSeen(name){var s=readSeen();s[lower(name)]=Date.now();try{localStorage.setItem(seenKey(),JSON.stringify(s));}catch(e){}}
+  var recentBy={};
+  function renderStories(){
+    var seen=readSeen(),list=S.followingList.slice(0,40).map(function(u){
+      var t=recentBy[lower(u.username)]||0;
+      return {u:u,fresh:t>0&&(Date.now()-t)<36*3600*1000&&t>(seen[lower(u.username)]||0)};
+    });
+    list.sort(function(a,b){return (b.fresh?1:0)-(a.fresh?1:0);});
+    var h='<a class="vf-story add" href="#carte-defis" aria-label="Relever un défi"><span class="vf-ring">'+ICON_PLUS+'</span><span>Défi</span></a>';
+    list.slice(0,20).forEach(function(x){
+      h+='<button type="button" class="vf-story" data-story="'+esc(x.u.username)+'"><span class="vf-ring'+(x.fresh?" new":"")+'">'+av(x.u)+'</span><span>'+esc(x.u.username)+'</span></button>';
+    });
+    $("vfStories").innerHTML=h;
+  }
+
+  /* ---------- Rendu : le billet ---------- */
+  function postHTML(it){
+    var url=it.image_path?S.urls[it.image_path]:"";
+    var seed=String(it.submission_id);
+    var sub=[ago(it.happened_at),it.company].filter(Boolean).join(" · ");
+    var pts=Number(it.points)||0;
+    return '<article class="vf-post" data-id="'+esc(it.submission_id)+'">'+
+      '<header class="vf-ph">'+av(it)+
+        '<div class="vf-who"><button type="button" class="vf-name" data-user="'+esc(it.username)+'">@'+esc(it.username)+'</button>'+
+        '<span class="vf-sub">'+esc(sub)+'</span></div>'+
+        '<span class="vf-ok">'+ICON_OK+'<span>Défi validé</span></span>'+
+      '</header>'+
+      '<div class="vf-visual'+(url?" photo":"")+'">'+scene(seed)+
+        (url?'<img src="'+esc(url)+'" alt="Photo du défi « '+esc(it.title)+' »" loading="lazy">':"")+
+        '<div class="vf-vt"><h3>'+esc(it.title)+'</h3></div>'+
+        (pts>0?'<div class="vf-stamp"><b>+'+num(pts)+'</b><small>PTS</small></div>':"")+
+      '</div>'+
+      '<div class="vf-stub"><i class="vf-notch l"></i><i class="vf-notch r"></i>'+
+        '<dl class="vf-stats">'+
+          '<div><dt>Niveau</dt><dd class="sm">'+esc(tierLabel(it.tier||it.kind))+'</dd></div>'+
+          '<div><dt>Défi validé n°</dt><dd>'+num(it.challenge_no)+'</dd></div>'+
+          '<div><dt>Le</dt><dd class="sm">'+esc(shortDate(it.happened_at))+'</dd></div>'+
+        '</dl>'+
+        '<div class="vf-acts">'+
+          '<button type="button" class="vf-act like'+(it.liked_by_me?" on":"")+'" aria-pressed="'+(it.liked_by_me?"true":"false")+'" aria-label="Féliciter">'+ICON_PEAK+'<span>Bravo</span><b>'+num(it.like_count)+'</b></button>'+
+          '<button type="button" class="vf-act cm" aria-expanded="false" aria-label="Commentaires">'+ICON_CMT+'<b>'+num(it.comment_count)+'</b></button>'+
+          '<span class="vf-bars">'+bars(seed)+'</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="vf-cmts hidden"></div>'+
+    '</article>';
+  }
+
+  function skeleton(){
+    return '<div class="vf-sk" style="height:520px"></div><div class="vf-sk" style="height:380px"></div>';
+  }
+  function emptyBlock(kind){
+    if(S.missing){
+      return '<div class="vf-empty vf-setup">'+ICON_MTN+'<h3>Le fil n’est pas encore activé</h3><p>Exécute le fichier fil_actualite.sql dans Supabase (SQL Editor), puis recharge la page.</p></div>';
+    }
+    if(kind==="error"){
+      return '<div class="vf-empty">'+ICON_MTN+'<h3>Le fil n’a pas pu se charger</h3><p>Vérifie ta connexion puis réessaie.</p><button type="button" class="vf-btn" data-vf-retry>Réessayer</button></div>';
+    }
+    if(S.scope==="following"&&S.stats.following===0){
+      var h='<div class="vf-empty">'+ICON_MTN+'<h3>Ton fil attend ses premiers abonnés</h3><p>Abonne-toi à des joueurs pour voir leurs défis validés ici.</p>';
+      if(S.sugg.length){
+        h+='<div class="vf-rows vf-empty-list">'+S.sugg.slice(0,4).map(function(u){return userRow(u,suggSub(u));}).join("")+'</div>';
+      }
+      return h+'<button type="button" class="vf-btn ghost" data-vf-scope="all">Voir les défis de tous les joueurs</button></div>';
+    }
+    if(S.scope==="following"){
+      return '<div class="vf-empty">'+ICON_MTN+'<h3>Rien de nouveau pour l’instant</h3><p>Les joueurs que tu suis n’ont pas validé de défi récemment. Relève le tien, il apparaîtra ici.</p><a class="vf-btn" href="#carte-defis">Relever un défi</a></div>';
+    }
+    return '<div class="vf-empty">'+ICON_MTN+'<h3>Aucune activité publique</h3><p>Les défis validés par les joueurs s’afficheront ici dès qu’il y en aura.</p></div>';
+  }
+
+  /* ---------- Chargement du fil ---------- */
+  async function sign(rows){
+    var paths=rows.map(function(r){return r.image_path;}).filter(function(p,i,a){return p&&!S.urls[p]&&a.indexOf(p)===i;});
+    if(!paths.length)return;
+    try{
+      var r=await sb().storage.from(BUCKET).createSignedUrls(paths,3600);
+      (r.data||[]).forEach(function(x){if(x&&x.signedUrl)S.urls[x.path]=x.signedUrl;});
+    }catch(e){console.warn("Photos du fil :",e);}
+  }
+  function renderMore(){
+    var m=$("vfMore");
+    if(!S.items.length){m.innerHTML="";return;}
+    m.innerHTML=S.done?'<div class="vf-end">Tu es à jour.</div>':'<button type="button" class="vf-btn ghost" data-vf-more>Voir plus d’activités</button>';
+  }
+  async function loadFeed(reset){
+    if(S.loading&&!reset)return;
+    var t=reset?++S.token:S.token;
+    S.loading=true;
+    var list=$("vfList");
+    if(reset){S.items=[];S.done=false;list.innerHTML=skeleton();$("vfMore").innerHTML="";hideNew();}
+    var before=S.items.length?S.items[S.items.length-1].happened_at:null;
+    var r=await rpc("vtg_feed",{p_scope:S.scope,p_limit:PAGE,p_before:before});
+    if(t!==S.token)return;
+    if(r.error){
+      S.loading=false;
+      console.warn("Fil :",r.error);
+      if(reset)list.innerHTML=emptyBlock(S.missing?"setup":"error");
+      else toast("Impossible de charger la suite du fil.");
+      return;
+    }
+    var rows=r.data||[];
+    if(rows.length<PAGE)S.done=true;
+    await sign(rows);
+    if(t!==S.token)return;
+    if(reset)list.innerHTML="";
+    S.items=S.items.concat(rows);
+    if(!S.items.length){list.innerHTML=emptyBlock("empty");}
+    else list.insertAdjacentHTML("beforeend",rows.map(postHTML).join(""));
+    S.loading=false;
+    renderMore();
+    if(reset&&S.scope==="following"){
+      recentBy={};
+      rows.forEach(function(x){var k=lower(x.username),ts=new Date(x.happened_at).getTime();if(!x.is_mine&&ts>(recentBy[k]||0))recentBy[k]=ts;});
+      renderStories();
+    }
+  }
+  function reloadSoon(){
+    clearTimeout(S.reloadTimer);
+    S.reloadTimer=setTimeout(function(){if(S.user&&S.scope==="following")loadFeed(true);},500);
+  }
+
+  /* « Nouvelles activités » : vérification légère toutes les minutes */
+  function hideNew(){$("vfNew").classList.add("hidden");}
+  async function checkNew(){
+    if(!S.user||S.missing||document.hidden||S.loading||!S.items.length)return;
+    var r=await rpc("vtg_feed",{p_scope:S.scope,p_limit:1,p_before:null});
+    var top=r.data&&r.data[0];
+    if(!top)return;
+    var cur=S.items[0];
+    if(String(top.submission_id)!==String(cur.submission_id)&&new Date(top.happened_at)>new Date(cur.happened_at)){
+      $("vfNew").classList.remove("hidden");
+    }
+  }
+
+  /* ---------- Bravos ---------- */
+  function findItem(id){return S.items.filter(function(x){return String(x.submission_id)===String(id);})[0];}
+  function paintLike(btn,on,count){
+    btn.classList.toggle("on",on);
+    btn.setAttribute("aria-pressed",on?"true":"false");
+    btn.querySelector("b").textContent=num(count);
+  }
+  async function toggleLike(btn){
+    var art=btn.closest(".vf-post"),it=findItem(art.dataset.id);
+    if(!it||btn.disabled)return;
+    var was=btn.classList.contains("on"),cnt=Number(it.like_count)||0;
+    var next=was?Math.max(0,cnt-1):cnt+1;
+    btn.disabled=true;
+    paintLike(btn,!was,next);
+    if(!was){btn.classList.remove("pop");void btn.offsetWidth;btn.classList.add("pop");}
+    var r=await rpc("vtg_toggle_like",{p_submission:it.submission_id});
+    btn.disabled=false;
+    if(r.error){paintLike(btn,was,cnt);toast(errMsg(r.error));return;}
+    var d=Array.isArray(r.data)?r.data[0]:r.data;
+    if(d){it.liked_by_me=!!d.liked;it.like_count=Number(d.like_count)||0;paintLike(btn,it.liked_by_me,it.like_count);}
+  }
+
+  /* ---------- Commentaires ---------- */
+  function cmtHTML(c){
+    return '<div class="vf-cmt" data-cid="'+esc(c.id)+'">'+av(c,30)+
+      '<div class="vf-cmt-b"><b data-user="'+esc(c.username)+'">'+esc(c.username)+'</b><span class="tx">'+esc(c.body)+'</span>'+
+      '<span class="t">'+esc(ago(c.created_at))+(c.can_delete?'<button type="button" class="x" data-del="'+esc(c.id)+'">Supprimer</button>':"")+'</span></div></div>';
+  }
+  function setCount(art,n){
+    var it=findItem(art.dataset.id);
+    if(it)it.comment_count=n;
+    art.querySelector(".vf-act.cm b").textContent=num(n);
+  }
+  async function toggleComments(btn){
+    var art=btn.closest(".vf-post"),box=art.querySelector(".vf-cmts");
+    var open=box.classList.contains("hidden");
+    box.classList.toggle("hidden",!open);
+    btn.classList.toggle("open",open);
+    btn.setAttribute("aria-expanded",open?"true":"false");
+    if(!open||box.dataset.loaded)return;
+    box.innerHTML='<p class="vf-cmt-empty">Chargement…</p>';
+    var r=await rpc("vtg_comments",{p_submission:art.dataset.id});
+    if(r.error){box.innerHTML='<p class="vf-cmt-empty">Impossible de charger les commentaires.</p>';return;}
+    box.dataset.loaded="1";
+    var rows=r.data||[];
+    box.innerHTML='<div class="vf-cmt-list">'+(rows.length?rows.map(cmtHTML).join(""):'<p class="vf-cmt-empty">Pas encore de commentaire. Sois le premier à féliciter.</p>')+'</div>'+
+      '<form class="vf-cmt-form" autocomplete="off"><input type="text" maxlength="300" placeholder="Ajouter un commentaire" aria-label="Ajouter un commentaire"><button type="submit">Publier</button></form>';
+    setCount(art,rows.length);
+  }
+  async function sendComment(form){
+    var art=form.closest(".vf-post"),input=form.querySelector("input"),btn=form.querySelector("button");
+    var text=input.value.trim();
+    if(!text||btn.disabled)return;
+    btn.disabled=true;
+    var r=await rpc("vtg_add_comment",{p_submission:art.dataset.id,p_body:text});
+    btn.disabled=false;
+    if(r.error){toast(errMsg(r.error));return;}
+    var c=Array.isArray(r.data)?r.data[0]:r.data;
+    if(!c)return;
+    var list=art.querySelector(".vf-cmt-list"),empty=list.querySelector(".vf-cmt-empty");
+    if(empty)empty.remove();
+    list.insertAdjacentHTML("beforeend",cmtHTML(c));
+    input.value="";
+    setCount(art,list.querySelectorAll(".vf-cmt").length);
+  }
+  async function deleteComment(btn){
+    var row=btn.closest(".vf-cmt"),art=btn.closest(".vf-post");
+    var r=await rpc("vtg_delete_comment",{p_id:btn.getAttribute("data-del")});
+    if(r.error){toast(errMsg(r.error));return;}
+    row.remove();
+    var list=art.querySelector(".vf-cmt-list");
+    setCount(art,list.querySelectorAll(".vf-cmt").length);
+    if(!list.children.length)list.innerHTML='<p class="vf-cmt-empty">Pas encore de commentaire. Sois le premier à féliciter.</p>';
+  }
+
+  /* ---------- Abonnements ---------- */
+  async function refreshNetwork(){
+    await Promise.all([loadStats(),loadFollowing()]);
+    renderMe();
+    renderStories();
+    paintAllButtons();
+  }
+  async function setFollow(username,on,btn){
+    var key=lower(username);
+    if(btn)btn.disabled=true;
+    var r=await rpc("vtg_follow",{p_username:username,p_follow:on});
+    if(btn)btn.disabled=false;
+    if(r.error){toast(errMsg(r.error));return;}
+    if(on)S.following[key]=true;else delete S.following[key];
+    S.sugg=S.sugg.filter(function(x){return lower(x.username)!==key;});
+    paintAllButtons();
+    toast(on?"Tu es abonné à @"+username:"Tu n’es plus abonné à @"+username);
+    await refreshNetwork();
+    if(S.scope==="following")reloadSoon();
+    refreshFindList();
+  }
+  function onFollowClick(el){
+    var name=el.getAttribute("data-vf-follow");
+    if(!S.user){
+      if(typeof openRegisterModal==="function")openRegisterModal();
+      else toast("Connecte-toi pour t’abonner.");
+      return;
+    }
+    setFollow(name,!S.following[lower(name)],el);
+  }
+
+  /* ---------- Recherche et suggestions ---------- */
+  function refreshFindList(){
+    var q=($("vfSearch").value||"").trim();
+    if(q.length>=2)return;
+    var el=$("vfFindList");
+    el.classList.add("scroll");
+    el.innerHTML=S.sugg.length?S.sugg.slice(0,6).map(function(u){return userRow(u,suggSub(u));}).join(""):'<p class="vf-none">Aucune suggestion pour le moment.</p>';
+  }
+  async function runSearch(q){
+    var tk=++S.searchToken,el=$("vfFindList");
+    if(q.length<2){refreshFindList();return;}
+    el.classList.remove("scroll");
+    var r=await rpc("vtg_search_players",{p_q:q});
+    if(tk!==S.searchToken)return;
+    var rows=r.data||[];
+    el.innerHTML=rows.length?rows.map(function(u){return userRow(u,u.company||"Joueur");}).join(""):'<p class="vf-none">Aucun joueur avec « '+esc(q)+' ».</p>';
+  }
+
+  /* ---------- Fenêtre abonnés / abonnements ---------- */
+  var modal=null,M={kind:"followers",user:null,token:0};
+  function ensureModal(){
+    if(modal)return;
+    modal=document.createElement("div");
+    modal.className="vf-modal";
+    modal.setAttribute("role","dialog");
+    modal.setAttribute("aria-modal","true");
+    modal.setAttribute("aria-label","Abonnés et abonnements");
+    modal.innerHTML='<div class="vf-mp"><div class="vf-mh"><strong id="vfMTitle"></strong><button type="button" class="vf-mx" aria-label="Fermer" data-vf-close>×</button></div>'+
+      '<div class="vf-mtabs"><button type="button" class="vf-mtab" data-vf-mtab="followers">Abonnés</button><button type="button" class="vf-mtab" data-vf-mtab="following">Abonnements</button></div>'+
+      '<div class="vf-mb" id="vfMBody"></div></div>';
+    document.body.appendChild(modal);
+    modal.addEventListener("click",function(e){
+      if(e.target===modal||e.target.closest("[data-vf-close]")){closeModal();return;}
+      var t=e.target.closest("[data-vf-mtab]");
+      if(t){M.kind=t.getAttribute("data-vf-mtab");loadList();}
+    });
+  }
+  function closeModal(){
+    if(!modal)return;
+    modal.classList.remove("open");
+    document.documentElement.classList.remove("vf-noscroll");
+  }
+  function openList(kind,username){
+    ensureModal();
+    M.kind=kind==="following"?"following":"followers";
+    M.user=username||null;
+    modal.classList.add("open");
+    document.documentElement.classList.add("vf-noscroll");
+    loadList();
+  }
+  async function loadList(){
+    var tk=++M.token,body=document.getElementById("vfMBody");
+    document.getElementById("vfMTitle").textContent=M.user?"Réseau de @"+M.user:"Mon réseau";
+    Array.prototype.forEach.call(modal.querySelectorAll("[data-vf-mtab]"),function(b){b.classList.toggle("on",b.getAttribute("data-vf-mtab")===M.kind);});
+    body.innerHTML='<p class="vf-none">Chargement…</p>';
+    var r=await rpc("vtg_follow_list",{p_kind:M.kind,p_username:M.user});
+    if(tk!==M.token)return;
+    if(r.error){body.innerHTML='<p class="vf-none">Impossible de charger cette liste.</p>';return;}
+    var rows=r.data||[];
+    rows.forEach(function(u){if(u.is_following)S.following[lower(u.username)]=true;else if(!u.is_me)delete S.following[lower(u.username)];});
+    body.innerHTML=rows.length?'<div class="vf-rows">'+rows.map(function(u){return userRow(u,u.company||"");}).join("")+'</div>':
+      '<p class="vf-none">'+(M.kind==="followers"?"Aucun abonné pour le moment.":"Aucun abonnement pour le moment.")+'</p>';
+  }
+
+  /* ---------- Profil public d'un joueur : bouton S'abonner + compteurs ---------- */
+  function decorateProfile(body){
+    var acts=body.querySelector(".pf-acts"),ident=body.querySelector(".pf-ident");
+    if(!acts||!ident)return;
+    var nameEl=body.querySelector(".pf-handle")||body.querySelector(".pf-name");
+    var uname=(nameEl?nameEl.textContent:"").replace(/^@/,"").trim();
+    if(!uname)return;
+    var own=S.me&&S.me.username&&lower(S.me.username)===lower(uname);
+    if(!own&&!acts.querySelector("[data-vf-follow]")){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="pf-btn main";
+      b.setAttribute("data-vf-follow",uname);
+      acts.insertBefore(b,acts.firstChild);
+      paintBtn(b);
+    }
+    if(S.user&&!ident.querySelector(".vf-pfstats")){
+      var box=document.createElement("div");
+      box.className="vf-pfstats";
+      box.setAttribute("data-u",uname);
+      ident.insertBefore(box,acts);
+      rpc("vtg_follow_stats",{p_username:uname}).then(function(r){
+        var d=Array.isArray(r.data)?r.data[0]:r.data;
+        if(!d||!box.isConnected||box.getAttribute("data-u")!==uname)return;
+        if(d.is_following)S.following[lower(uname)]=true;else if(!d.is_me)delete S.following[lower(uname)];
+        box.innerHTML='<button type="button" data-vf-list="followers" data-u="'+esc(uname)+'"><b>'+num(d.followers)+'</b>abonnés</button>'+
+          '<button type="button" data-vf-list="following" data-u="'+esc(uname)+'"><b>'+num(d.following)+'</b>abonnements</button>';
+        paintAllButtons();
+      });
+    }
+  }
+  function watchProfile(){
+    var body=document.getElementById("pfBody");
+    if(!body)return;
+    new MutationObserver(function(){decorateProfile(body);}).observe(body,{childList:true,subtree:true});
+  }
+
+  /* ---------- Événements ---------- */
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    var f=t.closest("[data-vf-follow]");
+    if(f){e.preventDefault();onFollowClick(f);return;}
+    var l=t.closest("[data-vf-list]");
+    if(l){openList(l.getAttribute("data-vf-list"),l.getAttribute("data-u"));return;}
+    var inFeed=root.contains(t)||(modal&&modal.contains(t));
+    if(!inFeed)return;
+    var st=t.closest("[data-story]");
+    if(st){markSeen(st.getAttribute("data-story"));st.querySelector(".vf-ring").classList.remove("new");openProfile(st.getAttribute("data-story"));return;}
+    var u=t.closest("[data-user]");
+    if(u){openProfile(u.getAttribute("data-user"));return;}
+    var sc=t.closest("[data-vf-scope]");
+    if(sc){setScope(sc.getAttribute("data-vf-scope"));return;}
+    if(t.closest("[data-vf-retry]")){loadFeed(true);return;}
+    if(t.closest("[data-vf-more]")){loadFeed(false);return;}
+    var lk=t.closest(".vf-act.like");
+    if(lk){toggleLike(lk);return;}
+    var cm=t.closest(".vf-act.cm");
+    if(cm){toggleComments(cm);return;}
+    var del=t.closest("[data-del]");
+    if(del){deleteComment(del);return;}
+  });
+  document.addEventListener("submit",function(e){
+    var form=e.target.closest&&e.target.closest(".vf-cmt-form");
+    if(form){e.preventDefault();sendComment(form);}
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+  /* image cassée : on garde le décor ou la lettre */
+  root.addEventListener("error",function(e){
+    var im=e.target;
+    if(!im||im.tagName!=="IMG")return;
+    var ini=im.getAttribute("data-ini");
+    if(ini&&im.parentNode&&im.parentNode.classList.contains("vf-av"))im.parentNode.textContent=ini;
+    else im.remove();
+  },true);
+
+  function openProfile(name){
+    closeModal();
+    if(typeof window.vtgOpenProfile==="function")window.vtgOpenProfile(name);
+    else toast("Le profil n’est pas disponible pour le moment.");
+  }
+  function setScope(scope){
+    if(scope!==S.scope){
+      S.scope=scope;
+      Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(b){
+        var on=b.getAttribute("data-scope")===scope;
+        b.classList.toggle("on",on);
+        b.setAttribute("aria-selected",on?"true":"false");
+      });
+      loadFeed(true);
+    }
+    var tabs=root.querySelector(".vf-tabs");
+    if(tabs)tabs.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(b){
+    b.addEventListener("click",function(){
+      var s=b.getAttribute("data-scope");
+      if(s===S.scope){loadFeed(true);return;}
+      S.scope=s;
+      Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(x){
+        var on=x===b;
+        x.classList.toggle("on",on);
+        x.setAttribute("aria-selected",on?"true":"false");
+      });
+      loadFeed(true);
+    });
+  });
+  $("vfNew").firstElementChild.addEventListener("click",function(){
+    loadFeed(true);
+    var tabs=root.querySelector(".vf-tabs");
+    if(tabs)tabs.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("vfFindToggle").addEventListener("click",function(){
+    var box=$("vfFind"),open=!box.classList.contains("open");
+    box.classList.toggle("open",open);
+    this.setAttribute("aria-expanded",open?"true":"false");
+    if(open)$("vfSearch").focus();
+  });
+  var searchTimer=null;
+  $("vfSearch").addEventListener("input",function(){
+    var q=this.value.trim();
+    clearTimeout(searchTimer);
+    searchTimer=setTimeout(function(){runSearch(q);},260);
+  });
+  if("IntersectionObserver" in window){
+    S.io=new IntersectionObserver(function(en){
+      if(en[0].isIntersecting&&S.user&&S.items.length&&!S.done&&!S.loading)loadFeed(false);
+    },{rootMargin:"600px 0px"});
+    S.io.observe($("vfMore"));
+  }
+
+  /* ---------- Démarrage / session ---------- */
+  async function startFeed(){
+    var id=S.user.id;
+    S.started=id;
+    S.scope="following";
+    S.missing=false;
+    S.stats={followers:0,following:0};
+    S.pts=null;S.rank=null;S.validated=null;S.following={};S.followingList=[];S.sugg=[];recentBy={};
+    Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(b){
+      var on=b.getAttribute("data-scope")==="following";
+      b.classList.toggle("on",on);
+      b.setAttribute("aria-selected",on?"true":"false");
+    });
+    $("vfList").innerHTML=skeleton();
+    $("vfStories").innerHTML="";
+    await loadMe();
+    if(!S.user||S.user.id!==id)return;
+    renderMe();
+    await Promise.all([loadStats(),loadFollowing(),loadSuggestions()]);
+    if(!S.user||S.user.id!==id)return;
+    renderMe();
+    renderStories();
+    refreshFindList();
+    paintAllButtons();
+    loadFeed(true);
+    loadPoints().then(function(){if(S.user&&S.user.id===id)renderMe();});
+    clearInterval(S.pollTimer);
+    S.pollTimer=setInterval(checkNew,60000);
+  }
+  function stopFeed(){
+    S.started=null;S.user=null;S.me=null;S.token++;
+    clearInterval(S.pollTimer);clearTimeout(S.reloadTimer);
+    closeModal();
+    $("vfList").innerHTML="";$("vfMe").innerHTML="";$("vfStories").innerHTML="";$("vfMore").innerHTML="";
+  }
+  function onSession(user){
+    if(user){
+      document.body.classList.add("vtg-in");
+      S.user=user;
+      if(S.started!==user.id)startFeed();
+    }else{
+      document.body.classList.remove("vtg-in");
+      if(S.started)stopFeed();
+      S.user=null;
+    }
+  }
+  function boot(){
+    var tries=0;
+    (function wait(){
+      var c=sb();
+      if(!c){if(++tries<300)setTimeout(wait,100);return;}
+      c.auth.onAuthStateChange(function(ev,session){
+        var u=(session&&session.user)||null;
+        setTimeout(function(){onSession(u);},0);
+      });
+      c.auth.getSession().then(function(r){onSession(r&&r.data&&r.data.session&&r.data.session.user||null);});
+    })();
+  }
+  watchProfile();
+  boot();
+})();
+</script>
+
 </body>
 </html>
 
@@ -9075,4 +10185,3 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   }
 }
 </style>
-
