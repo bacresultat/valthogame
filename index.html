@@ -9662,7 +9662,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       return {u:u,fresh:t>0&&(Date.now()-t)<36*3600*1000&&t>(seen[lower(u.username)]||0)};
     });
     list.sort(function(a,b){return (b.fresh?1:0)-(a.fresh?1:0);});
-    var h='<a class="vf-story add" href="#carte-defis" aria-label="Relever un défi"><span class="vf-ring">'+ICON_PLUS+'</span><span>Défi</span></a>';
+    var h='';
     list.slice(0,20).forEach(function(x){
       h+='<button type="button" class="vf-story" data-story="'+esc(x.u.username)+'"><span class="vf-ring'+(x.fresh?" new":"")+'">'+av(x.u)+'</span><span>'+esc(x.u.username)+'</span></button>';
     });
@@ -9682,6 +9682,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       '</header>'+
       '<div class="vf-visual'+(url?" photo":"")+'">'+scene(seed)+
         (url?'<img src="'+esc(url)+'" alt="Photo du défi « '+esc(it.title)+' »" loading="lazy">':"")+
+        (pts>0?'<span class="vf-pill">+'+num(pts)+' pts</span>':"")+
       '</div>'+
       '<div class="vf-stub"><i class="vf-notch l"></i><i class="vf-notch r"></i>'+
         '<div class="vf-line"><h3>'+esc(it.title)+'</h3>'+
@@ -10450,6 +10451,36 @@ document.addEventListener('click',function(e){
 /* Le style global « header » (barre du site, fixe en haut) s'appliquait aussi à l'en-tête de chaque publication. */
 #vtgFeed header.vf-ph{position:static!important;top:auto!important;left:auto!important;right:auto!important;width:auto!important;height:auto!important;min-height:0!important;z-index:auto!important;
   border-bottom:0!important;background:transparent!important;flex-wrap:nowrap!important;row-gap:0!important;justify-content:flex-start!important;gap:12px!important;padding:14px 16px!important;display:flex!important;align-items:center!important}
+</style>
+
+<style id="vtgFeedAndGalleryLayout">
+/* ===== Fil : cartes compactes, une photo raisonnable par défi ===== */
+#vtgFeed .vf-post{margin-bottom:18px;border-radius:20px}
+#vtgFeed .vf-ph{padding:12px 14px!important}
+#vtgFeed .vf-visual{aspect-ratio:21/9}
+#vtgFeed .vf-visual.photo{aspect-ratio:16/10;max-height:320px}
+#vtgFeed .vf-pill{position:absolute;right:12px;top:12px;z-index:3;padding:7px 13px;border-radius:999px;background:#dff8ff;color:#0b2a4a;font-size:14px;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+#vtgFeed .vf-score{display:none}
+#vtgFeed .vf-stub{padding:20px 16px 12px}
+#vtgFeed .vf-line h3{font-size:clamp(17px,2.6vw,20px)}
+#vtgFeed .vf-meta{margin:8px 0 12px}
+#vtgFeed .vf-stories{margin-top:4px}
+@media(max-width:640px){
+  #vtgFeed .vf-visual.photo{aspect-ratio:4/3;max-height:250px}
+  #vtgFeed .vf-act{padding:9px 13px 9px 10px}
+}
+/* ===== Profil : la galerie en tickets ===== */
+.pf-grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important;gap:18px!important}
+.pf-item{border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#fff,#e3f3fc 55%,#bfe3f7);box-shadow:0 14px 30px rgba(0,0,0,.3);transition:transform .2s}
+.pf-item:hover{transform:translateY(-3px)}
+.pf-ph{aspect-ratio:4/3!important;border-radius:0!important}
+.pf-tag{left:auto!important;right:10px;top:10px;bottom:auto!important}
+.pf-ct{margin-top:0!important;padding:12px 14px 0;border-top:2px dashed rgba(11,42,74,.28);color:#0b2a4a!important;font-weight:800!important}
+.pf-cm{margin-top:3px!important;padding:0 14px 13px;color:#1d6fa5!important;font-weight:700}
+@media(max-width:520px){
+  .pf-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  .pf-ct{font-size:13.5px!important;padding:10px 10px 0}.pf-cm{padding:0 10px 11px}
+}
 </style>
 </body>
 </html>
