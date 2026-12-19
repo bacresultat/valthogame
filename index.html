@@ -9065,7 +9065,8 @@ html.pf-noscroll{overflow:hidden}
   function privateView(){
     var d=S.data;
     body.innerHTML='<div class="pf-lock">'+avatar(d)+'<div class="pf-lock-box">'+LOCK+
-      '<h2>'+esc(d.username)+'</h2><p>Ce profil est privé. Ce joueur a choisi de ne pas montrer ses défis.</p></div></div>';
+      '<h2>'+esc(d.username)+'</h2><p>Ce profil est privé. Tu peux envoyer une demande d’abonnement : le joueur doit l’accepter pour que tu voies ses défis.</p><button type="button" class="pf-btn main" style="margin-top:16px" data-vf-follow="'+esc(d.username)+'">S’abonner</button></div></div>';
+    if(window.vtgPaintFollow)window.vtgPaintFollow();
   }
 
   function render(){
@@ -9257,7 +9258,7 @@ html.pf-noscroll{overflow:hidden}
     var st=(S.data&&S.data.settings)||{};
     dr.innerHTML='<h3>Mon profil</h3>'+
       '<p class="pf-dr-lead">Choisis ce que les autres joueurs peuvent voir. Ton e-mail, ton téléphone et ta date de naissance ne sont jamais affichés.</p>'+
-      sw("pfSwPublic","Profil public","Si tu le désactives, seuls ton pseudo et ta photo restent visibles dans le classement. Tes défis et tes statistiques sont cachés.",st.profile_public!==false)+
+      sw("pfSwPublic","Profil public","Si tu le désactives, seuls ton pseudo et ta photo restent visibles dans le classement. Pour s’abonner, les joueurs devront t’envoyer une demande que tu acceptes depuis tes notifications.",st.profile_public!==false)+
       sw("pfSwPhotos","Photos de mes défis","Les photos validées par l’équipe s’affichent sur ton profil. Tu peux aussi masquer une photo précise depuis sa fiche.",st.show_photos!==false)+
       sw("pfSwName","Mon nom et mon prénom","Affiche ton nom complet à côté de ton pseudo."+(st.has_name?"":" Renseigne-les d’abord dans ton compte."),!!st.show_name)+
       (st.has_company?sw("pfSwCompany","Mon entreprise","Affiche le nom de ton entreprise sur ton profil.",!!st.show_company):"")+
@@ -9440,7 +9441,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   var $=function(id){return document.getElementById(id);};
   var S={
     user:null,me:null,scope:"following",items:[],urls:{},done:false,loading:false,token:0,searchToken:0,
-    following:{},followingList:[],stats:{followers:0,following:0},pts:null,rank:null,validated:null,
+    following:{},pending:{},followingList:[],stats:{followers:0,following:0},pts:null,rank:null,validated:null,
     sugg:[],missing:false,pollTimer:null,reloadTimer:null,io:null,started:null
   };
 
@@ -9562,21 +9563,22 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       (url?'<img src="'+esc(url)+'" alt="" loading="lazy" data-ini="'+ini+'">':ini)+'</span>';
   }
   function fbtn(username){
-    var on=!!S.following[lower(username)];
-    return '<button type="button" class="vf-fbtn'+(on?" on":"")+'" data-vf-follow="'+esc(username)+'" aria-pressed="'+on+'">'+(on?"Abonné":"S’abonner")+'</button>';
+    var on=!!S.following[lower(username)],pd=!on&&!!S.pending[lower(username)];
+    return '<button type="button" class="vf-fbtn'+(on||pd?" on":"")+'" data-vf-follow="'+esc(username)+'" aria-pressed="'+on+'">'+(on?"Abonné":pd?"Demande envoyée":"S’abonner")+'</button>';
   }
   function paintBtn(el){
-    var on=!!S.following[lower(el.getAttribute("data-vf-follow"))];
+    var k=lower(el.getAttribute("data-vf-follow")),on=!!S.following[k],pd=!on&&!!S.pending[k];
     if(el.classList.contains("pf-btn")){
-      el.classList.toggle("main",!on);
-      el.classList.toggle("ghost",on);
-      el.textContent=on?"Abonné ✓":"S’abonner";
+      el.classList.toggle("main",!on&&!pd);
+      el.classList.toggle("ghost",on||pd);
+      el.textContent=on?"Abonné ✓":pd?"Demande envoyée":"S’abonner";
     }else{
-      el.classList.toggle("on",on);
-      el.textContent=on?"Abonné":"S’abonner";
+      el.classList.toggle("on",on||pd);
+      el.textContent=on?"Abonné":pd?"Demande envoyée":"S’abonner";
     }
     el.setAttribute("aria-pressed",on?"true":"false");
   }
+  window.vtgPaintFollow=function(){try{paintAllButtons();}catch(e){}};
   function paintAllButtons(){
     Array.prototype.forEach.call(document.querySelectorAll("[data-vf-follow]"),paintBtn);
   }
@@ -9624,6 +9626,10 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       var q=await c.from("challenge_submissions").select("id",{count:"exact",head:true}).eq("user_id",S.user.id).eq("status","approved");
       S.validated=q.count==null?0:q.count;
     }catch(e){S.validated=0;}
+  }
+  async function loadPending(){
+    try{var r=await sb().rpc("vtg_my_notifications");S.pending={};
+      ((r&&r.data&&r.data.outgoing)||[]).forEach(function(u){S.pending[lower(u)]=true;});}catch(e){}
   }
   async function loadSuggestions(){
     var r=await rpc("vtg_suggestions",{p_limit:8});
@@ -9868,11 +9874,23 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     paintAllButtons();
   }
   async function setFollow(username,on,btn){
-    var key=lower(username);
+    var key=lower(username),r,state="";
     if(btn)btn.disabled=true;
-    var r=await rpc("vtg_follow",{p_username:username,p_follow:on});
+    if(on){
+      r=await rpc("vtg_request_follow",{p_username:username});
+      if(r.error&&isMissing(r.error)){S.missing=false;r=await rpc("vtg_follow",{p_username:username,p_follow:true});state="following";}
+      else if(!r.error)state=String(r.data||"following");
+    }else if(S.pending[key]){
+      r=await rpc("vtg_cancel_request",{p_username:username});state="cancelled";
+    }else r=await rpc("vtg_follow",{p_username:username,p_follow:false});
     if(btn)btn.disabled=false;
     if(r.error){toast(errMsg(r.error));return;}
+    if(state==="pending"){
+      S.pending[key]=true;paintAllButtons();
+      toast("Demande envoyée à @"+username+". Il doit l’accepter.");
+      return;
+    }
+    if(state==="cancelled"){delete S.pending[key];paintAllButtons();toast("Demande annulée.");return;}
     if(on)S.following[key]=true;else delete S.following[key];
     S.sugg=S.sugg.filter(function(x){return lower(x.username)!==key;});
     paintAllButtons();
@@ -9888,6 +9906,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       else toast("Connecte-toi pour t’abonner.");
       return;
     }
+    if(S.pending[lower(name)]){setFollow(name,false,el);return;}
     setFollow(name,!S.following[lower(name)],el);
   }
 
@@ -10240,7 +10259,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     S.scope="following";
     S.missing=false;
     S.stats={followers:0,following:0};
-    S.pts=null;S.rank=null;S.validated=null;S.following={};S.followingList=[];S.sugg=[];recentBy={};
+    S.pts=null;S.rank=null;S.validated=null;S.following={};S.pending={};S.followingList=[];S.sugg=[];recentBy={};
     activateTab("following");
     T.ov=null;T.active=false;T.sig="";T.unread=false;T.tick=0;
     $("vfTeamTab").classList.add("hidden");$("vfTeam").innerHTML="";$("vfMembers").classList.add("hidden");
@@ -10249,7 +10268,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     await loadMe();
     if(!S.user||S.user.id!==id)return;
     renderMe();
-    await Promise.all([loadStats(),loadFollowing(),loadSuggestions()]);
+    await Promise.all([loadStats(),loadFollowing(),loadSuggestions(),loadPending()]);
     if(!S.user||S.user.id!==id)return;
     renderMe();
     renderStories();
@@ -10482,6 +10501,113 @@ document.addEventListener('click',function(e){
   .pf-ct{font-size:13.5px!important;padding:10px 10px 0}.pf-cm{padding:0 10px 11px}
 }
 </style>
+
+<style id="vtgBellStyle">
+#vtgMobileNotifications,#vtgMobileNotificationPanel{display:none!important}
+.vb-bell{position:relative;flex:0 0 auto;width:44px;height:44px;display:inline-grid;place-items:center;padding:0;border:1px solid #31546c;border-radius:12px;color:#eaf8ff;background:linear-gradient(135deg,#17364c,#10283b);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vb-bell:hover{border-color:#38d8f5}.vb-bell svg{width:21px;height:21px}
+.vb-dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center;border:2px solid #07111e;border-radius:99px;background:#ef4444;color:#fff;font:800 10px/1 Arial,sans-serif}
+.vb-dot[hidden]{display:none}
+.main-nav .vb-bell{margin-right:10px}
+#vtgBellPanel{display:none;position:fixed;z-index:100006;width:min(390px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;padding:13px;border:1px solid rgba(148,190,218,.25);border-radius:18px;background:#10283b;color:#f4f9ff;box-shadow:0 18px 48px rgba(0,0,0,.45);font-family:Arial,sans-serif;text-align:left}
+#vtgBellPanel.open{display:block}
+.vb-head{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.vb-head strong{font-size:16px}.vb-head button{width:30px;height:30px;border:0;border-radius:9px;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}
+.vb-list{display:grid;gap:8px;padding-top:10px}
+.vb-empty{margin:0;padding:18px 8px;color:#b9ccdc;text-align:center;font-size:13px;line-height:1.5}
+.vb-item{display:flex;gap:11px;padding:11px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.045)}
+.vb-item.new{border-color:rgba(84,215,243,.5);background:rgba(47,166,196,.12)}
+.vb-av{flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-weight:900;color:#06121d;background:linear-gradient(145deg,#dff8ff,#38d8f5)}
+.vb-av img{width:100%;height:100%;object-fit:cover}
+.vb-ico{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:900}
+.vb-ico.ok{background:rgba(50,200,137,.18);color:#65e4ae}.vb-ico.ko{background:rgba(238,94,94,.18);color:#ffaaaa}
+.vb-txt{min-width:0;display:grid;gap:4px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.vb-txt b{color:#fff}.vb-txt small{font-size:11px;color:#9eb6c8}.vb-txt p{margin:0;color:#d0dfeb;font-size:12px}
+.vb-btns{display:flex;gap:8px;margin-top:4px}
+.vb-btns button{flex:1;min-height:36px;padding:0 12px;border-radius:10px;font:800 12.5px Arial,sans-serif;cursor:pointer;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff}
+.vb-btns .yes{background:#38d8f5;border-color:#38d8f5;color:#06121d}
+.vb-btns button:disabled{opacity:.5}
+@media(min-width:761px){#vtgBellPanel{top:calc(var(--header-height,88px) + 6px);right:22px}}
+@media(max-width:760px){
+  header>.vb-bell{margin-left:auto}
+  #vtgBellPanel{top:calc(82px + env(safe-area-inset-top));left:12px;right:12px;width:auto}
+  body.vtg-mobile-prelaunch-visible #vtgBellPanel{top:calc(126px + env(safe-area-inset-top))}
+}
+</style>
+
+<script id="vtgBellScript">
+(function(){
+  var header=document.querySelector('body > header'),nav=document.querySelector('header .main-nav'),acc=document.getElementById('accountButton');
+  if(!header||document.getElementById('vtgBell'))return;
+  var bell=document.createElement('button');bell.type='button';bell.id='vtgBell';bell.className='vb-bell';bell.setAttribute('aria-label','Notifications');
+  bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="vb-dot" hidden></span>';
+  var dot=bell.querySelector('.vb-dot');
+  var panel=document.createElement('section');panel.id='vtgBellPanel';panel.setAttribute('aria-live','polite');
+  panel.innerHTML='<div class="vb-head"><strong>Notifications</strong><button type="button" aria-label="Fermer">×</button></div><div class="vb-list"></div>';
+  document.body.appendChild(panel);
+  var list=panel.querySelector('.vb-list');
+  function place(){
+    if(window.innerWidth>760&&nav&&acc&&acc.parentNode===nav){if(bell.parentNode!==nav||bell.nextSibling!==acc)nav.insertBefore(bell,acc);}
+    else if(bell.parentNode!==header)header.appendChild(bell);
+  }
+  place();window.addEventListener('resize',place);
+
+  var E=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var uid=null,reviews=[],seen=new Set(),inc=[],acc2=[],busy=false;
+  function key(){return 'vtg_review_notifications_seen_'+String(uid||'guest')}
+  function loadSeen(){try{seen=new Set(JSON.parse(localStorage.getItem(key())||'[]'))}catch(e){seen=new Set()}}
+  function saveSeen(){try{localStorage.setItem(key(),JSON.stringify(Array.from(seen).slice(-150)))}catch(e){}}
+  function unread(){return inc.length+acc2.length+reviews.filter(function(x){return !seen.has(String(x.id))}).length}
+  function paintDot(){var n=unread();dot.textContent=n>9?'9+':String(n);dot.hidden=!n;bell.setAttribute('aria-label',n?'Notifications, '+n+' non lue(s)':'Notifications')}
+  function when(d){if(!d)return '';var x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}
+  function avatar(u){var url=u.avatar_url&&/^https:\/\//.test(u.avatar_url)?u.avatar_url:'',ini=E((u.username||'?').charAt(0).toUpperCase());return '<span class="vb-av">'+(url?'<img src="'+E(url)+'" alt="">':ini)+'</span>'}
+  function render(){
+    var h='';
+    inc.forEach(function(r){h+='<article class="vb-item new" data-req="'+E(r.id)+'">'+avatar(r)+'<div class="vb-txt"><span><b>@'+E(r.username)+'</b> souhaite s’abonner à ton profil</span><small>'+E(when(r.at))+'</small><div class="vb-btns"><button type="button" class="yes" data-a="1">Accepter</button><button type="button" data-a="0">Refuser</button></div></div></article>'});
+    acc2.forEach(function(r){h+='<article class="vb-item new">'+avatar(r)+'<div class="vb-txt"><span><b>@'+E(r.username)+'</b> a accepté ta demande d’abonnement</span><small>'+E(when(r.at))+'</small></div></article>'});
+    reviews.forEach(function(x){
+      var ok=x.status==='approved',t=x.challenge_attempts&&x.challenge_attempts.challenges&&x.challenge_attempts.challenges.title||'Ton défi',d=x.reviewed_at||x.submitted_at,isNew=!seen.has(String(x.id));
+      h+='<article class="vb-item'+(isNew?' new':'')+'"><span class="vb-ico '+(ok?'ok':'ko')+'">'+(ok?'✓':'!')+'</span><div class="vb-txt"><span><b>'+(ok?'Preuve validée':'Preuve refusée')+'</b> · '+E(t)+'</span><small>'+E(when(d))+'</small>'+(!ok&&x.admin_comment?'<p>'+E(x.admin_comment)+'</p>':'')+'</div></article>'});
+    list.innerHTML=h||'<p class="vb-empty">Rien de nouveau pour le moment.<br>Les demandes d’abonnement et les réponses à tes preuves arriveront ici.</p>';
+  }
+  async function refresh(){
+    if(busy||typeof supabaseClient==='undefined'||!supabaseClient)return;busy=true;
+    try{
+      var user=(typeof getLoggedUser==='function')?await getLoggedUser():null;
+      if(!user){uid=null;reviews=[];inc=[];acc2=[];paintDot();list.innerHTML='<p class="vb-empty">Connecte-toi pour recevoir tes notifications.</p>';return}
+      if(uid!==user.id){uid=user.id;loadSeen()}
+      var r=await supabaseClient.from('challenge_submissions').select('id,status,admin_comment,submitted_at,reviewed_at,challenge_attempts(challenge_id,challenges(title))').eq('user_id',user.id).in('status',['approved','rejected']).order('reviewed_at',{ascending:false}).limit(30);
+      if(!r.error)reviews=r.data||[];
+      try{var n=await supabaseClient.rpc('vtg_my_notifications');if(!n.error&&n.data){inc=n.data.incoming||[];acc2=n.data.accepted||[]}}catch(e){}
+      paintDot();if(panel.classList.contains('open'))render();
+    }catch(e){console.warn('Notifications :',e)}finally{busy=false}
+  }
+  bell.addEventListener('click',function(e){
+    e.stopPropagation();
+    var open=panel.classList.toggle('open');
+    if(open){render();refresh();
+      reviews.forEach(function(x){seen.add(String(x.id))});saveSeen();
+      if(acc2.length){try{supabaseClient.rpc('vtg_mark_requests_seen')}catch(x){}acc2=[]}
+      paintDot();}
+  });
+  panel.querySelector('.vb-head button').addEventListener('click',function(){panel.classList.remove('open')});
+  document.addEventListener('click',function(e){if(!panel.contains(e.target)&&!bell.contains(e.target))panel.classList.remove('open')});
+  panel.addEventListener('click',async function(e){
+    var b=e.target.closest('[data-a]');if(!b)return;
+    var item=b.closest('[data-req]'),id=Number(item.getAttribute('data-req')),yes=b.getAttribute('data-a')==='1';
+    item.querySelectorAll('button').forEach(function(x){x.disabled=true});
+    try{
+      var r=await supabaseClient.rpc('vtg_respond_request',{p_id:id,p_accept:yes});
+      if(r.error)throw r.error;
+      inc=inc.filter(function(x){return Number(x.id)!==id});paintDot();render();
+      if(typeof showToast==='function')showToast(yes?'Demande acceptée.':'Demande refusée.');
+    }catch(err){item.querySelectorAll('button').forEach(function(x){x.disabled=false});if(typeof showToast==='function')showToast('Action impossible : '+(err&&err.message||'réessaie'));}
+  });
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
+  refresh();setInterval(refresh,15000);
+  if(typeof supabaseClient!=='undefined'&&supabaseClient&&supabaseClient.auth)supabaseClient.auth.onAuthStateChange(function(){setTimeout(refresh,300)});
+})();
+</script>
 </body>
 </html>
 
