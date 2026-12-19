@@ -8481,7 +8481,8 @@ html body #dmProof .dmp-game-top{
       var title=x.challenge_attempts&&x.challenge_attempts.challenges&&x.challenge_attempts.challenges.title||'Ton défi';
       var date=x.reviewed_at||x.submitted_at;
       var dateText=date?new Date(date).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-      return '<article class="vtg-notif-item '+(notifSeen.has(String(x.id))?'is-read':'is-unread')+'"><span class="vtg-notif-state '+(approved?'is-approved':'is-rejected')+'">'+(approved?'✓':'!')+'</span><div><strong>'+(approved?'Preuve validée':'Preuve refusée')+'</strong><b>'+escapeNotif(title)+'</b><small>'+escapeNotif(dateText)+'</small>'+(x.admin_comment?'<p>'+escapeNotif(x.admin_comment)+'</p>':approved?'<p>Bravo, tes points ont été attribués.</p>':'<p>Tu peux tenter à nouveau ce défi.</p>')+(approved?'':(function(){var a=Array.isArray(x.challenge_attempts)?x.challenge_attempts[0]:x.challenge_attempts;return a&&a.challenge_id?'<button type="button" class="vtg-notif-retry" data-challenge-id="'+escapeNotif(a.challenge_id)+'">Recommencer</button>':'';})())+'</div></article>';
+      var at0=Array.isArray(x.challenge_attempts)?x.challenge_attempts[0]:x.challenge_attempts;
+      return '<article class="vtg-notif-item '+(notifSeen.has(String(x.id))?'is-read':'is-unread')+'" data-sub="'+escapeNotif(x.id)+'" data-ok="'+(approved?1:0)+'" data-ch="'+escapeNotif(at0&&at0.challenge_id||'')+'"><span class="vtg-notif-state '+(approved?'is-approved':'is-rejected')+'">'+(approved?'✓':'!')+'</span><div><strong>'+(approved?'Preuve validée':'Preuve refusée')+'</strong><b>'+escapeNotif(title)+'</b><small>'+escapeNotif(dateText)+'</small>'+(x.admin_comment?'<p>'+escapeNotif(x.admin_comment)+'</p>':approved?'<p>Bravo, tes points ont été attribués.</p>':'<p>Tu peux tenter à nouveau ce défi.</p>')+(approved?'':(function(){var a=Array.isArray(x.challenge_attempts)?x.challenge_attempts[0]:x.challenge_attempts;return a&&a.challenge_id?'<button type="button" class="vtg-notif-retry" data-challenge-id="'+escapeNotif(a.challenge_id)+'">Recommencer</button>':'';})())+'</div></article>';
     }).join('');
   }
   function escapeNotif(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -9034,7 +9035,7 @@ html.pf-noscroll{overflow:hidden}
     if(e.target.closest("header a, a[href^='#']"))leave();
   },true);
   window.addEventListener("hashchange",leave);
-  window.vtgOpenProfile=function(n){open(n);};
+  window.vtgOpenProfile=function(n,itemId){S.pendingItem=itemId||null;open(n);};
   window.vtgCloseProfile=function(){close();};
   $("pfBack").addEventListener("click",function(){close();});
 
@@ -9198,6 +9199,12 @@ html.pf-noscroll{overflow:hidden}
     h+='</div>';
     if(list.length>S.shown)h+='<div class="pf-more"><button type="button" class="pf-btn ghost" data-act="more">Afficher plus de défis</button></div>';
     g.innerHTML=h;
+    if(S.pendingItem){
+      var pid=String(S.pendingItem),ix=list.findIndex(function(x){return String(x.id)===pid;});
+      S.pendingItem=null;
+      if(ix>=S.shown){S.shown=ix+1;renderGallery();}
+      if(ix>=0)setTimeout(function(){openLb(ix);},80);
+    }
   }
 
   /* ---------- Clics dans la page ---------- */
@@ -10792,11 +10799,12 @@ document.addEventListener('click',function(e){
   function avatar(u){var url=u.avatar_url&&/^https:\/\//.test(u.avatar_url)?u.avatar_url:'',ini=E((u.username||'?').charAt(0).toUpperCase());return '<span class="vb-av">'+(url?'<img src="'+E(url)+'" alt="">':ini)+'</span>'}
   function render(){
     var h='';
-    inc.forEach(function(r){h+='<article class="vb-item new" data-req="'+E(r.id)+'">'+avatar(r)+'<div class="vb-txt"><span><b>@'+E(r.username)+'</b> souhaite s’abonner à ton profil</span><small>'+E(when(r.at))+'</small><div class="vb-btns"><button type="button" class="yes" data-a="1">Accepter</button><button type="button" data-a="0">Refuser</button></div></div></article>'});
-    acc2.forEach(function(r){h+='<article class="vb-item new">'+avatar(r)+'<div class="vb-txt"><span><b>@'+E(r.username)+'</b> a accepté ta demande d’abonnement</span><small>'+E(when(r.at))+'</small></div></article>'});
+    inc.forEach(function(r){h+='<article class="vb-item new" data-req="'+E(r.id)+'" data-open-user="'+E(r.username)+'">'+avatar(r)+'<div class="vb-txt"><span><b>@'+E(r.username)+'</b> souhaite s’abonner à ton profil</span><small>'+E(when(r.at))+'</small><div class="vb-btns"><button type="button" class="yes" data-a="1">Accepter</button><button type="button" data-a="0">Refuser</button></div></div></article>'});
+    acc2.forEach(function(r){h+='<article class="vb-item new" data-open-user="'+E(r.username)+'">'+avatar(r)+'<div class="vb-txt"><span><b>@'+E(r.username)+'</b> a accepté ta demande d’abonnement</span><small>'+E(when(r.at))+'</small></div></article>'});
     reviews.forEach(function(x){
       var ok=x.status==='approved',t=x.challenge_attempts&&x.challenge_attempts.challenges&&x.challenge_attempts.challenges.title||'Ton défi',d=x.reviewed_at||x.submitted_at,isNew=!seen.has(String(x.id));
-      h+='<article class="vb-item'+(isNew?' new':'')+'"><span class="vb-ico '+(ok?'ok':'ko')+'">'+(ok?'✓':'!')+'</span><div class="vb-txt"><span><b>'+(ok?'Preuve validée':'Preuve refusée')+'</b> · '+E(t)+'</span><small>'+E(when(d))+'</small>'+(!ok&&x.admin_comment?'<p>'+E(x.admin_comment)+'</p>':'')+'</div></article>'});
+      var at=Array.isArray(x.challenge_attempts)?x.challenge_attempts[0]:x.challenge_attempts;
+      h+='<article class="vb-item'+(isNew?' new':'')+'" data-sub="'+E(x.id)+'" data-ok="'+(ok?1:0)+'" data-ch="'+E(at&&at.challenge_id||'')+'"><span class="vb-ico '+(ok?'ok':'ko')+'">'+(ok?'✓':'!')+'</span><div class="vb-txt"><span><b>'+(ok?'Preuve validée':'Preuve refusée')+'</b> · '+E(t)+'</span><small>'+E(when(d))+'</small>'+(!ok&&x.admin_comment?'<p>'+E(x.admin_comment)+'</p>':'')+'</div></article>'});
     list.innerHTML=h||'<p class="vb-empty">Rien de nouveau pour le moment.<br>Les demandes d’abonnement et les réponses à tes preuves arriveront ici.</p>';
   }
   async function refresh(){
@@ -11152,6 +11160,28 @@ document.addEventListener('click',function(e){
   #adminView .tm-team summary{flex-wrap:wrap;gap:6px}
 }
 </style>
+
+<style id="notifClickable">
+.vb-item[data-open-user],.vb-item[data-sub],.vtg-notif-item[data-sub]{cursor:pointer}
+.vb-item[data-open-user]:hover,.vb-item[data-sub]:hover,.vtg-notif-item[data-sub]:hover{filter:brightness(1.12)}
+</style>
+<script id="notifClickableJs">
+document.addEventListener("click",function(e){
+ var it=e.target.closest&&e.target.closest(".vb-item,.vtg-notif-item");
+ if(!it||e.target.closest("button,a,input,select,textarea"))return;
+ var user=it.dataset.openUser,sub=it.dataset.sub;
+ if(!user&&!sub)return;
+ /* ferme les panneaux de notifications et l'espace compte pour montrer la destination */
+ document.querySelectorAll("#vtgBellPanel.open,#vtgMobileNotificationPanel.open").forEach(function(p){p.classList.remove("open");});
+ var am=document.getElementById("accountModal");if(am&&am.classList.contains("open")&&typeof closeModal==="function")closeModal();
+ if(user){if(window.vtgOpenProfile)window.vtgOpenProfile(user);return;}
+ var ok=it.dataset.ok==="1",ch=it.dataset.ch,me="";
+ try{me=currentProfile&&currentProfile.username||"";}catch(x){}
+ if(ok&&me&&window.vtgOpenProfile){window.vtgOpenProfile(me,sub);return;}      /* défi validé : ouvre la photo du défi sur ton profil */
+ if(!ok&&ch&&typeof window.vtgOpenChallengeProofById==="function"){window.vtgOpenChallengeProofById(ch);return;}  /* refusé : on peut le refaire */
+ if(me&&window.vtgOpenProfile)window.vtgOpenProfile(me);
+});
+</script>
 <style id="vtgConfirmCss">
 #vtgConfirm{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,10,20,.72)}
 #vtgConfirm.open{display:flex}
