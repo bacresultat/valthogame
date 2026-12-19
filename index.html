@@ -3729,8 +3729,9 @@ async function logout(){
  message("Tu es déconnecté.");
 }
 
-$("logoutButton").onclick=logout;
-$("adminLogout").onclick=logout;
+const confirmLogout=async()=>{if(await window.vtgConfirm({title:"Te déconnecter ?",text:"Voulez-vous vraiment vous déconnecter ?",ok:"Me déconnecter"}))logout();};
+$("logoutButton").onclick=confirmLogout;
+$("adminLogout").onclick=confirmLogout;
 
 /* ==========================================
    ValThoGame - ADMINISTRATION DES DEFIS
@@ -3907,6 +3908,7 @@ async function reviewChallenge(id, status, providedComment) {
     alert("Accès refusé.");
     return;
   }
+  if(!await window.vtgConfirm({title:status==="approved"?"Valider cette preuve ?":"Refuser cette preuve ?",text:status==="approved"?"Voulez-vous vraiment valider cette preuve ? Les points seront attribués au joueur.":"Voulez-vous vraiment refuser cette preuve ? Le joueur sera prévenu avec ton motif.",ok:status==="approved"?"Oui, valider":"Oui, refuser",danger:status!=="approved"}))return;
 
   let adminComment = "";
 
@@ -9240,9 +9242,11 @@ html.pf-noscroll{overflow:hidden}
       '<span class="pf-lb-pts">+'+num(it.points)+' points</span>'+
       '<p class="pf-lb-meta">Validé le '+esc(fmtDate(it.date))+(tl?" · niveau "+esc(tl.toLowerCase()):"")+'</p>'+
       (it.description?'<p class="pf-lb-desc">'+esc(it.description)+'</p>':"");
-    if(own&&it.image_path){
-      info+='<div class="pf-lb-own"><p>'+(it.hidden?"Cette photo est masquée : les autres joueurs ne la voient pas.":"Cette photo est visible par les autres joueurs si ton profil est public.")+'</p>'+
-        '<button type="button" class="pf-btn ghost" id="pfHide">'+(it.hidden?"Afficher cette photo":"Masquer cette photo")+'</button></div>';
+    if(own){
+      info+='<div class="pf-lb-own">'+
+        (it.image_path?'<p>'+(it.hidden?"Cette photo est masquée : les autres joueurs ne la voient pas.":"Cette photo est visible par les autres joueurs si ton profil est public.")+'</p>'+
+        '<button type="button" class="pf-btn ghost" id="pfHide">'+(it.hidden?"Afficher cette photo":"Masquer cette photo")+'</button>':"")+
+        '<button type="button" class="pf-btn ghost pf-danger" id="pfDel" style="margin-top:10px">Supprimer ce défi</button></div>';
     }
     $("pfLbInfo").innerHTML=info;
   }
@@ -9252,7 +9256,30 @@ html.pf-noscroll{overflow:hidden}
     if(e.target.closest("#pfNext"))return step(1);
     var h=e.target.closest("#pfHide");
     if(h)toggleHide(h);
+    var dl=e.target.closest("#pfDel");
+    if(dl)deleteItem(dl);
   });
+  async function deleteItem(btn){
+    var it=S.list[S.idx];if(!it||!S.data||!S.data.is_owner)return;
+    var ok=await window.vtgConfirm({title:"Supprimer ce défi ?",text:"Voulez-vous vraiment supprimer « "+(it.title||"ce défi")+" » de ton profil ? Cette action est définitive : la photo et la participation seront supprimées, et les points gagnés avec ce défi pourront être retirés.",ok:"Oui, supprimer",danger:true});
+    if(!ok)return;
+    btn.disabled=true;
+    try{
+      var u=(await sb().auth.getUser()).data.user;
+      if(!u)throw new Error("Connexion expirée. Reconnecte-toi puis réessaie.");
+      var r=await sb().from("challenge_submissions").delete().eq("id",it.id).eq("user_id",u.id).select("id");
+      if(r.error)throw r.error;
+      if(!r.data||!r.data.length)throw new Error("la suppression n’est pas autorisée par la base de données (voir la règle RLS « delete » sur challenge_submissions).");
+      if(it.image_path){try{await sb().storage.from(BUCKET).remove([it.image_path]);}catch(e){}}
+      S.data.items=(S.data.items||[]).filter(function(x){return x.id!==it.id;});
+      if(S.data.validated>0)S.data.validated--;
+      closeLb();renderGallery();
+      toast("Défi supprimé.");
+    }catch(e){
+      console.error(e);toast("Suppression impossible : "+(e.message||e));
+      btn.disabled=false;
+    }
+  }
   async function toggleHide(btn){
     var it=S.list[S.idx];if(!it||!S.data||!S.data.settings)return;
     btn.disabled=true;
@@ -10043,6 +10070,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   }
   async function setFollow(username,on,btn){
     var key=lower(username),r,state="";
+    if(!on&&!S.pending[key]&&!(await window.vtgConfirm({title:"Ne plus suivre ?",text:"Voulez-vous vraiment vous désabonner de @"+username+" ?",ok:"Me désabonner",danger:true})))return;
     if(btn)btn.disabled=true;
     if(on){
       r=await rpc("vtg_request_follow",{p_username:username});
@@ -11070,6 +11098,36 @@ document.addEventListener('click',function(e){
 
 
 
+
+<style id="vtgConfirmCss">
+#vtgConfirm{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,10,20,.72)}
+#vtgConfirm.open{display:flex}
+#vtgConfirm .vc-box{width:100%;max-width:400px;border-radius:20px;padding:24px 22px;text-align:center;color:#eaf4ff;background:linear-gradient(165deg,#10294a,#0a1727 70%);border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#vtgConfirm h3{margin:0 0 8px;font-size:20px;color:#fff}
+#vtgConfirm p{margin:0 0 18px;font-size:14px;line-height:1.5;color:#b9cde3}
+#vtgConfirm .vc-row{display:flex;gap:10px}
+#vtgConfirm button{flex:1;padding:13px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+#vtgConfirm button.ok{background:#38d8f5;border-color:transparent;color:#06121d}
+#vtgConfirm button.ok.danger{background:#e5484d;color:#fff}
+.pf-btn.pf-danger{border-color:rgba(255,120,120,.55);color:#ff9b9b}
+</style>
+<div id="vtgConfirm" role="alertdialog" aria-modal="true" aria-labelledby="vcTitle"><div class="vc-box"><h3 id="vcTitle"></h3><p id="vcText"></p><div class="vc-row"><button type="button" id="vcNo">Annuler</button><button type="button" class="ok" id="vcOk"></button></div></div></div>
+<script>
+window.vtgConfirm=function(o){
+ return new Promise(function(res){
+  var b=document.getElementById("vtgConfirm"),ok=document.getElementById("vcOk"),no=document.getElementById("vcNo");
+  document.getElementById("vcTitle").textContent=o.title||"Confirmer ?";
+  document.getElementById("vcText").textContent=o.text||"";
+  ok.textContent=o.ok||"Confirmer";ok.classList.toggle("danger",!!o.danger);
+  function done(v){b.classList.remove("open");ok.onclick=no.onclick=b.onclick=null;document.removeEventListener("keydown",key,true);res(v);}
+  function key(e){if(e.key==="Escape"){e.stopPropagation();done(false);}}
+  ok.onclick=function(){done(true);};no.onclick=function(){done(false);};
+  b.onclick=function(e){if(e.target===b)done(false);};
+  document.addEventListener("keydown",key,true);
+  b.classList.add("open");no.focus();
+ });
+};
+</script>
 <style id="accountHeroClean">
 /* Mon compte : pas de badge de formule sous le nom, pas de bouton "changer ma photo" */
 #profileView #spPlanBadge{display:none!important}
