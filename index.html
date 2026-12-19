@@ -2079,11 +2079,59 @@ html.vf-noscroll{overflow:hidden}
 .vf-modal .vf-fbtn.on{background:transparent;color:#cfe3f3;border-color:#2c4a66}
 .vf-modal .vf-fbtn.on:hover{border-color:#ff8c8c;color:#ff8c8c}
 
+/* ---------- Ma team : chat des saisonniers ---------- */
+.vf-team{display:none}
+#vtgFeed.vf-team-on .vf-team{display:block}
+#vtgFeed.vf-team-on #vfStories,#vtgFeed.vf-team-on #vfList,#vtgFeed.vf-team-on #vfMore,#vtgFeed.vf-team-on #vfNew,#vtgFeed.vf-team-on .vf-find{display:none}
+.vf-members{display:none}
+#vtgFeed.vf-team-on .vf-members:not(.hidden){display:block}
+.vf-dot{display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:#ff5d5d;vertical-align:middle}
+.vf-tm{display:flex;flex-direction:column;height:min(74vh,680px);min-height:420px;border-radius:20px;border:1px solid var(--line);background:var(--panel);overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.vf-tm-h{flex:none;display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#14263a,#0e2236)}
+.vf-tm-ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(56,216,245,.1);border:1px solid rgba(56,216,245,.3);color:var(--c)}
+.vf-tm-ic svg{width:24px;height:24px}
+.vf-tm-t{flex:1;min-width:0}
+.vf-tm-t strong{display:block;font-size:16px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vf-tm-t span{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:12.5px;font-weight:700;color:var(--mute)}
+.vf-tm-t span span{display:inline;margin:0}
+.vf-tm-manage{flex:none;padding:9px 16px;font-size:12.5px}
+.vf-tm-req{flex:none;width:100%;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:rgba(56,216,245,.1);color:var(--c);font-size:13px;font-weight:800;text-align:left}
+.vf-tm-msgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:4px;padding:14px 16px;background:#0a1b2d}
+.vf-tm-hint{margin:auto;max-width:260px;text-align:center;font-size:13.5px;line-height:1.5;color:#7f96ab}
+.vf-tm-day{align-self:center;margin:12px 0 6px}
+.vf-tm-day span{display:block;padding:4px 12px;border-radius:999px;background:#12293f;font-size:11.5px;font-weight:800;color:#8ea7bd}
+.vf-tm-row{display:flex;align-items:flex-end;gap:8px;max-width:86%}
+.vf-tm-row.mine{align-self:flex-end;flex-direction:row-reverse}
+.vf-tm-row .vf-av{--s:30px}
+.vf-tm-sp{flex:none;width:30px}
+.vf-tm-col{min-width:0;display:flex;flex-direction:column;gap:3px}
+.vf-tm-row.mine .vf-tm-col{align-items:flex-end}
+.vf-tm-who{display:flex;align-items:baseline;gap:8px;margin:8px 4px 1px;font-size:12px;color:#7f96ab}
+.vf-tm-who b{color:#fff;font-weight:800}
+.vf-tm-b{padding:9px 14px;border-radius:18px 18px 18px 6px;background:#12293f;border:1px solid var(--line);font-size:14.5px;line-height:1.4;color:#eaf3fb;overflow-wrap:anywhere;white-space:pre-wrap}
+.vf-tm-row.mine .vf-tm-b{background:var(--c);border-color:var(--c);color:#06121d;font-weight:600;border-radius:18px 18px 6px 18px}
+.vf-tm-rep{flex:none;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#7f96ab;opacity:0;transition:opacity .15s}
+.vf-tm-rep svg{width:14px;height:14px}
+.vf-tm-row:hover .vf-tm-rep,.vf-tm-rep:focus-visible{opacity:1}
+.vf-tm-rep:hover{color:#ff8c8c}
+@media(hover:none){.vf-tm-rep{opacity:.5}}
+#vtgFeed .vf-tm-err{flex:none;margin:0;padding:8px 16px 0;font-size:12.5px;color:#ff8c8c;background:var(--panel)}
+#vtgFeed .vf-tm-err:empty{display:none}
+.vf-tm-send{flex:none;display:flex;gap:10px;padding:12px;border-top:1px solid var(--line);background:var(--panel)}
+.vf-tm-send input{flex:1;min-width:0;height:46px;padding:0 18px;border-radius:999px;border:1px solid #31475d;background:#071321;color:#fff;font:inherit;font-size:16px;outline:none}
+.vf-tm-send input:focus{border-color:var(--c)}
+.vf-tm-send button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--c);color:#06121d;display:grid;place-items:center}
+.vf-tm-send button svg{width:20px;height:20px}
+.vf-tm-send input:disabled{opacity:.6}
+
 /* ---------- Mobile ---------- */
 @media(max-width:1000px){
   .vf-grid{display:flex;flex-direction:column;gap:16px;padding-bottom:150px}
   .vf-side{display:contents}
   .vf-me{order:1}
+  #vtgFeed.vf-team-on .vf-me{display:none}
+  .vf-members{display:none!important}
+  .vf-tm{height:calc(100vh - 236px);height:calc(100svh - 236px);min-height:380px;border-radius:18px}
   .vf-pass{padding:14px 16px}
   .vf-pass-top,.vf-pass-foot{display:none}
   .vf-me-id{margin-top:0}
@@ -2102,6 +2150,8 @@ html.vf-noscroll{overflow:hidden}
   .vf-rows.scroll .vf-row .vf-av{--s:54px}
 }
 @media(max-width:640px){
+  .vf-tm-row{max-width:92%}
+  .vf-tabs{gap:22px}
   .vf-top{padding:16px 0 46px}
   .vf-searchbar input{height:56px;font-size:16px;padding-left:54px}
   .vf-si{left:19px;top:28px}
@@ -2150,17 +2200,24 @@ html.vf-noscroll{overflow:hidden}
         <div class="vf-tabs" role="tablist" aria-label="Type de fil">
           <button type="button" class="vf-tab on" role="tab" aria-selected="true" data-scope="following">Abonnements</button>
           <button type="button" class="vf-tab" role="tab" aria-selected="false" data-scope="all">Découvrir</button>
+          <button type="button" class="vf-tab hidden" role="tab" aria-selected="false" data-scope="team" id="vfTeamTab">Ma team<i class="vf-dot hidden" id="vfTeamDot"></i></button>
         </div>
 
         <div class="vf-stories" id="vfStories" aria-label="Joueurs que tu suis"></div>
 
         <div class="vf-new hidden" id="vfNew"><button type="button">Nouvelles activités</button></div>
+        <div class="vf-team" id="vfTeam"></div>
         <div id="vfList" aria-live="polite"></div>
         <div class="vf-more" id="vfMore"></div>
       </div>
 
       <aside class="vf-side">
         <div class="vf-me" id="vfMe"></div>
+
+        <div class="vf-box vf-members hidden" id="vfMembers">
+          <h3>Membres de la team</h3>
+          <div class="vf-rows" id="vfMembersList"></div>
+        </div>
 
         <div class="vf-box vf-find" id="vfFind">
           <h3>À suivre</h3>
@@ -9392,6 +9449,9 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   var ICON_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   var ICON_MTN='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 40 18 14l8 14 5-8 13 20z"/><path d="M18 14V6l9 3.4L18 12"/></svg>';
 
+  var ICON_SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var ICON_FLAG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>';
+
   /* ---------- Utilitaires ---------- */
   function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c];});}
   function num(n){return (Number(n)||0).toLocaleString("fr-FR");}
@@ -9673,6 +9733,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     m.innerHTML=S.done?'<div class="vf-end">Tu es à jour.</div>':'<button type="button" class="vf-btn ghost" data-vf-more>Voir plus d’activités</button>';
   }
   async function loadFeed(reset){
+    if(S.scope==="team")return;
     if(S.loading&&!reset)return;
     var t=reset?++S.token:S.token;
     S.loading=true;
@@ -9712,7 +9773,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   /* « Nouvelles activités » : vérification légère toutes les minutes */
   function hideNew(){$("vfNew").classList.add("hidden");}
   async function checkNew(){
-    if(!S.user||S.missing||document.hidden||S.loading||!S.items.length)return;
+    if(!S.user||S.missing||S.scope==="team"||document.hidden||S.loading||!S.items.length)return;
     var r=await rpc("vtg_feed",{p_scope:S.scope,p_limit:1,p_before:null});
     var top=r.data&&r.data[0];
     if(!top)return;
@@ -9972,32 +10033,183 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     if(typeof window.vtgOpenProfile==="function")window.vtgOpenProfile(name);
     else toast("Le profil n’est pas disponible pour le moment.");
   }
-  function setScope(scope){
-    if(scope!==S.scope){
-      S.scope=scope;
-      Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(b){
-        var on=b.getAttribute("data-scope")===scope;
-        b.classList.toggle("on",on);
-        b.setAttribute("aria-selected",on?"true":"false");
-      });
-      loadFeed(true);
-    }
-    var tabs=root.querySelector(".vf-tabs");
-    if(tabs)tabs.scrollIntoView({behavior:"smooth",block:"start"});
-  }
-  Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(b){
-    b.addEventListener("click",function(){
-      var s=b.getAttribute("data-scope");
-      if(s===S.scope){loadFeed(true);return;}
-      S.scope=s;
-      Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(x){
-        var on=x===b;
-        x.classList.toggle("on",on);
-        x.setAttribute("aria-selected",on?"true":"false");
-      });
-      loadFeed(true);
+  /* ---------- Onglets : Abonnements / Découvrir / Ma team ---------- */
+  function activateTab(scope){
+    Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(x){
+      var on=x.getAttribute("data-scope")===scope;
+      x.classList.toggle("on",on);
+      x.setAttribute("aria-selected",on?"true":"false");
     });
+    root.classList.toggle("vf-team-on",scope==="team");
+  }
+  function showTab(scope,scroll){
+    if(scope===S.scope){
+      if(scope==="team")teamRefresh(true);else loadFeed(true);
+    }else{
+      S.scope=scope;
+      activateTab(scope);
+      if(scope==="team"){hideNew();openTeam();}
+      else loadFeed(true);
+    }
+    if(scroll){
+      var tabs=root.querySelector(".vf-tabs");
+      if(tabs)tabs.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+  }
+  function setScope(scope){showTab(scope,true);}
+  Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(b){
+    b.addEventListener("click",function(){showTab(b.getAttribute("data-scope"),b.getAttribute("data-scope")==="team");});
   });
+
+  /* ---------- Ma team : le chat des saisonniers ----------
+     Réutilise les fonctions de equipes.sql : team_overview, team_messages_list,
+     send_team_message, report_message. Les messages sont les mêmes que dans Mon compte > Ma team. */
+  var T={ov:null,active:false,sig:"",tick:0,timer:null,unread:false,lastId:null};
+  async function trpc(n,a){try{return await sb().rpc(n,a||{});}catch(e){return {error:e};}}
+  function seenKey2(){return "vtg_team_seen_"+(S.user?S.user.id:"x");}
+  function readSeenMsg(){try{return localStorage.getItem(seenKey2())||"";}catch(e){return "";}}
+  function writeSeenMsg(id){try{localStorage.setItem(seenKey2(),String(id));}catch(e){}}
+  function hm(d){var x=new Date(d);return isNaN(x.getTime())?"":x.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});}
+  function dayLabel(d){
+    var x=new Date(d),n=new Date(),y=new Date(Date.now()-864e5);
+    if(x.toDateString()===n.toDateString())return "Aujourd’hui";
+    if(x.toDateString()===y.toDateString())return "Hier";
+    return x.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  }
+  function updateTeamDot(){
+    var req=T.ov&&T.ov.requests&&T.ov.requests.length;
+    $("vfTeamDot").classList.toggle("hidden",!(req||(T.unread&&S.scope!=="team")));
+  }
+  async function loadTeamOverview(){
+    var r=await trpc("team_overview");
+    T.ov=r.error?null:(r.data||null);
+    T.active=!!(T.ov&&T.ov.me&&T.ov.me.status==="active");
+    var show=T.active||!!(S.me&&S.me.account_type==="seasonal");
+    $("vfTeamTab").classList.toggle("hidden",!show);
+    if(!show&&S.scope==="team"){S.scope="following";activateTab("following");loadFeed(true);}
+    updateTeamDot();
+    if(S.scope==="team")renderTeam();
+    renderMembers();
+  }
+  function renderMembers(){
+    var box=$("vfMembers"),list=$("vfMembersList");
+    if(!T.active||!T.ov){box.classList.add("hidden");return;}
+    box.classList.remove("hidden");
+    list.innerHTML=(T.ov.members||[]).map(function(m){
+      var u={username:m.username||"?"};
+      return '<div class="vf-row">'+av(u)+'<div class="vf-row-t"><button type="button" class="vf-row-n" data-user="'+esc(u.username)+'">'+esc(u.username)+(m.mine?" (toi)":"")+'</button>'+
+        '<span class="vf-row-s">'+num(m.points||0)+' pts'+(m.role==="captain"?" · Capitaine":"")+'</span></div></div>';
+    }).join("");
+  }
+  function openTeam(){
+    renderTeam();
+    teamRefresh(true);
+  }
+  function renderTeam(){
+    var box=$("vfTeam");
+    if(!T.active||!T.ov){
+      var st=T.ov&&T.ov.me&&T.ov.me.status;
+      box.innerHTML='<div class="vf-empty">'+ICON_MTN+'<h3>'+(st==="pending"?"Demande en cours":"Pas encore dans une team")+'</h3>'+
+        '<p>'+(st==="pending"?"Ta demande doit encore être validée. Le chat s’ouvrira dès que tu seras accepté.":"Rejoins l’équipe de ton entreprise pour discuter avec tes collègues et grimper au classement des teams.")+'</p>'+
+        '<button type="button" class="vf-btn" data-vf-manage>'+(st==="pending"?"Voir ma demande":"Rejoindre ma team")+'</button></div>';
+      return;
+    }
+    var o=T.ov,t=o.team||{},s=o.score||{},req=o.requests&&o.requests.length;
+    if(!$("vfTmMsgs")){
+      box.innerHTML='<div class="vf-tm"><div class="vf-tm-h"><span class="vf-tm-ic">'+ICON_MTN+'</span>'+
+        '<div class="vf-tm-t"><strong id="vfTmName"></strong><span id="vfTmChips"></span></div>'+
+        '<button type="button" class="vf-btn ghost vf-tm-manage" data-vf-manage>Gérer</button></div>'+
+        '<button type="button" class="vf-tm-req hidden" id="vfTmReq" data-vf-manage></button>'+
+        '<div class="vf-tm-msgs" id="vfTmMsgs" role="log" aria-live="polite"><p class="vf-tm-hint">Chargement…</p></div>'+
+        '<p class="vf-tm-err" id="vfTmErr"></p>'+
+        '<form class="vf-tm-send" id="vfTmForm" autocomplete="off"><input id="vfTmIn" maxlength="500" placeholder="Écris à ta team (texte, sans lien)" aria-label="Message à ta team"><button type="submit" aria-label="Envoyer">'+ICON_SEND+'</button></form></div>';
+      T.sig="";
+    }
+    $("vfTmName").textContent=t.name||"Ma team";
+    $("vfTmChips").innerHTML=(s.rank?'<span>#'+num(s.rank)+'</span>':"")+'<span>'+num(s.points||0)+' pts</span><span>'+num((o.members||[]).length)+' membres</span>';
+    var rq=$("vfTmReq");
+    rq.classList.toggle("hidden",!req);
+    if(req)rq.textContent=req+(req>1?" demandes à valider":" demande à valider");
+  }
+  function msgHTML(list){
+    var h="",lastDay="",prev=null;
+    list.forEach(function(m){
+      var day=new Date(m.at).toDateString();
+      if(day!==lastDay){h+='<div class="vf-tm-day"><span>'+esc(dayLabel(m.at))+'</span></div>';lastDay=day;prev=null;}
+      var grp=prev&&prev.username===m.username&&(new Date(m.at)-new Date(prev.at))<5*60000;
+      var who=grp?"":'<div class="vf-tm-who">'+(m.mine?"":'<b>'+esc(m.username)+'</b>')+'<time>'+esc(hm(m.at))+'</time></div>';
+      if(m.mine){
+        h+='<div class="vf-tm-row mine'+(grp?" grp":"")+'"><div class="vf-tm-col">'+who+'<div class="vf-tm-b">'+esc(m.body)+'</div></div></div>';
+      }else{
+        h+='<div class="vf-tm-row'+(grp?" grp":"")+'">'+(grp?'<span class="vf-tm-sp"></span>':av({username:m.username},30))+
+          '<div class="vf-tm-col">'+who+'<div class="vf-tm-b">'+esc(m.body)+'</div></div>'+
+          '<button type="button" class="vf-tm-rep" data-vf-rep="'+esc(m.id)+'" aria-label="Signaler ce message" title="Signaler">'+ICON_FLAG+'</button></div>';
+      }
+      prev=m;
+    });
+    return h;
+  }
+  async function fetchMessages(){
+    var r=await trpc("team_messages_list");
+    if(r.error||!Array.isArray(r.data))return null;
+    return r.data;
+  }
+  async function teamRefresh(force){
+    if(!T.active)return;
+    var data=await fetchMessages();
+    if(!data)return;
+    var last=data.length?data[data.length-1]:null;
+    T.lastId=last?String(last.id):null;
+    if(S.scope!=="team"){
+      T.unread=!!(last&&!last.mine&&T.lastId!==readSeenMsg());
+      updateTeamDot();
+      return;
+    }
+    if(last)writeSeenMsg(last.id);
+    T.unread=false;updateTeamDot();
+    var el=$("vfTmMsgs");
+    if(!el)return;
+    var sig=data.map(function(m){return m.id;}).join(",");
+    if(sig===T.sig&&!force)return;
+    T.sig=sig;
+    var near=el.scrollHeight-el.scrollTop-el.clientHeight<90;
+    el.innerHTML=data.length?msgHTML(data):'<p class="vf-tm-hint">Aucun message pour l’instant. Lance la conversation.</p>';
+    if(force||near)el.scrollTop=el.scrollHeight;
+  }
+  async function sendTeamMessage(form){
+    var inp=$("vfTmIn"),txt=inp.value.trim(),err=$("vfTmErr");
+    if(!txt)return;
+    err.textContent="";
+    inp.disabled=true;
+    var r=await trpc("send_team_message",{p_text:txt});
+    inp.disabled=false;
+    if(r.error){err.textContent=errMsg(r.error);inp.focus();return;}
+    inp.value="";
+    await teamRefresh(true);
+    inp.focus();
+  }
+  async function reportMessage(id){
+    if(!confirm("Signaler ce message à l’équipe ValThoGame ?"))return;
+    var r=await trpc("report_message",{p_id:id});
+    toast(r.error?errMsg(r.error):"Message signalé. Merci !");
+  }
+  function teamTick(){
+    if(!S.user||document.hidden||!T.ov&&!(S.me&&S.me.account_type==="seasonal"))return;
+    T.tick++;
+    if(S.scope==="team")teamRefresh(false);
+    else if(T.active&&T.tick%4===0)teamRefresh(false);
+    if(T.tick%12===0)loadTeamOverview();
+  }
+  document.addEventListener("click",function(e){
+    var mg=e.target.closest("[data-vf-manage]");
+    if(mg){if(typeof window.vtgGoTeam==="function")window.vtgGoTeam();else toast("Ouvre Mon compte puis Ma team.");return;}
+    var rp=e.target.closest("[data-vf-rep]");
+    if(rp)reportMessage(rp.getAttribute("data-vf-rep"));
+  });
+  document.addEventListener("submit",function(e){
+    if(e.target&&e.target.id==="vfTmForm"){e.preventDefault();sendTeamMessage(e.target);}
+  });
+
   $("vfNew").firstElementChild.addEventListener("click",function(){
     loadFeed(true);
     var tabs=root.querySelector(".vf-tabs");
@@ -10014,7 +10226,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   });
   if("IntersectionObserver" in window){
     S.io=new IntersectionObserver(function(en){
-      if(en[0].isIntersecting&&S.user&&S.items.length&&!S.done&&!S.loading)loadFeed(false);
+      if(en[0].isIntersecting&&S.user&&S.scope!=="team"&&S.items.length&&!S.done&&!S.loading)loadFeed(false);
     },{rootMargin:"600px 0px"});
     S.io.observe($("vfMore"));
   }
@@ -10027,11 +10239,9 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     S.missing=false;
     S.stats={followers:0,following:0};
     S.pts=null;S.rank=null;S.validated=null;S.following={};S.followingList=[];S.sugg=[];recentBy={};
-    Array.prototype.forEach.call(root.querySelectorAll(".vf-tab"),function(b){
-      var on=b.getAttribute("data-scope")==="following";
-      b.classList.toggle("on",on);
-      b.setAttribute("aria-selected",on?"true":"false");
-    });
+    activateTab("following");
+    T.ov=null;T.active=false;T.sig="";T.unread=false;T.tick=0;
+    $("vfTeamTab").classList.add("hidden");$("vfTeam").innerHTML="";$("vfMembers").classList.add("hidden");
     $("vfList").innerHTML=skeleton();
     $("vfStories").innerHTML="";
     await loadMe();
@@ -10045,12 +10255,16 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     paintAllButtons();
     loadFeed(true);
     loadPoints().then(function(){if(S.user&&S.user.id===id)renderMe();});
+    loadTeamOverview().then(function(){if(S.user&&S.user.id===id)teamRefresh(false);});
+    clearInterval(T.timer);
+    T.timer=setInterval(teamTick,5000);
     clearInterval(S.pollTimer);
     S.pollTimer=setInterval(checkNew,60000);
   }
   function stopFeed(){
     S.started=null;S.user=null;S.me=null;S.token++;
-    clearInterval(S.pollTimer);clearTimeout(S.reloadTimer);
+    clearInterval(S.pollTimer);clearInterval(T.timer);clearTimeout(S.reloadTimer);
+    root.classList.remove("vf-team-on");
     closeModal();
     $("vfList").innerHTML="";$("vfMe").innerHTML="";$("vfStories").innerHTML="";$("vfMore").innerHTML="";
   }
