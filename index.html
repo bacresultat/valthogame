@@ -2536,7 +2536,7 @@ html.vf-noscroll{overflow:hidden}
 <section id="profileView" class="hidden">
   <aside class="pv-side">
     <div class="sp-hero">
-      <label class="sp-avatar" for="avatarInput" title="Changer ma photo">
+      <label class="sp-avatar" for="avatarInput">
         <img id="spImg" alt="" hidden>
         <span id="spInit">?</span>
         <i class="sp-plus">+</i>
@@ -11069,6 +11069,13 @@ document.addEventListener('click',function(e){
 
 
 
+
+<style id="accountHeroClean">
+/* Mon compte : pas de badge de formule sous le nom, pas de bouton "changer ma photo" */
+#profileView #spPlanBadge{display:none!important}
+#profileView .sp-plus{display:none!important}
+#profileView .sp-avatar{pointer-events:none;cursor:default}
+</style>
 <style id="tierEverywhereCss">
 :root{--tier-explorer:#ffffff;--tier-adventurer:#347bd0;--tier-legend:#dcae4d}
 /* Contour de la photo selon la formule, partout (fil, classement, listes, notifications, carte du compte) */
