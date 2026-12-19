@@ -2483,6 +2483,24 @@ html.vf-noscroll{overflow:hidden}
  <div class="link" id="backChoice2">← Retour</div>
 </section>
 
+<section id="verifyView" class="hidden">
+ <h2>Vérifie ton adresse e-mail</h2>
+ <p class="subtitle">Nous t'avons envoyé un code à 8 chiffres. Saisis-le ci-dessous pour activer ton compte.</p>
+ <form id="verifyForm">
+  <div class="field">
+   <label>ADRESSE EMAIL</label>
+   <input type="email" id="verifyEmail" readonly>
+  </div>
+  <div class="field">
+   <label>CODE DE VÉRIFICATION</label>
+   <input type="text" id="verifyCode" required inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder="Ex. : 12345678">
+  </div>
+  <button class="primary" type="submit">VÉRIFIER MON CODE</button>
+ </form>
+ <button class="secondary" type="button" id="resendSignupCode">RENVOYER UN CODE</button>
+ <div class="link" id="backToRegister">← Retour à l'inscription</div>
+</section>
+
 <section id="completeView" class="hidden">
  <h2>Bienvenue sur ValThoGame !</h2>
  <p class="subtitle">Complète ton profil pour accéder à ton espace personnel.</p>
@@ -2716,6 +2734,7 @@ const $ = id => document.getElementById(id);
    Aucun mot de passe ni e-mail n'est enregistré dans le navigateur. */
 
 const REGISTER_DRAFT_KEY = "valthogame_register_draft_v1";
+const PENDING_SIGNUP_EMAIL_KEY = "valthogame_pending_signup_email_v1";
 const COMPLETE_DRAFT_PREFIX = "valthogame_complete_draft_v1_";
 const DRAFT_MAX_AGE = 30 * 60 * 1000;
 
@@ -2869,7 +2888,7 @@ function formError(text){
 
 function showView(view){
  [
-  "choiceView","loginView","registerView","completeView",
+  "choiceView","loginView","registerView","verifyView","completeView",
   "profileView","editView","adminView"
  ].forEach(id=>{
   $(id).classList.toggle("hidden",id!==view);
@@ -2915,7 +2934,14 @@ async function openModal(){
   if(currentUser){
    await loadProfile();
   }else{
-   showView("choiceView");
+   const pendingEmail=sessionStorage.getItem(PENDING_SIGNUP_EMAIL_KEY);
+   if(pendingEmail){
+    $("verifyEmail").value=pendingEmail;
+    showView("verifyView");
+    message("Saisis le code reçu par e-mail pour activer ton compte.");
+   }else{
+    showView("choiceView");
+   }
   }
 
  }catch(error){
@@ -3376,7 +3402,12 @@ $("registerForm").addEventListener("submit",async e=>{
    $("registerForm").reset();
    registerCompanyAutocomplete.reset();
 
-   message("Compte créé ! Un email de confirmation vient de t'être envoyé : clique sur le lien qu'il contient pour activer ton compte (pense à regarder tes spams).");
+   const pendingEmail=$("registerEmail").value.trim();
+   sessionStorage.setItem(PENDING_SIGNUP_EMAIL_KEY,pendingEmail);
+   $("verifyEmail").value=pendingEmail;
+   $("verifyCode").value="";
+   showView("verifyView");
+   message("Compte créé ! Saisis le code à 8 chiffres envoyé à ton adresse e-mail.");
   }
 
  }catch(error){
@@ -3384,6 +3415,84 @@ $("registerForm").addEventListener("submit",async e=>{
   formError(friendlyAuthError(error)||"Erreur d'inscription : "+error.message);
  }
 });
+
+/* VÉRIFICATION DU CODE EMAIL */
+
+$("verifyForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!await requireClient())return;
+
+ const email=$("verifyEmail").value.trim();
+ const token=$("verifyCode").value.trim();
+
+ if(!/^\\d{8}$/.test(token)){
+  formError("Saisis le code à 8 chiffres reçu par e-mail.");
+  return;
+ }
+
+ message("Vérification du code en cours...");
+
+ try{
+  const {data,error}=await supabaseClient.auth.verifyOtp({
+   email,
+   token,
+   type:"signup"
+  });
+
+  if(error)throw error;
+
+  sessionStorage.removeItem(PENDING_SIGNUP_EMAIL_KEY);
+  currentUser=data.user||data.session?.user||null;
+
+  if(!currentUser)throw new Error("La vérification est terminée, mais la session n'a pas été créée. Essaie de te connecter.");
+
+  const metadata=currentUser.user_metadata||{};
+  await saveProfile({
+   first_name:metadata.first_name||"",
+   last_name:metadata.last_name||"",
+   username:metadata.username||"",
+   birth_date:metadata.birth_date||null,
+   phone:metadata.phone||null,
+   account_type:metadata.account_type||"public",
+   company_name:metadata.company_name||null
+  });
+
+ }catch(error){
+  console.error("Vérification du code :",error);
+  const t=String(error?.message||"").toLowerCase();
+  if(t.includes("expired")||t.includes("invalid"))
+   formError("Code incorrect ou expiré. Vérifie le code reçu ou demande-en un nouveau.");
+  else
+   formError("Impossible de vérifier le code : "+error.message);
+ }
+});
+
+$("resendSignupCode").onclick=async()=>{
+ if(!await requireClient())return;
+ const email=$("verifyEmail").value.trim();
+ if(!email)return;
+
+ message("Envoi d'un nouveau code...");
+
+ try{
+  const {error}=await supabaseClient.auth.resend({
+   type:"signup",
+   email
+  });
+  if(error)throw error;
+  $("verifyCode").value="";
+  message("Un nouveau code vient de t'être envoyé. Pense à regarder tes spams.");
+ }catch(error){
+  console.error("Renvoi du code :",error);
+  formError("Impossible de renvoyer le code : "+error.message);
+ }
+};
+
+$("backToRegister").onclick=()=>{
+ sessionStorage.removeItem(PENDING_SIGNUP_EMAIL_KEY);
+ $("verifyCode").value="";
+ openRegisterView();
+};
 
 /* CONNEXION EMAIL */
 
