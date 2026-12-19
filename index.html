@@ -2205,13 +2205,18 @@ html.vf-noscroll{overflow:hidden}
           <button type="button" class="vf-tab hidden" role="tab" aria-selected="false" data-scope="team" id="vfTeamTab">Ma team<i class="vf-dot hidden" id="vfTeamDot"></i></button>
         </div>
 
-        <div class="vf-intro"><h2>Le fil des défis</h2><p>Chaque carte est un défi réalisé par un joueur et validé par l’équipe : sa photo, les points gagnés et le niveau. Félicite avec <b>Bravo</b>, commente, ou relève ton propre défi.</p></div>
-        <div class="vf-stories" id="vfStories" aria-label="Joueurs que tu suis"></div>
+        <div class="vf-stories hidden" id="vfStories" aria-label="Joueurs que tu suis"></div>
 
         <div class="vf-new hidden" id="vfNew"><button type="button">Nouvelles activités</button></div>
         <div class="vf-team" id="vfTeam"></div>
         <div id="vfList" aria-live="polite"></div>
         <div class="vf-more" id="vfMore"></div>
+
+        <div class="vf-box vf-find" id="vfFind">
+          <h3>À suivre</h3>
+          <div class="vf-rows" id="vfFindList"></div>
+          <a class="vf-side-link" href="#classement">Voir le classement</a>
+        </div>
       </div>
 
       <aside class="vf-side">
@@ -2222,11 +2227,6 @@ html.vf-noscroll{overflow:hidden}
           <div class="vf-rows" id="vfMembersList"></div>
         </div>
 
-        <div class="vf-box vf-find" id="vfFind">
-          <h3>À suivre</h3>
-          <div class="vf-rows" id="vfFindList"></div>
-          <a class="vf-side-link" href="#classement">Voir le classement</a>
-        </div>
       </aside>
 
     </div>
@@ -10620,6 +10620,15 @@ document.addEventListener('click',function(e){
 #vtgFeed .vf-intro p{margin:0;font-size:13.5px;line-height:1.55;color:var(--soft)}
 #vtgFeed .vf-intro b{color:var(--c)}
 #vtgFeed.vf-team-on .vf-intro{display:none}
+
+/* Accueil : fil des défis en avant, suggestions « À suivre » sous le fil */
+#vtgFeed #vfStories{display:none!important}
+#vtgFeed .vf-tabs{margin-top:4px}
+#vtgFeed .vf-find{display:block;margin-top:18px}
+#vtgFeed.vf-team-on .vf-find{display:none}
+#vtgFeed .vf-grid{grid-template-columns:minmax(0,640px)}
+#vtgFeed.vf-team-on .vf-grid{grid-template-columns:minmax(0,640px) 330px}
+#vtgFeed:not(.vf-team-on) .vf-side{display:none}
 </style>
 
 <style id="vtgHideHomePass">
