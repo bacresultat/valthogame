@@ -2216,13 +2216,19 @@ html.vf-noscroll{overflow:hidden}
           </div>
           <div class="vf-deckbar" id="vfDeckBar" hidden>
             <button type="button" class="vf-deckbtn" id="vfPrev" aria-label="Défi précédent"><span aria-hidden="true">‹</span></button>
-            <div class="vf-deckmid"><b id="vfDeckCount"></b><small id="vfDeckHint">Glisse <i class="vf-nudge" aria-hidden="true">→</i> pour voir la suite</small></div>
-            <button type="button" class="vf-deckbtn next" id="vfNext" aria-label="Défi suivant"><span>Suivant</span><span aria-hidden="true">›</span></button>
+            <div class="vf-piste" id="vfPiste">
+              <div class="vf-piste-track" aria-hidden="true">
+                <i class="vf-piste-dot"></i>
+                <svg class="vf-piste-flag" viewBox="0 0 16 20"><path d="M3 2v16" stroke="#cfe3f3" stroke-width="1.8" stroke-linecap="round"/><path d="M3 3l10 3.5L3 10z" fill="#e8453c"/></svg>
+              </div>
+              <div class="vf-piste-txt"><b id="vfDeckCount"></b><span id="vfDeckHint">Glisse pour descendre</span></div>
+            </div>
+            <button type="button" class="vf-deckbtn next" id="vfNext" aria-label="Défi suivant"><span aria-hidden="true">›</span></button>
           </div>
         </div>
 
         <div class="vf-box vf-find" id="vfFind">
-          <h3>À suivre</h3>
+          <h3>Suggestions</h3>
           <div class="vf-rows" id="vfFindList"></div>
           <a class="vf-side-link" href="#classement">Voir le classement</a>
         </div>
@@ -9774,24 +9780,23 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     var sub=["a relevé un défi",ago(it.happened_at),it.company].filter(Boolean).join(" · ");
     var pts=Number(it.points)||0;
     return '<article class="vf-post" data-id="'+esc(it.submission_id)+'">'+
-      '<header class="vf-ph">'+av(it)+
-        '<div class="vf-who"><button type="button" class="vf-name" data-user="'+esc(it.username)+'">@'+esc(it.username)+'</button>'+
-        '<span class="vf-sub">'+esc(sub)+'</span></div>'+
-      '</header>'+
       '<div class="vf-visual'+(url?" photo":"")+'">'+scene(seed)+
         (url?'<img src="'+esc(url)+'" alt="Photo du défi « '+esc(it.title)+' »" loading="lazy">':"")+
-        (pts>0?'<span class="vf-pill">+'+num(pts)+' pts</span>':"")+
-      '</div>'+
-      '<div class="vf-stub"><i class="vf-notch l"></i><i class="vf-notch r"></i>'+
-        '<div class="vf-line"><h3>'+esc(it.title)+'</h3>'+
-          (pts>0?'<div class="vf-score"><b>+'+num(pts)+'</b><small>points</small></div>':"")+'</div>'+
-        '<p class="vf-meta"><span class="ok">'+ICON_OK+'Défi validé</span><span>'+esc(tierLabel(it.tier||it.kind))+'</span><span>Défi n°'+num(it.challenge_no)+'</span></p>'+
-        '<div class="vf-acts">'+
-          '<button type="button" class="vf-act like'+(it.liked_by_me?" on":"")+'" aria-pressed="'+(it.liked_by_me?"true":"false")+'" aria-label="Féliciter">'+ICON_PEAK+'<span>Bravo</span><b>'+num(it.like_count)+'</b></button>'+
-          '<button type="button" class="vf-act cm" aria-expanded="false" aria-label="Commentaires">'+ICON_CMT+'<span>Commenter</span><b>'+num(it.comment_count)+'</b></button>'+
+        '<div class="vf-ov-top">'+av(it)+
+          '<div class="vf-who"><button type="button" class="vf-name" data-user="'+esc(it.username)+'">@'+esc(it.username)+'</button>'+
+          '<span class="vf-sub">'+esc(sub)+'</span></div>'+
+          (pts>0?'<span class="vf-pill">+'+num(pts)+' pts</span>':"")+
+        '</div>'+
+        '<div class="vf-rail-act">'+
+          '<button type="button" class="vf-act like'+(it.liked_by_me?" on":"")+'" aria-pressed="'+(it.liked_by_me?"true":"false")+'" aria-label="Féliciter" title="Bravo"><span class="vf-act-ic">'+ICON_PEAK+'</span><b>'+num(it.like_count)+'</b></button>'+
+          '<button type="button" class="vf-act cm" aria-label="Commentaires" title="Commentaires"><span class="vf-act-ic">'+ICON_CMT+'</span><b>'+num(it.comment_count)+'</b></button>'+
         '</div>'+
       '</div>'+
-      '<div class="vf-cmts hidden"></div>'+
+      '<div class="vf-stub"><i class="vf-notch l"></i><i class="vf-notch r"></i>'+
+        '<div class="vf-line"><h3>'+esc(it.title)+'</h3></div>'+
+        '<p class="vf-meta"><span class="ok">'+ICON_OK+'Défi validé</span><span>'+esc(tierLabel(it.tier||it.kind))+'</span><span>Défi n°'+num(it.challenge_no)+'</span></p>'+
+        '<div class="vf-foot"><span class="vf-bars">'+bars(seed)+'</span><em>ValThoGame</em></div>'+
+      '</div>'+
     '</article>';
   }
 
@@ -9911,51 +9916,105 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       '<div class="vf-cmt-b"><b data-user="'+esc(c.username)+'">'+esc(c.username)+'</b><span class="tx">'+esc(c.body)+'</span>'+
       '<span class="t">'+esc(ago(c.created_at))+(c.can_delete?'<button type="button" class="x" data-del="'+esc(c.id)+'">Supprimer</button>':"")+'</span></div></div>';
   }
-  function setCount(art,n){
-    var it=findItem(art.dataset.id);
+  var CMT_EMPTY='<p class="vf-cmt-empty">Pas encore de commentaire. Sois le premier à féliciter.</p>';
+  function setCount(id,n){
+    var it=findItem(id);
     if(it)it.comment_count=n;
-    art.querySelector(".vf-act.cm b").textContent=num(n);
+    Array.prototype.forEach.call($("vfList").children,function(art){
+      if(art.dataset&&String(art.dataset.id)===String(id)){var b=art.querySelector(".vf-act.cm b");if(b)b.textContent=num(n);}
+    });
   }
-  async function toggleComments(btn){
-    var art=btn.closest(".vf-post"),box=art.querySelector(".vf-cmts");
-    var open=box.classList.contains("hidden");
-    box.classList.toggle("hidden",!open);
-    btn.classList.toggle("open",open);
-    btn.setAttribute("aria-expanded",open?"true":"false");
-    if(!open||box.dataset.loaded)return;
-    box.innerHTML='<p class="vf-cmt-empty">Chargement…</p>';
-    var r=await rpc("vtg_comments",{p_submission:art.dataset.id});
-    if(r.error){box.innerHTML='<p class="vf-cmt-empty">Impossible de charger les commentaires.</p>';return;}
-    box.dataset.loaded="1";
+  /* Les commentaires s'ouvrent dans une mini fenêtre qui monte du bas : la page ne s'allonge jamais. */
+  var sheet=null,SH={id:null,token:0};
+  function shTitle(n){var t=document.getElementById("vfShTitle");if(t)t.textContent=n?"Commentaires · "+num(n):"Commentaires";}
+  function ensureSheet(){
+    if(sheet)return;
+    sheet=document.createElement("div");
+    sheet.className="vf-sheet";
+    sheet.setAttribute("role","dialog");sheet.setAttribute("aria-modal","true");sheet.setAttribute("aria-label","Commentaires");
+    sheet.innerHTML='<div class="vf-sh-panel"><div class="vf-sh-grab"><i></i></div>'+
+      '<div class="vf-sh-head"><strong id="vfShTitle">Commentaires</strong><button type="button" class="vf-sh-x" aria-label="Fermer" data-sh-close>×</button></div>'+
+      '<div class="vf-sh-body" id="vfShBody"></div>'+
+      '<form class="vf-cmt-form vf-sh-form" autocomplete="off"><input type="text" maxlength="300" placeholder="Ajouter un commentaire" aria-label="Ajouter un commentaire"><button type="submit">Publier</button></form></div>';
+    document.body.appendChild(sheet);
+    var panel=sheet.firstChild,g=null;
+    sheet.addEventListener("click",function(e){if(e.target===sheet||e.target.closest("[data-sh-close]"))closeSheet();});
+    sheet.addEventListener("pointerdown",function(e){
+      var h=e.target.closest(".vf-sh-grab,.vf-sh-head");
+      if(!h||e.target.closest("button"))return;
+      g={y:e.clientY,id:e.pointerId,dy:0,el:h};
+      try{h.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    sheet.addEventListener("pointermove",function(e){
+      if(!g||e.pointerId!==g.id)return;
+      g.dy=Math.max(0,e.clientY-g.y);
+      panel.style.transition="none";panel.style.transform="translateY("+g.dy+"px)";
+    });
+    function end(){
+      if(!g)return;
+      var dy=g.dy;g=null;
+      panel.style.transition="";panel.style.transform="";
+      if(dy>90)closeSheet();
+    }
+    sheet.addEventListener("pointerup",end);
+    sheet.addEventListener("pointercancel",end);
+  }
+  function closeSheet(){
+    if(!sheet||!sheet.classList.contains("open"))return;
+    sheet.classList.remove("open");
+    document.documentElement.classList.remove("vf-noscroll");
+    SH.token++;
+  }
+  async function openComments(btn){
+    var art=btn.closest(".vf-post");
+    if(!art)return;
+    ensureSheet();
+    SH.id=art.dataset.id;
+    var tk=++SH.token,body=document.getElementById("vfShBody");
+    shTitle(0);
+    body.innerHTML='<p class="vf-cmt-empty">Chargement…</p>';
+    sheet.querySelector(".vf-sh-form input").value="";
+    sheet.classList.add("open");
+    document.documentElement.classList.add("vf-noscroll");
+    var r=await rpc("vtg_comments",{p_submission:SH.id});
+    if(tk!==SH.token)return;
+    if(r.error){body.innerHTML='<p class="vf-cmt-empty">Impossible de charger les commentaires.</p>';return;}
     var rows=r.data||[];
-    box.innerHTML='<div class="vf-cmt-list">'+(rows.length?rows.map(cmtHTML).join(""):'<p class="vf-cmt-empty">Pas encore de commentaire. Sois le premier à féliciter.</p>')+'</div>'+
-      '<form class="vf-cmt-form" autocomplete="off"><input type="text" maxlength="300" placeholder="Ajouter un commentaire" aria-label="Ajouter un commentaire"><button type="submit">Publier</button></form>';
-    setCount(art,rows.length);
+    body.innerHTML='<div class="vf-cmt-list">'+(rows.length?rows.map(cmtHTML).join(""):CMT_EMPTY)+'</div>';
+    shTitle(rows.length);
+    setCount(SH.id,rows.length);
   }
   async function sendComment(form){
-    var art=form.closest(".vf-post"),input=form.querySelector("input"),btn=form.querySelector("button");
+    if(!SH.id)return;
+    var input=form.querySelector("input"),btn=form.querySelector("button");
     var text=input.value.trim();
     if(!text||btn.disabled)return;
     btn.disabled=true;
-    var r=await rpc("vtg_add_comment",{p_submission:art.dataset.id,p_body:text});
+    var r=await rpc("vtg_add_comment",{p_submission:SH.id,p_body:text});
     btn.disabled=false;
     if(r.error){toast(errMsg(r.error));return;}
     var c=Array.isArray(r.data)?r.data[0]:r.data;
     if(!c)return;
-    var list=art.querySelector(".vf-cmt-list"),empty=list.querySelector(".vf-cmt-empty");
+    var body=document.getElementById("vfShBody"),list=body.querySelector(".vf-cmt-list");
+    if(!list)return;
+    var empty=list.querySelector(".vf-cmt-empty");
     if(empty)empty.remove();
     list.insertAdjacentHTML("beforeend",cmtHTML(c));
     input.value="";
-    setCount(art,list.querySelectorAll(".vf-cmt").length);
+    body.scrollTop=body.scrollHeight;
+    var n=list.querySelectorAll(".vf-cmt").length;
+    setCount(SH.id,n);shTitle(n);
   }
   async function deleteComment(btn){
-    var row=btn.closest(".vf-cmt"),art=btn.closest(".vf-post");
+    var row=btn.closest(".vf-cmt");
+    if(!row)return;
+    var list=row.parentNode;
     var r=await rpc("vtg_delete_comment",{p_id:btn.getAttribute("data-del")});
     if(r.error){toast(errMsg(r.error));return;}
     row.remove();
-    var list=art.querySelector(".vf-cmt-list");
-    setCount(art,list.querySelectorAll(".vf-cmt").length);
-    if(!list.children.length)list.innerHTML='<p class="vf-cmt-empty">Pas encore de commentaire. Sois le premier à féliciter.</p>';
+    var n=list.querySelectorAll(".vf-cmt").length;
+    setCount(SH.id,n);shTitle(n);
+    if(!list.children.length)list.innerHTML=CMT_EMPTY;
   }
 
   /* ---------- Abonnements ---------- */
@@ -10110,12 +10169,12 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     if(f){e.preventDefault();onFollowClick(f);return;}
     var l=t.closest("[data-vf-list]");
     if(l){openList(l.getAttribute("data-vf-list"),l.getAttribute("data-u"));return;}
-    var inFeed=root.contains(t)||(modal&&modal.contains(t));
+    var inFeed=root.contains(t)||(modal&&modal.contains(t))||(sheet&&sheet.contains(t));
     if(!inFeed)return;
     var st=t.closest("[data-story]");
     if(st){markSeen(st.getAttribute("data-story"));st.querySelector(".vf-ring").classList.remove("new");openProfile(st.getAttribute("data-story"));return;}
     var u=t.closest("[data-user]");
-    if(u){hideResults();openProfile(u.getAttribute("data-user"));return;}
+    if(u){hideResults();closeSheet();openProfile(u.getAttribute("data-user"));return;}
     var sc=t.closest("[data-vf-scope]");
     if(sc){setScope(sc.getAttribute("data-vf-scope"));return;}
     if(t.closest("[data-vf-retry]")){loadFeed(true);return;}
@@ -10123,7 +10182,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     var lk=t.closest(".vf-act.like");
     if(lk){toggleLike(lk);return;}
     var cm=t.closest(".vf-act.cm");
-    if(cm){toggleComments(cm);return;}
+    if(cm){openComments(cm);return;}
     var del=t.closest("[data-del]");
     if(del){deleteComment(del);return;}
   });
@@ -10131,7 +10190,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     var form=e.target.closest&&e.target.closest(".vf-cmt-form");
     if(form){e.preventDefault();sendComment(form);}
   });
-  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal();closeSheet();}});
   /* image cassée : on garde le décor ou la lettre */
   root.addEventListener("error",function(e){
     var im=e.target;
@@ -10721,11 +10780,12 @@ document.addEventListener('click',function(e){
 #vtgFeed.vf-team-on .vf-grid{grid-template-columns:minmax(0,640px) 330px}
 #vtgFeed:not(.vf-team-on) .vf-side{display:none}
 
-/* Fil en cartes : une carte à la fois, on glisse ou on touche « Suivant » */
+/* Fil en cartes : une carte à la fois, boutons sur la photo, commentaires en mini fenêtre */
+#vtgFeed .vf-tabs{justify-content:center}
 #vtgFeed .vf-railwrap{position:relative;scroll-margin-top:110px}
-#vtgFeed .vf-rail{display:block;overflow:visible;max-width:500px;margin:0 auto;padding:6px 0 10px}
+#vtgFeed .vf-rail{display:block;overflow:visible;width:100%;max-width:440px;margin:0 auto;padding:6px 0 12px}
 #vtgFeed .vf-rail #vfList{display:grid;grid-template-columns:minmax(0,1fr)}
-#vtgFeed .vf-rail .vf-post{display:none;grid-area:1/1;width:100%;margin:0;touch-action:pan-y;will-change:transform}
+#vtgFeed .vf-rail .vf-post{display:none;grid-area:1/1;width:100%;margin:0;border-radius:26px;touch-action:pan-y;will-change:transform;box-shadow:0 26px 54px rgba(0,0,0,.42)}
 #vtgFeed .vf-rail .vf-post.cur,#vtgFeed .vf-rail .vf-post.leaving{display:block}
 #vtgFeed .vf-rail .vf-post.leaving{z-index:3;pointer-events:none}
 #vtgFeed .vf-rail .vf-post.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
@@ -10733,25 +10793,91 @@ document.addEventListener('click',function(e){
 #vtgFeed .vf-rail .vf-sk{margin:0;grid-area:1/1}
 #vtgFeed .vf-rail .vf-empty{grid-area:1/1}
 #vtgFeed .vf-rail .vf-more{display:none}
-#vtgFeed .vf-deckbar{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:500px;margin:2px auto 0}
+
+/* la photo (ou le décor de montagne) remplit la carte */
+#vtgFeed .vf-rail .vf-visual,#vtgFeed .vf-rail .vf-visual.photo{aspect-ratio:4/5;max-height:none;border-radius:0}
+#vtgFeed .vf-rail .vf-visual::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,12,22,.66) 0,rgba(4,12,22,0) 24%,rgba(4,12,22,0) 58%,rgba(4,12,22,.6) 100%)}
+#vtgFeed .vf-ov-top{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;gap:10px;padding:14px}
+#vtgFeed .vf-ov-top .vf-av{--s:40px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+#vtgFeed .vf-ov-top .vf-who{flex:1;min-width:0}
+#vtgFeed .vf-ov-top .vf-name{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+#vtgFeed .vf-ov-top .vf-sub{color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(0,0,0,.55)}
+#vtgFeed .vf-ov-top .vf-pill{position:static;flex:none;margin-left:auto;padding:6px 12px;font-size:13px}
+
+/* boutons Bravo / commentaires posés sur la photo */
+#vtgFeed .vf-rail-act{position:absolute;right:12px;bottom:16px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:14px}
+#vtgFeed .vf-rail-act .vf-act{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;border-radius:0;background:none;color:#fff;box-shadow:none}
+#vtgFeed .vf-rail-act .vf-act:hover{background:none}
+#vtgFeed .vf-rail-act .vf-act-ic{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(7,19,33,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.4);
+  box-shadow:0 8px 22px rgba(0,0,0,.35);transition:background .2s,color .2s,border-color .2s,transform .15s}
+#vtgFeed .vf-rail-act .vf-act:active .vf-act-ic{transform:scale(.9)}
+#vtgFeed .vf-rail-act .vf-act-ic svg{width:26px;height:26px}
+#vtgFeed .vf-rail-act .vf-act b{font-size:14px;font-weight:900;min-width:0;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+#vtgFeed .vf-rail-act .vf-act.like.on .vf-act-ic{background:#fff;color:#0b2a4a;border-color:#fff}
+#vtgFeed .vf-rail-act .vf-act.like.on svg path.fillable{fill:#38d8f5;stroke:#0b2a4a}
+#vtgFeed .vf-rail-act .vf-act.like.pop .vf-act-ic::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #38d8f5;animation:vfRing .6s ease-out both}
+@keyframes vfRing{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
+
+/* talon du ticket : titre, infos, code-barres */
+#vtgFeed .vf-rail .vf-stub{padding:24px 18px 14px}
+#vtgFeed .vf-rail .vf-line h3{font-size:clamp(18px,4.6vw,22px)}
+#vtgFeed .vf-rail .vf-meta{margin:8px 0 0}
+#vtgFeed .vf-foot{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px dashed rgba(11,42,74,.22)}
+#vtgFeed .vf-foot .vf-bars{flex:1;min-width:34px;height:24px}
+#vtgFeed .vf-foot em{flex:none;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+
+/* barre de navigation : la piste de ski */
+#vtgFeed .vf-deckbar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:440px;margin:4px auto 0}
 #vtgFeed .vf-deckbar[hidden]{display:none}
-#vtgFeed .vf-deckbtn{
-  flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:52px;height:52px;padding:0 18px;border-radius:999px;
-  border:1px solid var(--line2);background:var(--panel2);color:#fff;font-size:15px;font-weight:900;transition:transform .15s,background .2s,border-color .2s,opacity .2s
-}
-#vtgFeed .vf-deckbtn span[aria-hidden]{font-size:28px;line-height:1;padding-bottom:3px}
-#vtgFeed .vf-deckbtn.next{background:var(--c);border-color:var(--c);color:#06121d;box-shadow:0 10px 28px rgba(56,216,245,.26)}
-#vtgFeed .vf-deckbtn:active{transform:scale(.94)}
-#vtgFeed .vf-deckbtn[disabled]{opacity:.35;pointer-events:none;box-shadow:none}
-#vtgFeed .vf-deckmid{flex:1;min-width:0;text-align:center}
-#vtgFeed .vf-deckmid b{display:block;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
-#vtgFeed .vf-deckmid small{display:block;margin-top:3px;font-size:12px;color:var(--mute)}
-#vtgFeed .vf-deckmid small[hidden]{display:none}
-#vtgFeed .vf-deckmid small.vf-hintline,#vtgFeed .vf-deckmid #vfDeckHint{color:var(--c);font-size:13px;font-weight:800}
-#vtgFeed .vf-nudge{display:inline-block;font-style:normal;font-size:16px;font-weight:900;animation:vfNudge 1.3s ease-in-out infinite}
-@keyframes vfNudge{0%,100%{transform:translateX(-3px)}50%{transform:translateX(5px)}}
-@media(prefers-reduced-motion:reduce){#vtgFeed .vf-nudge{animation:none}}
+#vtgFeed .vf-deckbtn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;padding:0;border-radius:50%;
+  border:1px solid var(--line2);background:var(--panel2);color:#fff;transition:transform .15s,opacity .2s}
+#vtgFeed .vf-deckbtn span{font-size:30px;line-height:1;padding-bottom:4px}
+#vtgFeed .vf-deckbtn.next{background:var(--c);border-color:var(--c);color:#06121d;box-shadow:0 10px 26px rgba(56,216,245,.28)}
+#vtgFeed .vf-deckbtn:active{transform:scale(.92)}
+#vtgFeed .vf-deckbtn[disabled]{opacity:.32;pointer-events:none;box-shadow:none}
+#vtgFeed .vf-piste{--p:0;flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+#vtgFeed .vf-piste-track{position:relative;height:22px}
+#vtgFeed .vf-piste-track::before{content:"";position:absolute;left:0;right:22px;top:50%;border-top:2px dotted rgba(223,248,255,.55);transform:translateY(-50%)}
+#vtgFeed .vf-piste-dot{position:absolute;top:50%;left:calc(var(--p) * (100% - 38px));width:14px;height:14px;margin-top:-7px;border-radius:50%;
+  background:#e8453c;box-shadow:0 0 0 3px rgba(232,69,60,.28),0 0 14px rgba(232,69,60,.65);transition:left .55s cubic-bezier(.3,1.15,.4,1)}
+#vtgFeed .vf-piste.fresh .vf-piste-dot{animation:vfSki 1.6s ease-in-out infinite}
+@keyframes vfSki{0%,100%{transform:translateX(0)}55%{transform:translateX(40px)}}
+#vtgFeed .vf-piste-flag{position:absolute;right:0;top:50%;width:16px;height:20px;margin-top:-10px}
+#vtgFeed .vf-piste-txt{display:flex;align-items:baseline;justify-content:center;gap:9px;font-size:12.5px}
+#vtgFeed .vf-piste-txt b{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+#vtgFeed .vf-piste-txt span{color:var(--c);font-weight:800}
+#vtgFeed .vf-piste-txt span[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){#vtgFeed .vf-piste.fresh .vf-piste-dot{animation:none}}
 #vtgFeed.vf-team-on .vf-railwrap{display:none}
+
+/* Suggestions sous le fil */
+#vtgFeed .vf-find{display:block;width:100%;max-width:440px;margin:22px auto 0}
+#vtgFeed.vf-team-on .vf-find{display:none}
+
+/* Mini fenêtre des commentaires */
+.vf-sheet{--c:#38d8f5;--soft:#cfe3f3;--mute:#a9bbce;--line:#223c54;--panel:#0e2236;position:fixed;inset:0;z-index:100015;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(0,8,18,.62);font-family:Arial,sans-serif;color:#fff;text-align:left}
+.vf-sheet *,.vf-sheet *::before,.vf-sheet *::after{box-sizing:border-box}
+.vf-sheet.open{display:flex;animation:vfShFade .2s ease both}
+.vf-sh-panel{width:100%;max-width:560px;height:min(74vh,640px);height:min(74dvh,640px);display:flex;flex-direction:column;background:#0e2236;border:1px solid #2c4a66;border-bottom:0;
+  border-radius:24px 24px 0 0;box-shadow:0 -22px 60px rgba(0,0,0,.55);animation:vfShUp .34s cubic-bezier(.2,.9,.25,1) both;transition:transform .2s}
+.vf-sh-grab{flex:none;display:flex;justify-content:center;padding:10px 0 2px;touch-action:none;cursor:grab}
+.vf-sh-grab i{width:44px;height:5px;border-radius:5px;background:#3b5a76}
+.vf-sh-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:6px 14px 12px 20px;border-bottom:1px solid var(--line);touch-action:none}
+.vf-sh-head strong{font-size:16px;font-weight:900}
+.vf-sh-x{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.vf-sh-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 20px}
+.vf-sh-body .vf-cmt-empty{margin:24px 0;text-align:center}
+.vf-sh-form{flex:none;display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#0a1b2d}
+.vf-sh-form input{flex:1;min-width:0;height:46px;padding:0 16px;border-radius:999px;border:1px solid #31475d;background:#071321;color:#fff;font:inherit;font-size:16px;outline:none}
+.vf-sh-form input:focus{border-color:var(--c)}
+.vf-sh-form button{flex:none;height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--c);color:#06121d;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
+.vf-sh-form button[disabled]{opacity:.5}
+@keyframes vfShFade{from{opacity:0}to{opacity:1}}
+@keyframes vfShUp{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.vf-sheet.open,.vf-sh-panel{animation:none}}
 </style>
 
 
@@ -10760,7 +10886,7 @@ document.addEventListener('click',function(e){
 (function(){
   var wrap=document.getElementById('vfRailWrap'),list=document.getElementById('vfList'),bar=document.getElementById('vfDeckBar'),
       prevB=document.getElementById('vfPrev'),nextB=document.getElementById('vfNext'),cnt=document.getElementById('vfDeckCount'),
-      hint=document.getElementById('vfDeckHint'),more=document.getElementById('vfMore');
+      hint=document.getElementById('vfDeckHint'),more=document.getElementById('vfMore'),piste=document.getElementById('vfPiste');
   if(!wrap||!list||!bar)return;
   var idx=0,firstRef=null,busy=false,drag=null,swallow=false,used=false;
   var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10774,6 +10900,7 @@ document.addEventListener('click',function(e){
     prevB.disabled=idx<=0;
     nextB.disabled=idx>=n-1&&done();
     if(hint)hint.hidden=used;
+    if(piste){piste.style.setProperty('--p',n>1?(idx/(n-1)):0);piste.classList.toggle('fresh',!used);}
   }
   function paint(){
     var ps=posts();
