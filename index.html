@@ -3727,6 +3727,7 @@ async function logout(){
  $("adminButton").classList.add("hidden");
  showView("choiceView");
  message("Tu es déconnecté.");
+ setTimeout(()=>location.reload(),700);   /* repart d'une page propre, sans trace du compte */
 }
 
 const confirmLogout=async()=>{if(await window.vtgConfirm({title:"Te déconnecter ?",text:"Voulez-vous vraiment vous déconnecter ?",ok:"Me déconnecter"}))logout();};
@@ -4053,6 +4054,7 @@ $("cancelPlan").onclick=async()=>{
   if(data?.error)throw new Error(data.error);
   showToast("Abonnement résilié. Tu gardes ta formule jusqu'à la fin de la période payée.");
   try{await showPlanRow();}catch(e){}
+  setTimeout(()=>location.reload(),1500);
  }catch(err){showToast("Résiliation impossible : "+(err.message||err));}
 };
 /* Retour de la page Mollie : on vérifie que le paiement a vraiment été confirmé */
@@ -4102,6 +4104,7 @@ $("deleteAccount").onclick=async()=>{
   await supabaseClient.auth.signOut();
   closeModal();
   showToast("Ton compte a été supprimé.");
+  setTimeout(()=>location.reload(),1200);
  }catch(err){alert("Suppression impossible : "+(err.message||err));}
 };
 /* ===== PHOTO DE PROFIL ===== */
@@ -7347,7 +7350,8 @@ function reqHTML(r,url){
 function teamHTML(t){
  const st={active:"Active",pending:"En attente",closed:"Fermée"}[t.status]||t.status;
  const caps=(t.members||[]).filter(m=>m.role==="captain"&&m.status==="active").length;
- return '<details class="tm-team"><summary>'+E(t.company)+
+ const hay=[t.company,st,t.code].concat((t.members||[]).map(m=>(m.username||"")+" "+(m.full_name||""))).join(" ").toLowerCase();
+ return '<details class="tm-team" data-s="'+E(hay)+'"><summary>'+E(t.company)+
   '<span class="sp-pill '+(t.status==="active"?"approved":t.status==="closed"?"rejected":"pending")+'">'+st+'</span>'+
   (t.status==="active"&&caps===0?'<span class="sp-pill rejected">SANS CAPITAINE</span>':'')+
   '<small>'+(t.members||[]).length+' membre(s) · '+(t.points||0)+' pts</small></summary>'+
@@ -7380,10 +7384,21 @@ async function loadAdminTeams(){
  const rq=data.requests||[],tm=data.teams||[],rp=data.reports||[];
  bx.innerHTML='<div class="tm-admin">'+
   '<div><h4 class="tm-h">Capitaines à valider<i>'+rq.length+'</i></h4>'+(rq.map(r=>reqHTML(r,urls[r.id])).join("")||'<p class="tm-empty">Aucune demande en attente.</p>')+'</div>'+
-  '<div><h4 class="tm-h">Équipes '+E(data.season)+'<i>'+tm.length+'</i></h4>'+(tm.map(teamHTML).join("")||'<p class="tm-empty">Aucune équipe pour le moment.</p>')+
+  '<div><h4 class="tm-h">Équipes '+E(data.season)+'<i id="tmCount">'+tm.length+'</i></h4>'+
+   (tm.length?'<input id="tmSearch" class="tm-search" type="search" placeholder="Rechercher une entreprise, un membre ou un code…" autocomplete="off" value="'+E(TM.q||"")+'">':"")+
+   (tm.map(teamHTML).join("")||'<p class="tm-empty">Aucune équipe pour le moment.</p>')+'<p class="tm-empty" id="tmNone" hidden>Aucune équipe ne correspond à ta recherche.</p>'+
    '<h4 class="tm-h" style="margin-top:22px">Messages signalés<i>'+rp.length+'</i></h4>'+(rp.map(repHTML).join("")||'<p class="tm-empty">Aucun message signalé.</p>')+'</div>'+
  '</div>';
+ filterTeams();
 }
+function filterTeams(){
+ const q=(($("tmSearch")||{}).value||"").trim().toLowerCase();TM.q=q;
+ let n=0;const all=document.querySelectorAll("#admTeamsBody .tm-team");
+ all.forEach(d=>{const m=!q||(d.dataset.s||"").includes(q);d.hidden=!m;if(m)n++;});
+ const c=$("tmCount");if(c)c.textContent=q?n+" / "+all.length:all.length;
+ const none=$("tmNone");if(none)none.hidden=!(q&&n===0);
+}
+$("admTeamsBody").addEventListener("input",e=>{if(e.target.id==="tmSearch")filterTeams();});
 window.loadAdminTeams=loadAdminTeams;
 
 $("admTeamsBody").addEventListener("click",async e=>{
@@ -9275,6 +9290,7 @@ html.pf-noscroll{overflow:hidden}
       if(S.data.validated>0)S.data.validated--;
       closeLb();renderGallery();
       toast("Défi supprimé.");
+      try{if(typeof loadProfile==="function")loadProfile();}catch(e){}   /* met à jour points, classement et galerie du compte */
     }catch(e){
       console.error(e);toast("Suppression impossible : "+(e.message||e));
       btn.disabled=false;
@@ -11107,6 +11123,30 @@ document.addEventListener('click',function(e){
 
 
 
+
+<style id="adminTeamsSearchAndMobile">
+.tm-team[hidden]{display:none!important}
+.tm-search{display:block;width:100%;box-sizing:border-box;min-height:44px;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(143,190,218,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-size:14px;outline:none}
+.tm-search::placeholder{color:#9db7cc}
+.tm-search:focus{border-color:#38d8f5;box-shadow:0 0 0 3px rgba(56,216,245,.2)}
+/* Validation des preuves (admin) sur mobile : rien ne se chevauche, rien ne passe sous la barre du bas ni sous la croix */
+@media(max-width:899px){
+  html body #accountModal:has(#adminView:not(.hidden)) .panel{padding:14px 10px calc(140px + env(safe-area-inset-bottom))!important}
+  html body #accountModal:has(#adminView:not(.hidden)) .close{top:calc(var(--header-height,70px) + 6px)!important;right:8px!important;width:36px!important;height:36px!important;font-size:21px!important}
+  #adminView #admValidate .av-card{overflow:hidden;overflow-wrap:anywhere}
+  #adminView #admValidate .av-card *{min-width:0;max-width:100%}
+  #adminView #admValidate .av-card-header{flex-wrap:wrap;gap:8px}
+  #adminView #admValidate .av-card-header .av-status-pending{white-space:normal}
+  #adminView #admValidate .av-challenge-block{flex-wrap:wrap}
+  #adminView #admValidate .av-points-box{min-width:0;margin-left:auto}
+  #adminView #admValidate .av-file-card{flex-wrap:wrap}
+  #adminView #admValidate .av-reject-box>div{flex-wrap:wrap}
+  #adminView #admValidate .av-reject-box button{flex:1 1 120px}
+  #adminView #admValidate .av-id-grid code{word-break:break-all}
+  #adminView .ad-tabs{flex-wrap:wrap}
+  #adminView .tm-team summary{flex-wrap:wrap;gap:6px}
+}
+</style>
 <style id="vtgConfirmCss">
 #vtgConfirm{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,10,20,.72)}
 #vtgConfirm.open{display:flex}
