@@ -9651,7 +9651,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     var url=u&&u.avatar_url&&/^https:\/\//.test(u.avatar_url)?u.avatar_url:"";
     var ini=esc(((u&&u.username)||"?").trim().charAt(0).toUpperCase()||"?");
     return '<span class="vf-av"'+(size?' style="--s:'+size+'px"':"")+(u&&u.username?' data-user="'+esc(u.username)+'"':"")+'>'+
-      (url?'<img src="'+esc(url)+'" alt="" loading="lazy" data-ini="'+ini+'">':ini)+'</span>';
+      (url?'<img src="'+esc(url)+'" alt="" data-ini="'+ini+'">':ini)+'</span>';
   }
   function fbtn(username){
     var on=!!S.following[lower(username)],pd=!on&&!!S.pending[lower(username)];
@@ -9781,7 +9781,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     var pts=Number(it.points)||0;
     return '<article class="vf-post" data-id="'+esc(it.submission_id)+'">'+
       '<div class="vf-visual'+(url?" photo":"")+'">'+scene(seed)+
-        (url?'<img src="'+esc(url)+'" alt="Photo du défi « '+esc(it.title)+' »" loading="lazy">':"")+
+        (url?'<img src="'+esc(url)+'" alt="Photo du défi « '+esc(it.title)+' »" decoding="async" fetchpriority="low">':"")+
         '<div class="vf-ov-top">'+av(it)+
           '<div class="vf-who"><button type="button" class="vf-name" data-user="'+esc(it.username)+'">@'+esc(it.username)+'</button>'+
           '<span class="vf-sub">'+esc(sub)+'</span></div>'+
@@ -9837,27 +9837,42 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     if(!S.items.length){m.innerHTML="";return;}
     m.innerHTML=S.done?'<div class="vf-end">Tu es à jour.</div>':'<button type="button" class="vf-btn ghost" data-vf-more>Voir plus d’activités</button>';
   }
+  function inScope(x){
+    if(S.scope!=="following")return true;
+    if(x.is_mine)return false;
+    /* si la liste d'abonnements est incomplète, on se contente d'exclure mes propres défis */
+    if(S.followingList.length<(S.stats.following||0))return true;
+    return !!S.following[lower(x.username)];
+  }
   async function loadFeed(reset){
     if(S.scope==="team")return;
     if(S.loading&&!reset)return;
     var t=reset?++S.token:S.token;
     S.loading=true;
     var list=$("vfList");
-    if(reset){S.items=[];S.done=false;list.innerHTML=skeleton();$("vfMore").innerHTML="";hideNew();}
-    var before=S.items.length?S.items[S.items.length-1].happened_at:null;
-    var r=await rpc("vtg_feed",{p_scope:S.scope,p_limit:PAGE,p_before:before});
-    if(t!==S.token)return;
-    if(r.error){
-      S.loading=false;
-      console.warn("Fil :",r.error);
-      if(reset)list.innerHTML=emptyBlock(S.missing?"setup":"error");
-      else toast("Impossible de charger la suite du fil.");
-      return;
-    }
-    var rows=r.data||[];
-    if(rows.length<PAGE)S.done=true;
+    if(reset){S.items=[];S.done=false;S.cursor=null;list.innerHTML=skeleton();$("vfMore").innerHTML="";hideNew();}
+    /* Onglet « Abonnements » : uniquement les joueurs que je suis (jamais mes propres défis, jamais des inconnus).
+       On filtre côté page ; le curseur avance sur les lignes brutes pour ne jamais boucler. */
+    var rows=[],guard=0;
+    do{
+      var r=await rpc("vtg_feed",{p_scope:S.scope,p_limit:PAGE,p_before:S.cursor||null});
+      if(t!==S.token)return;
+      if(r.error){
+        S.loading=false;
+        console.warn("Fil :",r.error);
+        if(reset)list.innerHTML=emptyBlock(S.missing?"setup":"error");
+        else toast("Impossible de charger la suite du fil.");
+        return;
+      }
+      var raw=r.data||[];
+      if(raw.length)S.cursor=raw[raw.length-1].happened_at;
+      if(raw.length<PAGE)S.done=true;
+      rows=raw.filter(inScope);
+      guard++;
+    }while(!rows.length&&!S.done&&guard<6);
     await sign(rows);
     if(t!==S.token)return;
+    rows.forEach(function(x){var u=x.image_path&&S.urls[x.image_path];if(u){var im=new Image();im.src=u;}});
     if(reset)list.innerHTML="";
     S.items=S.items.concat(rows);
     if(!S.items.length){list.innerHTML=emptyBlock("empty");}
@@ -9879,8 +9894,8 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   function hideNew(){$("vfNew").classList.add("hidden");}
   async function checkNew(){
     if(!S.user||S.missing||S.scope==="team"||document.hidden||S.loading||!S.items.length)return;
-    var r=await rpc("vtg_feed",{p_scope:S.scope,p_limit:1,p_before:null});
-    var top=r.data&&r.data[0];
+    var r=await rpc("vtg_feed",{p_scope:S.scope,p_limit:S.scope==="following"?15:1,p_before:null});
+    var top=(r.data||[]).filter(inScope)[0];
     if(!top)return;
     var cur=S.items[0];
     if(String(top.submission_id)!==String(cur.submission_id)&&new Date(top.happened_at)>new Date(cur.happened_at)){
