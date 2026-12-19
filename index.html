@@ -3589,7 +3589,7 @@ async function showPlanRow(){
  const key=await getMyPlan();
  const info=planInfo(key);
  const badge=$("spPlanBadge");
- if(badge){badge.textContent=info.label;badge.dataset.plan=key;const av=document.querySelector("#profileView .sp-avatar");if(av)av.dataset.plan=key;}
+ if(badge){badge.textContent=(key==="free"||!PLANS[key])?"Free":info.label;badge.dataset.plan=PLANS[key]?key:"free";const av=document.querySelector("#profileView .sp-avatar");if(av)av.dataset.plan=PLANS[key]?key:"free";}
  let sub=null,commit=null;
  try{
   const r=await supabaseClient.from("profiles").select("mollie_subscription_id,commitment_until").eq("id",currentUser.id).maybeSingle();
@@ -4050,6 +4050,7 @@ $("cancelPlan").onclick=async()=>{
   if(error)throw error;
   if(data?.error)throw new Error(data.error);
   showToast("Abonnement résilié. Tu gardes ta formule jusqu'à la fin de la période payée.");
+  try{await showPlanRow();}catch(e){}
  }catch(err){showToast("Résiliation impossible : "+(err.message||err));}
 };
 /* Retour de la page Mollie : on vérifie que le paiement a vraiment été confirmé */
@@ -9070,7 +9071,7 @@ html.pf-noscroll{overflow:hidden}
   function avatar(d,cls){
     var url=d.avatar_url&&/^https:\/\//.test(d.avatar_url)?d.avatar_url:"";
     var ini=esc((d.username||"?").trim().charAt(0).toUpperCase()||"?");
-    return '<div class="pf-av'+(cls?" "+cls:"")+'"'+(d.plan&&PLAN[d.plan]?' data-plan="'+esc(d.plan)+'"':"")+'>'+(url?'<img src="'+esc(url)+'" alt="" data-ini="'+ini+'" onerror="this.parentNode.textContent=this.getAttribute(\'data-ini\')">':ini)+'</div>';
+    return '<div class="pf-av'+(cls?" "+cls:"")+'"'+' data-plan="'+(d.plan&&PLAN[d.plan]?esc(d.plan):"free")+'"'+'>'+(url?'<img src="'+esc(url)+'" alt="" data-ini="'+ini+'" onerror="this.parentNode.textContent=this.getAttribute(\'data-ini\')">':ini)+'</div>';
   }
   var CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
   function avEdit(){
@@ -9096,6 +9097,7 @@ html.pf-noscroll{overflow:hidden}
     var title=d.full_name||d.username;
     var chips="";
     if(d.plan&&PLAN[d.plan])chips+='<span class="pf-chip plan" data-plan="'+esc(d.plan)+'">'+esc(PLAN[d.plan])+'</span>';
+    else chips+='<span class="pf-chip plan" data-plan="free">Free</span>';
     if(d.company)chips+='<span class="pf-chip">'+esc(d.company)+'</span>';
     if(own&&st.profile_public===false)chips+='<span class="pf-chip warn">'+LOCK+'Profil privé</span>';
 
@@ -9112,9 +9114,9 @@ html.pf-noscroll{overflow:hidden}
         (own?'<button type="button" class="pf-btn main" data-act="settings">Modifier mon profil</button>':"")+
         '<button type="button" class="pf-btn ghost" data-act="copy">Copier le lien</button>'+
       '</div></div>'+
-      '<div class="pf-passwrap"><div class="pf-pass" aria-label="Pass joueur de '+esc(d.username)+'"><div class="pf-card-in">'+
+      '<div class="pf-passwrap"><div class="pf-pass" data-plan="'+(d.plan&&PLAN[d.plan]?esc(d.plan):"free")+'" aria-label="Pass joueur de '+esc(d.username)+'"><div class="pf-card-in">'+
         '<div class="pf-pass-top"><span class="pf-brand">'+MARK_DARK+'<span>ValTho<b>Game</b></span></span><i class="pf-hole"></i></div>'+
-        '<div class="pf-pts"><strong>'+num(d.points)+'</strong><span>points</span></div>'+
+        '<div class="pf-pts"><strong>'+num(d.points)+'</strong><span>points</span>'+avatar(d,"pf-pass-av")+'</div>'+
         '<dl class="pf-pass-row">'+
           '<div><dt>Classement</dt><dd>'+(d.rank?"#"+num(d.rank):"–")+'</dd></div>'+
           '<div><dt>Défis validés</dt><dd>'+num(d.validated)+'</dd></div>'+
@@ -11064,6 +11066,72 @@ document.addEventListener('click',function(e){
 #vtgFeed .vf-me{display:none!important}
 </style>
 
+
+<style id="planManageCss">
+.sp-plan[data-plan="explorer"],.sp-plan[data-plan="adventurer"],.sp-plan[data-plan="legend"]{cursor:pointer}
+.sp-plan[data-plan="explorer"]::after,.sp-plan[data-plan="adventurer"]::after,.sp-plan[data-plan="legend"]::after{content:" ▾";font-size:11px}
+#planManage{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(3,10,20,.7)}
+#planManage.open{display:flex}
+#planManage .pm-box{width:100%;max-width:380px;border-radius:20px;padding:24px 22px;text-align:center;color:#eaf4ff;background:linear-gradient(165deg,#10294a 0%,#0a1727 70%);border:2px solid var(--pm-c,#fff);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#planManage h3{margin:0 0 6px;font-size:22px;color:var(--pm-c,#fff)}
+#planManage p{margin:6px 0 16px;font-size:13px;line-height:1.5;color:#b9cde3}
+#planManage .pm-btn{display:block;width:100%;margin-top:8px;padding:13px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;box-sizing:border-box}
+#planManage .pm-btn.danger{border-color:rgba(255,120,120,.6);color:#ff9b9b}
+#planManage .pm-btn.main{background:var(--pm-c,#347bd0);border-color:transparent;color:#0a1727}
+</style>
+<div id="planManage" role="dialog" aria-modal="true" aria-labelledby="pmTitle"><div class="pm-box">
+ <h3 id="pmTitle"></h3><p id="pmText"></p>
+ <button type="button" class="pm-btn danger" id="pmCancel">Résilier mon abonnement</button>
+ <button type="button" class="pm-btn main" id="pmChange">Changer de formule</button>
+ <button type="button" class="pm-btn" id="pmClose">Fermer</button>
+</div></div>
+<script>
+(function(){
+ var COL={explorer:"#ffffff",adventurer:"#347bd0",legend:"#dcae4d"},bypass=false;
+ function $(i){return document.getElementById(i);}
+ function close(){$("planManage").classList.remove("open");}
+ document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("#spPlanBadge");
+  if(!b||bypass)return;
+  var plan=b.dataset.plan;
+  if(!COL[plan])return;               /* sans abonnement : lien normal vers #abonnement */
+  e.preventDefault();e.stopPropagation();
+  var box=$("planManage"),until=window.vtgEngagedUntil,sub=window.vtgHasSub;
+  box.style.setProperty("--pm-c",COL[plan]);
+  $("pmTitle").textContent=b.textContent.replace("▾","").trim();
+  var t;
+  if(!sub)t="Ta formule est active, mais aucun prélèvement automatique n'est lié à ce compte : il n'y a rien à résilier.";
+  else if(until)t="Tu es engagé jusqu'au "+new Date(until).toLocaleDateString("fr-FR")+". Les prélèvements continuent jusque-là, puis l'abonnement s'arrête tout seul.";
+  else t="Tu peux résilier quand tu veux. Tu gardes ta formule jusqu'à la fin de la période déjà payée.";
+  $("pmText").textContent=t;
+  $("pmCancel").style.display=(sub&&!until)?"block":"none";
+  box.classList.add("open");
+ },true);
+ document.addEventListener("click",function(e){
+  if(e.target.id==="pmClose"||e.target.id==="planManage")close();
+  if(e.target.id==="pmCancel"){close();var c=$("cancelPlan");if(c)c.click();}
+  if(e.target.id==="pmChange"){close();var b=$("spPlanBadge");bypass=true;b.click();bypass=false;}
+ });
+})();
+</script>
+
+<style id="planFreePassCss">
+/* FREE : aucun contour */
+.sp-plan[data-plan="free"]{color:#b9cde3;border-color:transparent;background:transparent;padding-left:0;padding-right:0}
+.sp-avatar[data-plan="free"]{box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.pf-av[data-plan="free"]{box-shadow:none}
+.pf-chip.plan[data-plan="free"]{border-color:transparent;background:transparent;color:#b9cde3;padding-left:0}
+/* Photo sur la carte forfait */
+.pf-pts{align-items:center}
+.pf-pass .pf-pass-av{width:64px;height:64px;font-size:28px;margin-left:auto;flex:none}
+.pf-pass .pf-pass-av[data-plan="free"]{box-shadow:none}
+.pf-pass .pf-pass-av[data-plan="explorer"]{box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(11,42,74,.45)}
+.pf-pass .pf-pass-av[data-plan="adventurer"]{box-shadow:0 0 0 3px var(--tier-adventurer)}
+.pf-pass .pf-pass-av[data-plan="legend"]{box-shadow:0 0 0 3px var(--tier-legend)}
+/* Contour de la carte */
+.pf-pass[data-plan="adventurer"] .pf-card-in{box-shadow:inset 0 0 0 3px var(--tier-adventurer)}
+.pf-pass[data-plan="legend"] .pf-card-in{box-shadow:inset 0 0 0 3px var(--tier-legend)}
+</style>
 <style id="planTierColors">
 /* Explorer = blanc · Adventurer = bleu · Legend = orange (couleurs de la page Abonnement) */
 :root{--tier-explorer:#ffffff;--tier-adventurer:#347bd0;--tier-legend:#dcae4d}
