@@ -11194,7 +11194,8 @@ window.vtgConfirm=function(o){
   document.querySelectorAll(".leaderboard-player[data-user] .player-avatar").forEach(function(el){set(el,planOf(el.parentNode.dataset.user));});
   document.querySelectorAll(".vb-av").forEach(function(el){var b=el.parentNode&&el.parentNode.querySelector(".vb-txt b");if(b)set(el,planOf(b.textContent));});
   document.querySelectorAll(".vf-me-id").forEach(function(box){
-   var av=box.querySelector(".vf-av"),sp=box.querySelector("span:not(.vf-av):not(.tier-pill)");
+   box.querySelectorAll(".vh-cam .tier-pill").forEach(function(x){x.remove();});
+   var av=box.querySelector(".vf-av"),sp=box.querySelector(":scope > div > span");
    var pl=av&&av.dataset.plan;if(!sp||!pl||sp.querySelector(".tier-pill"))return;
    var pill=document.createElement("b");pill.className="tier-pill";pill.dataset.plan=pl;pill.textContent=NAMES[pl];sp.insertBefore(pill,sp.firstChild);
   });
