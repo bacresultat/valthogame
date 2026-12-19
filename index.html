@@ -9117,8 +9117,8 @@ html.pf-noscroll{overflow:hidden}
         '<button type="button" class="pf-btn ghost" data-act="copy">Copier le lien</button>'+
       '</div></div>'+
       '<div class="pf-passwrap"><div class="pf-pass" data-plan="'+(d.plan&&PLAN[d.plan]?esc(d.plan):"free")+'" aria-label="Pass joueur de '+esc(d.username)+'"><div class="pf-card-in">'+
-        '<div class="pf-pass-top"><span class="pf-brand">'+MARK_DARK+'<span>ValTho<b>Game</b></span></span><i class="pf-hole"></i></div>'+
-        '<div class="pf-pts"><strong>'+num(d.points)+'</strong><span>points</span>'+avatar(d,"pf-pass-av")+'</div>'+
+        '<div class="pf-pass-top"><span class="pf-brand">'+MARK_DARK+'<span>ValTho<b>Game</b></span></span><span class="pf-top-r">'+avatar(d,"pf-pass-av")+'<i class="pf-hole"></i></span></div>'+
+        '<div class="pf-pts"><strong>'+num(d.points)+'</strong><span>points</span></div>'+
         '<dl class="pf-pass-row">'+
           '<div><dt>Classement</dt><dd>'+(d.rank?"#"+num(d.rank):"–")+'</dd></div>'+
           '<div><dt>Défis validés</dt><dd>'+num(d.validated)+'</dd></div>'+
@@ -11142,6 +11142,9 @@ window.vtgConfirm=function(o){
 #vhSlot .vh-avwrap:hover .vf-av{filter:brightness(.88)}
 #vhSlot .vh-cam{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#38d8f5;color:#06121d;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 #vhSlot .vh-cam svg{width:12px;height:12px}
+.vf-me-id>div{min-width:0}
+.vf-me-id .tier-pill{margin:0 6px 2px 0}
+.vf-me-id span:not(.vf-av){line-height:1.5}
 </style>
 <style id="accountHeroClean">
 /* Mon compte : pas de badge de formule sous le nom, pas de bouton "changer ma photo" */
@@ -11265,7 +11268,9 @@ body:has(#accountModal.open) .vtg-mobile-bottom-nav a[data-vtg-section].is-activ
 .pf-chip.plan[data-plan="free"]{border-color:transparent;background:transparent;color:#b9cde3;padding-left:0}
 /* Photo sur la carte forfait */
 .pf-pts{align-items:center}
-.pf-pass .pf-pass-av{width:64px;height:64px;font-size:28px;margin-left:auto;flex:none}
+.pf-pass .pf-pass-av{width:44px;height:44px;font-size:19px;margin:0;flex:none}
+.pf-pass .pf-top-r{display:flex;align-items:center;gap:12px;flex:none}
+.pf-pass .pf-brand{min-width:0}
 .pf-pass .pf-pass-av[data-plan="free"]{box-shadow:none}
 .pf-pass .pf-pass-av[data-plan="explorer"]{box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(11,42,74,.45)}
 .pf-pass .pf-pass-av[data-plan="adventurer"]{box-shadow:0 0 0 3px var(--tier-adventurer)}
