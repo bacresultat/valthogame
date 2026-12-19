@@ -2187,15 +2187,10 @@ html.vf-noscroll{overflow:hidden}
       <div class="vf-wrap">
         <div class="vf-searchbar vs3" id="vfSearchBar">
           <div class="vs-wrap"><div class="vs-ticket" id="vsTicket">
-            <div class="vs-stub" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M3 32 15 11l7 11 4-6 11 16H3Z"/></svg><b>PASS</b></div>
-            <div class="vs-main">
-              <span class="vs-label">Scanner un joueur</span>
-              <span class="vs-line"><input id="vfSearch" type="search" placeholder="Pseudo…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Trouver un joueur par pseudo"><button type="button" class="vs-clear hidden" id="vsClear" aria-label="Effacer la recherche">×</button></span>
-              <i class="vs-scan" aria-hidden="true"></i>
-            </div>
-            <span class="vs-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+            <svg class="vs-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+            <input id="vfSearch" type="search" placeholder="Rechercher un joueur" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Rechercher un joueur par pseudo">
+            <button type="button" class="vs-clear hidden" id="vsClear" aria-label="Effacer la recherche">×</button>
           </div></div>
-          <p class="vs-hint">Tape un pseudo pour retrouver ta cordée</p>
           <div class="vf-results hidden" id="vfResults"></div>
         </div>
       </div>
@@ -9653,8 +9648,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       '</div>'+
       '<div class="vf-me-act">'+
         '<a class="vf-btn full" href="#carte-defis">Relever un défi</a>'+
-        (u.username?'<button type="button" class="vf-btn ghost full" data-user="'+esc(u.username)+'">Mon profil</button>':"")+
-      '</div>';
+              '</div>';
   }
 
   /* ---------- Rendu : rangée « en piste » ---------- */
@@ -10307,37 +10301,21 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
 
 
 <style id="vtgAccountHeroAndSearch">
-/* ===== Recherche : ticket de remontée, même famille que le Pass ===== */
-#vfSearchBar.vs3{max-width:600px;margin:0 auto;text-align:center}
-.vs-wrap{filter:drop-shadow(0 14px 22px rgba(0,0,0,.38))}
-.vs-ticket{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;min-height:78px;border-radius:20px;color:#0b2a4a;cursor:text;
+/* ===== Recherche : ticket sobre, même famille que le Pass ===== */
+#vfSearchBar.vs3{max-width:560px;margin:0 auto;text-align:center}
+.vs-wrap{filter:drop-shadow(0 12px 20px rgba(0,0,0,.35))}
+.vs-ticket{display:flex;align-items:center;gap:12px;height:58px;padding:0 12px 0 20px;border-radius:18px;color:#1d6fa5;cursor:text;
   background:linear-gradient(135deg,#fff,#e3f3fc 55%,#bfe3f7);
-  -webkit-mask:radial-gradient(circle 9px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;
-  mask:radial-gradient(circle 9px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat}
-.vs-stub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:74px;color:#1d6fa5;border-right:2px dashed rgba(11,42,74,.28);margin:10px 0}
-.vs-stub svg{width:28px;height:28px}.vs-stub b{font-size:10px;letter-spacing:.2em}
-.vs-main{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;padding:8px 10px 10px 16px;text-align:left}
-.vs-label{font-size:10.5px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#1d6fa5}
-.vs-line{display:flex;align-items:center;gap:6px}
-#vfSearchBar .vs-line input{flex:1 1 auto;min-width:0;width:auto;height:38px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;color:#0b2a4a;font-size:20px;font-weight:900;letter-spacing:-.01em}
-#vfSearchBar .vs-line input:focus{border:0;box-shadow:none}
-#vfSearchBar .vs-line input::placeholder{color:#7f9bb2;font-weight:700}
-.vs-clear{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(11,42,74,.12);color:#0b2a4a;font-size:19px;line-height:1;display:grid;place-items:center}
-.vs-scan{position:absolute;left:16px;right:10px;bottom:6px;height:3px;border-radius:3px;background:rgba(11,42,74,.12);overflow:hidden}
-.vs-scan::after{content:"";position:absolute;inset:0 auto 0 -40%;width:40%;background:linear-gradient(90deg,transparent,#38d8f5,transparent)}
-.vs-ticket:focus-within .vs-scan::after{animation:vsScan 1.5s ease-in-out infinite}
-@keyframes vsScan{to{left:100%}}
-.vs-go{align-self:center;margin:0 16px 0 4px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#38d8f5,#1d6fa5);box-shadow:0 6px 16px rgba(29,111,165,.5)}
-.vs-go svg{width:22px;height:22px}
-.vs-hint{margin:12px 0 0;font-size:12.5px;font-weight:700;color:#dff8ff;opacity:.85}
+  -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 7px at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat}
+.vs-ic{flex:none;width:22px;height:22px}
+#vfSearchBar .vs-ticket input{flex:1 1 auto;min-width:0;width:auto;height:100%;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;color:#0b2a4a;font-size:17px;font-weight:800}
+#vfSearchBar .vs-ticket input:focus{border:0;box-shadow:none}
+#vfSearchBar .vs-ticket input::placeholder{color:#6f8da6;font-weight:700}
+.vs-clear{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:rgba(11,42,74,.12);color:#0b2a4a;font-size:19px;line-height:1;display:grid;place-items:center}
 #vfSearchBar .vf-results{text-align:left}
 @media(max-width:1000px){#vfSearchBar .vf-results{position:static;margin-top:12px;max-height:48vh}}
-@media(max-width:640px){
-  .vs-ticket{min-height:68px}.vs-stub{width:58px}.vs-stub svg{width:24px;height:24px}
-  .vs-label{font-size:9.5px}#vfSearchBar .vs-line input{font-size:17px;height:34px}
-  .vs-go{width:42px;height:42px;margin-right:12px}.vs-hint{font-size:12px}
-}
-@media(prefers-reduced-motion:reduce){.vs-ticket:focus-within .vs-scan::after{animation:none;left:0;width:100%}}
+@media(max-width:640px){.vs-ticket{height:54px;padding-left:16px}#vfSearchBar .vs-ticket input{font-size:16px}}
 
 /* ===== Fil centré sur mobile ===== */
 @media(max-width:1000px){
@@ -10395,7 +10373,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   hero.innerHTML=
    '<div class="vh-cover" aria-hidden="true"><svg viewBox="0 0 1440 130" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="#dff8ff" stroke-opacity=".14"><ellipse cx="1120" cy="30" rx="140" ry="36"/><ellipse cx="1120" cy="30" rx="280" ry="72"/><ellipse cx="1120" cy="30" rx="420" ry="108"/></g><path d="M0 130V80L110 60 205 84 350 44 470 80 610 52 770 88 910 58 1050 90 1190 66 1310 90 1440 72V130Z" fill="#0b2a4a" fill-opacity=".8"/><path d="M0 130V102L140 84 260 106 420 74 560 108 720 82 880 112 1040 86 1200 110 1330 92 1440 106V130Z" fill="#07111e"/></svg></div>'+
    '<div class="vh-body"><div class="vh-slot" id="vhSlot"></div>'+
-   '<div class="vh-side"><button type="button" class="vh-btn main" id="vhEdit">Modifier mon profil</button><button type="button" class="vh-btn" id="vhPub">Mon profil public</button><button type="button" class="vh-btn" id="vhCopy">Copier le lien</button><label class="vh-btn" for="avatarInput">Changer ma photo</label><a class="vh-plan" id="vhPlan" href="#abonnement">Sans abonnement</a></div></div>'+
+   '<div class="vh-side"><button type="button" class="vh-btn main" id="vhEdit">Modifier mon profil</button><button type="button" class="vh-btn" id="vhCopy">Copier le lien</button><label class="vh-btn" for="avatarInput">Changer ma photo</label><a class="vh-plan" id="vhPlan" href="#abonnement">Sans abonnement</a></div></div>'+
    '<div class="vh-gal"><h3>Ma galerie</h3><div class="vh-strip" id="vhStrip"><span class="vh-empty">Chargement…</span></div></div>';
   pv.insertBefore(hero,pv.firstChild);
 
@@ -10452,6 +10430,20 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   c.addEventListener('click',function(e){e.stopPropagation();i.value='';u();i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()});
   if(t)t.addEventListener('click',function(){i.focus()});
 })();
+</script>
+
+<style id="vtgScrollLockAndPass">
+html:has(body.vtg-account-open),html:has(body.vtg-account-open) body{overflow:hidden!important;overscroll-behavior:none}
+#accountModal{overscroll-behavior:contain}
+#vfMe .vf-pass,#vhSlot .vf-pass{cursor:pointer}
+</style>
+<script id="vtgPassClick">
+document.addEventListener('click',function(e){
+  var pass=e.target.closest('#vfMe .vf-pass,#vhSlot .vf-pass');
+  if(!pass||e.target.closest('[data-vf-list],a,label'))return;
+  if(pass.closest('#vhSlot')){var b=document.getElementById('viewPublicProfile');if(b)b.click();}
+  else{var a=document.getElementById('accountButton');if(a)a.click();}
+});
 </script>
 </body>
 </html>
