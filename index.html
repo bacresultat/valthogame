@@ -10445,6 +10445,12 @@ document.addEventListener('click',function(e){
   else{var a=document.getElementById('accountButton');if(a)a.click();}
 });
 </script>
+
+<style id="vtgPostHeaderFix">
+/* Le style global « header » (barre du site, fixe en haut) s'appliquait aussi à l'en-tête de chaque publication. */
+#vtgFeed header.vf-ph{position:static!important;top:auto!important;left:auto!important;right:auto!important;width:auto!important;height:auto!important;min-height:0!important;z-index:auto!important;
+  border-bottom:0!important;background:transparent!important;flex-wrap:nowrap!important;row-gap:0!important;justify-content:flex-start!important;gap:12px!important;padding:14px 16px!important;display:flex!important;align-items:center!important}
+</style>
 </body>
 </html>
 
