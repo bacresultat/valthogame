@@ -367,6 +367,63 @@ p {
   margin-right: 9px;
 }
 
+/* AUTHENTIFICATION — FINITION VALTHOGAME */
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) {
+  background: radial-gradient(ellipse at 50% 12%, rgba(35,119,153,.22), transparent 55%), rgba(1,7,15,.88);
+  backdrop-filter: blur(9px);
+}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .panel {
+  border: 1px solid rgba(56,216,245,.32);
+  border-radius: 22px;
+  background: linear-gradient(155deg,#14283b 0%,#0b1727 72%);
+  box-shadow: 0 28px 90px rgba(0,0,0,.52), 0 0 42px rgba(56,216,245,.08);
+  padding: 34px;
+  animation: vtgAuthEnter .32s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes vtgAuthEnter { from { opacity:0; transform:translateY(14px) scale(.985) } to { opacity:1; transform:translateY(0) scale(1) } }
+#accountModal .panel h2 { letter-spacing:-.7px; }
+#accountModal .panel .subtitle { color:#a9bbce; }
+#accountModal .panel .field input,
+#accountModal .panel .field select { border-radius:10px; transition:border-color .2s,box-shadow .2s,background .2s; }
+#accountModal .panel .field input:focus { border-color:#38d8f5; box-shadow:0 0 0 3px rgba(56,216,245,.12); background:#091827; }
+#accountModal .panel .primary,
+#accountModal .panel .secondary,
+#accountModal .panel .google { min-height:48px; border-radius:10px; transition:transform .18s,filter .18s,border-color .18s; }
+#accountModal .panel .primary { box-shadow:0 7px 22px rgba(56,216,245,.16); }
+#accountModal .panel .primary:hover,
+#accountModal .panel .secondary:hover,
+#accountModal .panel .google:hover { transform:translateY(-1px); filter:brightness(1.07); }
+#accountModal .panel button:disabled { opacity:.62; cursor:wait!important; transform:none!important; }
+#accountModal .panel .link { cursor:pointer; transition:color .18s; }
+#accountModal .panel .link:hover { color:#38d8f5; }
+#accountModal .panel .message { border-radius:10px; line-height:1.5; }
+.verify-destination { margin:2px 0 20px; padding:13px 15px; border:1px solid #28465e; border-radius:11px; background:rgba(5,17,30,.7); display:flex; flex-direction:column; gap:5px; }
+.verify-destination-label { color:#7f9bb2; font-size:10px; font-weight:800; letter-spacing:1.25px; }
+.verify-destination strong { color:#eafaff; font-size:14px; overflow-wrap:anywhere; }
+.verify-code-field input { text-align:center; font-size:clamp(24px,5vw,30px); font-weight:800; letter-spacing:clamp(5px,1.8vw,10px); padding:16px 10px!important; font-variant-numeric:tabular-nums; }
+#resendSignupCode { font-size:12px; line-height:1.4; }
+#accountModal .panel .primary.is-loading,
+#accountModal .panel .secondary.is-loading { position:relative; color:transparent!important; pointer-events:none; }
+#accountModal .panel button.is-loading:after { content:""; position:absolute; width:17px; height:17px; left:calc(50% - 9px); top:calc(50% - 9px); border:2px solid rgba(5,20,32,.25); border-top-color:#06111d; border-radius:50%; animation:vtgAuthSpin .7s linear infinite; }
+#accountModal .panel .secondary.is-loading:after { border-color:rgba(255,255,255,.25); border-top-color:#fff; }
+@keyframes vtgAuthSpin { to { transform:rotate(360deg) } }
+#statusMessage { min-height:0; }
+#statusMessage:not(:empty) { margin:14px 0 0; padding:11px 13px; background:rgba(56,216,245,.07); border:1px solid rgba(56,216,245,.18); color:#c8f6ff!important; font-size:13px; }
+@media(max-width:600px) {
+ #accountModal { padding:10px!important; align-items:center!important; }
+ #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .panel { width:100%; max-width:460px; max-height:calc(100dvh - 20px); padding:27px 19px 22px; border-radius:19px; }
+ #accountModal .panel h2 { font-size:24px; padding-right:22px; }
+ #accountModal .panel .subtitle { font-size:13px; margin-bottom:19px; }
+ #accountModal .panel .field { margin:11px 0; }
+ #accountModal .panel .field input { min-height:46px; font-size:16px; }
+ #accountModal .panel .primary,#accountModal .panel .secondary,#accountModal .panel .google { min-height:48px; padding:13px 11px; }
+ .verify-code-field input { font-size:27px!important; letter-spacing:7px!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+ #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .panel { animation:none; }
+ #accountModal .panel button { transition:none; }
+}
+
 .link {
   color: #38d8f5;
   cursor: pointer;
@@ -2487,17 +2544,15 @@ html.vf-noscroll{overflow:hidden}
  <h2>Vérifie ton adresse e-mail</h2>
  <p class="subtitle">Nous t'avons envoyé un code à 8 chiffres. Saisis-le ci-dessous pour activer ton compte.</p>
  <form id="verifyForm">
-  <div class="field">
-   <label>ADRESSE EMAIL</label>
-   <input type="email" id="verifyEmail" readonly>
-  </div>
-  <div class="field">
-   <label>CODE DE VÉRIFICATION</label>
+  <input type="hidden" id="verifyEmail">
+  <div class="verify-destination"><span class="verify-destination-label">CODE ENVOYÉ À</span><strong id="verifyEmailLabel"></strong></div>
+  <div class="field verify-code-field">
+   <label>TON CODE À 8 CHIFFRES</label>
    <input type="text" id="verifyCode" required inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder="Ex. : 12345678">
   </div>
   <button class="primary" type="submit">VÉRIFIER MON CODE</button>
  </form>
- <button class="secondary" type="button" id="resendSignupCode">RENVOYER UN CODE</button>
+ <button class="secondary" type="button" id="resendSignupCode">Je n’ai pas reçu le code — Renvoyer</button>
  <div class="link" id="backToRegister">← Retour à l'inscription</div>
 </section>
 
@@ -2937,6 +2992,7 @@ async function openModal(){
    const pendingEmail=sessionStorage.getItem(PENDING_SIGNUP_EMAIL_KEY);
    if(pendingEmail){
     $("verifyEmail").value=pendingEmail;
+    $("verifyEmailLabel").textContent=pendingEmail;
     showView("verifyView");
     message("Saisis le code reçu par e-mail pour activer ton compte.");
    }else{
@@ -3405,6 +3461,7 @@ $("registerForm").addEventListener("submit",async e=>{
    const pendingEmail=$("registerEmail").value.trim();
    sessionStorage.setItem(PENDING_SIGNUP_EMAIL_KEY,pendingEmail);
    $("verifyEmail").value=pendingEmail;
+   $("verifyEmailLabel").textContent=pendingEmail;
    $("verifyCode").value="";
    showView("verifyView");
    message("Compte créé ! Saisis le code à 8 chiffres envoyé à ton adresse e-mail.");
@@ -3418,73 +3475,71 @@ $("registerForm").addEventListener("submit",async e=>{
 
 /* VÉRIFICATION DU CODE EMAIL */
 
+$("verifyCode").addEventListener("input",e=>{
+ e.target.value=e.target.value.replace(/\D/g,"").slice(0,8);
+});
+
 $("verifyForm").addEventListener("submit",async e=>{
  e.preventDefault();
  if(!await requireClient())return;
 
  const email=$("verifyEmail").value.trim();
- const token=$("verifyCode").value.trim();
+ const token=$("verifyCode").value.replace(/\s/g,"");
+ const submit=document.querySelector('#verifyForm button[type="submit"]');
 
- if(!/^\\d{8}$/.test(token)){
-  formError("Saisis le code à 8 chiffres reçu par e-mail.");
+ if(!email){formError("Adresse e-mail introuvable. Reviens à l'inscription et recommence.");return;}
+ if(!/^\d{8}$/.test(token)){
+  formError("Le code doit contenir exactement 8 chiffres.");
+  $("verifyCode").focus();
   return;
  }
 
- message("Vérification du code en cours...");
-
+ submit.disabled=true; submit.classList.add("is-loading");
+ message("Vérification de ton code…");
  try{
-  const {data,error}=await supabaseClient.auth.verifyOtp({
-   email,
-   token,
-   type:"signup"
-  });
-
+  const {data,error}=await supabaseClient.auth.verifyOtp({email,token,type:"signup"});
   if(error)throw error;
-
   sessionStorage.removeItem(PENDING_SIGNUP_EMAIL_KEY);
   currentUser=data.user||data.session?.user||null;
-
   if(!currentUser)throw new Error("La vérification est terminée, mais la session n'a pas été créée. Essaie de te connecter.");
-
   const metadata=currentUser.user_metadata||{};
   await saveProfile({
-   first_name:metadata.first_name||"",
-   last_name:metadata.last_name||"",
-   username:metadata.username||"",
-   birth_date:metadata.birth_date||null,
-   phone:metadata.phone||null,
-   account_type:metadata.account_type||"public",
+   first_name:metadata.first_name||"", last_name:metadata.last_name||"",
+   username:metadata.username||"", birth_date:metadata.birth_date||null,
+   phone:metadata.phone||null, account_type:metadata.account_type||"public",
    company_name:metadata.company_name||null
   });
-
  }catch(error){
   console.error("Vérification du code :",error);
   const t=String(error?.message||"").toLowerCase();
-  if(t.includes("expired")||t.includes("invalid"))
-   formError("Code incorrect ou expiré. Vérifie le code reçu ou demande-en un nouveau.");
-  else
-   formError("Impossible de vérifier le code : "+error.message);
+  if(t.includes("expired")||t.includes("invalid")||t.includes("token"))
+   formError("Ce code est incorrect ou expiré. Demande un nouveau code puis réessaie.");
+  else formError("Impossible de vérifier le code : "+(error.message||"erreur inconnue"));
+ }finally{
+  submit.disabled=false; submit.classList.remove("is-loading");
  }
 });
 
 $("resendSignupCode").onclick=async()=>{
  if(!await requireClient())return;
  const email=$("verifyEmail").value.trim();
- if(!email)return;
-
- message("Envoi d'un nouveau code...");
-
+ const button=$("resendSignupCode");
+ if(!email){formError("Adresse e-mail introuvable. Reviens à l'inscription et recommence.");return;}
+ button.disabled=true; button.classList.add("is-loading");
+ message("Envoi d'un nouveau code en cours…");
  try{
-  const {error}=await supabaseClient.auth.resend({
-   type:"signup",
-   email
-  });
+  const {error}=await supabaseClient.auth.resend({type:"signup",email});
   if(error)throw error;
   $("verifyCode").value="";
-  message("Un nouveau code vient de t'être envoyé. Pense à regarder tes spams.");
+  message("Nouveau code envoyé à "+email+". Vérifie aussi tes courriers indésirables.");
+  $("verifyCode").focus();
  }catch(error){
   console.error("Renvoi du code :",error);
-  formError("Impossible de renvoyer le code : "+error.message);
+  const t=String(error?.message||"").toLowerCase();
+  if(t.includes("rate")||t.includes("too many")) formError("Trop de demandes rapprochées. Attends un peu avant de renvoyer un code.");
+  else formError("Le renvoi a échoué : "+(error.message||"erreur inconnue"));
+ }finally{
+  button.disabled=false; button.classList.remove("is-loading");
  }
 };
 
