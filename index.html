@@ -2593,10 +2593,11 @@ html.vf-noscroll{overflow:hidden}
    <label>NOM</label>
    <input id="editLastName" required>
   </div>
-  <div class="field">
+  <div class="field hidden">
    <label>PSEUDO</label>
-   <input id="editUsername" required minlength="3">
+   <input id="editUsername" minlength="3">
   </div>
+  <p class="edit-note">Ton pseudo et ta photo se modifient directement depuis ton profil public.</p>
   <div class="field">
    <label>TÉLÉPHONE</label>
    <input id="editPhone">
@@ -3689,7 +3690,7 @@ $("editForm").addEventListener("submit",async e=>{
  await saveProfile({
   first_name:$("editFirstName").value.trim(),
   last_name:$("editLastName").value.trim(),
-  username:$("editUsername").value.trim(),
+  username:(currentProfile&&currentProfile.username)||$("editUsername").value.trim(),
   phone:$("editPhone").value.trim()||null,
   birth_date:$("editBirthDate").value||null,
   account_type:currentProfile?.account_type||"public",
@@ -8890,6 +8891,7 @@ html.pf-noscroll{overflow:hidden}
     <div class="pf-lb-info" id="pfLbInfo"></div>
   </div>
 
+  <input type="file" id="pfAvatarIn" accept="image/*" hidden>
   <div class="pf-dr-bg" id="pfDrBg">
     <div class="pf-dr" id="pfDr" role="dialog" aria-modal="true" aria-label="Confidentialité du profil"></div>
   </div>
@@ -9061,6 +9063,10 @@ html.pf-noscroll{overflow:hidden}
     var ini=esc((d.username||"?").trim().charAt(0).toUpperCase()||"?");
     return '<div class="pf-av'+(cls?" "+cls:"")+'">'+(url?'<img src="'+esc(url)+'" alt="" data-ini="'+ini+'" onerror="this.parentNode.textContent=this.getAttribute(\'data-ini\')">':ini)+'</div>';
   }
+  var CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
+  function avEdit(){
+    return '<label class="pf-av-edit" for="pfAvatarIn" title="Changer ma photo" aria-label="Changer ma photo de profil">'+avatar(S.data||{})+'<span class="pf-av-badge">'+CAM+'</span></label>';
+  }
   function fail(err){
     var m=String(err&&err.message||"");
     var hint=/public_profile|function|does not exist/i.test(m)?"La fonction public_profile est absente : exécute profil_public.sql dans Supabase.":m;
@@ -9088,7 +9094,7 @@ html.pf-noscroll{overflow:hidden}
     if(own&&st.profile_public===false)notes.push("Ton profil est privé : seul toi vois cette page. Les autres joueurs voient uniquement ton pseudo et ta photo dans le classement.");
     else if(own&&st.show_photos===false)notes.push("Les photos de tes défis sont masquées pour les autres joueurs. Ton profil, lui, reste public.");
 
-    var h='<div class="pf-head"><div class="pf-ident">'+avatar(d)+
+    var h='<div class="pf-head"><div class="pf-ident">'+(own?avEdit():avatar(d))+
       '<h1 class="pf-name">'+esc(title)+'</h1>'+
       (d.full_name?'<p class="pf-handle">@'+esc(d.username)+'</p>':"")+
       (chips?'<div class="pf-chips">'+chips+'</div>':"")+
@@ -9263,14 +9269,20 @@ html.pf-noscroll{overflow:hidden}
   }
   function openDrawer(){
     var st=(S.data&&S.data.settings)||{};
-    dr.innerHTML='<h3>Mon profil</h3>'+
+    var cp=null;try{cp=currentProfile;}catch(e){}cp=cp||{};
+    var uName=(S.data&&S.data.username)||cp.username||"";
+    dr.innerHTML='<div class="pf-dr-scroll"><h3>Mon profil</h3>'+
+      '<div class="pf-dr-av"><span class="pf-dr-av-slot">'+avEdit()+'</span><small>Touche ta photo pour la changer</small></div>'+
+      '<div class="pf-fld first"><label for="pfUser">Pseudo</label><input id="pfUser" type="text" value="'+esc(uName)+'" minlength="3" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false"></div>'+
+      '<div class="pf-row2"><div class="pf-fld"><label for="pfFirst">Prénom</label><input id="pfFirst" type="text" value="'+esc(cp.first_name||"")+'" autocomplete="given-name"></div>'+
+      '<div class="pf-fld"><label for="pfLast">Nom</label><input id="pfLast" type="text" value="'+esc(cp.last_name||"")+'" autocomplete="family-name"></div></div>'+
       '<p class="pf-dr-lead">Choisis ce que les autres joueurs peuvent voir. Ton e-mail, ton téléphone et ta date de naissance ne sont jamais affichés.</p>'+
       sw("pfSwPublic","Profil public","Si tu le désactives, seuls ton pseudo et ta photo restent visibles dans le classement. Pour s’abonner, les joueurs devront t’envoyer une demande que tu acceptes depuis tes notifications.",st.profile_public!==false)+
       sw("pfSwPhotos","Photos de mes défis","Les photos validées par l’équipe s’affichent sur ton profil. Tu peux aussi masquer une photo précise depuis sa fiche.",st.show_photos!==false)+
-      sw("pfSwName","Mon nom et mon prénom","Affiche ton nom complet à côté de ton pseudo."+(st.has_name?"":" Renseigne-les d’abord dans ton compte."),!!st.show_name)+
+      sw("pfSwName","Mon nom et mon prénom","Affiche ton nom complet à côté de ton pseudo."+(st.has_name?"":" Renseigne-les d’abord ci-dessus."),!!st.show_name)+
       (st.has_company?sw("pfSwCompany","Mon entreprise","Affiche le nom de ton entreprise sur ton profil.",!!st.show_company):"")+
       '<div class="pf-fld"><label for="pfBio">Présentation</label><textarea id="pfBio" maxlength="160" placeholder="Quelques mots sur toi, ta saison, tes défis préférés…">'+esc(st.bio||"")+'</textarea><div class="pf-count" id="pfCount"></div></div>'+
-      '<div class="pf-msg" id="pfMsg" role="status" aria-live="polite"></div>'+
+      '<div class="pf-msg" id="pfMsg" role="status" aria-live="polite"></div></div>'+
       '<div class="pf-dr-acts"><button type="button" class="pf-btn ghost" id="pfDrCancel">Annuler</button><button type="button" class="pf-btn main" id="pfDrSave">Enregistrer</button></div>';
     drBg.classList.add("open");
     syncDrawer();
@@ -9284,7 +9296,9 @@ html.pf-noscroll{overflow:hidden}
       var row=el.closest(".pf-sw");row.classList.toggle("off",!pub.checked);
     });
     var nm=$("pfSwName");
-    if(nm&&!(S.data.settings&&S.data.settings.has_name)){nm.disabled=true;nm.closest(".pf-sw").classList.add("off");}
+    var fn=$("pfFirst"),ln=$("pfLast"),hasN=(S.data.settings&&S.data.settings.has_name)||(fn&&ln&&fn.value.trim()&&ln.value.trim());
+    if(nm&&!hasN){nm.checked=false;nm.disabled=true;nm.closest(".pf-sw").classList.add("off");}
+    else if(nm){nm.disabled=false;}
     var b=$("pfBio"),c=$("pfCount");if(b&&c)c.textContent=b.value.length+" / 160";
   }
   dr.addEventListener("input",syncDrawer);
@@ -9308,8 +9322,39 @@ html.pf-noscroll{overflow:hidden}
         bio:($("pfBio").value.trim()||null)
       };
       if(company)patch.show_company=company.checked;
+      var cp0=null;try{cp0=currentProfile;}catch(e){}cp0=cp0||{};
+      var newUser=($("pfUser").value||"").trim().replace(/^@+/,"");
+      var oldUser=(S.data&&S.data.username)||cp0.username||"";
+      if(newUser.length<3||newUser.length>24){say("Le pseudo doit faire entre 3 et 24 caractères.",true);btn.disabled=false;return;}
+      if(/\s/.test(newUser)){say("Le pseudo ne peut pas contenir d’espace.",true);btn.disabled=false;return;}
+      var userChanged=newUser.toLowerCase()!==String(oldUser).toLowerCase()||newUser!==oldUser;
+      if(userChanged)patch.username=newUser;
+      var fnV=($("pfFirst").value||"").trim(),lnV=($("pfLast").value||"").trim();
+      if(fnV)patch.first_name=fnV;
+      if(lnV)patch.last_name=lnV;
       var r=await sb().from("profiles").update(patch).eq("id",u.id);
-      if(r.error)throw r.error;
+      if(r.error){
+        var em=String(r.error.message||"").toLowerCase();
+        if(r.error.code==="23505"||em.indexOf("duplicate")>=0||em.indexOf("unique")>=0||em.indexOf("username")>=0)throw new Error("Ce pseudo est déjà utilisé par un autre joueur. Choisis-en un autre.");
+        throw r.error;
+      }
+      try{
+        if(window.currentProfile||typeof currentProfile!=="undefined"){
+          if(patch.username)currentProfile.username=patch.username;
+          if(patch.first_name)currentProfile.first_name=patch.first_name;
+          if(patch.last_name)currentProfile.last_name=patch.last_name;
+        }
+      }catch(e){}
+      if(patch.username){
+        S.name=patch.username;
+        try{history.replaceState(history.state,"",setParam(patch.username));}catch(e){}
+        var eu=document.getElementById("editUsername");if(eu)eu.value=patch.username;
+        var sn=document.getElementById("spName");if(sn)sn.textContent=patch.username;
+        var si=document.getElementById("spInit");if(si)si.textContent=patch.username.charAt(0).toUpperCase();
+      }
+      var ef=document.getElementById("editFirstName"),el=document.getElementById("editLastName");
+      if(ef&&patch.first_name)ef.value=patch.first_name;
+      if(el&&patch.last_name)el.value=patch.last_name;
       closeDrawer();
       toast("Profil mis à jour.");
       var t=++S.token;
@@ -9323,6 +9368,36 @@ html.pf-noscroll{overflow:hidden}
       btn.disabled=false;
     }
   }
+
+  /* ---------- Photo de profil : on touche la photo pour la changer ---------- */
+  var avIn=$("pfAvatarIn");
+  if(avIn)avIn.addEventListener("change",async function(){
+    var f=this.files&&this.files[0],self=this;
+    if(!f)return;
+    function busy(on){root.querySelectorAll(".pf-av-edit").forEach(function(w){w.classList.toggle("busy",on);});}
+    busy(true);
+    try{
+      var u=(await sb().auth.getUser()).data.user;
+      if(!u)throw new Error("Connexion expirée. Reconnecte-toi puis réessaie.");
+      if(typeof squareJpeg!=="function")throw new Error("outil photo indisponible");
+      var blob=await squareJpeg(f,400),path=u.id+"/avatar.jpg";
+      var up=await sb().storage.from("avatars").upload(path,blob,{contentType:"image/jpeg",upsert:true});
+      if(up.error)throw up.error;
+      var url=sb().storage.from("avatars").getPublicUrl(path).data.publicUrl+"?v="+Date.now();
+      var r=await sb().from("profiles").update({avatar_url:url}).eq("id",u.id);
+      if(r.error)throw r.error;
+      if(S.data)S.data.avatar_url=url;
+      try{currentProfile.avatar_url=url;}catch(e){}
+      try{if(typeof setAvatar==="function")setAvatar(url);}catch(e){}
+      render();
+      var slot=dr.querySelector(".pf-dr-av-slot");if(slot)slot.innerHTML=avEdit();
+      toast("Photo de profil mise à jour.");
+    }catch(e){
+      console.error(e);toast("Photo impossible : "+(e.message||e));
+    }
+    busy(false);
+    self.value="";
+  });
 
   /* ---------- Points d'entrée ---------- */
   var mine=$("viewPublicProfile");
@@ -10686,6 +10761,37 @@ document.addEventListener('click',function(e){
 })();
 </script>
 
+
+<style id="pfDrawerMobileFix">
+/* Tiroir « Mon profil » : toujours visible en entier sur mobile, boutons collés en bas */
+.pf-dr-bg{bottom:auto;height:calc(100vh - var(--header-height,88px));height:calc(100dvh - var(--header-height,88px))}
+#pfDr{display:flex;flex-direction:column;overflow:hidden;padding:0}
+#pfDr .pf-dr-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:26px 26px 18px}
+#pfDr .pf-dr-acts{flex:none;margin:0;padding:12px 26px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--pf-line);background:#0b1d30}
+#pfDr .pf-fld input{width:100%;height:48px;padding:0 14px;border-radius:10px;border:1px solid #31475d;background:#071321;color:#fff;font:inherit;font-size:16px}
+#pfDr .pf-fld input:focus{outline:none;border-color:var(--pf-c)}
+#pfDr .pf-fld textarea{font-size:16px}
+#pfDr .pf-fld.first{margin-top:6px}
+#pfDr .pf-row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#pfDr .pf-dr-lead{margin-top:22px!important}
+#pfDr .pf-dr-av{display:flex;flex-direction:column;align-items:center;gap:10px;margin:18px 0 8px}
+#pfDr .pf-dr-av small{font-size:12.5px;color:var(--pf-mute)}
+#pfDr .pf-dr-av .pf-av{width:96px;height:96px;font-size:40px}
+@media(max-width:640px){
+  #pfDr{width:100%;border-left:0}
+  #pfDr .pf-dr-scroll{padding:20px 18px 14px}
+  #pfDr .pf-dr-acts{padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
+  #pfDr .pf-row2{grid-template-columns:1fr}
+}
+/* Photo cliquable */
+.pf-av-edit{position:relative;display:block;width:max-content;max-width:100%;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:0}
+.pf-av-edit .pf-av{transition:filter .2s}
+.pf-av-edit:hover .pf-av{filter:brightness(.85)}
+.pf-av-badge{position:absolute;right:2px;bottom:2px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pf-c);color:#06121d;border:3px solid var(--pf-bg,#071321);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.pf-av-badge svg{width:17px;height:17px}
+.pf-av-edit.busy{opacity:.55;pointer-events:none}
+.edit-note{margin:0 0 14px;font-size:13px;line-height:1.5;color:#a9bbce}
+</style>
 <style id="vtgHideHomePass">
 /* La carte Pass n'est plus affichée sur l'accueil (elle est dans Mon compte). Elle reste dans la page, masquée, pour alimenter Mon compte. */
 #vtgFeed .vf-me{display:none!important}
