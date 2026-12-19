@@ -2185,10 +2185,14 @@ html.vf-noscroll{overflow:hidden}
         </svg>
       </div>
       <div class="vf-wrap">
-        <div class="vf-searchbar" id="vfSearchBar">
-          <svg class="vf-si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="vfSearch" type="search" placeholder="Trouver un joueur" autocomplete="off" aria-label="Trouver un joueur par pseudo">
-          <i class="vf-schip" aria-hidden="true"></i>
+        <div class="vf-searchbar vs2" id="vfSearchBar">
+          <p class="vs-kicker"><i></i>Trouve ta cordée</p>
+          <div class="vs-field">
+            <span class="vs-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+            <input id="vfSearch" type="search" placeholder="Pseudo d’un joueur…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Trouver un joueur par pseudo">
+            <button type="button" class="vs-clear hidden" id="vsClear" aria-label="Effacer la recherche">×</button>
+            <span class="vs-peak" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 32 15 11l7 11 4-6 11 16H3Z"/></svg></span>
+          </div>
           <div class="vf-results hidden" id="vfResults"></div>
         </div>
       </div>
@@ -2537,23 +2541,21 @@ html.vf-noscroll{overflow:hidden}
     <div class="sp-bar"><i id="uxBar"></i></div>
     <p class="sp-hint" id="uxPlanHint"></p>
 
+    <div class="sp-actions">
+      <button class="sp-btn main hidden" id="adminButton">Administration</button>
+      <button class="sp-btn" id="viewPublicProfile" type="button">Voir mon profil public</button>
+      <button class="sp-btn" id="editProfile">Modifier mon profil</button>
+      <button class="sp-btn ghost hidden" id="cancelPlan">Résilier mon abonnement</button>
+      <button class="sp-btn ghost" id="logoutButton">Me déconnecter</button>
+      <button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button>
+    </div>
   </aside>
 
   <div class="pv-main">
-    <section class="sp-map-card">
-      <div class="sp-map-heading">
-        <div><span class="sp-map-kicker">TON PARCOURS</span><h3>Ma carte des défis</h3><p>Retrouve sur la carte les lieux de tes défis validés.</p></div>
-        <span class="sp-map-count" id="spMapCount">0 lieu</span>
-      </div>
-      <div id="spProfileMap" role="application" aria-label="Carte des défis réalisés"></div>
-      <div class="sp-map-legend"><i></i> Défi validé <span>•</span> Les positions disponibles apparaissent ici.</div>
-    </section>
-
     <div class="pv-tabs" role="tablist">
       <button type="button" class="on" data-pv="defis">Mes défis</button>
       <button type="button" class="hidden" id="pvTeamTab" data-pv="team">Ma team<i class="pv-dot hidden" id="pvTeamDot"></i></button>
       <button type="button" data-pv="info">Mes informations</button>
-      <button type="button" data-pv="account">Compte</button>
     </div>
 
     <div class="pv-pane" id="pvDefis">
@@ -2571,17 +2573,6 @@ html.vf-noscroll{overflow:hidden}
 </div>
     <div class="pv-pane hidden" id="pvTeam"><div id="tmBox"><p class="sp-hint">Chargement…</p></div></div>
     <div class="pv-pane hidden" id="pvInfo"><div id="profileDetails" class="sp-info"></div></div>
-    <div class="pv-pane hidden" id="pvAccount">
-      <div class="sp-account-head"><span class="sp-map-kicker">PARAMÈTRES PERSONNELS</span><h3>Gérer mon compte</h3><p>Retrouve ici toutes les actions liées à ton profil et à ton accès ValThoGame.</p></div>
-      <div class="sp-account-actions">
-        <button class="sp-btn" id="viewPublicProfile" type="button">Voir mon profil public</button>
-        <button class="sp-btn main" id="editProfile" type="button">Modifier mon profil</button>
-        <button class="sp-btn ghost hidden" id="cancelPlan" type="button">Résilier mon abonnement</button>
-        <button class="sp-btn ghost" id="logoutButton" type="button">Me déconnecter</button>
-        <button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button>
-        <button class="sp-btn main hidden" id="adminButton">Administration</button>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -2871,10 +2862,10 @@ function showView(view){
 
  if(view!=="profileView"){
   if(typeof stopPoll==="function")stopPoll();
-  ["pvDefis","pvTeam","pvInfo","pvAccount"].forEach(id=>$(id)?.classList.add("hidden"));
+  ["pvDefis","pvTeam","pvInfo"].forEach(id=>$(id)?.classList.add("hidden"));
   document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.classList.remove("on"));
  }else{
-  ["pvTeam","pvInfo","pvAccount"].forEach(id=>$(id)?.classList.add("hidden"));
+  ["pvTeam","pvInfo"].forEach(id=>$(id)?.classList.add("hidden"));
   $("pvDefis")?.classList.remove("hidden");
   document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.pv==="defis"));
  }
@@ -4136,54 +4127,6 @@ $("avatarInput").onchange=async function(){
  this.value="";
 };
 
-/* ===== CARTE PERSONNELLE DES DÉFIS VALIDÉS ===== */
-let spProfileMap = null;
-let spProfileMarkers = null;
-function renderProfileChallengeMap(approvedRows){
-  const host=$("spProfileMap");
-  if(!host)return;
-  const points=[];
-  (approvedRows||[]).forEach(function(row){
-    const attempt=Array.isArray(row.challenge_attempts)?row.challenge_attempts[0]:(row.challenge_attempts||{});
-    const challenge=Array.isArray(attempt.challenges)?attempt.challenges[0]:(attempt.challenges||{});
-    const lat=Number(row.latitude)||Number(challenge.lat);
-    const lng=Number(row.longitude)||Number(challenge.lng);
-    if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat!==0&&lng!==0){
-      points.push({lat:lat,lng:lng,title:challenge.title||"Défi validé",date:row.reviewed_at||row.submitted_at});
-    }
-  });
-  const count=$("spMapCount");
-  if(count)count.textContent=points.length+" lieu"+(points.length>1?"x":"");
-  if(typeof L==="undefined"){
-    host.innerHTML='<div class="sp-map-fallback">Chargement de la carte…</div>';
-    if(!host.dataset.mapRetry){
-      host.dataset.mapRetry="1";
-      setTimeout(function(){host.dataset.mapRetry="";renderProfileChallengeMap(approvedRows||[]);},500);
-    }
-    return;
-  }
-  if(!spProfileMap){
-    spProfileMap=L.map(host,{scrollWheelZoom:false,zoomControl:true}).setView([45.2979,6.5806],11);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(spProfileMap);
-    spProfileMarkers=L.featureGroup().addTo(spProfileMap);
-  }
-  spProfileMarkers.clearLayers();
-  points.forEach(function(point){
-    const marker=L.circleMarker([point.lat,point.lng],{
-      radius:8,color:"#071321",weight:3,fillColor:"#38d8f5",fillOpacity:1
-    }).bindPopup('<strong>'+escapeHTML(point.title)+'</strong><br><span>'+ (point.date?new Date(point.date).toLocaleDateString("fr-FR"):"Défi validé") +'</span>');
-    spProfileMarkers.addLayer(marker);
-  });
-  if(points.length){
-    const bounds=spProfileMarkers.getBounds();
-    if(points.length===1)spProfileMap.setView(bounds.getCenter(),14);
-    else spProfileMap.fitBounds(bounds.pad(.18),{maxZoom:14});
-  }else{
-    spProfileMap.setView([45.2979,6.5806],11);
-  }
-  setTimeout(function(){if(spProfileMap)spProfileMap.invalidateSize();},180);
-}
-
 /* ===== ESPACE JOUEUR : MES DÉFIS ===== */
 async function loadPlayerSpace(data) {
   await showPlanRow();
@@ -4213,7 +4156,7 @@ async function loadPlayerSpace(data) {
   try {
     const { data: subs, error } = await supabaseClient
       .from("challenge_submissions")
-      .select("id,status,submitted_at,reviewed_at,admin_comment,proof_type,comment,latitude,longitude,challenge_attempts(challenge_id,challenges(title,description,points,place_name,lat,lng))")
+      .select("id,status,submitted_at,reviewed_at,admin_comment,proof_type,comment,challenge_attempts(challenge_id,challenges(title,description,points))")
       .eq("user_id", currentUser.id)
       .order("submitted_at", { ascending: false })
       .limit(30);
@@ -4245,9 +4188,6 @@ async function loadPlayerSpace(data) {
       if (availabilityError) throw availabilityError;
       availableRejectedIds = new Set((availableChallenges || []).map(x => String(x.id)));
     }
-
-    // Carte personnelle : positions GPS de preuve, puis coordonnées du défi si disponibles.
-    renderProfileChallengeMap(submissions.filter(x => x.status === "approved"));
 
     const nowForRetry = Date.now();
     const visibleSubmissions = submissions.filter(x => {
@@ -7049,7 +6989,7 @@ function jpegBlob(file,maxSide){
 
 /* ---------- Onglets de l'espace joueur ---------- */
 function pvTab(n){
- const ids={defis:"pvDefis",team:"pvTeam",info:"pvInfo",account:"pvAccount"};
+ const ids={defis:"pvDefis",team:"pvTeam",info:"pvInfo"};
  if(!Object.prototype.hasOwnProperty.call(ids,n))n="defis";
  document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>{
   const active=b.dataset.pv===n;
@@ -7058,7 +6998,6 @@ function pvTab(n){
  });
  Object.entries(ids).forEach(([key,id])=>$(id).classList.toggle("hidden",key!==n));
  if(n==="team"){loadTeam();startPoll();}else stopPoll();
- if(n==="account"&&spProfileMap)setTimeout(()=>spProfileMap.invalidateSize(),120);
 }
 
 document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.onclick=()=>pvTab(b.dataset.pv));
@@ -10362,81 +10301,198 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
 </script>
 
 
+<style id="vtgAccountHeroAndSearch">
+/* ===== Recherche : pass « cordée » ===== */
+#vfSearchBar.vs2{max-width:720px;margin:0 auto}
+.vs-kicker{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 12px;font-size:11px;font-weight:800;letter-spacing:.26em;text-transform:uppercase;color:#dff8ff}
+.vs-kicker i{width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#38d8f5)}
+.vs-kicker i:last-child{transform:scaleX(-1)}
+.vs-kicker::after{content:"";width:22px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#38d8f5);transform:scaleX(-1)}
+#vfSearchBar .vs-field{position:relative;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 6px;border-radius:999px;border:2px solid transparent;
+  background:linear-gradient(rgba(6,17,30,.88),rgba(6,17,30,.88)) padding-box,linear-gradient(115deg,#dff8ff,#38d8f5 45%,#1d6fa5) border-box;
+  box-shadow:0 16px 40px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:box-shadow .25s,transform .25s}
+#vfSearchBar .vs-field:focus-within{box-shadow:0 0 0 5px rgba(56,216,245,.22),0 18px 46px rgba(0,0,0,.45);transform:translateY(-1px)}
+.vs-badge{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#06121d;background:linear-gradient(145deg,#8ff0ff,#38d8f5 60%,#1aa6cf);box-shadow:0 6px 18px rgba(56,216,245,.45)}
+.vs-badge svg{width:22px;height:22px}
+#vfSearchBar .vs-field input{flex:1 1 auto;min-width:0;width:auto;height:46px;padding:0 6px 0 8px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;color:#fff;font-size:17px;font-weight:700}
+#vfSearchBar .vs-field input:focus{box-shadow:none;border:0}
+#vfSearchBar .vs-field input::placeholder{color:#9db7cc;font-weight:600}
+.vs-clear{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
+.vs-peak{flex:none;width:40px;height:40px;display:grid;place-items:center;color:#38d8f5;opacity:.85}
+.vs-peak svg{width:26px;height:26px}
+.vs-field:has(.vs-clear:not(.hidden)) .vs-peak{display:none}
+#vfSearchBar .vf-results{top:calc(100% + 12px)}
+@media(max-width:640px){
+  .vs-kicker{font-size:10px;margin-bottom:10px}
+  .vs-badge{width:42px;height:42px}
+  #vfSearchBar .vs-field input{height:42px;font-size:16px}
+  .vs-peak{display:none}
+  #vfSearchBar .vf-results{position:fixed;left:12px;right:12px;top:auto;max-height:min(52vh,420px);z-index:100001}
+}
 
-<style id="vtgAccountProfileRefresh">
-/* Profil / compte : tableau de bord cohérent, carte et réglages réunis. */
-#profileView{max-width:1480px;margin:0 auto;padding:26px clamp(16px,3vw,42px) 42px!important;display:grid;grid-template-columns:minmax(260px,310px) minmax(0,1fr);gap:26px;align-items:start}
-#profileView .pv-side{position:sticky;top:calc(var(--header-height) + 18px);padding:24px 20px;background:linear-gradient(155deg,rgba(18,49,75,.9),rgba(8,22,37,.96));border:1px solid #29445d;border-radius:22px;box-shadow:0 18px 55px rgba(0,0,0,.2)}
-#profileView .pv-main{min-width:0;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
-#profileView .sp-hero{margin:0 0 20px}
-#profileView .sp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
-#profileView .sp-stats>div{min-width:0;padding:14px 7px;background:rgba(4,16,29,.7);border:1px solid rgba(135,180,210,.16);border-radius:14px}
-#profileView .sp-bar{height:7px;border-radius:20px;background:#1a3349;overflow:hidden}
-#profileView .sp-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#168eb7,#52e2f5)}
-#profileView .sp-hint{font-size:12px;line-height:1.55;color:#9eb4c8}
-#profileView .sp-side-admin{margin:18px 0 0}
-#profileView .sp-map-card{padding:20px;background:linear-gradient(145deg,#102940,#0a1a2a);border:1px solid #29445d;border-radius:20px;box-shadow:0 14px 38px rgba(0,0,0,.16)}
-.sp-map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
-.sp-map-kicker{display:block;color:#38d8f5;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:7px}
-.sp-map-heading h3,.sp-account-head h3{margin:0;color:#f5fbff;font-size:22px;letter-spacing:-.5px}
-.sp-map-heading p,.sp-account-head p{margin:6px 0 0;color:#9db4c9;font-size:13px;line-height:1.5}
-.sp-map-count{flex:0 0 auto;padding:7px 10px;border:1px solid rgba(56,216,245,.25);border-radius:999px;color:#bceefa;background:rgba(56,216,245,.08);font-size:11px;font-weight:800}
-#spProfileMap{height:280px;width:100%;border-radius:14px;overflow:hidden;background:#0b1c2d;border:1px solid rgba(160,198,222,.18);z-index:0}
-.sp-map-legend{display:flex;align-items:center;gap:8px;margin-top:11px;color:#8fa9bf;font-size:11px}
-.sp-map-legend i{width:8px;height:8px;border-radius:50%;background:#38d8f5;box-shadow:0 0 0 3px rgba(56,216,245,.15)}
-.sp-map-fallback{height:100%;display:grid;place-items:center;padding:20px;text-align:center;color:#a9bbce;font-size:13px}
-#profileView .pv-tabs{margin:0;flex:0 0 auto}
-#profileView .pv-pane{min-width:0}
-#profileView .sp-account-head{padding:22px;background:linear-gradient(140deg,rgba(17,54,79,.75),rgba(10,27,43,.85));border:1px solid #29445d;border-radius:18px;margin-bottom:14px}
-#profileView .sp-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:18px;background:rgba(12,30,47,.8);border:1px solid #29445d;border-radius:18px}
-#profileView .sp-account-actions>*{margin:0!important;min-height:48px}
-#profileView .sp-account-actions .sp-del{grid-column:1/-1}
-#profileView .sp-account-actions #adminButton{grid-column:1/-1}
-#profileView .sp-challenge-cta{margin-top:18px}
-#profileView .sp-challenge-cta .sp-btn{max-width:260px}
-.vf-searchbar{max-width:790px;margin:0 auto}
-.vf-searchbar input{height:66px;padding-left:66px;border-radius:20px;border:1px solid rgba(168,222,244,.5);background:linear-gradient(110deg,rgba(5,20,34,.96),rgba(11,42,63,.94));box-shadow:0 18px 48px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.09);font-size:16px;letter-spacing:.1px}
-.vf-searchbar input::placeholder{color:#c1d3df}
-.vf-searchbar input:focus{border-color:#5ce4fa;box-shadow:0 0 0 4px rgba(56,216,245,.16),0 18px 48px rgba(0,0,0,.36)}
-.vf-si{left:24px}
-.vf-schip{right:18px;width:38px;height:28px;border-radius:9px;background:linear-gradient(135deg,#45dafa,#147da8);opacity:1}
-.vf-searchbar:after{content:"JOUEURS";position:absolute;right:68px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:900;letter-spacing:1.5px;color:#9cc8d8;pointer-events:none}
+/* ===== Fil : tout est centré sur mobile ===== */
+@media(max-width:1000px){
+  #vtgFeed .vf-grid{align-items:center}
+  #vtgFeed .vf-me{width:100%;max-width:460px;margin:0 auto}
+  #vtgFeed .vf-main{width:100%;max-width:640px;margin:0 auto}
+  #vtgFeed .vf-tabs{justify-content:center}
+  #vtgFeed .vf-me-act{justify-content:center}
+}
+
+/* ===== Mon compte : profil + suivi réunis ===== */
+#profileView .sp-hero,#profileView .sp-stats,#profileView .sp-bar,#profileView .pv-side>.sp-hint{display:none!important}
+#vtgHero{grid-column:1/-1;order:0;width:100%;position:relative}
+.vh-cover{height:150px;overflow:hidden;background:linear-gradient(180deg,#0a2a52,#1d6fa5)}
+.vh-cover svg{display:block;width:100%;height:100%}
+.vh-card{position:relative;margin:-64px auto 0;max-width:1060px;padding:0 clamp(14px,3vw,30px);display:grid;grid-template-columns:auto minmax(0,1fr) minmax(260px,340px);gap:6px 22px;align-items:end}
+.vh-av{position:relative;grid-row:1/3;width:116px;height:116px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-size:46px;font-weight:900;color:#06121d;background:linear-gradient(145deg,#dff8ff,#38d8f5);border:4px solid #07111e;box-shadow:0 10px 30px rgba(0,0,0,.45);cursor:pointer}
+.vh-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vh-av i{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;background:#07111e;color:#38d8f5;border:1px solid #38d8f5}
+.vh-id{padding-top:68px;text-align:left}
+.vh-id h2{margin:0;font-size:clamp(24px,4vw,34px);letter-spacing:-.03em;color:#fff;overflow-wrap:anywhere}
+.vh-id p{margin:2px 0 8px;color:#9db7cc;font-weight:700}
+.vh-plan{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(56,216,245,.14);border:1px solid rgba(56,216,245,.4);color:#8ff0ff;font-size:12px;font-weight:800;text-decoration:none}
+.vh-pass{grid-row:1/3;grid-column:3;padding:16px 18px;border-radius:20px;color:#06121d;background:linear-gradient(150deg,#f4fbff,#bfeaf8 60%,#8fd5ee);box-shadow:0 16px 36px rgba(0,0,0,.4)}
+.vh-pass-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#0b2a4a}
+.vh-pts{margin:8px 0 10px;display:flex;align-items:baseline;gap:8px}
+.vh-pts strong{font-size:40px;line-height:1;letter-spacing:-.04em;color:#06121d}
+.vh-pts span{font-weight:800;color:#0b2a4a}
+.vh-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vh-row div{min-width:0}.vh-row small{display:block;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#32607c}
+.vh-row b{font-size:16px;color:#06121d}
+.vh-bars{height:22px;margin-top:12px;border-radius:3px;opacity:.75;background:repeating-linear-gradient(90deg,#0b2a4a 0 2px,transparent 2px 4px,#0b2a4a 4px 5px,transparent 5px 8px,#0b2a4a 8px 11px,transparent 11px 13px)}
+.vh-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.vh-btn{flex:1 1 150px;min-height:46px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:14px}
+.vh-btn.main{background:#38d8f5;border-color:#38d8f5;color:#06121d}
+.vh-track{max-width:1060px;margin:18px auto 0;padding:18px clamp(14px,3vw,22px);border-radius:22px;background:linear-gradient(160deg,#0e2236,#0a1b2d);border:1px solid rgba(255,255,255,.09);width:calc(100% - clamp(28px,6vw,60px))}
+.vh-track h3{margin:0;font-size:12px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#38d8f5}
+.vh-track-sub{margin:6px 0 0;font-size:14px;line-height:1.5;color:#c4d6e6}
+.vh-trail{display:block;width:100%;height:auto;max-height:120px;margin:10px 0 4px}
+.vh-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.vh-chip{min-width:0;padding:11px 6px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#c4d6e6;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;line-height:1.2;text-align:center}
+.vh-chip b{font-size:22px;color:#fff;line-height:1}
+.vh-chip.pending b{color:#ffd978}.vh-chip.rejected b{color:#ff9b9b}.vh-chip.approved b{color:#7ee8a8}
+.vh-chip.on{border-color:#38d8f5;background:rgba(56,216,245,.14)}
+#profileView[data-vhf="pending"] .ux-defi-section:not(.ux-defi-pending),
+#profileView[data-vhf="rejected"] .ux-defi-section:not(.ux-defi-rejected),
+#profileView[data-vhf="approved"] .ux-defi-section:not(.ux-defi-approved){display:none}
+.vh-gal{max-width:1060px;margin:14px auto 0;width:calc(100% - clamp(28px,6vw,60px))}
+.vh-gal h3{margin:0 0 10px;font-size:12px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#dff8ff}
+.vh-strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.vh-strip::-webkit-scrollbar{display:none}
+.vh-ph{flex:0 0 112px;aspect-ratio:4/5;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.12);background:#0e2236;padding:0;position:relative}
+.vh-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.vh-ph span{position:absolute;left:6px;bottom:6px;padding:3px 8px;border-radius:99px;background:#dff8ff;color:#06121d;font-size:11px;font-weight:900}
+.vh-empty{font-size:13px;color:#9db7cc}
 @media(max-width:899px){
- #profileView{display:flex;flex-direction:column;gap:18px;padding:16px 14px 38px!important}
- #profileView .pv-side{position:relative;top:auto;width:100%;padding:20px 16px}
- #profileView .pv-main{width:100%;padding:0!important;gap:14px}
- #profileView .sp-hero{margin:0 0 16px}
- #profileView .sp-map-card{width:100%;padding:15px}
- #spProfileMap{height:250px}
- #profileView .pv-tabs{width:100%;gap:4px;padding:4px}
- #profileView .pv-tabs button{min-width:0;padding:11px 6px;font-size:11px}
- #profileView .sp-account-actions{grid-template-columns:minmax(0,1fr)}
- #profileView .sp-account-actions .sp-del,#profileView .sp-account-actions #adminButton{grid-column:auto}
+  .vh-cover{height:120px}
+  .vh-card{grid-template-columns:auto minmax(0,1fr);margin-top:-52px;gap:4px 14px}
+  .vh-av{width:92px;height:92px;font-size:38px;grid-row:1}
+  .vh-id{padding-top:52px}
+  .vh-pass{grid-column:1/-1;grid-row:auto;margin-top:10px}
 }
-@media(max-width:480px){
- #profileView{padding:12px 10px 34px!important}
- #profileView .sp-map-heading h3{font-size:19px}
- #profileView .sp-map-heading p{font-size:12px}
- #spProfileMap{height:220px}
- #profileView .pv-tabs button{font-size:10px;padding:10px 4px}
- .vf-top{padding:20px 0 55px}
- .vf-searchbar input{height:58px;font-size:14px;padding-left:55px;padding-right:64px}
- .vf-si{left:18px;width:19px;height:19px}
- .vf-schip{right:13px;width:32px;height:24px}
- .vf-searchbar:after{right:55px;font-size:8px}
-}
+/* ===== Mobile : le bas des pages ne passe plus sous la barre fixe ===== */
 @media(max-width:760px){
- /* La navigation basse ne doit jamais recouvrir les actions du compte. */
- body.vtg-account-open .vtg-mobile-bottom-nav{display:none!important}
- html body #accountModal{z-index:100006!important}
- html body #accountModal .panel{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
- html body #accountModal:has(#profileView:not(.hidden)),
- html body #accountModal:has(#adminView:not(.hidden)){top:var(--header-height)!important;bottom:0!important}
- html body #accountModal:has(#profileView:not(.hidden)) .close,
- html body #accountModal:has(#adminView:not(.hidden)) .close{top:calc(var(--header-height) + 10px)!important}
- #profileView .sp-account-actions .sp-del{margin-bottom:10px!important}
+  html body.vtg-account-open #accountModal:has(#profileView:not(.hidden)) .panel,
+  html body.vtg-account-open #accountModal:has(#adminView:not(.hidden)) .panel,
+  html body.vtg-account-open #accountModal .panel{padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
+  #profileView .sp-actions{margin-bottom:24px}
+  .pf-wrap{padding-bottom:140px}
 }
 </style>
+
+<script id="vtgAccountHeroScript">
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var pv=$('profileView'); if(!pv||$('vtgHero'))return;
+  var hero=document.createElement('div'); hero.id='vtgHero';
+  hero.innerHTML=
+   '<div class="vh-cover" aria-hidden="true"><svg viewBox="0 0 1440 150" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="#dff8ff" stroke-opacity=".14"><ellipse cx="1120" cy="40" rx="140" ry="40"/><ellipse cx="1120" cy="40" rx="280" ry="80"/><ellipse cx="1120" cy="40" rx="420" ry="120"/></g><path d="M0 150V92L110 70 205 96 350 52 470 92 610 60 770 100 910 66 1050 104 1190 76 1310 104 1440 84V150Z" fill="#0b2a4a" fill-opacity=".8"/><path d="M0 150V116L140 96 260 120 420 84 560 124 720 94 880 128 1040 98 1200 126 1330 106 1440 122V150Z" fill="#07111e"/></svg></div>'+
+   '<div class="vh-card"><label class="vh-av" for="avatarInput" title="Changer ma photo"><img id="vhImg" alt="" hidden><span id="vhInit">?</span><i>+</i></label>'+
+   '<div class="vh-id"><h2 id="vhName">Joueur</h2><p id="vhHandle"></p><a class="vh-plan" id="vhPlan" href="#abonnement">Sans abonnement</a></div>'+
+   '<div class="vh-pass"><div class="vh-pass-top"><span>ValThoGame · Pass</span><span id="vhToday"></span></div><div class="vh-pts"><strong id="vhPts">–</strong><span>points</span></div>'+
+   '<div class="vh-row"><div><small>Classement</small><b id="vhRank">–</b></div><div><small>Validés</small><b id="vhOk">–</b></div><div><small>Abonnés</small><b id="vhFol">–</b></div></div><div class="vh-bars"></div></div>'+
+   '<div class="vh-acts"><button type="button" class="vh-btn main" id="vhEdit">Modifier mon profil</button><button type="button" class="vh-btn" id="vhPub">Mon profil public</button><button type="button" class="vh-btn" id="vhCopy">Copier le lien</button></div></div>'+
+   '<div class="vh-track"><h3>Ascension du jour</h3><p class="vh-track-sub" id="vhSub"></p><svg class="vh-trail" id="vhTrail" viewBox="0 0 300 90" aria-hidden="true"></svg>'+
+   '<div class="vh-chips"><button type="button" class="vh-chip pending" data-f="pending"><b id="vhP">0</b>En vérification</button><button type="button" class="vh-chip rejected" data-f="rejected"><b id="vhR">0</b>À recommencer</button><button type="button" class="vh-chip approved" data-f="approved"><b id="vhA">0</b>Réalisés</button></div></div>'+
+   '<div class="vh-gal"><h3>Ma galerie</h3><div class="vh-strip" id="vhStrip"><span class="vh-empty">Chargement…</span></div></div>';
+  pv.insertBefore(hero,pv.firstChild);
+
+  function txt(id){var e=$(id);return e?e.textContent.trim():''}
+  var V=[[8,80],[60,48],[96,62],[150,22],[196,44],[240,14],[292,40]];
+  function at(t){var k=t*(V.length-1),i=Math.min(V.length-2,Math.floor(k)),f=k-i;return [V[i][0]+(V[i+1][0]-V[i][0])*f,V[i][1]+(V[i+1][1]-V[i][1])*f]}
+  function trail(done,total){
+    var n=total>0?Math.min(total,8):3,lit=total>0?Math.round(Math.min(done,total)/total*n):0,pts=[],h='';
+    for(var i=1;i<=n;i++)pts.push(at(i/n));
+    var base='M'+V.map(function(v){return v.join(' ')}).join(' L');
+    h+='<path d="'+base+'" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>';
+    if(lit>0){var d='M'+V[0].join(' ');for(i=0;i<lit;i++)d+=' L'+pts[i][0].toFixed(1)+' '+pts[i][1].toFixed(1);h+='<path d="'+d+'" fill="none" stroke="#38d8f5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'}
+    pts.forEach(function(p,i){var on=i<lit;h+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(on?6:5)+'" fill="'+(on?'#38d8f5':'#0a1b2d')+'" stroke="'+(on?'#dff8ff':'rgba(255,255,255,.35)')+'" stroke-width="2"/>'});
+    var s=pts[n-1];h+='<path d="M'+s[0].toFixed(1)+' '+(s[1]-8).toFixed(1)+' v-18 l11 5 -11 5" fill="'+(lit>=n?'#7ee8a8':'#ffd978')+'" stroke="'+(lit>=n?'#7ee8a8':'#ffd978')+'" stroke-width="2" stroke-linejoin="round"/>';
+    $('vhTrail').innerHTML=h;
+  }
+  function sync(){
+    var user='';try{user=(currentProfile&&currentProfile.username)||''}catch(e){}
+    $('vhName').textContent=txt('spName')||'Joueur';
+    $('vhHandle').textContent=user?'@'+user:'';
+    var src=$('spImg'),im=$('vhImg'),ini=$('vhInit');
+    if(src&&!src.hidden&&src.getAttribute('src')){im.src=src.src;im.hidden=false;ini.hidden=true}else{im.hidden=true;ini.hidden=false;ini.textContent=txt('spInit')||'?'}
+    $('vhPlan').textContent=txt('spPlanBadge')||'Sans abonnement';
+    $('vhPts').textContent=txt('uxPoints')||'–';
+    $('vhRank').textContent=txt('uxRank')||'–';
+    var c={pending:0,rejected:0,approved:0};
+    Object.keys(c).forEach(function(k){var e=document.querySelector('#uxMine .ux-defi-'+k+' .ux-defi-count');c[k]=e?(parseInt(e.textContent,10)||0):0});
+    $('vhP').textContent=c.pending;$('vhR').textContent=c.rejected;$('vhA').textContent=c.approved;$('vhOk').textContent=c.approved;
+    var f=document.querySelectorAll('#vfMe .vf-pass-row .v');$('vhFol').textContent=f.length?f[0].textContent:'–';
+    var m=/(\d+)\s*\/\s*(\d+)/.exec(txt('uxToday')),done=m?+m[1]:0,total=m?+m[2]:0;
+    $('vhToday').textContent=m?done+' / '+total+' aujourd’hui':'';
+    $('vhSub').textContent=txt('uxPlanHint')||'Relève un défi pour avancer vers le sommet.';
+    trail(done,total);
+  }
+  var queued=false;function q(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;sync()})}
+  var mo=new MutationObserver(q);
+  ['spName','spInit','spImg','spPlanBadge','uxPoints','uxRank','uxToday','uxPlanHint','uxMine','vfMe'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true,subtree:true,characterData:true,attributes:true})});
+
+  var galTok=0;
+  async function gal(){
+    var t=++galTok,user='';try{user=(currentProfile&&currentProfile.username)||''}catch(e){}
+    var box=$('vhStrip');if(!user||typeof supabaseClient==='undefined'||!supabaseClient){box.innerHTML='<span class="vh-empty">Ta galerie apparaîtra ici.</span>';return}
+    try{
+      var r=await supabaseClient.rpc('public_profile',{p_username:user});if(t!==galTok)return;
+      var items=((r.data&&r.data.items)||[]).filter(function(i){return i.image_path}).slice(0,14),urls={};
+      if(!items.length){box.innerHTML='<span class="vh-empty">Chaque défi validé ajoute une photo ici.</span>';return}
+      var sg=await supabaseClient.storage.from('challenge-proofs').createSignedUrls(items.map(function(i){return i.image_path}),3600);
+      (sg.data||[]).forEach(function(x){if(x&&x.signedUrl)urls[x.path]=x.signedUrl});
+      if(t!==galTok)return;
+      box.innerHTML=items.map(function(i){var u=urls[i.image_path];return '<button type="button" class="vh-ph" data-u="'+user.replace(/"/g,'')+'">'+(u?'<img loading="lazy" alt="" src="'+u+'">':'')+'<span>+'+(Number(i.points)||0)+' pts</span></button>'}).join('');
+    }catch(e){box.innerHTML='<span class="vh-empty">Galerie indisponible pour le moment.</span>'}
+  }
+  new MutationObserver(function(){if(!pv.classList.contains('hidden')){sync();gal()}}).observe(pv,{attributes:true,attributeFilter:['class']});
+
+  hero.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='vhEdit'){$('editProfile').click();return}
+    if(b.id==='vhPub'){$('viewPublicProfile').click();return}
+    if(b.id==='vhCopy'){var u=(currentProfile&&currentProfile.username)||'';var link=location.origin+location.pathname+'?joueur='+encodeURIComponent(u);
+      var ok=function(){b.textContent='Lien copié ✓';setTimeout(function(){b.textContent='Copier le lien'},1800)};
+      if(navigator.clipboard)navigator.clipboard.writeText(link).then(ok,function(){window.prompt('Copie ce lien :',link)});else window.prompt('Copie ce lien :',link);return}
+    if(b.dataset.u){$('viewPublicProfile').click();return}
+    if(b.dataset.f){var on=pv.dataset.vhf===b.dataset.f;pv.dataset.vhf=on?'':b.dataset.f;
+      hero.querySelectorAll('.vh-chip').forEach(function(x){x.classList.toggle('on',!on&&x===b)});
+      var tab=pv.querySelector('.pv-tabs [data-pv="defis"]');if(tab&&!tab.classList.contains('on'))tab.click();
+      var l=$('uxMine');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})}
+  });
+  sync();
+})();
+
+/* Recherche : bouton effacer */
+(function(){
+  var i=document.getElementById('vfSearch'),c=document.getElementById('vsClear');if(!i||!c)return;
+  function t(){c.classList.toggle('hidden',!i.value)}
+  i.addEventListener('input',t);
+  c.addEventListener('click',function(){i.value='';t();i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()});
+})();
+</script>
 </body>
 </html>
 
@@ -10506,4 +10562,3 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   }
 }
 </style>
-
