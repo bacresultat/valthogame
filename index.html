@@ -1837,30 +1837,42 @@ body.vtg-in #accueil{overflow:visible;overflow-x:clip;text-align:left;background
 #vtgFeed :focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #vtgFeed .hidden{display:none!important}
 
-/* ---------- Bandeau d'accueil ---------- */
-.vf-band{
-  position:relative;overflow:hidden;
-  padding:clamp(24px,4vw,40px) 0 clamp(56px,6vw,76px);
+/* ---------- Haut de page : la recherche ---------- */
+.vf-top{
+  position:relative;z-index:20;padding:26px 0 64px;
   background:
-    radial-gradient(ellipse at 86% 6%,rgba(255,255,255,.26),transparent 44%),
-    linear-gradient(180deg,#0a2a52 0%,#124a82 48%,#2f7fc0 100%);
+    radial-gradient(ellipse at 86% 0%,rgba(255,255,255,.24),transparent 46%),
+    linear-gradient(180deg,#0a2a52 0%,#124a82 52%,#2f7fc0 100%);
 }
-.vf-band .vtgx-snow{opacity:.42}
-.vf-ridge{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(46px,6vw,78px);z-index:2;pointer-events:none}
+.vf-snowbox{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.vf-snowbox .vtgx-snow{opacity:.42}
+.vf-ridge{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(40px,5vw,64px);z-index:2}
 .vf-wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
-.vf-band .vf-wrap{position:relative;z-index:4}
-.vf-hello{font-size:15px;font-weight:700;color:#e8f4ff;text-shadow:0 2px 14px rgba(0,0,0,.4);margin-bottom:10px}
-#vtgFeed .vf-title{
-  font-size:clamp(30px,5vw,52px);line-height:.98;font-weight:900;letter-spacing:-.045em;
-  text-transform:uppercase;text-shadow:0 8px 40px rgba(0,0,0,.45);text-wrap:balance;
+.vf-top .vf-wrap{position:relative;z-index:4}
+.vf-searchbar{position:relative}
+.vf-searchbar input{
+  width:100%;height:62px;padding:0 74px 0 60px;border-radius:999px;border:2px solid rgba(255,255,255,.4);
+  background:rgba(7,19,33,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;
+  font:inherit;font-size:17px;font-weight:700;outline:none;box-shadow:0 14px 40px rgba(0,0,0,.35);
+  transition:border-color .2s,box-shadow .2s;appearance:none;-webkit-appearance:none;
 }
-#vtgFeed .vf-title span{display:block;color:var(--c);text-shadow:0 0 36px rgba(56,216,245,.55);overflow-wrap:anywhere}
-#vtgFeed .vf-lead{margin-top:12px;max-width:520px;color:#e0eaf2;font-size:15px;line-height:1.6}
+.vf-searchbar input::placeholder{color:#a9bbce;font-weight:600}
+.vf-searchbar input:focus{border-color:var(--c);box-shadow:0 0 0 4px rgba(56,216,245,.2),0 14px 40px rgba(0,0,0,.35)}
+.vf-searchbar input::-webkit-search-cancel-button{-webkit-appearance:none}
+.vf-si{position:absolute;left:22px;top:31px;width:22px;height:22px;margin-top:-11px;color:var(--c);pointer-events:none}
+.vf-schip{position:absolute;right:22px;top:31px;width:34px;height:25px;margin-top:-12.5px;border-radius:6px;background:linear-gradient(135deg,#f3d78a,#c79a3b);pointer-events:none;opacity:.9}
+.vf-results{
+  position:absolute;left:0;right:0;top:calc(100% + 10px);z-index:30;max-height:min(60vh,460px);overflow-y:auto;
+  padding:8px 18px;border-radius:20px;border:1px solid var(--line2);background:#0e2236;box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.vf-results .vf-row{padding:10px 0}
+.vf-results .vf-rows{gap:0}
+.vf-results .vf-none{padding:14px 0}
 
 /* ---------- Grille ---------- */
 .vf-grid{
   display:grid;grid-template-columns:minmax(0,640px) 330px;justify-content:center;gap:34px;
-  align-items:start;padding-top:8px;padding-bottom:96px;
+  align-items:start;padding-top:22px;padding-bottom:96px;
 }
 .vf-main{min-width:0}
 .vf-side{position:sticky;top:calc(var(--header-height,88px) + 18px);display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -1911,8 +1923,6 @@ button.vf-av{cursor:pointer}
 .vf-tab:hover,.vf-tab.on{color:#fff}
 .vf-tab::after{content:"";position:absolute;left:0;bottom:-1px;width:0;height:3px;border-radius:5px;background:var(--c);transition:width .25s ease}
 .vf-tab.on::after{width:100%}
-.vf-find-toggle{display:none;margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--line2);background:var(--panel);color:var(--soft);place-items:center}
-.vf-find-toggle svg{width:18px;height:18px}
 
 /* ---------- Pastille « nouvelles activités » ---------- */
 .vf-new{position:sticky;top:calc(var(--header-height,88px) + 12px);z-index:6;display:flex;justify-content:center;height:0;overflow:visible}
@@ -2022,11 +2032,7 @@ button.vf-av{cursor:pointer}
 .vf-pass-foot .vf-bars{margin:0;height:24px}
 .vf-me-act{display:flex;flex-direction:column;gap:9px;margin-top:12px}
 
-/* recherche + suggestions */
-.vf-search{position:relative;margin-bottom:12px}
-.vf-search svg{position:absolute;left:13px;top:50%;width:17px;height:17px;margin-top:-8.5px;color:var(--mute);pointer-events:none}
-.vf-search input{width:100%;padding:12px 14px 12px 38px;border-radius:999px;border:1px solid #31475d;background:#071321;color:#fff;font:inherit;font-size:14px;outline:none}
-.vf-search input:focus{border-color:var(--c)}
+/* suggestions */
 .vf-rows{display:flex;flex-direction:column;gap:2px}
 .vf-row{display:flex;align-items:center;gap:11px;padding:8px 0}
 .vf-row .vf-av{--s:40px}
@@ -2059,7 +2065,6 @@ html.vf-noscroll{overflow:hidden}
 .vf-pfstats button b{color:#fff;font-weight:900;margin-right:5px}
 .vf-pfstats button:hover{color:#38d8f5}
 
-#vtgFeed .vf-hello b{font-weight:900;color:#fff}
 .vf-modal *,.vf-modal *::before,.vf-modal *::after{box-sizing:border-box}
 .vf-modal .vf-av{--s:40px;flex:none;width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#38d8f5,#2a7fd6);color:#071321;font-size:17px;font-weight:900}
 .vf-modal .vf-av img{width:100%;height:100%;object-fit:cover;display:block}
@@ -2086,10 +2091,8 @@ html.vf-noscroll{overflow:hidden}
   .vf-pts strong{font-size:30px}
   .vf-me-act{flex-direction:row}
   .vf-me-act>*{flex:1}
-  .vf-find{order:2;display:none}
-  .vf-find.open{display:block}
+  .vf-find{display:none}
   .vf-main{order:3}
-  .vf-find-toggle{display:grid}
   .vf-new{top:92px}
   .vf-rows.scroll{flex-direction:row;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
   .vf-rows.scroll::-webkit-scrollbar{display:none}
@@ -2099,7 +2102,11 @@ html.vf-noscroll{overflow:hidden}
   .vf-rows.scroll .vf-row .vf-av{--s:54px}
 }
 @media(max-width:640px){
-  .vf-band{padding-bottom:70px}
+  .vf-top{padding:16px 0 46px}
+  .vf-searchbar input{height:56px;font-size:16px;padding-left:54px}
+  .vf-si{left:19px;top:28px}
+  .vf-schip{top:28px;right:18px}
+  .vf-results{padding:6px 14px}
   .vf-post{border-radius:18px}
   .vf-act{padding:9px 13px 9px 10px}
   .vf-me-id strong{max-width:170px}
@@ -2118,18 +2125,23 @@ html.vf-noscroll{overflow:hidden}
   <script>try{if(sessionStorage.getItem('sb-qlnxqmvlvlviqjgpetpt-auth-token'))document.body.classList.add('vtg-in')}catch(e){}</script>
   <div id="vtgFeed" aria-label="Fil d'actualité">
 
-    <div class="vf-band">
-      <div class="vtgx-snow" aria-hidden="true"></div>
-      <div class="vtgx-snow s3" aria-hidden="true"></div>
-      <div class="vf-wrap">
-        <p class="vf-hello" id="vfHello">Salut !</p>
-        <h1 class="vf-title">Le fil<span>de la station.</span></h1>
-        <p class="vf-lead">Les défis validés des joueurs que tu suis.</p>
+    <div class="vf-top">
+      <div class="vf-snowbox" aria-hidden="true">
+        <div class="vtgx-snow"></div>
+        <div class="vtgx-snow s3"></div>
+        <svg class="vf-ridge" viewBox="0 0 1440 80" preserveAspectRatio="none">
+          <path d="M0 80V52L180 30 380 58 600 26 820 60 1040 24 1240 54 1440 32V80Z" fill="#071321"/>
+          <path d="M0 52L180 30 380 58 600 26 820 60 1040 24 1240 54 1440 32" fill="none" stroke="#dff8ff" stroke-opacity=".65" stroke-width="3" vector-effect="non-scaling-stroke"/>
+        </svg>
       </div>
-      <svg class="vf-ridge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0 80V52L180 30 380 58 600 26 820 60 1040 24 1240 54 1440 32V80Z" fill="#071321"/>
-        <path d="M0 52L180 30 380 58 600 26 820 60 1040 24 1240 54 1440 32" fill="none" stroke="#dff8ff" stroke-opacity=".65" stroke-width="3" vector-effect="non-scaling-stroke"/>
-      </svg>
+      <div class="vf-wrap">
+        <div class="vf-searchbar" id="vfSearchBar">
+          <svg class="vf-si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="vfSearch" type="search" placeholder="Trouver un joueur" autocomplete="off" aria-label="Trouver un joueur par pseudo">
+          <i class="vf-schip" aria-hidden="true"></i>
+          <div class="vf-results hidden" id="vfResults"></div>
+        </div>
+      </div>
     </div>
 
     <div class="vf-wrap vf-grid">
@@ -2138,9 +2150,6 @@ html.vf-noscroll{overflow:hidden}
         <div class="vf-tabs" role="tablist" aria-label="Type de fil">
           <button type="button" class="vf-tab on" role="tab" aria-selected="true" data-scope="following">Abonnements</button>
           <button type="button" class="vf-tab" role="tab" aria-selected="false" data-scope="all">Découvrir</button>
-          <button type="button" class="vf-find-toggle" id="vfFindToggle" aria-label="Trouver des joueurs" aria-expanded="false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          </button>
         </div>
 
         <div class="vf-stories" id="vfStories" aria-label="Joueurs que tu suis"></div>
@@ -2154,12 +2163,8 @@ html.vf-noscroll{overflow:hidden}
         <div class="vf-me" id="vfMe"></div>
 
         <div class="vf-box vf-find" id="vfFind">
-          <h3>Trouver des joueurs</h3>
-          <div class="vf-search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="vfSearch" type="search" placeholder="Chercher un pseudo" autocomplete="off" aria-label="Chercher un joueur par pseudo">
-          </div>
-          <div class="vf-rows scroll" id="vfFindList"></div>
+          <h3>À suivre</h3>
+          <div class="vf-rows" id="vfFindList"></div>
           <a class="vf-side-link" href="#classement">Voir le classement</a>
         </div>
       </aside>
@@ -9532,8 +9537,6 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       var r=await c.from("profiles").select("id,username,first_name,avatar_url,company_name,account_type").eq("id",S.user.id).maybeSingle();
       S.me=r.data||{id:S.user.id};
     }catch(e){S.me={id:S.user.id};}
-    var name=S.me.username||S.me.first_name||"";
-    $("vfHello").innerHTML=name?'Salut <b>'+esc(S.me.username?"@"+S.me.username:S.me.first_name)+'</b>':"Salut !";
   }
   async function loadStats(){
     var r=await rpc("vtg_follow_stats",{p_username:null});
@@ -9827,20 +9830,20 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
 
   /* ---------- Recherche et suggestions ---------- */
   function refreshFindList(){
-    var q=($("vfSearch").value||"").trim();
-    if(q.length>=2)return;
     var el=$("vfFindList");
-    el.classList.add("scroll");
     el.innerHTML=S.sugg.length?S.sugg.slice(0,6).map(function(u){return userRow(u,suggSub(u));}).join(""):'<p class="vf-none">Aucune suggestion pour le moment.</p>';
   }
+  function hideResults(){$("vfResults").classList.add("hidden");}
   async function runSearch(q){
-    var tk=++S.searchToken,el=$("vfFindList");
-    if(q.length<2){refreshFindList();return;}
-    el.classList.remove("scroll");
+    var tk=++S.searchToken,box=$("vfResults");
+    if(q.length<2){hideResults();return;}
     var r=await rpc("vtg_search_players",{p_q:q});
     if(tk!==S.searchToken)return;
     var rows=r.data||[];
-    el.innerHTML=rows.length?rows.map(function(u){return userRow(u,u.company||"Joueur");}).join(""):'<p class="vf-none">Aucun joueur avec « '+esc(q)+' ».</p>';
+    box.innerHTML=r.error?'<p class="vf-none">Recherche indisponible pour le moment.</p>':
+      rows.length?'<div class="vf-rows">'+rows.map(function(u){return userRow(u,u.company||"Joueur");}).join("")+'</div>':
+      '<p class="vf-none">Aucun joueur avec « '+esc(q)+' ».</p>';
+    box.classList.remove("hidden");
   }
 
   /* ---------- Fenêtre abonnés / abonnements ---------- */
@@ -9938,7 +9941,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     var st=t.closest("[data-story]");
     if(st){markSeen(st.getAttribute("data-story"));st.querySelector(".vf-ring").classList.remove("new");openProfile(st.getAttribute("data-story"));return;}
     var u=t.closest("[data-user]");
-    if(u){openProfile(u.getAttribute("data-user"));return;}
+    if(u){hideResults();openProfile(u.getAttribute("data-user"));return;}
     var sc=t.closest("[data-vf-scope]");
     if(sc){setScope(sc.getAttribute("data-vf-scope"));return;}
     if(t.closest("[data-vf-retry]")){loadFeed(true);return;}
@@ -10000,13 +10003,10 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     var tabs=root.querySelector(".vf-tabs");
     if(tabs)tabs.scrollIntoView({behavior:"smooth",block:"start"});
   });
-  $("vfFindToggle").addEventListener("click",function(){
-    var box=$("vfFind"),open=!box.classList.contains("open");
-    box.classList.toggle("open",open);
-    this.setAttribute("aria-expanded",open?"true":"false");
-    if(open)$("vfSearch").focus();
-  });
   var searchTimer=null;
+  $("vfSearch").addEventListener("focus",function(){if(this.value.trim().length>=2)runSearch(this.value.trim());});
+  $("vfSearch").addEventListener("keydown",function(e){if(e.key==="Escape"){hideResults();this.blur();}});
+  document.addEventListener("click",function(e){if(!$("vfSearchBar").contains(e.target))hideResults();});
   $("vfSearch").addEventListener("input",function(){
     var q=this.value.trim();
     clearTimeout(searchTimer);
