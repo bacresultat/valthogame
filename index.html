@@ -7394,9 +7394,14 @@ async function loadAdminTeams(){
 function filterTeams(){
  const q=(($("tmSearch")||{}).value||"").trim().toLowerCase();TM.q=q;
  let n=0;const all=document.querySelectorAll("#admTeamsBody .tm-team");
- all.forEach(d=>{const m=!q||(d.dataset.s||"").includes(q);d.hidden=!m;if(m)n++;});
+ /* Liste cachée tant qu'on ne cherche rien : on affiche uniquement les équipes qui correspondent */
+ all.forEach(d=>{const m=!!q&&(d.dataset.s||"").includes(q);d.hidden=!m;if(m)n++;});
  const c=$("tmCount");if(c)c.textContent=q?n+" / "+all.length:all.length;
- const none=$("tmNone");if(none)none.hidden=!(q&&n===0);
+ const none=$("tmNone");
+ if(none){
+  none.hidden=!all.length||n>0;
+  none.textContent=q?"Aucune équipe ne correspond à ta recherche.":"Tape le nom d'une entreprise, d'un membre ou un code pour afficher les équipes ("+all.length+" au total).";
+ }
 }
 $("admTeamsBody").addEventListener("input",e=>{if(e.target.id==="tmSearch")filterTeams();});
 window.loadAdminTeams=loadAdminTeams;
