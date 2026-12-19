@@ -10589,7 +10589,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   hero.innerHTML=
    '<div class="vh-cover" aria-hidden="true"><svg viewBox="0 0 1440 130" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="#dff8ff" stroke-opacity=".14"><ellipse cx="1120" cy="30" rx="140" ry="36"/><ellipse cx="1120" cy="30" rx="280" ry="72"/><ellipse cx="1120" cy="30" rx="420" ry="108"/></g><path d="M0 130V80L110 60 205 84 350 44 470 80 610 52 770 88 910 58 1050 90 1190 66 1310 90 1440 72V130Z" fill="#0b2a4a" fill-opacity=".8"/><path d="M0 130V102L140 84 260 106 420 74 560 108 720 82 880 112 1040 86 1200 110 1330 92 1440 106V130Z" fill="#07111e"/></svg></div>'+
    '<div class="vh-body"><div class="vh-slot" id="vhSlot"></div>'+
-   '<div class="vh-side"><button type="button" class="vh-btn main" id="vhEdit">Modifier mon profil</button><button type="button" class="vh-btn" id="vhCopy">Copier le lien</button><label class="vh-btn" for="avatarInput">Changer ma photo</label><a class="vh-plan" id="vhPlan" href="#abonnement">Sans abonnement</a></div></div>'+
+   '<div class="vh-side"><button type="button" class="vh-btn main" id="vhEdit">Modifier mon profil</button><button type="button" class="vh-btn" id="vhCopy">Copier le lien</button></div></div>'+
    '<div class="vh-gal"><h3>Ma galerie</h3><div class="vh-strip" id="vhStrip"><span class="vh-empty">Chargement…</span></div></div>';
   pv.insertBefore(hero,pv.firstChild);
 
@@ -10604,7 +10604,15 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   function sync(){
     var pass=document.querySelector('#vfMe .vf-pass'),slot=$('vhSlot');
     if(pass){var h=pass.outerHTML;if(slot.__h!==h){slot.innerHTML=h;slot.__h=h}}
-    $('vhPlan').textContent=txt('spPlanBadge')||'Sans abonnement';
+    /* Photo de la carte : cliquable pour la changer, avec un petit bouton appareil photo à côté */
+    var av=slot.querySelector('.vf-me-id .vf-av');
+    if(av&&!av.closest('.vh-avwrap')){
+      var w=document.createElement('label');w.className='vh-avwrap';w.htmlFor='avatarInput';w.title='Changer ma photo';w.setAttribute('aria-label','Changer ma photo de profil');
+      av.parentNode.insertBefore(w,av);w.appendChild(av);
+      var cam=document.createElement('span');cam.className='vh-cam';
+      cam.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
+      w.appendChild(cam);
+    }
   }
   var queued=false;function q(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;sync()})}
   var mo=new MutationObserver(q);
@@ -11128,6 +11136,13 @@ window.vtgConfirm=function(o){
  });
 };
 </script>
+
+<style id="vhAvatarEdit">
+#vhSlot .vh-avwrap{position:relative;display:inline-block;flex:none;line-height:0;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#vhSlot .vh-avwrap:hover .vf-av{filter:brightness(.88)}
+#vhSlot .vh-cam{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#38d8f5;color:#06121d;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+#vhSlot .vh-cam svg{width:12px;height:12px}
+</style>
 <style id="accountHeroClean">
 /* Mon compte : pas de badge de formule sous le nom, pas de bouton "changer ma photo" */
 #profileView #spPlanBadge{display:none!important}
