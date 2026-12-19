@@ -2209,8 +2209,14 @@ html.vf-noscroll{overflow:hidden}
 
         <div class="vf-new hidden" id="vfNew"><button type="button">Nouvelles activités</button></div>
         <div class="vf-team" id="vfTeam"></div>
-        <div id="vfList" aria-live="polite"></div>
-        <div class="vf-more" id="vfMore"></div>
+        <div class="vf-railwrap" id="vfRailWrap">
+          <button type="button" class="vf-arrow prev" id="vfPrev" aria-label="Défis précédents">‹</button>
+          <div class="vf-rail" id="vfRail">
+            <div id="vfList" aria-live="polite"></div>
+            <div class="vf-more" id="vfMore"></div>
+          </div>
+          <button type="button" class="vf-arrow next" id="vfNext" aria-label="Défis suivants">›</button>
+        </div>
 
         <div class="vf-box vf-find" id="vfFind">
           <h3>À suivre</h3>
@@ -10629,7 +10635,56 @@ document.addEventListener('click',function(e){
 #vtgFeed .vf-grid{grid-template-columns:minmax(0,640px)}
 #vtgFeed.vf-team-on .vf-grid{grid-template-columns:minmax(0,640px) 330px}
 #vtgFeed:not(.vf-team-on) .vf-side{display:none}
+
+/* Fil en carrousel : les défis coulissent sur le côté */
+#vtgFeed .vf-railwrap{position:relative}
+#vtgFeed .vf-rail{
+  display:flex;align-items:flex-start;gap:14px;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  scrollbar-width:none;padding:4px 2px 26px;scroll-padding-left:2px;
+}
+#vtgFeed .vf-rail::-webkit-scrollbar{display:none}
+#vtgFeed .vf-rail #vfList{display:contents}
+#vtgFeed .vf-rail .vf-post,
+#vtgFeed .vf-rail .vf-sk{flex:0 0 min(82%,370px);width:min(82%,370px);margin:0;scroll-snap-align:start}
+#vtgFeed .vf-rail .vf-empty{flex:0 0 100%;width:100%;scroll-snap-align:start}
+#vtgFeed .vf-rail .vf-more{flex:0 0 auto;align-self:center;padding:0 18px 0 6px;scroll-snap-align:end}
+#vtgFeed .vf-rail .vf-more:empty{display:none}
+#vtgFeed .vf-rail .vf-end{padding:0;white-space:nowrap}
+#vtgFeed .vf-arrow{
+  display:none;position:absolute;top:42%;z-index:5;width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--line2);background:rgba(7,19,33,.92);color:#fff;font-size:26px;line-height:1;
+  box-shadow:0 8px 24px rgba(0,0,0,.45);align-items:center;justify-content:center;padding:0 0 3px
+}
+#vtgFeed .vf-arrow:hover{border-color:var(--c);color:var(--c)}
+#vtgFeed .vf-arrow.prev{left:-14px}
+#vtgFeed .vf-arrow.next{right:-14px}
+#vtgFeed .vf-arrow[disabled]{opacity:0;pointer-events:none}
+@media(hover:hover) and (pointer:fine){#vtgFeed .vf-arrow{display:flex}}
+#vtgFeed.vf-team-on .vf-railwrap{display:none}
 </style>
+
+
+<script>
+/* Fil en carrousel : flèches (ordinateur) + chargement de la suite en arrivant au bout */
+(function(){
+  var rail=document.getElementById('vfRail'),prev=document.getElementById('vfPrev'),next=document.getElementById('vfNext');
+  if(!rail)return;
+  function step(){var c=rail.querySelector('.vf-post');return c?c.offsetWidth+14:340}
+  function sync(){
+    var max=rail.scrollWidth-rail.clientWidth-2;
+    if(prev)prev.disabled=rail.scrollLeft<=2;
+    if(next)next.disabled=rail.scrollLeft>=max;
+    if(max-rail.scrollLeft<900){var b=document.querySelector('#vfMore [data-vf-more]');if(b)b.click()}
+  }
+  rail.addEventListener('scroll',sync,{passive:true});
+  window.addEventListener('resize',sync);
+  if(prev)prev.addEventListener('click',function(){rail.scrollBy({left:-step(),behavior:'smooth'})});
+  if(next)next.addEventListener('click',function(){rail.scrollBy({left:step(),behavior:'smooth'})});
+  if('MutationObserver' in window)new MutationObserver(function(){setTimeout(sync,60)}).observe(rail,{childList:true,subtree:true});
+  sync();
+})();
+</script>
 
 <style id="vtgHideHomePass">
 /* La carte Pass n'est plus affichée sur l'accueil (elle est dans Mon compte). Elle reste dans la page, masquée, pour alimenter Mon compte. */
