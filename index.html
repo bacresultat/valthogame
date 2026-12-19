@@ -1840,7 +1840,7 @@ body.vtg-in #accueil{overflow:visible;overflow-x:clip;text-align:left;background
 /* ---------- Bandeau d'accueil ---------- */
 .vf-band{
   position:relative;overflow:hidden;
-  padding:clamp(34px,6vw,62px) 0 clamp(64px,8vw,96px);
+  padding:clamp(24px,4vw,40px) 0 clamp(56px,6vw,76px);
   background:
     radial-gradient(ellipse at 86% 6%,rgba(255,255,255,.26),transparent 44%),
     linear-gradient(180deg,#0a2a52 0%,#124a82 48%,#2f7fc0 100%);
@@ -1851,11 +1851,11 @@ body.vtg-in #accueil{overflow:visible;overflow-x:clip;text-align:left;background
 .vf-band .vf-wrap{position:relative;z-index:4}
 .vf-hello{font-size:15px;font-weight:700;color:#e8f4ff;text-shadow:0 2px 14px rgba(0,0,0,.4);margin-bottom:10px}
 #vtgFeed .vf-title{
-  font-size:clamp(34px,6vw,68px);line-height:.96;font-weight:900;letter-spacing:-.045em;
+  font-size:clamp(30px,5vw,52px);line-height:.98;font-weight:900;letter-spacing:-.045em;
   text-transform:uppercase;text-shadow:0 8px 40px rgba(0,0,0,.45);text-wrap:balance;
 }
 #vtgFeed .vf-title span{display:block;color:var(--c);text-shadow:0 0 36px rgba(56,216,245,.55);overflow-wrap:anywhere}
-#vtgFeed .vf-lead{margin-top:16px;max-width:520px;color:#e0eaf2;font-size:15px;line-height:1.6}
+#vtgFeed .vf-lead{margin-top:12px;max-width:520px;color:#e0eaf2;font-size:15px;line-height:1.6}
 
 /* ---------- Grille ---------- */
 .vf-grid{
@@ -1875,7 +1875,7 @@ body.vtg-in #accueil{overflow:visible;overflow-x:clip;text-align:left;background
 button.vf-av{cursor:pointer}
 
 /* ---------- Rangée « en piste » ---------- */
-.vf-stories{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scrollbar-width:none}
+.vf-stories{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 18px;scrollbar-width:none}
 .vf-stories::-webkit-scrollbar{display:none}
 .vf-story{flex:0 0 auto;width:72px;background:none;border:0;padding:0;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:700}
 .vf-story>span{max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1885,17 +1885,6 @@ button.vf-av{cursor:pointer}
 .vf-ring .vf-av{--s:100%;width:100%;height:100%;font-size:24px;border:3px solid var(--deep)}
 .vf-story.add .vf-ring{background:none;border:2px dashed rgba(56,216,245,.6);padding:0}
 .vf-story.add .vf-ring svg{width:26px;height:26px;color:var(--c)}
-
-/* ---------- Bloc « prochain défi » ---------- */
-.vf-cta{
-  display:flex;align-items:center;gap:16px;padding:16px 18px;margin-bottom:18px;border-radius:16px;
-  border:1px solid var(--line2);background:linear-gradient(145deg,#14263a,#0b1726);
-}
-.vf-cta-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(56,216,245,.1);border:1px solid rgba(56,216,245,.3);color:var(--c)}
-.vf-cta-ic svg{width:26px;height:26px}
-.vf-cta-tx{flex:1;min-width:0}
-.vf-cta-tx strong{display:block;font-size:15px;font-weight:800}
-.vf-cta-tx span{display:block;margin-top:3px;font-size:13px;color:var(--mute)}
 
 /* ---------- Boutons ---------- */
 .vf-btn{
@@ -1917,7 +1906,7 @@ button.vf-av{cursor:pointer}
 .vf-fbtn[disabled]{opacity:.55;pointer-events:none}
 
 /* ---------- Onglets ---------- */
-.vf-tabs{scroll-margin-top:100px;display:flex;align-items:center;gap:26px;margin:4px 0 16px;border-bottom:1px solid var(--line)}
+.vf-tabs{scroll-margin-top:100px;display:flex;align-items:center;gap:28px;margin:0 0 14px;border-bottom:1px solid var(--line)}
 .vf-tab{position:relative;background:none;border:0;padding:12px 0;color:var(--mute);font-size:14px;font-weight:700;transition:color .2s}
 .vf-tab:hover,.vf-tab.on{color:#fff}
 .vf-tab::after{content:"";position:absolute;left:0;bottom:-1px;width:0;height:3px;border-radius:5px;background:var(--c);transition:width .25s ease}
@@ -1931,44 +1920,34 @@ button.vf-av{cursor:pointer}
 @keyframes vfDrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 
 /* ---------- LE BILLET : une activité validée ---------- */
-.vf-post{position:relative;margin-bottom:22px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.vf-post{position:relative;margin-bottom:24px;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:0 18px 40px rgba(0,0,0,.28)}
 .vf-ph{display:flex;align-items:center;gap:12px;padding:14px 16px}
 .vf-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .vf-name{align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;color:#fff;font-size:15px;font-weight:800;text-align:left}
 .vf-name:hover{color:var(--c)}
 .vf-sub{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vf-ok{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;color:var(--c);background:rgba(56,216,245,.09);border:1px solid rgba(56,216,245,.32)}
-.vf-ok svg{width:13px;height:13px}
 
-.vf-visual{position:relative;aspect-ratio:3/2;background:#0a2a52;overflow:hidden;isolation:isolate}
-.vf-visual.photo{aspect-ratio:4/5;max-height:620px}
+.vf-visual{position:relative;aspect-ratio:16/9;background:#0a2a52;overflow:hidden;isolation:isolate}
+.vf-visual.photo{aspect-ratio:4/5;max-height:560px}
 .vf-scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
 .vf-visual img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
-.vf-visual::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(0deg,rgba(5,14,26,.86) 0%,rgba(5,14,26,.25) 42%,transparent 66%);pointer-events:none}
-.vf-vt{position:absolute;left:18px;right:116px;bottom:16px;z-index:3}
-#vtgFeed .vf-vt h3{font-size:clamp(20px,3.4vw,27px);line-height:1.05;font-weight:900;letter-spacing:-.025em;text-transform:uppercase;text-shadow:0 4px 24px rgba(0,0,0,.55);overflow-wrap:anywhere}
-.vf-stamp{
-  position:absolute;right:16px;bottom:16px;z-index:3;width:86px;height:86px;border-radius:50%;
-  display:grid;place-content:center;text-align:center;transform:rotate(-9deg);
-  background:rgba(7,19,33,.55);border:2px dashed var(--c);color:var(--c);backdrop-filter:blur(3px);
-  box-shadow:0 0 0 4px rgba(7,19,33,.35);
-}
-.vf-stamp b{display:block;font-size:26px;line-height:1;font-weight:900;letter-spacing:-.04em;color:#fff}
-.vf-stamp small{display:block;margin-top:3px;font-size:10.5px;font-weight:800;letter-spacing:1.6px}
 
-/* le talon perforé */
-.vf-stub{position:relative;padding:22px 18px 14px;color:var(--ink);background:linear-gradient(135deg,#ffffff,#e3f3fc 55%,#bfe3f7)}
+/* le talon perforé : titre, points, actions */
+.vf-stub{position:relative;padding:24px 18px 14px;color:var(--ink);background:linear-gradient(135deg,#ffffff,#e3f3fc 55%,#bfe3f7)}
 .vf-stub::before{content:"";position:absolute;left:20px;right:20px;top:0;border-top:2px dashed rgba(11,42,74,.3)}
 .vf-notch{position:absolute;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--deep);box-shadow:inset 0 0 0 1px var(--line)}
 .vf-notch.l{left:-11px}
 .vf-notch.r{right:-11px}
-.vf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
-.vf-stats div{min-width:0}
-.vf-stats dt{font-size:12px;font-weight:700;color:var(--acc)}
-.vf-stats dd{margin:3px 0 0;font-size:22px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vf-stats dd.sm{font-size:17px;padding-top:4px}
+.vf-line{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+#vtgFeed .vf-line h3{flex:1;min-width:0;font-size:clamp(18px,3vw,22px);line-height:1.2;font-weight:900;letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
+.vf-score{flex:none;text-align:right;line-height:1}
+.vf-score b{display:block;font-size:clamp(28px,5vw,36px);font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.vf-score small{display:block;margin-top:4px;font-size:12px;font-weight:800;color:var(--acc)}
+#vtgFeed .vf-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin:10px 0 14px;font-size:13px;font-weight:700;color:var(--acc)}
+.vf-meta .ok{display:inline-flex;align-items:center;gap:6px;color:#0a7a4f}
+.vf-meta .ok svg{width:14px;height:14px}
 .vf-acts{display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px dashed rgba(11,42,74,.22)}
-.vf-act{display:inline-flex;align-items:center;gap:7px;padding:8px 13px 8px 11px;border-radius:999px;border:1px solid rgba(11,42,74,.22);background:rgba(255,255,255,.55);color:var(--ink);font-size:13px;font-weight:800;transition:transform .15s,background .2s,border-color .2s,color .2s}
+.vf-act{display:inline-flex;align-items:center;gap:7px;padding:9px 15px 9px 12px;border-radius:999px;border:1px solid rgba(11,42,74,.22);background:rgba(255,255,255,.6);color:var(--ink);font-size:13.5px;font-weight:800;transition:transform .15s,background .2s,border-color .2s,color .2s}
 .vf-act:hover{background:#fff;border-color:rgba(11,42,74,.45)}
 .vf-act:active{transform:scale(.95)}
 .vf-act svg{width:19px;height:19px;flex:none}
@@ -1978,7 +1957,7 @@ button.vf-av{cursor:pointer}
 .vf-act.like.pop svg{animation:vfPop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes vfPop{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.28) rotate(4deg)}100%{transform:none}}
 .vf-act.cm.open{border-color:var(--ink)}
-.vf-bars{flex:1;min-width:34px;height:26px;margin-left:6px;color:var(--ink);opacity:.82}
+.vf-bars{flex:1;min-width:34px;height:26px;color:var(--ink);opacity:.82}
 .vf-bars svg{width:100%;height:100%}
 
 /* commentaires */
@@ -2100,6 +2079,13 @@ html.vf-noscroll{overflow:hidden}
   .vf-grid{display:flex;flex-direction:column;gap:16px;padding-bottom:150px}
   .vf-side{display:contents}
   .vf-me{order:1}
+  .vf-pass{padding:14px 16px}
+  .vf-pass-top,.vf-pass-foot{display:none}
+  .vf-me-id{margin-top:0}
+  .vf-pts{margin:10px 0}
+  .vf-pts strong{font-size:30px}
+  .vf-me-act{flex-direction:row}
+  .vf-me-act>*{flex:1}
   .vf-find{order:2;display:none}
   .vf-find.open{display:block}
   .vf-main{order:3}
@@ -2114,21 +2100,12 @@ html.vf-noscroll{overflow:hidden}
 }
 @media(max-width:640px){
   .vf-band{padding-bottom:70px}
-  .vf-cta{flex-wrap:wrap}
-  .vf-cta .vf-btn{width:100%}
   .vf-post{border-radius:18px}
-  .vf-vt{right:100px;left:14px;bottom:14px}
-  .vf-stamp{width:74px;height:74px;right:12px;bottom:12px}
-  .vf-stamp b{font-size:22px}
-  .vf-stats dd{font-size:20px}
-  .vf-stats dd.sm{font-size:15px}
-  .vf-ok{font-size:11px;padding:5px 9px}
-  .vf-act{padding:8px 11px 8px 9px}
+  .vf-act{padding:9px 13px 9px 10px}
   .vf-me-id strong{max-width:170px}
 }
 @media(max-width:380px){
-  .vf-ok span{display:none}
-  .vf-bars{display:none}
+  .vf-act span{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   .vf-sk,.vf-new button,.vf-act.like.pop svg{animation:none}
@@ -2147,7 +2124,7 @@ html.vf-noscroll{overflow:hidden}
       <div class="vf-wrap">
         <p class="vf-hello" id="vfHello">Salut !</p>
         <h1 class="vf-title">Le fil<span>de la station.</span></h1>
-        <p class="vf-lead">Les défis validés des joueurs que tu suis, en direct de la montagne.</p>
+        <p class="vf-lead">Les défis validés des joueurs que tu suis.</p>
       </div>
       <svg class="vf-ridge" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 80V52L180 30 380 58 600 26 820 60 1040 24 1240 54 1440 32V80Z" fill="#071321"/>
@@ -2158,14 +2135,6 @@ html.vf-noscroll{overflow:hidden}
     <div class="vf-wrap vf-grid">
 
       <div class="vf-main">
-        <div class="vf-stories" id="vfStories" aria-label="Joueurs que tu suis"></div>
-
-        <div class="vf-cta">
-          <span class="vf-cta-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 7-13 4 7 3-5 4 11z"/><path d="M10 7V3l4 1.6L10 6"/></svg></span>
-          <div class="vf-cta-tx"><strong>Prêt pour le prochain défi ?</strong><span>Chaque défi validé apparaît ici, sur le fil de tes abonnés.</span></div>
-          <a class="vf-btn" href="#carte-defis">Relever un défi</a>
-        </div>
-
         <div class="vf-tabs" role="tablist" aria-label="Type de fil">
           <button type="button" class="vf-tab on" role="tab" aria-selected="true" data-scope="following">Abonnements</button>
           <button type="button" class="vf-tab" role="tab" aria-selected="false" data-scope="all">Découvrir</button>
@@ -2173,6 +2142,8 @@ html.vf-noscroll{overflow:hidden}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           </button>
         </div>
+
+        <div class="vf-stories" id="vfStories" aria-label="Joueurs que tu suis"></div>
 
         <div class="vf-new hidden" id="vfNew"><button type="button">Nouvelles activités</button></div>
         <div id="vfList" aria-live="polite"></div>
@@ -9611,7 +9582,8 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
         '<div class="vf-pass-foot"><i class="vf-chip"></i><span class="vf-bars">'+bars(lower(name))+'</span></div>'+
       '</div>'+
       '<div class="vf-me-act">'+
-        (u.username?'<button type="button" class="vf-btn ghost full" data-user="'+esc(u.username)+'">Voir mon profil</button>':"")+
+        '<a class="vf-btn full" href="#carte-defis">Relever un défi</a>'+
+        (u.username?'<button type="button" class="vf-btn ghost full" data-user="'+esc(u.username)+'">Mon profil</button>':"")+
       '</div>';
   }
 
@@ -9643,23 +9615,17 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       '<header class="vf-ph">'+av(it)+
         '<div class="vf-who"><button type="button" class="vf-name" data-user="'+esc(it.username)+'">@'+esc(it.username)+'</button>'+
         '<span class="vf-sub">'+esc(sub)+'</span></div>'+
-        '<span class="vf-ok">'+ICON_OK+'<span>Défi validé</span></span>'+
       '</header>'+
       '<div class="vf-visual'+(url?" photo":"")+'">'+scene(seed)+
         (url?'<img src="'+esc(url)+'" alt="Photo du défi « '+esc(it.title)+' »" loading="lazy">':"")+
-        '<div class="vf-vt"><h3>'+esc(it.title)+'</h3></div>'+
-        (pts>0?'<div class="vf-stamp"><b>+'+num(pts)+'</b><small>PTS</small></div>':"")+
       '</div>'+
       '<div class="vf-stub"><i class="vf-notch l"></i><i class="vf-notch r"></i>'+
-        '<dl class="vf-stats">'+
-          '<div><dt>Niveau</dt><dd class="sm">'+esc(tierLabel(it.tier||it.kind))+'</dd></div>'+
-          '<div><dt>Défi validé n°</dt><dd>'+num(it.challenge_no)+'</dd></div>'+
-          '<div><dt>Le</dt><dd class="sm">'+esc(shortDate(it.happened_at))+'</dd></div>'+
-        '</dl>'+
+        '<div class="vf-line"><h3>'+esc(it.title)+'</h3>'+
+          (pts>0?'<div class="vf-score"><b>+'+num(pts)+'</b><small>points</small></div>':"")+'</div>'+
+        '<p class="vf-meta"><span class="ok">'+ICON_OK+'Défi validé</span><span>'+esc(tierLabel(it.tier||it.kind))+'</span><span>Défi n°'+num(it.challenge_no)+'</span></p>'+
         '<div class="vf-acts">'+
           '<button type="button" class="vf-act like'+(it.liked_by_me?" on":"")+'" aria-pressed="'+(it.liked_by_me?"true":"false")+'" aria-label="Féliciter">'+ICON_PEAK+'<span>Bravo</span><b>'+num(it.like_count)+'</b></button>'+
-          '<button type="button" class="vf-act cm" aria-expanded="false" aria-label="Commentaires">'+ICON_CMT+'<b>'+num(it.comment_count)+'</b></button>'+
-          '<span class="vf-bars">'+bars(seed)+'</span>'+
+          '<button type="button" class="vf-act cm" aria-expanded="false" aria-label="Commentaires">'+ICON_CMT+'<span>Commenter</span><b>'+num(it.comment_count)+'</b></button>'+
         '</div>'+
       '</div>'+
       '<div class="vf-cmts hidden"></div>'+
@@ -10185,3 +10151,4 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   }
 }
 </style>
+
