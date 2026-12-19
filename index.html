@@ -2216,7 +2216,7 @@ html.vf-noscroll{overflow:hidden}
           </div>
           <div class="vf-deckbar" id="vfDeckBar" hidden>
             <button type="button" class="vf-deckbtn" id="vfPrev" aria-label="Défi précédent"><span aria-hidden="true">‹</span></button>
-            <div class="vf-deckmid"><b id="vfDeckCount"></b><small id="vfDeckHint">Glisse la carte pour passer au défi suivant</small></div>
+            <div class="vf-deckmid"><b id="vfDeckCount"></b><small id="vfDeckHint">Glisse <i class="vf-nudge" aria-hidden="true">→</i> pour voir la suite</small></div>
             <button type="button" class="vf-deckbtn next" id="vfNext" aria-label="Défi suivant"><span>Suivant</span><span aria-hidden="true">›</span></button>
           </div>
         </div>
@@ -10747,6 +10747,10 @@ document.addEventListener('click',function(e){
 #vtgFeed .vf-deckmid b{display:block;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
 #vtgFeed .vf-deckmid small{display:block;margin-top:3px;font-size:12px;color:var(--mute)}
 #vtgFeed .vf-deckmid small[hidden]{display:none}
+#vtgFeed .vf-deckmid small.vf-hintline,#vtgFeed .vf-deckmid #vfDeckHint{color:var(--c);font-size:13px;font-weight:800}
+#vtgFeed .vf-nudge{display:inline-block;font-style:normal;font-size:16px;font-weight:900;animation:vfNudge 1.3s ease-in-out infinite}
+@keyframes vfNudge{0%,100%{transform:translateX(-3px)}50%{transform:translateX(5px)}}
+@media(prefers-reduced-motion:reduce){#vtgFeed .vf-nudge{animation:none}}
 #vtgFeed.vf-team-on .vf-railwrap{display:none}
 </style>
 
@@ -10799,7 +10803,7 @@ document.addEventListener('click',function(e){
       if(fromDx)snap(ps[idx],fromDx);else bounce(ps[idx],dir);
       return;
     }
-    var cur=ps[idx],nxt=ps[n],x0=fromDx||0,sign=-dir,w=Math.max(window.innerWidth,400);
+    var cur=ps[idx],nxt=ps[n],x0=fromDx||0,sign=x0?(x0>0?1:-1):-dir,w=Math.max(window.innerWidth,400);
     busy=true;used=true;
     cur.style.transform='';cur.style.opacity='';
     cur.classList.remove('dragging');cur.classList.add('leaving');
@@ -10854,7 +10858,7 @@ document.addEventListener('click',function(e){
     d.card.classList.remove('dragging');
     swallow=true;setTimeout(function(){swallow=false},80);
     var dt=Math.max(Date.now()-d.t,1),v=Math.abs(d.dx)/dt;
-    if(!cancel&&(Math.abs(d.dx)>90||(v>.55&&Math.abs(d.dx)>35)))go(d.dx<0?1:-1,d.dx);
+    if(!cancel&&(Math.abs(d.dx)>90||(v>.55&&Math.abs(d.dx)>35)))go(1,d.dx);
     else snap(d.card,d.dx);
   }
   list.addEventListener('pointerup',function(e){endDrag(e,false)});
