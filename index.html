@@ -11067,6 +11067,68 @@ document.addEventListener('click',function(e){
 </style>
 
 
+
+
+<style id="tierEverywhereCss">
+:root{--tier-explorer:#ffffff;--tier-adventurer:#347bd0;--tier-legend:#dcae4d}
+/* Contour de la photo selon la formule, partout (fil, classement, listes, notifications, carte du compte) */
+.vf-av[data-plan="explorer"],.player-avatar[data-plan="explorer"],.vb-av[data-plan="explorer"]{box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(11,42,74,.4)!important}
+.vf-av[data-plan="adventurer"],.player-avatar[data-plan="adventurer"],.vb-av[data-plan="adventurer"]{box-shadow:0 0 0 2px var(--tier-adventurer)!important}
+.vf-av[data-plan="legend"],.player-avatar[data-plan="legend"],.vb-av[data-plan="legend"]{box-shadow:0 0 0 2px var(--tier-legend)!important}
+.vf-av[data-plan="free"],.player-avatar[data-plan="free"],.vb-av[data-plan="free"]{box-shadow:none!important}
+.vf-me-id .vf-av[data-plan="explorer"]{box-shadow:0 0 0 3px #fff,0 0 0 4px rgba(11,42,74,.45)!important}
+.vf-me-id .vf-av[data-plan="adventurer"]{box-shadow:0 0 0 3px var(--tier-adventurer)!important}
+.vf-me-id .vf-av[data-plan="legend"]{box-shadow:0 0 0 3px var(--tier-legend)!important}
+/* Nom du forfait */
+.tier-pill{display:inline-block;margin-right:6px;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:900;letter-spacing:.4px;vertical-align:1px}
+.tier-pill[data-plan="explorer"]{background:#fff;color:#0b2a4a;border:1px solid rgba(11,42,74,.4)}
+.tier-pill[data-plan="adventurer"]{background:var(--tier-adventurer);color:#fff}
+.tier-pill[data-plan="legend"]{background:var(--tier-legend);color:#3b2a05}
+.tier-pill[data-plan="free"]{padding-left:0;color:#6b7f94}
+</style>
+<script id="tierEverywhereJs">
+(function(){
+ var byName={},byId={},NAMES={explorer:"Explorer",adventurer:"Adventurer",legend:"Legend",free:"Free"};
+ function norm(p){p=String(p||"free").toLowerCase();return NAMES[p]?p:"free";}
+ function client(){try{return typeof supabaseClient!=="undefined"?supabaseClient:null;}catch(e){return null;}}
+ function ownName(){try{return String((currentProfile&&currentProfile.username)||"").toLowerCase();}catch(e){return "";}}
+ function planOf(name){name=String(name||"").replace(/^@/,"").trim().toLowerCase();return name&&byName[name]||null;}
+ async function load(){
+  var c=client();if(!c)return;
+  try{
+   var r=await c.from("profiles").select("id,username,plan");
+   if(!r.error&&r.data){r.data.forEach(function(x){var pl=norm(x.plan);if(x.username)byName[String(x.username).toLowerCase()]=pl;if(x.id)byId[x.id]=pl;});}
+  }catch(e){}
+  try{
+   var me=ownName();
+   if(me&&typeof getMyPlan==="function"&&typeof currentUser!=="undefined"&&currentUser)byName[me]=norm(await getMyPlan());
+  }catch(e){}
+  decorate();
+ }
+ function set(el,pl){if(el&&pl&&el.dataset.plan!==pl)el.dataset.plan=pl;}
+ function decorate(){
+  document.querySelectorAll(".vf-av[data-user]").forEach(function(el){set(el,planOf(el.dataset.user));});
+  document.querySelectorAll(".leaderboard-player[data-user] .player-avatar").forEach(function(el){set(el,planOf(el.parentNode.dataset.user));});
+  document.querySelectorAll(".vb-av").forEach(function(el){var b=el.parentNode&&el.parentNode.querySelector(".vb-txt b");if(b)set(el,planOf(b.textContent));});
+  document.querySelectorAll(".vf-me-id").forEach(function(box){
+   var av=box.querySelector(".vf-av"),sp=box.querySelector("span:not(.vf-av):not(.tier-pill)");
+   var pl=av&&av.dataset.plan;if(!sp||!pl||sp.querySelector(".tier-pill"))return;
+   var pill=document.createElement("b");pill.className="tier-pill";pill.dataset.plan=pl;pill.textContent=NAMES[pl];sp.insertBefore(pill,sp.firstChild);
+  });
+ }
+ var t=null;
+ new MutationObserver(function(){if(t)return;t=requestAnimationFrame(function(){t=null;decorate();});}).observe(document.body,{childList:true,subtree:true});
+ var tries=0;(function boot(){if(client()||tries++>20){load();}else setTimeout(boot,500);})();
+ setInterval(load,60000);
+ document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("#accountButton,#mainAccountButton"))setTimeout(load,1500);},true);
+})();
+</script>
+<style id="noActiveNavOnAccount">
+/* Espace compte ouvert : aucune rubrique du menu n'est mise en évidence (PC et mobile) */
+body:has(#accountModal.open) .main-nav .nav-link.active{color:#a9bbce}
+body:has(#accountModal.open) .main-nav .nav-link.active::after{width:0}
+body:has(#accountModal.open) .vtg-mobile-bottom-nav a[data-vtg-section].is-active{color:#9db2c5}
+</style>
 <style id="planManageCss">
 .sp-plan[data-plan="explorer"],.sp-plan[data-plan="adventurer"],.sp-plan[data-plan="legend"]{cursor:pointer}
 .sp-plan[data-plan="explorer"]::after,.sp-plan[data-plan="adventurer"]::after,.sp-plan[data-plan="legend"]::after{content:" ▾";font-size:11px}
