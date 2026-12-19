@@ -3470,12 +3470,13 @@ $("registerForm").addEventListener("submit",async e=>{
    registerCompanyAutocomplete.reset();
 
   }else{
+   // Conserver l'adresse AVANT de réinitialiser le formulaire.
+   const pendingEmail=$("registerEmail").value.trim();
    clearDraft(REGISTER_DRAFT_KEY);
+   sessionStorage.setItem(PENDING_SIGNUP_EMAIL_KEY,pendingEmail);
    $("registerForm").reset();
    registerCompanyAutocomplete.reset();
 
-   const pendingEmail=$("registerEmail").value.trim();
-   sessionStorage.setItem(PENDING_SIGNUP_EMAIL_KEY,pendingEmail);
    $("verifyEmail").value=pendingEmail;
    $("verifyEmailLabel").textContent=pendingEmail;
    $("verifyCode").value="";
