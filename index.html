@@ -3589,7 +3589,7 @@ async function showPlanRow(){
  const key=await getMyPlan();
  const info=planInfo(key);
  const badge=$("spPlanBadge");
- if(badge){badge.textContent=info.label+" · "+info.perDay+" défi"+(info.perDay>1?"s":"")+"/jour";badge.dataset.plan=key;}
+ if(badge){badge.textContent=info.label;badge.dataset.plan=key;const av=document.querySelector("#profileView .sp-avatar");if(av)av.dataset.plan=key;}
  let sub=null,commit=null;
  try{
   const r=await supabaseClient.from("profiles").select("mollie_subscription_id,commitment_until").eq("id",currentUser.id).maybeSingle();
@@ -9070,7 +9070,7 @@ html.pf-noscroll{overflow:hidden}
   function avatar(d,cls){
     var url=d.avatar_url&&/^https:\/\//.test(d.avatar_url)?d.avatar_url:"";
     var ini=esc((d.username||"?").trim().charAt(0).toUpperCase()||"?");
-    return '<div class="pf-av'+(cls?" "+cls:"")+'">'+(url?'<img src="'+esc(url)+'" alt="" data-ini="'+ini+'" onerror="this.parentNode.textContent=this.getAttribute(\'data-ini\')">':ini)+'</div>';
+    return '<div class="pf-av'+(cls?" "+cls:"")+'"'+(d.plan&&PLAN[d.plan]?' data-plan="'+esc(d.plan)+'"':"")+'>'+(url?'<img src="'+esc(url)+'" alt="" data-ini="'+ini+'" onerror="this.parentNode.textContent=this.getAttribute(\'data-ini\')">':ini)+'</div>';
   }
   var CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.6"/></svg>';
   function avEdit(){
@@ -9095,7 +9095,7 @@ html.pf-noscroll{overflow:hidden}
     var d=S.data,own=!!d.is_owner,st=d.settings||{};
     var title=d.full_name||d.username;
     var chips="";
-    if(d.plan&&PLAN[d.plan])chips+='<span class="pf-chip plan">'+esc(PLAN[d.plan])+'</span>';
+    if(d.plan&&PLAN[d.plan])chips+='<span class="pf-chip plan" data-plan="'+esc(d.plan)+'">'+esc(PLAN[d.plan])+'</span>';
     if(d.company)chips+='<span class="pf-chip">'+esc(d.company)+'</span>';
     if(own&&st.profile_public===false)chips+='<span class="pf-chip warn">'+LOCK+'Profil privé</span>';
 
@@ -11062,6 +11062,23 @@ document.addEventListener('click',function(e){
 <style id="vtgHideHomePass">
 /* La carte Pass n'est plus affichée sur l'accueil (elle est dans Mon compte). Elle reste dans la page, masquée, pour alimenter Mon compte. */
 #vtgFeed .vf-me{display:none!important}
+</style>
+
+<style id="planTierColors">
+/* Explorer = blanc · Adventurer = bleu · Legend = orange (couleurs de la page Abonnement) */
+:root{--tier-explorer:#ffffff;--tier-adventurer:#347bd0;--tier-legend:#dcae4d}
+.sp-plan[data-plan="explorer"]{color:#fff;border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.14)}
+.sp-plan[data-plan="adventurer"]{color:#8bb9f1;border-color:var(--tier-adventurer);background:rgba(52,123,208,.22)}
+.sp-plan[data-plan="legend"]{color:#f0c46a;border-color:var(--tier-legend);background:rgba(220,174,77,.20)}
+.sp-avatar[data-plan="explorer"]{box-shadow:0 0 0 4px var(--tier-explorer),0 12px 30px rgba(0,0,0,.4)}
+.sp-avatar[data-plan="adventurer"]{box-shadow:0 0 0 4px var(--tier-adventurer),0 12px 30px rgba(0,0,0,.4)}
+.sp-avatar[data-plan="legend"]{box-shadow:0 0 0 4px var(--tier-legend),0 12px 30px rgba(0,0,0,.4)}
+.pf-av[data-plan="explorer"]{box-shadow:0 0 0 4px var(--pf-bg),0 0 0 7px var(--tier-explorer)}
+.pf-av[data-plan="adventurer"]{box-shadow:0 0 0 4px var(--pf-bg),0 0 0 7px var(--tier-adventurer)}
+.pf-av[data-plan="legend"]{box-shadow:0 0 0 4px var(--pf-bg),0 0 0 7px var(--tier-legend)}
+.pf-chip.plan[data-plan="explorer"]{border-color:rgba(255,255,255,.7);color:#fff;background:rgba(255,255,255,.12)}
+.pf-chip.plan[data-plan="adventurer"]{border-color:var(--tier-adventurer);color:#8bb9f1;background:rgba(52,123,208,.2)}
+.pf-chip.plan[data-plan="legend"]{border-color:var(--tier-legend);color:#f0c46a;background:rgba(220,174,77,.18)}
 </style>
 </body>
 </html>
