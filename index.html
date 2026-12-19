@@ -2200,11 +2200,12 @@ html.vf-noscroll{overflow:hidden}
 
       <div class="vf-main">
         <div class="vf-tabs" role="tablist" aria-label="Type de fil">
-          <button type="button" class="vf-tab on" role="tab" aria-selected="true" data-scope="following">Abonnements</button>
-          <button type="button" class="vf-tab" role="tab" aria-selected="false" data-scope="all">Découvrir</button>
+          <button type="button" class="vf-tab on" role="tab" aria-selected="true" data-scope="all">Découvrir</button>
+          <button type="button" class="vf-tab" role="tab" aria-selected="false" data-scope="following">Abonnements</button>
           <button type="button" class="vf-tab hidden" role="tab" aria-selected="false" data-scope="team" id="vfTeamTab">Ma team<i class="vf-dot hidden" id="vfTeamDot"></i></button>
         </div>
 
+        <div class="vf-intro"><h2>Le fil des défis</h2><p>Chaque carte est un défi réalisé par un joueur et validé par l’équipe : sa photo, les points gagnés et le niveau. Félicite avec <b>Bravo</b>, commente, ou relève ton propre défi.</p></div>
         <div class="vf-stories" id="vfStories" aria-label="Joueurs que tu suis"></div>
 
         <div class="vf-new hidden" id="vfNew"><button type="button">Nouvelles activités</button></div>
@@ -9440,7 +9441,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   var BUCKET="challenge-proofs",PAGE=10;
   var $=function(id){return document.getElementById(id);};
   var S={
-    user:null,me:null,scope:"following",items:[],urls:{},done:false,loading:false,token:0,searchToken:0,
+    user:null,me:null,scope:"all",items:[],urls:{},done:false,loading:false,token:0,searchToken:0,
     following:{},pending:{},followingList:[],stats:{followers:0,following:0},pts:null,rank:null,validated:null,
     sugg:[],missing:false,pollTimer:null,reloadTimer:null,io:null,started:null
   };
@@ -9679,7 +9680,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   function postHTML(it){
     var url=it.image_path?S.urls[it.image_path]:"";
     var seed=String(it.submission_id);
-    var sub=[ago(it.happened_at),it.company].filter(Boolean).join(" · ");
+    var sub=["a relevé un défi",ago(it.happened_at),it.company].filter(Boolean).join(" · ");
     var pts=Number(it.points)||0;
     return '<article class="vf-post" data-id="'+esc(it.submission_id)+'">'+
       '<header class="vf-ph">'+av(it)+
@@ -10107,7 +10108,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     T.active=!!(T.ov&&T.ov.me&&T.ov.me.status==="active");
     var show=T.active||!!(S.me&&S.me.account_type==="seasonal");
     $("vfTeamTab").classList.toggle("hidden",!show);
-    if(!show&&S.scope==="team"){S.scope="following";activateTab("following");loadFeed(true);}
+    if(!show&&S.scope==="team"){S.scope="all";activateTab("all");loadFeed(true);}
     updateTeamDot();
     if(S.scope==="team")renderTeam();
     renderMembers();
@@ -10256,11 +10257,11 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   async function startFeed(){
     var id=S.user.id;
     S.started=id;
-    S.scope="following";
+    S.scope="all";
     S.missing=false;
     S.stats={followers:0,following:0};
     S.pts=null;S.rank=null;S.validated=null;S.following={};S.pending={};S.followingList=[];S.sugg=[];recentBy={};
-    activateTab("following");
+    activateTab("all");
     T.ov=null;T.active=false;T.sig="";T.unread=false;T.tick=0;
     $("vfTeamTab").classList.add("hidden");$("vfTeam").innerHTML="";$("vfMembers").classList.add("hidden");
     $("vfList").innerHTML=skeleton();
@@ -10612,6 +10613,14 @@ document.addEventListener('click',function(e){
   if(typeof supabaseClient!=='undefined'&&supabaseClient&&supabaseClient.auth)supabaseClient.auth.onAuthStateChange(function(){setTimeout(refresh,300)});
 })();
 </script>
+
+<style id="vtgFeedIntro">
+#vtgFeed .vf-intro{margin:14px 0 6px;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(56,216,245,.1),rgba(56,216,245,.03))}
+#vtgFeed .vf-intro h2{margin:0 0 4px;font-size:17px;font-weight:900;letter-spacing:-.02em;color:#fff}
+#vtgFeed .vf-intro p{margin:0;font-size:13.5px;line-height:1.55;color:var(--soft)}
+#vtgFeed .vf-intro b{color:var(--c)}
+#vtgFeed.vf-team-on .vf-intro{display:none}
+</style>
 </body>
 </html>
 
