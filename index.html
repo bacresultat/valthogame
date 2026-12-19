@@ -2537,21 +2537,23 @@ html.vf-noscroll{overflow:hidden}
     <div class="sp-bar"><i id="uxBar"></i></div>
     <p class="sp-hint" id="uxPlanHint"></p>
 
-    <div class="sp-actions">
-      <button class="sp-btn main hidden" id="adminButton">Administration</button>
-      <button class="sp-btn" id="viewPublicProfile" type="button">Voir mon profil public</button>
-      <button class="sp-btn" id="editProfile">Modifier mon profil</button>
-      <button class="sp-btn ghost hidden" id="cancelPlan">Résilier mon abonnement</button>
-      <button class="sp-btn ghost" id="logoutButton">Me déconnecter</button>
-      <button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button>
-    </div>
   </aside>
 
   <div class="pv-main">
+    <section class="sp-map-card">
+      <div class="sp-map-heading">
+        <div><span class="sp-map-kicker">TON PARCOURS</span><h3>Ma carte des défis</h3><p>Retrouve sur la carte les lieux de tes défis validés.</p></div>
+        <span class="sp-map-count" id="spMapCount">0 lieu</span>
+      </div>
+      <div id="spProfileMap" role="application" aria-label="Carte des défis réalisés"></div>
+      <div class="sp-map-legend"><i></i> Défi validé <span>•</span> Les positions disponibles apparaissent ici.</div>
+    </section>
+
     <div class="pv-tabs" role="tablist">
       <button type="button" class="on" data-pv="defis">Mes défis</button>
       <button type="button" class="hidden" id="pvTeamTab" data-pv="team">Ma team<i class="pv-dot hidden" id="pvTeamDot"></i></button>
       <button type="button" data-pv="info">Mes informations</button>
+      <button type="button" data-pv="account">Compte</button>
     </div>
 
     <div class="pv-pane" id="pvDefis">
@@ -2569,6 +2571,17 @@ html.vf-noscroll{overflow:hidden}
 </div>
     <div class="pv-pane hidden" id="pvTeam"><div id="tmBox"><p class="sp-hint">Chargement…</p></div></div>
     <div class="pv-pane hidden" id="pvInfo"><div id="profileDetails" class="sp-info"></div></div>
+    <div class="pv-pane hidden" id="pvAccount">
+      <div class="sp-account-head"><span class="sp-map-kicker">PARAMÈTRES PERSONNELS</span><h3>Gérer mon compte</h3><p>Retrouve ici toutes les actions liées à ton profil et à ton accès ValThoGame.</p></div>
+      <div class="sp-account-actions">
+        <button class="sp-btn" id="viewPublicProfile" type="button">Voir mon profil public</button>
+        <button class="sp-btn main" id="editProfile" type="button">Modifier mon profil</button>
+        <button class="sp-btn ghost hidden" id="cancelPlan" type="button">Résilier mon abonnement</button>
+        <button class="sp-btn ghost" id="logoutButton" type="button">Me déconnecter</button>
+        <button class="sp-del" id="deleteAccount" type="button">Supprimer mon compte</button>
+        <button class="sp-btn main hidden" id="adminButton">Administration</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -2858,10 +2871,10 @@ function showView(view){
 
  if(view!=="profileView"){
   if(typeof stopPoll==="function")stopPoll();
-  ["pvDefis","pvTeam","pvInfo"].forEach(id=>$(id)?.classList.add("hidden"));
+  ["pvDefis","pvTeam","pvInfo","pvAccount"].forEach(id=>$(id)?.classList.add("hidden"));
   document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.classList.remove("on"));
  }else{
-  ["pvTeam","pvInfo"].forEach(id=>$(id)?.classList.add("hidden"));
+  ["pvTeam","pvInfo","pvAccount"].forEach(id=>$(id)?.classList.add("hidden"));
   $("pvDefis")?.classList.remove("hidden");
   document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.pv==="defis"));
  }
@@ -4123,6 +4136,54 @@ $("avatarInput").onchange=async function(){
  this.value="";
 };
 
+/* ===== CARTE PERSONNELLE DES DÉFIS VALIDÉS ===== */
+let spProfileMap = null;
+let spProfileMarkers = null;
+function renderProfileChallengeMap(approvedRows){
+  const host=$("spProfileMap");
+  if(!host)return;
+  const points=[];
+  (approvedRows||[]).forEach(function(row){
+    const attempt=Array.isArray(row.challenge_attempts)?row.challenge_attempts[0]:(row.challenge_attempts||{});
+    const challenge=Array.isArray(attempt.challenges)?attempt.challenges[0]:(attempt.challenges||{});
+    const lat=Number(row.latitude)||Number(challenge.lat);
+    const lng=Number(row.longitude)||Number(challenge.lng);
+    if(Number.isFinite(lat)&&Number.isFinite(lng)&&lat!==0&&lng!==0){
+      points.push({lat:lat,lng:lng,title:challenge.title||"Défi validé",date:row.reviewed_at||row.submitted_at});
+    }
+  });
+  const count=$("spMapCount");
+  if(count)count.textContent=points.length+" lieu"+(points.length>1?"x":"");
+  if(typeof L==="undefined"){
+    host.innerHTML='<div class="sp-map-fallback">Chargement de la carte…</div>';
+    if(!host.dataset.mapRetry){
+      host.dataset.mapRetry="1";
+      setTimeout(function(){host.dataset.mapRetry="";renderProfileChallengeMap(approvedRows||[]);},500);
+    }
+    return;
+  }
+  if(!spProfileMap){
+    spProfileMap=L.map(host,{scrollWheelZoom:false,zoomControl:true}).setView([45.2979,6.5806],11);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(spProfileMap);
+    spProfileMarkers=L.featureGroup().addTo(spProfileMap);
+  }
+  spProfileMarkers.clearLayers();
+  points.forEach(function(point){
+    const marker=L.circleMarker([point.lat,point.lng],{
+      radius:8,color:"#071321",weight:3,fillColor:"#38d8f5",fillOpacity:1
+    }).bindPopup('<strong>'+escapeHTML(point.title)+'</strong><br><span>'+ (point.date?new Date(point.date).toLocaleDateString("fr-FR"):"Défi validé") +'</span>');
+    spProfileMarkers.addLayer(marker);
+  });
+  if(points.length){
+    const bounds=spProfileMarkers.getBounds();
+    if(points.length===1)spProfileMap.setView(bounds.getCenter(),14);
+    else spProfileMap.fitBounds(bounds.pad(.18),{maxZoom:14});
+  }else{
+    spProfileMap.setView([45.2979,6.5806],11);
+  }
+  setTimeout(function(){if(spProfileMap)spProfileMap.invalidateSize();},180);
+}
+
 /* ===== ESPACE JOUEUR : MES DÉFIS ===== */
 async function loadPlayerSpace(data) {
   await showPlanRow();
@@ -4152,7 +4213,7 @@ async function loadPlayerSpace(data) {
   try {
     const { data: subs, error } = await supabaseClient
       .from("challenge_submissions")
-      .select("id,status,submitted_at,reviewed_at,admin_comment,proof_type,comment,challenge_attempts(challenge_id,challenges(title,description,points))")
+      .select("id,status,submitted_at,reviewed_at,admin_comment,proof_type,comment,latitude,longitude,challenge_attempts(challenge_id,challenges(title,description,points,place_name,lat,lng))")
       .eq("user_id", currentUser.id)
       .order("submitted_at", { ascending: false })
       .limit(30);
@@ -4184,6 +4245,9 @@ async function loadPlayerSpace(data) {
       if (availabilityError) throw availabilityError;
       availableRejectedIds = new Set((availableChallenges || []).map(x => String(x.id)));
     }
+
+    // Carte personnelle : positions GPS de preuve, puis coordonnées du défi si disponibles.
+    renderProfileChallengeMap(submissions.filter(x => x.status === "approved"));
 
     const nowForRetry = Date.now();
     const visibleSubmissions = submissions.filter(x => {
@@ -6985,7 +7049,7 @@ function jpegBlob(file,maxSide){
 
 /* ---------- Onglets de l'espace joueur ---------- */
 function pvTab(n){
- const ids={defis:"pvDefis",team:"pvTeam",info:"pvInfo"};
+ const ids={defis:"pvDefis",team:"pvTeam",info:"pvInfo",account:"pvAccount"};
  if(!Object.prototype.hasOwnProperty.call(ids,n))n="defis";
  document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>{
   const active=b.dataset.pv===n;
@@ -6994,6 +7058,7 @@ function pvTab(n){
  });
  Object.entries(ids).forEach(([key,id])=>$(id).classList.toggle("hidden",key!==n));
  if(n==="team"){loadTeam();startPoll();}else stopPoll();
+ if(n==="account"&&spProfileMap)setTimeout(()=>spProfileMap.invalidateSize(),120);
 }
 
 document.querySelectorAll("#profileView .pv-tabs button").forEach(b=>b.onclick=()=>pvTab(b.dataset.pv));
@@ -10296,6 +10361,82 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
 })();
 </script>
 
+
+
+<style id="vtgAccountProfileRefresh">
+/* Profil / compte : tableau de bord cohérent, carte et réglages réunis. */
+#profileView{max-width:1480px;margin:0 auto;padding:26px clamp(16px,3vw,42px) 42px!important;display:grid;grid-template-columns:minmax(260px,310px) minmax(0,1fr);gap:26px;align-items:start}
+#profileView .pv-side{position:sticky;top:calc(var(--header-height) + 18px);padding:24px 20px;background:linear-gradient(155deg,rgba(18,49,75,.9),rgba(8,22,37,.96));border:1px solid #29445d;border-radius:22px;box-shadow:0 18px 55px rgba(0,0,0,.2)}
+#profileView .pv-main{min-width:0;margin:0;padding:0;display:flex;flex-direction:column;gap:18px}
+#profileView .sp-hero{margin:0 0 20px}
+#profileView .sp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+#profileView .sp-stats>div{min-width:0;padding:14px 7px;background:rgba(4,16,29,.7);border:1px solid rgba(135,180,210,.16);border-radius:14px}
+#profileView .sp-bar{height:7px;border-radius:20px;background:#1a3349;overflow:hidden}
+#profileView .sp-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#168eb7,#52e2f5)}
+#profileView .sp-hint{font-size:12px;line-height:1.55;color:#9eb4c8}
+#profileView .sp-side-admin{margin:18px 0 0}
+#profileView .sp-map-card{padding:20px;background:linear-gradient(145deg,#102940,#0a1a2a);border:1px solid #29445d;border-radius:20px;box-shadow:0 14px 38px rgba(0,0,0,.16)}
+.sp-map-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+.sp-map-kicker{display:block;color:#38d8f5;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:7px}
+.sp-map-heading h3,.sp-account-head h3{margin:0;color:#f5fbff;font-size:22px;letter-spacing:-.5px}
+.sp-map-heading p,.sp-account-head p{margin:6px 0 0;color:#9db4c9;font-size:13px;line-height:1.5}
+.sp-map-count{flex:0 0 auto;padding:7px 10px;border:1px solid rgba(56,216,245,.25);border-radius:999px;color:#bceefa;background:rgba(56,216,245,.08);font-size:11px;font-weight:800}
+#spProfileMap{height:280px;width:100%;border-radius:14px;overflow:hidden;background:#0b1c2d;border:1px solid rgba(160,198,222,.18);z-index:0}
+.sp-map-legend{display:flex;align-items:center;gap:8px;margin-top:11px;color:#8fa9bf;font-size:11px}
+.sp-map-legend i{width:8px;height:8px;border-radius:50%;background:#38d8f5;box-shadow:0 0 0 3px rgba(56,216,245,.15)}
+.sp-map-fallback{height:100%;display:grid;place-items:center;padding:20px;text-align:center;color:#a9bbce;font-size:13px}
+#profileView .pv-tabs{margin:0;flex:0 0 auto}
+#profileView .pv-pane{min-width:0}
+#profileView .sp-account-head{padding:22px;background:linear-gradient(140deg,rgba(17,54,79,.75),rgba(10,27,43,.85));border:1px solid #29445d;border-radius:18px;margin-bottom:14px}
+#profileView .sp-account-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:18px;background:rgba(12,30,47,.8);border:1px solid #29445d;border-radius:18px}
+#profileView .sp-account-actions>*{margin:0!important;min-height:48px}
+#profileView .sp-account-actions .sp-del{grid-column:1/-1}
+#profileView .sp-account-actions #adminButton{grid-column:1/-1}
+#profileView .sp-challenge-cta{margin-top:18px}
+#profileView .sp-challenge-cta .sp-btn{max-width:260px}
+.vf-searchbar{max-width:790px;margin:0 auto}
+.vf-searchbar input{height:66px;padding-left:66px;border-radius:20px;border:1px solid rgba(168,222,244,.5);background:linear-gradient(110deg,rgba(5,20,34,.96),rgba(11,42,63,.94));box-shadow:0 18px 48px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.09);font-size:16px;letter-spacing:.1px}
+.vf-searchbar input::placeholder{color:#c1d3df}
+.vf-searchbar input:focus{border-color:#5ce4fa;box-shadow:0 0 0 4px rgba(56,216,245,.16),0 18px 48px rgba(0,0,0,.36)}
+.vf-si{left:24px}
+.vf-schip{right:18px;width:38px;height:28px;border-radius:9px;background:linear-gradient(135deg,#45dafa,#147da8);opacity:1}
+.vf-searchbar:after{content:"JOUEURS";position:absolute;right:68px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:900;letter-spacing:1.5px;color:#9cc8d8;pointer-events:none}
+@media(max-width:899px){
+ #profileView{display:flex;flex-direction:column;gap:18px;padding:16px 14px 38px!important}
+ #profileView .pv-side{position:relative;top:auto;width:100%;padding:20px 16px}
+ #profileView .pv-main{width:100%;padding:0!important;gap:14px}
+ #profileView .sp-hero{margin:0 0 16px}
+ #profileView .sp-map-card{width:100%;padding:15px}
+ #spProfileMap{height:250px}
+ #profileView .pv-tabs{width:100%;gap:4px;padding:4px}
+ #profileView .pv-tabs button{min-width:0;padding:11px 6px;font-size:11px}
+ #profileView .sp-account-actions{grid-template-columns:minmax(0,1fr)}
+ #profileView .sp-account-actions .sp-del,#profileView .sp-account-actions #adminButton{grid-column:auto}
+}
+@media(max-width:480px){
+ #profileView{padding:12px 10px 34px!important}
+ #profileView .sp-map-heading h3{font-size:19px}
+ #profileView .sp-map-heading p{font-size:12px}
+ #spProfileMap{height:220px}
+ #profileView .pv-tabs button{font-size:10px;padding:10px 4px}
+ .vf-top{padding:20px 0 55px}
+ .vf-searchbar input{height:58px;font-size:14px;padding-left:55px;padding-right:64px}
+ .vf-si{left:18px;width:19px;height:19px}
+ .vf-schip{right:13px;width:32px;height:24px}
+ .vf-searchbar:after{right:55px;font-size:8px}
+}
+@media(max-width:760px){
+ /* La navigation basse ne doit jamais recouvrir les actions du compte. */
+ body.vtg-account-open .vtg-mobile-bottom-nav{display:none!important}
+ html body #accountModal{z-index:100006!important}
+ html body #accountModal .panel{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
+ html body #accountModal:has(#profileView:not(.hidden)),
+ html body #accountModal:has(#adminView:not(.hidden)){top:var(--header-height)!important;bottom:0!important}
+ html body #accountModal:has(#profileView:not(.hidden)) .close,
+ html body #accountModal:has(#adminView:not(.hidden)) .close{top:calc(var(--header-height) + 10px)!important}
+ #profileView .sp-account-actions .sp-del{margin-bottom:10px!important}
+}
+</style>
 </body>
 </html>
 
