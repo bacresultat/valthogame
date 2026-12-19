@@ -409,6 +409,22 @@ p {
 @keyframes vtgAuthSpin { to { transform:rotate(360deg) } }
 #statusMessage { min-height:0; }
 #statusMessage:not(:empty) { margin:14px 0 0; padding:11px 13px; background:rgba(56,216,245,.07); border:1px solid rgba(56,216,245,.18); color:#c8f6ff!important; font-size:13px; }
+/* AUTH DESKTOP : pas de barre de défilement à l'intérieur de la carte */
+@media (min-width: 601px) {
+  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) {
+    align-items: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 28px 18px;
+  }
+  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .panel {
+    max-height: none;
+    overflow: visible;
+    margin: auto;
+    flex: 0 0 auto;
+  }
+}
+
 @media(max-width:600px) {
  #accountModal { padding:10px!important; align-items:center!important; }
  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .panel { width:100%; max-width:460px; max-height:calc(100dvh - 20px); padding:27px 19px 22px; border-radius:19px; }
