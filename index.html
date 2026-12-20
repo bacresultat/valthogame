@@ -5403,15 +5403,12 @@ if (mobileMenuButton && mainNav) {
     var user=(typeof getLoggedUser==="function")?await getLoggedUser():null;
     hasActiveTeam=!!user&&await checkActiveTeam();
     var actions=$("dmModeActions"),note=$("dmModeNote");
-    var html='';
-    if(hasActiveTeam){
-      html+='<button type="button" class="dm-mode-choice" data-index="01" data-audience="seasonal"><span class="dm-mode-index">COLLECTIF · SAISO</span><strong>Défis de ma team</strong><small>Relève les missions de ton équipe et fais avancer son classement.</small></button>';
-    }else{
-      html+='<button type="button" class="dm-mode-choice" data-index="01" data-audience="seasonal"><span class="dm-mode-index">COLLECTIF · SAISO</span><strong>Défis SAISO</strong><small>Réservés aux membres d’une équipe saisonnière.</small></button>';
-    }
-    html+='<button type="button" class="dm-mode-choice public" data-index="02" data-audience="public"><span class="dm-mode-index">INDIVIDUEL · OUVERT À TOUS</span><strong>Défis publics</strong><small>Joue où tu veux, gagne des points et fais progresser ton classement personnel.</small></button>';
-    actions.innerHTML=html;
-    note.innerHTML=hasActiveTeam?'Tu peux choisir librement : les défis publics restent accessibles même si tu appartiens à une team.':(user?'Ton compte n’est pas membre actif d’une team SAISO. Tu peux rejoindre une équipe ou jouer aux défis publics.':'Connecte-toi pour accéder aux défis de ta team. Les défis publics sont ouverts à tous les joueurs.');
+    var team='<svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg>';
+    var solo='<svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>';
+    actions.innerHTML=
+      '<button type="button" class="vm-choice soon" data-audience="seasonal" aria-label="Défis SAISO, bientôt disponibles"><span class="vm-soon">BIENTÔT</span><span class="vm-ico">'+team+'</span><b class="vm-name">Défis SAISO</b></button>'+
+      '<button type="button" class="vm-choice pub" data-audience="public" aria-label="Défis publics"><span class="vm-ico">'+solo+'</span><b class="vm-name">Défis publics</b><span class="vm-arrow" aria-hidden="true">→</span></button>';
+    note.innerHTML='';
   }
   function challengePopup(c){
     var citywide=c.kind!=="site";
@@ -5426,7 +5423,9 @@ if (mobileMenuButton && mainNav) {
     return 2*R*Math.asin(Math.sqrt(a))<3;
   }
   function isAway(){return !!last&&!inVT(last[0],last[1]);}
-  function showAwayPopup(){
+  var ICO_PIN='<svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+  var ICO_TEAM='<svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg>';
+  function showSoonPopup(cfg){
     var el=$("vtgAway");
     if(!el){
       var css=[
@@ -5458,25 +5457,51 @@ if (mobileMenuButton && mainNav) {
       var st=document.createElement("style");st.id="vtgAwayCss";st.textContent=css;document.head.appendChild(st);
       el=document.createElement("div");el.id="vtgAway";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","vaTitle");
       el.innerHTML='<div class="va-card"><div class="va-snow"></div>'+
-        '<div class="va-ico"><i></i><i></i><i></i><span><svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></span></div>'+
+        '<div class="va-ico"><i></i><i></i><i></i><span id="vaIcon"></span></div>'+
         '<span class="va-pill">BIENTÔT DISPONIBLE</span>'+
-        '<h3 id="vaTitle">Pas encore ici… mais ça arrive !</h3>'+
-        '<p>Les défis à <b id="vaPlace"></b> sont indisponibles pour le moment.</p>'+
-        '<p class="va-sub">De nouvelles zones de jeu arrivent bientôt. En attendant, tous les défis se relèvent à Val Thorens.</p>'+
-        '<button type="button" class="va-go" id="vaGo">⛷ Jouer à Val Thorens</button>'+
-        '<button type="button" class="va-no" id="vaNo">Explorer la carte</button></div>';
+        '<h3 id="vaTitle"></h3>'+
+        '<p id="vaText"></p>'+
+        '<p class="va-sub" id="vaSub"></p>'+
+        '<button type="button" class="va-go" id="vaGo"></button>'+
+        '<button type="button" class="va-no" id="vaNo"></button></div>';
       document.body.appendChild(el);
       var onKey=function(e){if(e.key==="Escape")closeAway();};
       function closeAway(){el.classList.remove("open");document.removeEventListener("keydown",onKey,true);}
       el._close=closeAway;el._key=onKey;
       $("vaNo").onclick=closeAway;
-      $("vaGo").onclick=function(){closeAway();setMode("site");};
       el.addEventListener("click",function(e){if(e.target===el)closeAway();});
     }
-    $("vaPlace").textContent=(last&&last[2])?last[2]:"cet endroit";
+    $("vaIcon").innerHTML=cfg.icon||ICO_PIN;
+    $("vaTitle").textContent=cfg.title;
+    $("vaText").textContent=cfg.text;
+    $("vaSub").textContent=cfg.sub||"";
+    $("vaGo").textContent=cfg.go;
+    $("vaNo").textContent=cfg.no||"Fermer";
+    $("vaGo").onclick=function(){el._close();if(cfg.onGo)cfg.onGo();};
     el.classList.add("open");
+    document.removeEventListener("keydown",el._key,true);
     document.addEventListener("keydown",el._key,true);
-    var go=$("vaGo");if(go)go.focus();
+    $("vaGo").focus();
+  }
+  function showAwayPopup(){
+    showSoonPopup({
+      icon:ICO_PIN,
+      title:"Pas encore ici… mais ça arrive !",
+      text:"Les défis à "+((last&&last[2])?last[2]:"cet endroit")+" sont indisponibles pour le moment.",
+      sub:"De nouvelles zones de jeu arrivent bientôt. En attendant, tous les défis se relèvent à Val Thorens.",
+      go:"⛷ Jouer à Val Thorens",no:"Explorer la carte",
+      onGo:function(){setMode("site");}
+    });
+  }
+  function showSeasonalSoon(){
+    showSoonPopup({
+      icon:ICO_TEAM,
+      title:"Les défis saisonniers arrivent !",
+      text:"Les défis saisonniers ne sont pas encore disponibles.",
+      sub:"On prépare le grand lancement. En attendant, relève les défis publics et grimpe au classement.",
+      go:"🏔 Voir les défis publics",no:"Fermer",
+      onGo:function(){selectedAudience="public";if(locationChoice)show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);}
+    });
   }
   function awayOnly(c){
     if(!c||c.kind!=="site"||!last)return false;
@@ -5602,10 +5627,7 @@ if (mobileMenuButton && mainNav) {
   $("dmModeActions").addEventListener("click",function(e){
     var b=e.target.closest("[data-audience]");if(!b||!locationChoice)return;
     var audience=b.dataset.audience;
-    if(audience==="seasonal"&&!hasActiveTeam){
-      $("dmModeNote").innerHTML='Pour accéder aux défis SAISO, rejoins une équipe saisonnière. <button type="button" id="dmJoinTeam">Découvrir les équipes</button><br><button type="button" id="dmBackPublic">Voir les défis publics</button>';
-      return;
-    }
+    if(audience==="seasonal"){showSeasonalSoon();return;}
     selectedAudience=audience;
     show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);
   });
@@ -8213,7 +8235,8 @@ $("tmBox").addEventListener("submit",async e=>{
    TM.busy=false;await reload();
   }catch(err){
    if(path)await supabaseClient.storage.from(BUCKET).remove([path]);
-   toast(err.message||String(err));
+   console.error("request_captain :",{code:err&&err.code,message:err&&err.message,details:err&&err.details,hint:err&&err.hint});
+   toast((err.message||String(err))+(err.hint?" — "+err.hint:""));
    sub.disabled=false;sub.textContent="Envoyer ma demande de capitaine";
   }finally{TM.busy=false;}
  }
@@ -13358,6 +13381,31 @@ setTimeout(updateBar,400);
 /* la barre de défilement du profil ne fait plus « sauter » le contenu quand elle apparaît ou disparaît */
 html body #accountModal:has(#profileView:not(.hidden)),
 html body #accountModal:has(#adminView:not(.hidden)){scrollbar-gutter:stable both-edges}
+</style>
+<style id="vmChoice">
+/* « Tu joues pour qui ? » : deux gros choix visuels, aucun texte superflu */
+#dmMode .dm-mode-kicker,#dmMode .dm-mode-head p,#dmModeNote{display:none!important}
+#dmMode .dm-mode-head{margin-bottom:clamp(18px,3vw,28px)}
+#dmModeActions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:clamp(12px,2.4vw,22px)!important}
+.vm-choice{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2vw,18px);min-height:clamp(180px,24vw,240px);padding:26px 12px;border-radius:26px;cursor:pointer;color:#fff;text-align:center;font:inherit;border:1px solid rgba(140,210,240,.22);background:linear-gradient(160deg,rgba(24,56,90,.88),rgba(8,22,38,.94));box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1);transition:transform .25s cubic-bezier(.2,.9,.3,1.2),border-color .25s,box-shadow .25s;-webkit-tap-highlight-color:transparent;animation:vmIn .55s cubic-bezier(.2,.9,.25,1.1) both}
+.vm-choice+.vm-choice{animation-delay:.12s}
+.vm-choice:before{content:"";position:absolute;left:-20%;right:-20%;top:-45%;height:85%;background:radial-gradient(ellipse at 50% 0%,rgba(56,216,245,.3),transparent 70%);opacity:.55;transition:opacity .3s;pointer-events:none}
+.vm-choice:hover,.vm-choice:focus-visible{transform:translateY(-6px) scale(1.02);border-color:rgba(56,216,245,.75);box-shadow:0 26px 55px rgba(0,0,0,.45),0 0 0 1px rgba(56,216,245,.35),0 0 38px rgba(56,216,245,.25);outline:none}
+.vm-choice:hover:before{opacity:1}
+.vm-choice:active{transform:scale(.97)}
+.vm-ico{position:relative;width:clamp(66px,10vw,92px);height:clamp(66px,10vw,92px);border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#7cf0ff,#38d8f5 50%,#2a7fd6);box-shadow:0 12px 30px rgba(56,216,245,.4)}
+.vm-ico:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(56,216,245,.55);animation:vmPulse 2.6s ease-out infinite}
+.vm-ico svg{width:48%;height:48%;display:block}
+.vm-name{position:relative;font-size:clamp(17px,3.2vw,25px);font-weight:900;letter-spacing:.01em;line-height:1.15}
+.vm-arrow{position:absolute;right:14px;bottom:12px;font-size:20px;font-weight:900;color:#38d8f5;transition:transform .25s}
+.vm-choice:hover .vm-arrow{transform:translateX(5px)}
+.vm-choice.pub{border-color:rgba(56,216,245,.5);background:linear-gradient(160deg,rgba(14,78,104,.9),rgba(8,26,44,.95))}
+.vm-soon{position:absolute;top:12px;right:12px;padding:5px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.12em;color:#cfe6f5;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+.vm-choice.soon .vm-ico{background:linear-gradient(145deg,#6b8aa5,#35506a);box-shadow:none}
+.vm-choice.soon .vm-ico:after{border-color:rgba(160,190,215,.35)}
+@keyframes vmIn{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes vmPulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.45);opacity:0}}
+@media(prefers-reduced-motion:reduce){.vm-choice,.vm-ico:after{animation:none!important}}
 </style>
 <script id="vtgAutoRefresh">
 /* Rafraîchissements automatiques discrets (pas de « Chargement… », rien n'est effacé pendant que tu écris) */
