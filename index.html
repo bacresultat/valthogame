@@ -2822,7 +2822,7 @@ html.vf-noscroll{overflow:hidden}
             <h4>Le défi</h4>
             <input id="chTitle" placeholder="Titre (ex. Selfie face au glacier)" required>
             <textarea id="chDesc" placeholder="Décris la mission en une ou deux phrases" rows="2"></textarea>
-            <div class="ad2-ptsrow"><input id="chPoints" type="number" min="1" value="1" placeholder="Points" required aria-label="Points à gagner"><span id="ad2Slope" class="ad2-slope green">Piste verte</span></div>
+            <div class="ad2-ptsrow"><input id="chPoints" type="number" min="1" value="1" placeholder="Points" required aria-label="Points à gagner"></div>
           </div></section>
 
           <section class="ad2-sec"><div class="ad2-num">2</div><div class="ad2-body">
@@ -3535,6 +3535,7 @@ function friendlyAuthError(err){
  return null;
 }
 (function(){
+function toast(t){if(typeof showToast==="function")showToast(t);}   /* message de confirmation (l'espace admin en avait besoin) */
  const today=new Date(),max=today.toISOString().slice(0,10);
  const min=(today.getFullYear()-110)+"-01-01";
  ["birthDate","completeBirthDate","editBirthDate"].forEach(id=>{const e=document.getElementById(id);if(e){e.max=max;e.min=min;}});
@@ -4208,11 +4209,11 @@ $("adminLogout").onclick=confirmLogout;
    ValThoGame - ADMINISTRATION DES DEFIS
 ========================================== */
 
-async function loadChallengeSubmissions() {
+async function loadChallengeSubmissions(silent) {
   if (!currentUser || !currentProfile || String(currentProfile.role).toLowerCase() !== "admin") return;
   const container = $("challengeAdminList");
   if (!container) return;
-  container.innerHTML = '<div class="av-loading">Chargement des dossiers de preuve…</div>';
+  if (!(silent && container.querySelector('.av-card'))) container.innerHTML = '<div class="av-loading">Chargement des dossiers de preuve…</div>';
 
   try {
     const { data, error } = await supabaseClient
@@ -4404,17 +4405,18 @@ async function reviewChallenge(id, status, providedComment) {
     if (error) throw error;
 
     if (!data || data.length === 0) {
-      alert("Cette preuve a déjà été traitée ou tu n'as pas les droits.");
+      toast("Cette preuve a déjà été traitée ou tu n'as pas les droits.");
+      await loadChallengeSubmissions(true);
       return;
     }
 
-    alert(
+    toast(
       status === "approved"
         ? "Défi validé ! Les points ont été attribués."
-        : "Preuve refusée."
+        : "Preuve refusée. Le joueur sera prévenu."
     );
 
-    await loadChallengeSubmissions();
+    await loadChallengeSubmissions(true);
 
   } catch (error) {
     console.error(error);
@@ -4844,7 +4846,7 @@ async function updateAdminStats(){
  }catch(e){console.warn(e);}
 }
 const _loadSubs=loadChallengeSubmissions;
-loadChallengeSubmissions=async function(){await _loadSubs();updateAdminStats();};
+loadChallengeSubmissions=async function(silent){await _loadSubs(silent);updateAdminStats();};
 
 function parisDate(off){return new Date(Date.now()+off*864e5).toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});}
 let admChCache=[];
@@ -4892,10 +4894,10 @@ async function toggleChallenge(id,on){
  if(error)return alert("Erreur : "+error.message);
  if(!data||!data.length)return alert("La base a refusé la modification (0 ligne changée). Ton compte n’a sûrement pas le droit de modifier la table challenges : il manque la règle admin (RLS).");
  const c=admChCache.find(x=>String(x.id)===String(id));if(c)c.active=on;
- renderAdminChallenges();updateAdminStats();if(window.vtgReloadChallenges)window.vtgReloadChallenges();
+ renderAdminChallenges();updateAdminStats();toast(on?"Défi activé.":"Défi désactivé.");if(window.vtgReloadChallenges)window.vtgReloadChallenges();
 }
 async function deleteChallenge(id){
- if(!confirm("Retirer ce défi de la liste ?\n\nIl ne sera plus proposé aux joueurs et disparaîtra de cette liste d'administration. Les participations, preuves et résultats déjà enregistrés seront conservés."))return;
+ if(!await window.vtgConfirm({title:"Retirer ce défi ?",text:"Il ne sera plus proposé aux joueurs et disparaîtra de cette liste. Les participations, preuves et résultats déjà enregistrés seront conservés.",ok:"Oui, retirer",cancel:"Non, le garder",danger:true}))return;
  const {data,error}=await supabaseClient.from("challenges").update({active:false,archived:true}).eq("id",id).select("id");
  if(error){alert("Le défi n'a pas pu être retiré.\n\n"+error.message);return;}
  if(!data||!data.length){alert("La base a refusé la suppression (0 ligne changée). Ton compte n’a sûrement pas le droit de modifier la table challenges : il manque la règle admin (RLS).");return;}
@@ -4932,7 +4934,6 @@ function ad2Slope(p){p=+p||0;return p<=2?["green","Piste verte"]:p<=5?["blue","P
 function ad2Sync(){
  document.querySelectorAll("#admChallenges [data-for]").forEach(b=>{const sel=$(b.dataset.for),on=!!sel&&sel.value===b.dataset.value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
  document.querySelectorAll("#admChallenges [data-date]").forEach(b=>{const v=b.dataset.date===""?"":parisDate(+b.dataset.date),on=$("chDate").value===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
- const sl=ad2Slope($("chPoints").value);$("ad2Slope").className="ad2-slope "+sl[0];$("ad2Slope").textContent=sl[1];
  const ed=!!$("chEditId").value;
  $("ad2Kicker").textContent=ed?"MODIFICATION":"NOUVEAU DÉFI";$("ad2FormTitle").textContent=ed?"Modifie la mission":"Crée une mission";$("ad2Cancel").classList.toggle("hidden",!ed);
 }
@@ -5419,8 +5420,14 @@ if (mobileMenuButton && mainNav) {
     var nav=(c.kind==="site"&&Number.isFinite(Number(c.lat))&&Number.isFinite(Number(c.lng)))?'<a class="dm-map-nav" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(Number(c.lat)+','+Number(c.lng))+'&travelmode=walking" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">➤</span> Itinéraire vers ce défi</a>':'';
     return '<div class="dm-popup"><strong>'+esc(c.n)+'</strong><p>'+esc(c.d||"Relève ce défi et envoie ta preuve pour gagner des points.")+'</p><div class="dm-popup-meta">+'+esc(c.p)+' points · '+(citywide?"Toute la ville":"Emplacement précis")+'</div><p>'+esc(detail)+'</p>'+nav+'<button type="button" class="dm-map-action" data-id="'+esc(c.id)+'">Voir les détails et relever</button></div>';
   }
+  function awayOnly(c){
+    if(!c||c.kind!=="site"||!last)return false;
+    var near=c.lat!=null&&c.lng!=null&&Math.abs(Number(c.lat)-last[0])<.5&&Math.abs(Number(c.lng)-last[1])<.7;
+    return !near;
+  }
   function selectChallenge(c,openPopup){
-    if(!c)return;selectedChallengeId=String(c.id);
+    if(!c)return;
+    if(awayOnly(c)){toast("Ce défi est disponible uniquement à Val Thorens.");return;}selectedChallengeId=String(c.id);
     document.querySelectorAll(".dm-card").forEach(function(el){el.classList.toggle("selected",el.dataset.id===selectedChallengeId)});
     if(!map)return;
     if(c.kind!=="site"){
@@ -5442,10 +5449,11 @@ if (mobileMenuButton && mainNav) {
   function renderChallengeList(list){
     var html=list.map(function(c){
       var local=c.kind==="site"&&c.lat!=null&&c.lng!=null;
+      var off=awayOnly(c);
       var badge=local?"EMPLACEMENT PRÉCIS":(c.kind==="site"?"LIEU À PRÉCISER":"TOUTE LA VILLE");
       var meta=local?"Un point précis à rejoindre":(c.kind==="site"?"Le lieu sera précisé":"Réalisable partout dans "+(last&&last[2]?last[2]:"la ville choisie"));
       var action=local?"Voir l’emplacement ↗":(c.kind==="site"?"Lieu à préciser":"Voir la zone ↗");
-      return '<div class="dm-card'+(String(c.id)===selectedChallengeId?' selected':'')+'" data-id="'+esc(c.id)+'" tabindex="0" role="button" aria-label="Afficher '+esc(c.n)+' sur la carte"><div class="dm-tk-stub"><span class="dm-pts"><b data-n="'+esc(c.p)+'">+'+esc(c.p)+'</b><small>points</small></span></div><div class="dm-tk-main"><b class="dm-tk-t">'+esc(c.n)+'</b><p>'+esc(c.d)+'</p><div class="dm-card-meta">'+esc(badge)+'</div><button type="button" class="dm-go" data-id="'+esc(c.id)+'">Je relève</button></div></div>';
+      return '<div class="dm-card'+(String(c.id)===selectedChallengeId?' selected':'')+(off?' dm-off':'')+'" data-id="'+esc(c.id)+'" tabindex="0" role="button" aria-label="Afficher '+esc(c.n)+' sur la carte"><div class="dm-tk-stub"><span class="dm-pts"><b data-n="'+esc(c.p)+'">+'+esc(c.p)+'</b><small>points</small></span></div><div class="dm-tk-main"><b class="dm-tk-t">'+esc(c.n)+'</b><p>'+esc(c.d)+'</p><div class="dm-card-meta">'+esc(off?"VAL THORENS UNIQUEMENT":badge)+'</div>'+(off?'<button type="button" class="dm-go" disabled>Non disponible ici</button>':'<button type="button" class="dm-go" data-id="'+esc(c.id)+'">Je relève</button>')+'</div></div>';
     }).join("");
     $("dmList").innerHTML=html;
     $("dmEmpty").classList.toggle("dm-hide",list.length>0);
@@ -5455,6 +5463,7 @@ if (mobileMenuButton && mainNav) {
     var base=challenges.filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
     var term=searchTerm.toLocaleLowerCase("fr");
     var filtered=base.filter(function(c){return !term||(c.n+" "+c.d).toLocaleLowerCase("fr").includes(term);}).filter(function(c){return kindFilter==="all"||(kindFilter==="site"?c.kind==="site":c.kind!=="site");});
+    filtered=filtered.slice().sort(function(a,b){return (awayOnly(a)?1:0)-(awayOnly(b)?1:0);});
     visibleChallenges=filtered;
     if(layer){layer.clearLayers();mapPins={};}
     if(selectedChallengeId&&!filtered.some(function(c){return String(c.id)===selectedChallengeId;})){selectedChallengeId=null;if(zoneLayer)zoneLayer.clearLayers();}
@@ -5882,12 +5891,19 @@ if (mobileMenuButton && mainNav) {
   $("dmList").addEventListener("click",async function(e){
     var b=e.target.closest(".dm-go");if(!b)return;
     var c=challenges.filter(function(x){return String(x.id)===b.dataset.id})[0];if(!c)return;
+    if(awayOnly(c)){toast("Ce défi est disponible uniquement à Val Thorens.");return;}
     var u=(typeof getLoggedUser==="function")?await getLoggedUser():null;
     if(!u){if(typeof openRegisterModal==="function")openRegisterModal();return;}
     openProof(c);
   });
   function closeProof(){resetProofState();$("dmProof").classList.remove("open")}
-  $("dmpCancel").onclick=closeProof;$("dmpCancelBottom").onclick=closeProof;
+  async function askCancelProof(){
+    var started=!!(P&&(P.selfie||P.back||P.combined||P.file));
+    if(started&&!await window.vtgConfirm({title:"Annuler ce défi ?",text:"Les photos que tu as prises ne seront pas envoyées et tu devras recommencer.",ok:"Oui, annuler le défi",cancel:"Non, continuer",danger:true}))return;
+    closeProof();
+    if(started)toast("Défi annulé.");
+  }
+  $("dmpCancel").onclick=askCancelProof;$("dmpCancelBottom").onclick=askCancelProof;
   $("dmpSend").onclick=async function(){
     var type=(cur&&cur.validationType)||"photo_camera",
       sportFile=type==="sport_file",
@@ -7794,7 +7810,7 @@ body{padding-bottom:46px}
    ===================================================================== */
 (function(){
 const BUCKET="team-proofs";
-const TM={ov:null,osig:"",sig:"",poll:null,tick:0,busy:false,want:false,capCompany:null};
+const TM={ov:null,osig:"",sig:"",poll:null,tick:0,busy:false,want:false,capCompany:null,seq:0};
 const rpc=(n,a)=>supabaseClient.rpc(n,a||{});
 const E=v=>escapeHTML(v);
 async function ok(p){const r=await p;if(r.error)throw r.error;return r.data;}
@@ -7870,16 +7886,23 @@ function startPoll(){
   if(!visible){stopPoll();return;}
   TM.tick++;
   if(TM.ov&&TM.ov.me&&TM.ov.me.status==="active")refreshChat();
-  if(TM.tick%4===0)loadTeam(true);
+  if(TM.tick%4===0||(TM.ov&&TM.ov.me&&TM.ov.me.status==="pending"))loadTeam(true);
  },5000);
 }
 function stopPoll(){if(TM.poll){clearInterval(TM.poll);TM.poll=null;}}
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)return;
+ const v=$("accountModal").classList.contains("open")&&!$("profileView").classList.contains("hidden")&&!$("pvTeam").classList.contains("hidden");
+ if(v)loadTeam(true);
+});
 
 /* ---------- Chargement ---------- */
 async function loadTeam(silent){
  const box=$("tmBox");
  if(!TM.ov&&!silent)box.innerHTML='<p class="sp-hint">Chargement de ta team…</p>';
+ const my=++TM.seq;
  const {data,error}=await rpc("team_overview");
+ if(my!==TM.seq)return;   /* réponse périmée : une action plus récente a repris la main */
  if(error){
   if(!TM.ov){
    if(currentProfile&&currentProfile.account_type!=="seasonal")showPublicBlock("");
@@ -7908,6 +7931,8 @@ async function loadTeam(silent){
  if(sig!==TM.osig||active){TM.osig=sig;renderTeam();}
 }
 function reload(){TM.osig="";return loadTeam(true);}
+/* affiche tout de suite le nouvel état, sans attendre le serveur */
+function optimistic(role){if(!TM.ov)return;TM.ov.me={status:"pending",role:role};TM.osig="";renderTeam();}
 
 /* ---------- Rendu ---------- */
 function box(cls,html){return '<div class="tm-info '+cls+'">'+html+'</div>';}
@@ -8048,11 +8073,11 @@ $("tmBox").addEventListener("click",async e=>{
  const a=btn.dataset.act,id=btn.dataset.id;
  try{
   TM.busy=true;
-  if(a==="join"){await ok(rpc("request_join",{p_code:null}));toast("Demande envoyée au capitaine !");}
+  if(a==="join"){await ok(rpc("request_join",{p_code:null}));optimistic("member");toast("Demande envoyée au capitaine !");}
   else if(a==="join-code"){
    const c=($("tmCodeIn").value||"").trim();
    if(!c){toast("Entre le code d'invitation.");return;}
-   await ok(rpc("request_join",{p_code:c}));toast("Demande envoyée au capitaine !");
+   await ok(rpc("request_join",{p_code:c}));optimistic("member");toast("Demande envoyée au capitaine !");
   }
   else if(a==="become-captain"){
    const name=($("tmCapCompany").value||"").trim(),cid=$("tmCapCompanyId").value;
@@ -8065,28 +8090,31 @@ $("tmBox").addEventListener("click",async e=>{
   }
   else if(a==="cap-back"){TM.capCompany=null;showPublicBlock("");return;}
   else if(a==="cancel"){
+   if(!await window.vtgConfirm({title:"Annuler ta demande ?",text:"Ta demande ne sera plus envoyée. Tu pourras en refaire une quand tu veux.",ok:"Oui, annuler ma demande",cancel:"Non, la garder",danger:true}))return;
+   btn.disabled=true;btn.textContent="Annulation…";
    const r=await ok(rpc("cancel_request"));
-   if(r&&r.proof_path)await supabaseClient.storage.from(BUCKET).remove([r.proof_path]);
+   if(r&&r.proof_path)Promise.resolve(supabaseClient.storage.from(BUCKET).remove([r.proof_path])).catch(()=>{});
+   if(TM.ov)TM.ov.me=null;TM.osig="";renderTeam();
    toast("Demande annulée.");
   }
   else if(a==="accept"||a==="refuse"){await ok(rpc("captain_review",{p_member:id,p_accept:a==="accept"}));toast(a==="accept"?"Membre accepté !":"Demande refusée.");}
-  else if(a==="kick"){if(!confirm("Retirer ce membre de l'équipe ?"))return;await ok(rpc("captain_remove",{p_member:id}));toast("Membre retiré.");}
-  else if(a==="new-code"){if(!confirm("Générer un nouveau code ? L'ancien ne fonctionnera plus."))return;await ok(rpc("captain_new_code"));toast("Nouveau code généré.");}
+  else if(a==="kick"){if(!await window.vtgConfirm({title:"Retirer ce membre ?",text:"Il ne fera plus partie de ton équipe.",ok:"Oui, le retirer",cancel:"Non",danger:true}))return;await ok(rpc("captain_remove",{p_member:id}));toast("Membre retiré.");}
+  else if(a==="new-code"){if(!await window.vtgConfirm({title:"Nouveau code d'invitation ?",text:"L'ancien code ne fonctionnera plus.",ok:"Générer un nouveau code",cancel:"Non, garder l'ancien"}))return;await ok(rpc("captain_new_code"));toast("Nouveau code généré.");}
   else if(a==="copy-code"){
    try{await navigator.clipboard.writeText(TM.ov.invite_code||"");toast("Code copié !");}catch(_){toast("Code : "+(TM.ov.invite_code||""));}
    return;
   }
   else if(a==="leave"){
-   if(!confirm("Quitter l'équipe ? Tu ne pourras pas en rejoindre une autre pendant 7 jours."))return;
+   if(!await window.vtgConfirm({title:"Quitter l'équipe ?",text:"Tu ne pourras pas en rejoindre une autre pendant 7 jours.",ok:"Oui, quitter",cancel:"Non, rester",danger:true}))return;
    await ok(rpc("leave_team"));toast("Tu as quitté l'équipe.");
   }
   else if(a==="report"){
-   if(!confirm("Signaler ce message à l'équipe ValThoGame ?"))return;
+   if(!await window.vtgConfirm({title:"Signaler ce message ?",text:"Il sera transmis à l'équipe ValThoGame.",ok:"Signaler",cancel:"Annuler"}))return;
    await ok(rpc("report_message",{p_id:id}));toast("Message signalé. Merci !");
    return;
   }
   await reload();
- }catch(err){toast(err.message||String(err));}
+ }catch(err){toast(err.message||String(err));if(a==="cancel"&&TM.ov)renderTeam();}
  finally{TM.busy=false;}
 });
 
@@ -8120,6 +8148,7 @@ $("tmBox").addEventListener("submit",async e=>{
    await ok(rpc("request_captain",{p_proof_path:path,p_note:$("tmNote").value.trim()||null,p_company:(TM.capCompany&&TM.capCompany.name)||null}));
    TM.capCompany=null;
    path=null;
+   optimistic("captain");
    toast("Demande envoyée ! Tu auras la réponse ici.");
    TM.busy=false;await reload();
   }catch(err){
@@ -8185,9 +8214,9 @@ function repHTML(g){
   '<div class="tm-btns"><button class="no" data-r="hide" data-id="'+E(g.id)+'">Masquer le message</button><button data-r="ignore" data-id="'+E(g.id)+'">Ignorer</button></div></div>';
 }
 
-async function loadAdminTeams(){
+async function loadAdminTeams(silent){
  const bx=$("admTeamsBody");
- bx.innerHTML='<p class="sp-hint">Chargement…</p>';
+ if(!(silent&&bx.children.length))bx.innerHTML='<p class="sp-hint">Chargement…</p>';
  const {data,error}=await rpc("admin_teams");
  if(error){bx.innerHTML='<div class="tm-info bad">Erreur : '+E(error.message)+'<br><small>As-tu lancé equipes.sql dans Supabase ?</small></div>';return;}
  const urls={};
@@ -8237,9 +8266,9 @@ $("admTeamsBody").addEventListener("click",async e=>{
   else if(btn.dataset.t){
    const t=btn.dataset.t,id=btn.dataset.id;
    if(t==="promote"){TM.busy=true;await ok(rpc("admin_set_role",{p_member:id,p_role:"captain"}));toast("Nouveau capitaine.");}
-   else if(t==="demote"){if(!confirm("Rétrograder ce capitaine en simple membre ?"))return;TM.busy=true;await ok(rpc("admin_set_role",{p_member:id,p_role:"member"}));}
-   else if(t==="remove"){if(!confirm("Retirer cette personne de l'équipe ?"))return;TM.busy=true;const r=await ok(rpc("admin_remove_member",{p_member:id}));await rm(r&&r.proof_path);}
-   else if(t==="close"){if(!confirm("Fermer cette équipe ? Tous les membres seront retirés."))return;TM.busy=true;const r=await ok(rpc("admin_close_team",{p_team:id}));await rm(r&&r.proof_paths);toast("Équipe fermée.");}
+   else if(t==="demote"){if(!await window.vtgConfirm({title:"Rétrograder ce capitaine ?",text:"Il redeviendra simple membre de l'équipe.",ok:"Oui, rétrograder",cancel:"Non",danger:true}))return;TM.busy=true;await ok(rpc("admin_set_role",{p_member:id,p_role:"member"}));toast("Capitaine rétrogradé.");}
+   else if(t==="remove"){if(!await window.vtgConfirm({title:"Retirer cette personne ?",text:"Elle sera retirée de l'équipe.",ok:"Oui, retirer",cancel:"Non",danger:true}))return;TM.busy=true;const r=await ok(rpc("admin_remove_member",{p_member:id}));await rm(r&&r.proof_path);toast("Membre retiré.");}
+   else if(t==="close"){if(!await window.vtgConfirm({title:"Fermer cette équipe ?",text:"Tous les membres seront retirés.",ok:"Oui, fermer l'équipe",cancel:"Non",danger:true}))return;TM.busy=true;const r=await ok(rpc("admin_close_team",{p_team:id}));await rm(r&&r.proof_paths);toast("Équipe fermée.");}
   }
   else if(btn.dataset.r){
    TM.busy=true;
@@ -8247,7 +8276,7 @@ $("admTeamsBody").addEventListener("click",async e=>{
   }
   else return;
   TM.busy=false;
-  await loadAdminTeams();updateAdminStats();
+  await loadAdminTeams(true);updateAdminStats();
  }catch(err){toast(err.message||String(err));}
  finally{TM.busy=false;}
 });
@@ -9515,8 +9544,10 @@ html body #dmProof .dmp-game-top{
       if(result.error)throw result.error;
       var fresh=result.data||[];
       if(notifInitialized){fresh.forEach(function(x){if(!notifItems.some(function(old){return String(old.id)===String(x.id);}))showMobileNotice(x.status==='approved'?'Bonne nouvelle : une preuve a été validée !':'Une preuve a reçu une réponse. Consulte tes notifications.');});}
+      var hadNew=notifInitialized&&fresh.some(function(x){return !notifItems.some(function(old){return String(old.id)===String(x.id);});});
       notifItems=fresh;
       notifInitialized=true;
+      if(hadNew&&typeof window.vtgSoftRefreshProfile==='function')window.vtgSoftRefreshProfile();
       updateNotifBadge();
       if(notificationPanel.classList.contains('open'))renderNotifications();
     }catch(e){console.warn('Notifications ValThoGame :',e);}
@@ -12227,7 +12258,7 @@ window.vtgConfirm=function(o){
  return new Promise(function(res){
   var b=document.getElementById("vtgConfirm"),ok=document.getElementById("vcOk"),no=document.getElementById("vcNo");
   document.getElementById("vcTitle").textContent=o.title||"Confirmer ?";
-  document.getElementById("vcText").textContent=o.text||"";
+  document.getElementById("vcText").textContent=o.text||"";no.textContent=o.cancel||"Annuler";
   ok.textContent=o.ok||"Confirmer";ok.classList.toggle("danger",!!o.danger);
   function done(v){b.classList.remove("open");ok.onclick=no.onclick=b.onclick=null;document.removeEventListener("keydown",key,true);res(v);}
   function key(e){if(e.key==="Escape"){e.stopPropagation();done(false);}}
@@ -13253,6 +13284,52 @@ setTimeout(updateBar,400);
 .dm-map-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:#e5f8fc;color:#075b78!important;text-decoration:none!important;font-size:12px;font-weight:850;border:1px solid #a9e8f2}.dm-map-nav span{font-size:17px}.dm-map-nav:hover{background:#c9f1f8}
 @media(max-width:520px){.dm-locate-btn{width:100%;padding:12px}.dm-map-tools{gap:10px}}
 </style>
+<style id="dmAwayOnly">
+.dm-card.dm-off{opacity:.45;filter:grayscale(.85);cursor:not-allowed}
+.dm-card.dm-off .dm-go{pointer-events:none;background:#3a4a5a!important;color:#b9c7d3!important;box-shadow:none!important}
+</style>
+<script id="vtgAutoRefresh">
+/* Rafraîchissements automatiques discrets (pas de « Chargement… », rien n'est effacé pendant que tu écris) */
+window.vtgSoftRefreshProfile=function(){
+  try{
+    var m=document.getElementById("accountModal"),pvw=document.getElementById("profileView"),d=document.getElementById("pvDefis");
+    if(!m||!m.classList.contains("open")||!pvw||pvw.classList.contains("hidden")||(d&&d.classList.contains("hidden")))return;
+    if(typeof loadProfile==="function")loadProfile();
+  }catch(e){}
+};
+(function(){
+  var busy=false;
+  function visible(id){var e=document.getElementById(id);return !!e&&!e.classList.contains("hidden");}
+  function typing(sel){return [].some.call(document.querySelectorAll(sel),function(t){return (t.value||"").length>0||document.activeElement===t;});}
+  async function tick(){
+    if(busy||document.hidden)return;
+    var m=document.getElementById("accountModal");
+    if(!m||!m.classList.contains("open")||!visible("adminView"))return;
+    if(typeof currentProfile==="undefined"||!currentProfile||String(currentProfile.role).toLowerCase()!=="admin")return;
+    busy=true;
+    try{
+      if(visible("admValidate")){
+        var box=document.getElementById("challengeAdminList");
+        if(box&&!typing("#challengeAdminList textarea")){
+          var r=await supabaseClient.from("challenge_submissions").select("id",{count:"exact",head:true}).eq("status","pending");
+          if(!r.error&&typeof r.count==="number"&&r.count!==box.querySelectorAll(".av-card").length)await loadChallengeSubmissions(true);
+        }
+      }else if(visible("admTeamsPane")){
+        var tb=document.getElementById("admTeamsBody");
+        if(tb&&!typing("#admTeamsBody textarea, #admTeamsBody input[type=search], #admTeamsBody input[type=text]")&&!tb.querySelector(".tm-chk:checked")){
+          var c=await supabaseClient.rpc("admin_team_pending_count");
+          var shown=tb.querySelector(".tm-h i");
+          if(!c.error&&shown&&String(c.data)!==shown.textContent)await loadAdminTeams(true);
+        }
+      }
+      if(typeof updateAdminStats==="function")updateAdminStats();
+    }catch(e){console.warn("Rafraîchissement admin :",e);}
+    finally{busy=false;}
+  }
+  setInterval(tick,15000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)tick();});
+})();
+</script>
 <script id="vtgScrollUnlockSafety">
 (function(){
   var m=document.getElementById("accountModal");
