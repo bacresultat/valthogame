@@ -2820,10 +2820,10 @@ html.vf-noscroll{overflow:hidden}
         <div class="ad-row"><div><label for="chDate" class="ad-field-label">Date du défi (vide = toujours dispo)</label><input id="chDate" type="date"></div><div><label for="chAudience" class="ad-field-label">Pour qui</label><select id="chAudience"><option value="public">Public</option><option value="seasonal">Team SAISO</option></select></div></div>
         <label for="chValidationType" class="ad-field-label">Type de validation du défi</label>
         <select id="chValidationType" required>
-          <option value="photo_camera">Photo · prise obligatoirement dans l'application</option>
-          <option value="sport_file">Performance sportive · fichier FIT, GPX ou TCX</option>
+          <option value="photo_camera">Défi classique · selfie + photo arrière</option>
+          <option value="sport_file">Défi sportif · selfie + photo arrière + fichier FIT, GPX ou TCX</option>
         </select>
-        <p class="ad-field-help" id="chProofHelp">Photo : le joueur doit prendre une nouvelle photo avec la caméra ouverte dans ValThoGame. Performance : fichier d'activité obligatoire ; capture Strava/Garmin facultative.</p>
+        <p class="ad-field-help" id="chProofHelp">Défi classique : le joueur prend un selfie puis une photo avec la caméra arrière, directement dans ValThoGame (aucun import depuis la galerie). Les deux sont assemblées en une seule image.</p>
         <div id="chGeo" class="ch-location hidden">
           <label for="chPlaceSearch">Lieu du défi</label>
           <div class="ch-place-wrap">
@@ -4228,7 +4228,7 @@ async function loadChallengeSubmissions() {
         ? submittedDate.toLocaleString("fr-FR", { day:"2-digit", month:"long", year:"numeric", hour:"2-digit", minute:"2-digit", second:"2-digit" })
         : "Date non disponible";
       const isSport = item.proof_type === "sport_file" || (!!filePath && !photoPath);
-      const proofLabel = isSport ? "Performance sportive · fichier original" : "Photo prise dans l'application";
+      const proofLabel = isSport ? "Défi sportif · selfie + photo arrière + fichier original" : "Défi classique · selfie + photo arrière";
       const hasGPS = item.latitude != null && item.longitude != null;
       const gpsLink = hasGPS ? `https://www.google.com/maps?q=${Number(item.latitude)},${Number(item.longitude)}` : "";
       const fileExt = filePath ? String(filePath).split(".").pop().toUpperCase() : "";
@@ -4237,7 +4237,7 @@ async function loadChallengeSubmissions() {
       const safeAttemptId = escapeHTML(String(attempt.id || "Non disponible"));
       const safeChallengeId = escapeHTML(String(attempt.challenge_id || "Non disponible"));
       const proofMarkup = photoUrl
-        ? `<div class="av-media-block"><div class="av-section-label">PHOTO TRANSMISE</div><a class="av-photo-link" href="${escapeHTML(photoUrl)}" target="_blank" rel="noopener"><img src="${escapeHTML(photoUrl)}" alt="Photo envoyée par ${escapeHTML(username)}"><span>Ouvrir l'image en grand ↗</span></a></div>`
+        ? `<div class="av-media-block"><div class="av-section-label">SELFIE + PHOTO ARRIÈRE (IMAGE COMBINÉE)</div><a class="av-photo-link" href="${escapeHTML(photoUrl)}" target="_blank" rel="noopener"><img src="${escapeHTML(photoUrl)}" alt="Photo envoyée par ${escapeHTML(username)}"><span>Ouvrir l'image en grand ↗</span></a></div>`
         : "";
       const fileMarkup = fileUrl
         ? `<div class="av-file-block"><div class="av-section-label">FICHIER SPORTIF ORIGINAL</div><div class="av-file-card"><div class="av-file-icon">${escapeHTML(fileExt || "FILE")}</div><div class="av-file-details"><strong>Fichier d'activité · ${escapeHTML(fileExt || "format inconnu")}</strong><small>Fichier transmis par le joueur · lien privé temporaire</small></div><a href="${escapeHTML(fileUrl)}" target="_blank" rel="noopener" download>Télécharger / ouvrir</a></div></div>`
@@ -4695,7 +4695,7 @@ async function loadPlayerSpace(data) {
           <h4>${escapeHTML(challenge.title || "Défi")}</h4>
           <p class="ux-defi-date">Envoyé le ${dateLabel(x.submitted_at)}</p>
           ${challenge.description ? `<p class="ux-defi-description">${escapeHTML(challenge.description)}</p>` : ""}
-          ${x.proof_type ? `<p class="ux-defi-proof-type">Preuve : ${escapeHTML(({sport_file:"Fichier sportif FIT / GPX / TCX",photo_camera:"Photo prise dans l’application",photo_gallery:"Photo importée",photo_camera_gps:"Photo + GPS",photo_gallery_gps:"Photo importée + GPS",file:"Fichier",file_gps:"Fichier + GPS",photo_file_camera:"Photo + fichier",photo_file_gallery:"Photo importée + fichier",photo_file_camera_gps:"Photo + fichier + GPS",photo_file_gallery_gps:"Photo importée + fichier + GPS"})[x.proof_type] || x.proof_type)}</p>` : ""}
+          ${x.proof_type ? `<p class="ux-defi-proof-type">Preuve : ${escapeHTML(({sport_file:"Selfie + photo arrière + fichier FIT / GPX / TCX",photo_camera:"Selfie + photo arrière prises dans l’application",photo_gallery:"Photo importée",photo_camera_gps:"Photo + GPS",photo_gallery_gps:"Photo importée + GPS",file:"Fichier",file_gps:"Fichier + GPS",photo_file_camera:"Photo + fichier",photo_file_gallery:"Photo importée + fichier",photo_file_camera_gps:"Photo + fichier + GPS",photo_file_gallery_gps:"Photo importée + fichier + GPS"})[x.proof_type] || x.proof_type)}</p>` : ""}
           ${x.comment ? `<p class="ux-defi-description">Ton commentaire : ${escapeHTML(x.comment)}</p>` : ""}
           ${x.status !== "pending" && x.reviewed_at ? `<p class="ux-defi-date">Réponse reçue le ${dateLabel(x.reviewed_at)}</p>` : ""}
           ${x.status === "rejected" && x.admin_comment
@@ -4812,7 +4812,7 @@ function renderAdminChallenges(){
  const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};let last="#",html="";
  list.forEach(c=>{const d=c.available_date||"";
   if(d!==last){last=d;const lab=!d?"Sans date":d===t?"Aujourd'hui · "+d:d===tm?"Demain · "+d:d;html+=`<h4 style="margin:14px 0 6px">${escapeHTML(lab)}</h4>`;}
-  html+=`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pt · ${c.audience==="seasonal"?"SAISO":"Public"} · ${kinds[c.kind]||"–"}${c.kind==="site"&&c.lat==null?" (lieu à placer)":""} · ${c.proof_type==="sport_file"?"Fichier sportif":"Selfie + caméra arrière"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="editChallenge('${c.id}')">Modifier</button><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`;});
+  html+=`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pt · ${c.audience==="seasonal"?"SAISO":"Public"} · ${kinds[c.kind]||"–"}${c.kind==="site"&&c.lat==null?" (lieu à placer)":""} · ${c.proof_type==="sport_file"?"Défi sportif · selfie + arrière + fichier":"Défi classique · selfie + arrière"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="editChallenge('${c.id}')">Modifier</button><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`;});
  box.innerHTML=html||"<p class='sp-hint'>Aucun défi pour ce filtre.</p>";
 }
 ["admChFilter","admChAud"].forEach(i=>$(i).onchange=renderAdminChallenges);$("admChSearch").oninput=renderAdminChallenges;
@@ -4820,7 +4820,7 @@ window.editChallenge=function(id){
  const c=admChCache.find(x=>String(x.id)===String(id));if(!c)return;
  $("chEditId").value=c.id;$("chTitle").value=c.title||"";$("chDesc").value=c.description||"";$("chPoints").value=c.points||1;
  $("chKind").value=c.kind||"anywhere";$("chKind").dispatchEvent(new Event("change"));
- $("chDate").value=c.available_date||"";$("chAudience").value=c.audience||"public";$("chValidationType").value=c.proof_type||"photo_camera";
+ $("chDate").value=c.available_date||"";$("chAudience").value=c.audience||"public";$("chValidationType").value=c.proof_type==="sport_file"?"sport_file":"photo_camera";
  if(c.lat!=null){$("chLat").value=c.lat;$("chLng").value=c.lng;$("chPlaceSelected").textContent="Lieu actuel conservé ("+c.lat+", "+c.lng+"). Choisis un autre lieu pour le changer.";}
  $("chSubmitBtn").textContent="Enregistrer les modifications";$("chTitle").scrollIntoView({behavior:"smooth",block:"center"});
 };
@@ -4855,8 +4855,8 @@ $("admChForm").onsubmit=async e=>{
 $("chValidationType").onchange=()=>{
  const sport=$("chValidationType").value==="sport_file";
  $("chProofHelp").textContent=sport
-  ?"Le joueur devra importer son fichier d’activité FIT, GPX ou TCX. Une capture d’écran Strava/Garmin pourra être ajoutée en complément, mais ne remplacera jamais le fichier."
-  :"Le joueur devra prendre une nouvelle photo avec la caméra ouverte directement dans ValThoGame. Aucun import depuis la galerie ne sera proposé.";
+  ?"Le joueur devra prendre un selfie et une photo avec la caméra arrière dans ValThoGame, puis importer son fichier d’activité original FIT, GPX ou TCX. Une capture d’écran Strava/Garmin ne remplacera jamais le fichier."
+  :"Le joueur devra prendre un selfie puis une photo avec la caméra arrière, directement dans ValThoGame. Aucun import depuis la galerie ne sera proposé.";
 };
 $("chKind").onchange=()=>{
  const precise=$("chKind").value==="site";
@@ -5240,11 +5240,33 @@ if (mobileMenuButton && mainNav) {
   <div class="dmp-progress"><span>TA MISSION</span><strong id="dmpObjective">Prépare ta preuve pour gagner tes points</strong><div class="dmp-progress-track"><i></i><i></i><i></i></div><small>Prépare ta preuve · Confirme ta position si demandé · Envoie</small></div>
   <div id="dmpEvidenceHelp" class="dmp-evidence-help"><span class="dmp-help-icon">✦</span><span>Prépare les éléments demandés pour valider ta mission.</span></div>
   <div id="dmpDesktopNotice" class="dmp-evidence-help hidden" style="padding:14px;border:1px solid #e6c77a;background:#fff8e6;border-radius:12px;color:#684b0b"></div>
-  <div id="dmpPhotoBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>1</span><div><b id="dmpMainProofTitle">Ta photo</b><small id="dmpMainProofHint">Montre que tu as réalisé le défi.</small></div></div><div id="dmpCameraBox" class="dmp-camera-box hidden"><video id="dmpCameraVideo" autoplay playsinline muted></video><div class="dmp-camera-actions"><button type="button" id="dmpStartCamera" class="dmp-file-label">Activer la caméra</button><button type="button" id="dmpCapturePhoto" class="dmp-file-label hidden">Prendre la photo</button><small id="dmpCameraStatus">La photo sera prise directement avec ton appareil.</small></div></div><label id="dmpFileLabel" for="dmpFile" class="dmp-file-label">Ajouter une photo</label><input type="file" id="dmpFile" accept="image/*"><img id="dmpPrev" class="dm-prev" alt="Aperçu de ta preuve"></div>
-  <div id="dmpExtraFileBlock" class="dmp-proof-block hidden"><div class="dmp-step"><span>2</span><div><b id="dmpExtraProofTitle">Ton fichier</b><small id="dmpExtraProofHint">Ajoute le document ou le tracé demandé.</small></div></div><label id="dmpExtraFileLabel" for="dmpExtraFile" class="dmp-file-label">Choisir le fichier</label><input type="file" id="dmpExtraFile"></div>
+  <div id="vbpStepper" class="vbp-stepper" role="list" aria-label="Progression de ta preuve"></div>
+  <div id="vbpCapture" class="dmp-proof-block">
+    <div class="vbp-head"><b id="vbpCapTitle">Étape 1 · Ton selfie</b><small id="vbpCapHint">Cadre ton visage. La caméra arrière prendra le relais juste après.</small></div>
+    <div class="vbp-cam">
+      <video id="dmpCameraVideo" class="hidden" autoplay playsinline muted></video>
+      <div id="vbpCamIdle" class="vbp-cam-idle"><span aria-hidden="true">📷</span><p>La caméra est éteinte</p></div>
+      <img id="vbpThumb" class="vbp-thumb hidden" alt="Ton selfie">
+      <span id="vbpBadge" class="vbp-badge hidden">SELFIE</span>
+    </div>
+    <div class="vbp-actions"><button type="button" id="dmpStartCamera" class="vbp-btn">Activer la caméra</button><button type="button" id="dmpCapturePhoto" class="vbp-btn hidden">Prendre mon selfie</button></div>
+    <small id="dmpCameraStatus" class="vbp-status">Les deux photos sont prises directement dans l’application.</small>
+  </div>
+  <div id="vbpFileBlock" class="dmp-proof-block hidden">
+    <div class="vbp-head"><b>Étape 3 · Ton fichier d’activité</b><small>Importe le fichier original (FIT, GPX ou TCX) exporté depuis Garmin, Strava ou une autre application GPS. Une capture d’écran ne sera pas acceptée.</small></div>
+    <label id="vbpFileLabel" for="vbpActivityFile" class="dmp-file-label">Importer mon fichier FIT / GPX / TCX</label>
+    <input type="file" id="vbpActivityFile" class="vbp-sr" accept=".fit,.gpx,.tcx,application/octet-stream,application/gpx+xml,application/vnd.ant.fit">
+    <div id="vbpFileChip" class="vbp-file hidden"><i>FIT</i><span id="vbpFileName"></span><button type="button" id="vbpFileRemove" aria-label="Retirer le fichier">Retirer</button></div>
+    <small id="vbpFileErr" class="vbp-err" role="alert"></small>
+  </div>
+  <div id="vbpReview" class="dmp-proof-block hidden">
+    <div class="vbp-head"><b id="vbpRevTitle">Étape 3 · Vérifie ton aperçu</b><small id="vbpRevHint">Ton selfie et ta photo arrière sont assemblés en une seule image.</small></div>
+    <img id="dmpPrev" class="dm-prev" alt="Aperçu de ta preuve">
+    <button type="button" id="vbpRetake" class="vbp-btn ghost">Refaire mes deux photos</button>
+  </div>
   <div id="dmpLocation" class="dmp-location hidden"><div class="dmp-step"><span>3</span><div><b>Ta position</b><small>Confirme que tu es bien sur le lieu du défi.</small></div></div><button class="dm-btn ghost" type="button" id="dmpGetLocation">📍 Confirmer ma position</button><p id="dmpLocationStatus" class="dmp-location-status">Ta position sera utilisée uniquement comme preuve de ce défi.</p></div>
   <label class="dmp-comment-label" for="dmpComment">UN PETIT MOT POUR L’ÉQUIPE <span>(facultatif)</span></label><textarea id="dmpComment" rows="2" placeholder="Raconte-nous rapidement ta réalisation…"></textarea>
-  <div class="dmp-game-foot"><div class="dmp-points">Prêt à valider ton défi ?</div><div class="dm-msg" id="dmpMsg"></div><button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button><button class="dm-btn ghost" type="button" id="dmpCancelBottom">Retour aux défis</button></div>
+  <div class="dmp-game-foot"><div class="dmp-points">Prêt à valider ton défi ?</div><div id="vbpSendHint" class="vbp-hint" role="status"></div><div class="dm-msg" id="dmpMsg"></div><button class="dm-btn" type="button" id="dmpSend" style="width:100%">Envoyer ma preuve</button><button class="dm-btn ghost" type="button" id="dmpCancelBottom">Retour aux défis</button></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -5533,69 +5555,209 @@ if (mobileMenuButton && mainNav) {
     return /Android|iPhone|iPad|iPod|Mobile|Tablet|IEMobile|Windows Phone/i.test(ua) ||
       (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
   }
-  var cameraCapturedPhoto=null,proofCameraStream=null;
-  function stopProofCamera(){if(proofCameraStream){proofCameraStream.getTracks().forEach(function(t){t.stop();});proofCameraStream=null;}var v=$("dmpCameraVideo");if(v)v.srcObject=null;}
-  async function startProofCamera(){
-    try{
-      stopProofCamera();
-      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("La caméra n’est pas accessible dans ce navigateur. Ouvre ValThoGame avec un navigateur récent en HTTPS.");
-      proofCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}},audio:false});
-      var video=$("dmpCameraVideo");video.srcObject=proofCameraStream;await video.play();
-      $("dmpCapturePhoto").classList.remove("hidden");$("dmpCameraStatus").textContent="Caméra selfie activée. Prends ton selfie : la caméra arrière se déclenche juste après, façon BeReal.";
-    }catch(err){stopProofCamera();$("dmpCameraStatus").textContent=err.message||"Impossible d’ouvrir la caméra. Vérifie l’autorisation du navigateur.";}
+  /* ===== Preuve façon BeReal : selfie + photo arrière (+ fichier d'activité pour les défis sportifs) ===== */
+  var proofCameraStream=null,
+      P={sport:false,selfie:null,back:null,combined:null,file:null,selfieUrl:null,previewUrl:null,busy:false};
+  function stopProofCamera(){
+    if(proofCameraStream){proofCameraStream.getTracks().forEach(function(t){t.stop();});proofCameraStream=null;}
+    var v=$("dmpCameraVideo");if(v){v.srcObject=null;v.classList.add("hidden");}
+  }
+  function camError(err){
+    var n=err&&err.name;
+    if(n==="NotAllowedError"||n==="SecurityError")return "Autorise l’accès à la caméra dans ton navigateur pour continuer.";
+    if(n==="NotFoundError"||n==="OverconstrainedError")return "Aucune caméra disponible sur cet appareil.";
+    if(n==="NotReadableError")return "La caméra est utilisée par une autre application. Ferme-la puis réessaie.";
+    return (err&&err.message)||"Impossible d’ouvrir la caméra. Vérifie l’autorisation du navigateur.";
+  }
+  async function openProofCamera(facing){
+    stopProofCamera();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("La caméra n’est pas accessible dans ce navigateur. Ouvre ValThoGame avec un navigateur récent en HTTPS.");
+    proofCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
+    var v=$("dmpCameraVideo");
+    v.srcObject=proofCameraStream;
+    v.style.transform=facing==="user"?"scaleX(-1)":"none"; /* aperçu « miroir » du selfie uniquement ; la photo enregistrée n'est pas inversée */
+    v.classList.remove("hidden");
+    await v.play();
+  }
+  function resetProofState(){
+    stopProofCamera();
+    if(P.previewUrl)URL.revokeObjectURL(P.previewUrl);
+    P.selfie=P.back=P.combined=P.file=null;P.selfieUrl=P.previewUrl=null;P.busy=false;
+    var pv=$("dmpPrev");if(pv){pv.removeAttribute("src");pv.style.display="none";}
+    var f=$("vbpActivityFile");if(f)f.value="";
+  }
+  /* 0 = selfie, 1 = photo arrière, 2 = fichier (sportif) ou envoi, 3 = envoi (sportif) */
+  function proofStage(){
+    if(!P.selfie)return 0;
+    if(!P.back||!P.combined)return 1;
+    if(P.sport&&!P.file)return 2;
+    return P.sport?3:2;
+  }
+  function proofMissing(){
+    var m=[];
+    if(!P.selfie)m.push("selfie");
+    if(!P.back)m.push("photo arrière");
+    if(P.sport&&!P.file)m.push("fichier d’activité FIT / GPX / TCX");
+    return m;
+  }
+  function renderProof(){
+    var labels=P.sport?["Selfie","Photo arrière","Fichier","Envoi"]:["Selfie","Photo arrière","Envoi"],
+        cur=proofStage(),miss=proofMissing(),ready=!miss.length&&!!P.combined,camOn=!!proofCameraStream;
+    $("vbpStepper").innerHTML=labels.map(function(l,i){
+      var cls=i<cur?"done":(i===cur?"active":"");
+      return '<div class="vbp-st '+cls+'" role="listitem"><span class="vbp-dot">'+(i<cur?"✓":(i+1))+'</span><span class="vbp-lbl">'+l+'</span></div>';
+    }).join("");
+
+    var hasCombined=!!P.combined;
+    $("vbpCapture").classList.toggle("hidden",hasCombined);
+    $("vbpFileBlock").classList.toggle("hidden",!(P.sport&&hasCombined));
+    $("vbpReview").classList.toggle("hidden",!hasCombined);
+
+    /* étapes 1 et 2 : prise de vue */
+    var back=cur===1;
+    $("vbpCapTitle").textContent=back?"Étape 2 · Ta photo arrière":"Étape 1 · Ton selfie";
+    $("vbpCapHint").textContent=back?"Cadre ce qui t’entoure ou ton action en cours.":"Cadre ton visage. La caméra arrière prendra le relais juste après.";
+    $("vbpCamIdle").classList.toggle("hidden",camOn);
+    $("vbpBadge").textContent=back?"PHOTO ARRIÈRE":"SELFIE";
+    $("vbpBadge").classList.toggle("hidden",!camOn);
+    $("vbpThumb").classList.toggle("hidden",!(back&&camOn&&P.selfieUrl));
+    var start=$("dmpStartCamera"),shot=$("dmpCapturePhoto");
+    start.classList.toggle("hidden",camOn);
+    start.textContent=back?"Activer la caméra arrière":"Activer la caméra";
+    shot.classList.toggle("hidden",!camOn);
+    shot.textContent=back?"Prendre la photo arrière":"Prendre mon selfie";
+    shot.disabled=P.busy;
+
+    /* étape 3 (sportif) : fichier d'activité */
+    $("vbpFileChip").classList.toggle("hidden",!P.file);
+    if(P.file){
+      $("vbpFileChip").querySelector("i").textContent=(P.file.name.split(".").pop()||"").toUpperCase().slice(0,3);
+      $("vbpFileName").textContent=P.file.name;
+    }
+    $("vbpFileLabel").textContent=P.file?"Choisir un autre fichier":"Importer mon fichier FIT / GPX / TCX";
+
+    /* dernière étape : aperçu + envoi */
+    $("vbpRevTitle").textContent=P.sport?"Étape 4 · Vérifie tes preuves":"Étape 3 · Vérifie ton aperçu";
+    $("vbpRevHint").textContent=P.sport?"Ton selfie et ta photo arrière sont assemblés. Ton fichier d’activité sera joint à l’envoi.":"Ton selfie et ta photo arrière sont assemblés en une seule image.";
+
+    var hint=$("vbpSendHint");
+    hint.textContent=ready?"Tout est prêt : tu peux envoyer ta preuve.":"Il manque : "+miss.join(", ")+".";
+    hint.className="vbp-hint"+(ready?" ok":"");
+    $("dmpSend").disabled=!ready||P.busy;
+    $("dmpObjective").textContent=P.sport?"Selfie + photo arrière + fichier d’activité":"Selfie + photo arrière";
+  }
+  /* Assemble les deux prises de vue : photo arrière en grand, selfie en petit encart (façon BeReal) */
+  function roundRectPath(cx,x,y,w,h,r){
+    cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath();
+  }
+  function composeProof(selfie,back){
+    var out=document.createElement("canvas"),cx;
+    out.width=back.width;out.height=back.height;cx=out.getContext("2d");
+    cx.drawImage(back,0,0);
+    var w=Math.round(out.width*.32),h=Math.round(w*selfie.height/selfie.width),
+        m=Math.round(out.width*.03),b=Math.max(3,Math.round(out.width*.007)),r=Math.round(w*.1);
+    cx.fillStyle="#fff";roundRectPath(cx,m-b,m-b,w+2*b,h+2*b,r+b);cx.fill();
+    cx.save();roundRectPath(cx,m,m,w,h,r);cx.clip();cx.drawImage(selfie,m,m,w,h);cx.restore();
+    return out;
+  }
+  function grabFrame(){
+    var v=$("dmpCameraVideo");
+    if(!proofCameraStream||!v.videoWidth)return null;
+    var c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+    return c;
   }
   function openProof(c){
     if(window.vtgGateLimit&&window.vtgGateLimit())return;
-    cur=c;proofPosition=null;cameraCapturedPhoto=null;stopProofCamera();
-    var type=c.validationType||"photo_gallery",sportFile=type==="sport_file",photo=type.indexOf("photo_")===0,fileOnly=type.indexOf("file")===0||sportFile,needsPhoto=photo,needsFile=sportFile||type.indexOf("photo_file_")===0||fileOnly,needsGPS=type.endsWith("_gps"),cameraOnly=type.indexOf("photo_camera")===0||type.indexOf("photo_file_camera")===0;
-    var file=$("dmpFile"),extra=$("dmpExtraFile"),help=$("dmpEvidenceHelp"),loc=$("dmpLocation"),desktopNotice=$("dmpDesktopNotice"),sendBtn=$("dmpSend");
+    cur=c;proofPosition=null;resetProofState();
+    var type=c.validationType||"photo_camera",
+        sportFile=type==="sport_file", /* seul type « sportif » : tout autre type = défi classique (selfie + photo arrière) */
+        needsGPS=type.endsWith("_gps");
+    P.sport=sportFile;
     $("dmpTitle").textContent=c.n;$("dmpInfo").textContent=(c.d||"Relève le défi, prépare ta preuve et gagne "+c.p+" points.");$("dmpPointsLabel").textContent="+"+c.p+" points à gagner";
-    file.value="";extra.value="";$("dmpComment").value="";$("dmpPrev").style.display="none";$("dmpPrev").removeAttribute("src");$("dmpLocationStatus").textContent="Ta position sera utilisée uniquement comme preuve de ce défi.";$("dmpCameraStatus").textContent="La photo sera prise directement avec ton appareil.";$("dmpCapturePhoto").classList.add("hidden");msg("");
-    $("dmpPhotoBlock").classList.toggle("hidden",!(needsPhoto||fileOnly));$("dmpExtraFileBlock").classList.toggle("hidden",sportFile?false:(!needsFile||!photo));loc.classList.toggle("hidden",!needsGPS);
-    file.required=needsPhoto||fileOnly;extra.required=needsFile&&photo;
-    $("dmpCameraBox").classList.toggle("hidden",!cameraOnly);$("dmpFileLabel").classList.toggle("hidden",cameraOnly);file.classList.toggle("hidden",cameraOnly);
-    $("dmpMainProofTitle").textContent=sportFile?"Ton activité sportive":fileOnly?"Ton fichier":"Ta photo";
-    $("dmpMainProofHint").textContent=sportFile?"Importe le fichier original exporté depuis Garmin, Strava ou ton application sportive.":fileOnly?"Ajoute le document ou le tracé demandé.":"Montre que tu as réalisé le défi.";
-    desktopNotice.classList.add("hidden");sendBtn.classList.remove("hidden");
-    if(cameraOnly){file.accept="";file.required=false;help.textContent="La caméra s’ouvre dans ValThoGame. La galerie et l’import de photo sont désactivés.";}
-    else if(needsPhoto){file.accept="image/*";file.removeAttribute("capture");$("dmpFileLabel").textContent="Prendre ou choisir une photo";help.textContent="Ajoute la photo demandée.";}
-    if(sportFile){file.accept=".fit,.gpx,.tcx,application/octet-stream,application/gpx+xml,application/vnd.ant.fit";file.required=true;$("dmpFileLabel").textContent="Importer mon fichier FIT / GPX / TCX";$("dmpExtraProofTitle").textContent="Capture d’écran (facultative)";$("dmpExtraProofHint").textContent="Tu peux ajouter une capture Strava ou Garmin pour faciliter la vérification.";$("dmpExtraFileLabel").textContent="Ajouter une capture d’écran";extra.accept="image/*";extra.required=false;help.textContent="Le fichier d’activité original est obligatoire. Une capture Strava/Garmin peut être ajoutée en complément.";}
-    else if(needsFile){extra.accept=".gpx,.fit,.tcx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";$("dmpExtraFileLabel").textContent="Ajouter le fichier demandé";}
-    if(fileOnly&&!sportFile){file.accept=".gpx,.fit,.tcx,.pdf,.jpg,.jpeg,.png,.webp,.doc,.docx,.txt,.csv,application/pdf,application/gpx+xml,image/*";file.removeAttribute("capture");$("dmpFileLabel").textContent="Choisir le fichier";help.textContent="Ajoute le fichier qui prouve ta réalisation.";}
-    if(!sportFile){$("dmpExtraProofTitle").textContent="Ton fichier";$("dmpExtraProofHint").textContent="Ajoute le document ou le tracé demandé.";}
-    if(needsGPS)help.textContent+=(help.textContent?" ":"")+"La position GPS est également obligatoire pour cette mission.";
-    $("dmpObjective").textContent=sportFile?"Fichier sportif obligatoire · capture facultative":needsPhoto&&needsFile?"Photo + fichier à fournir":needsPhoto&&needsGPS?"Photo + position GPS à confirmer":needsPhoto?"Une photo pour prouver ton défi":needsGPS?"Fichier + position GPS à confirmer":"Un fichier pour prouver ton défi";
+    $("dmpComment").value="";$("dmpLocationStatus").textContent="Ta position sera utilisée uniquement comme preuve de ce défi.";
+    $("dmpCameraStatus").textContent="Les deux photos sont prises directement dans l’application : l’import depuis la galerie n’est pas possible.";
+    $("vbpFileErr").textContent="";msg("");
+    $("dmpLocation").classList.toggle("hidden",!needsGPS);
+    $("dmpDesktopNotice").classList.add("hidden");$("dmpSend").classList.remove("hidden");$("dmpSend").textContent="Envoyer ma preuve";
+    $("dmpEvidenceHelp").lastElementChild.textContent=sportFile?"Selfie, photo arrière et fichier d’activité (FIT, GPX ou TCX) sont obligatoires.":"Selfie et photo arrière sont obligatoires.";
+    if(needsGPS)$("dmpEvidenceHelp").lastElementChild.textContent+=" La position GPS est également obligatoire pour cette mission.";
+    renderProof();
     $("dmProof").classList.add("open");
-    if(cameraOnly)startProofCamera();
   }
-  $("dmpStartCamera").onclick=startProofCamera;
-  $("dmpCapturePhoto").onclick=async function(){
-    var video=$("dmpCameraVideo"),st=$("dmpCameraStatus"),btn=$("dmpCapturePhoto");
-    if(!proofCameraStream||!video.videoWidth){st.textContent="La caméra n’est pas encore prête.";return;}
-    btn.disabled=true;
-    var selfie=document.createElement("canvas");selfie.width=video.videoWidth;selfie.height=video.videoHeight;selfie.getContext("2d").drawImage(video,0,0);
-    var back=null;
+  $("dmpStartCamera").onclick=async function(){
+    var st=$("dmpCameraStatus"),stage=proofStage();
+    if(stage>1||P.busy)return;
     try{
-      st.textContent="Selfie pris ! Garde la pose, la caméra arrière se déclenche…";
-      stopProofCamera();
-      proofCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
-      video.srcObject=proofCameraStream;await video.play();await new Promise(function(r){setTimeout(r,1200);});
-      back=document.createElement("canvas");back.width=video.videoWidth;back.height=video.videoHeight;back.getContext("2d").drawImage(video,0,0);
-    }catch(err){back=null;}
-    var out=document.createElement("canvas"),cx=out.getContext("2d");
-    if(back){
-      out.width=back.width;out.height=back.height;cx.drawImage(back,0,0);
-      var w=Math.round(out.width*.32),h=Math.round(w*selfie.height/selfie.width),m=Math.round(out.width*.03);
-      cx.fillStyle="#fff";cx.fillRect(m-4,m-4,w+8,h+8);cx.drawImage(selfie,m,m,w,h);
-    }else{out.width=selfie.width;out.height=selfie.height;cx.drawImage(selfie,0,0);}
-    out.toBlob(function(blob){
-      btn.disabled=false;
-      if(!blob){st.textContent="La photo n’a pas pu être créée. Réessaie.";return;}
-      cameraCapturedPhoto=new File([blob],"valthogame-bereal-"+Date.now()+".jpg",{type:"image/jpeg"});
-      var preview=$("dmpPrev");preview.src=URL.createObjectURL(blob);preview.style.display="block";
-      st.textContent="Selfie + caméra arrière pris dans l’application. Tu peux envoyer ta preuve.";stopProofCamera();
-    },"image/jpeg",0.9);
+      st.textContent="Ouverture de la caméra…";
+      await openProofCamera(stage===0?"user":"environment");
+      st.textContent=stage===0?"Caméra avant active. Prends ton selfie.":"Caméra arrière active. Prends ta photo.";
+    }catch(err){stopProofCamera();st.textContent=camError(err);}
+    renderProof();
   };
+  $("dmpCapturePhoto").onclick=async function(){
+    if(P.busy)return;
+    var st=$("dmpCameraStatus"),stage=proofStage(),frame=grabFrame();
+    if(stage>1)return;
+    if(!frame){st.textContent="La caméra n’est pas encore prête. Patiente une seconde puis réessaie.";return;}
+    P.busy=true;renderProof();
+    try{
+      if(stage===0){
+        P.selfie=frame;P.selfieUrl=frame.toDataURL("image/jpeg",.7);$("vbpThumb").src=P.selfieUrl;
+        st.textContent="Selfie pris ! Bascule sur la caméra arrière…";
+        try{
+          await openProofCamera("environment");
+          st.textContent="Caméra arrière active. Prends maintenant la photo de ce qui t’entoure.";
+        }catch(err){stopProofCamera();st.textContent="Selfie enregistré. "+camError(err);}
+      }else{
+        var out=composeProof(P.selfie,frame);
+        var blob=await new Promise(function(r){out.toBlob(r,"image/jpeg",.9);});
+        if(!blob){st.textContent="L’image n’a pas pu être créée. Réessaie.";}
+        else{
+          P.back=frame;
+          P.combined=new File([blob],"valthogame-bereal-"+Date.now()+".jpg",{type:"image/jpeg"});
+          if(P.previewUrl)URL.revokeObjectURL(P.previewUrl);
+          P.previewUrl=URL.createObjectURL(blob);
+          var pv=$("dmpPrev");pv.src=P.previewUrl;pv.style.display="block";
+          stopProofCamera();
+          st.textContent="Selfie + photo arrière pris dans l’application.";
+        }
+      }
+    }finally{P.busy=false;renderProof();}
+  };
+  $("vbpRetake").onclick=function(){
+    if(P.busy)return;
+    stopProofCamera();
+    if(P.previewUrl)URL.revokeObjectURL(P.previewUrl);
+    P.selfie=P.back=P.combined=null;P.selfieUrl=P.previewUrl=null; /* le fichier d'activité déjà importé est conservé */
+    var pv=$("dmpPrev");pv.removeAttribute("src");pv.style.display="none";
+    $("dmpCameraStatus").textContent="On recommence : les deux photos doivent être reprises. Active la caméra.";
+    renderProof();
+  };
+  /* Fichier d'activité : extension FIT/GPX/TCX + contrôle de la signature, pour refuser une capture d'écran renommée */
+  async function checkActivityFile(f){
+    var m=/\.(fit|gpx|tcx)$/i.exec(f.name||"");
+    if(!m)return "Format non accepté. Importe un fichier FIT, GPX ou TCX (une capture d’écran ne suffit pas).";
+    if(!f.size)return "Ce fichier est vide.";
+    var ext=m[1].toLowerCase(),head=new Uint8Array(await f.slice(0,8192).arrayBuffer());
+    if(ext==="fit"){
+      if(String.fromCharCode(head[8]||0,head[9]||0,head[10]||0,head[11]||0)!==".FIT")return "Ce fichier n’est pas un fichier d’activité FIT valide.";
+    }else{
+      var txt=new TextDecoder("utf-8").decode(head);
+      if(ext==="gpx"&&!/<gpx[\s>]/i.test(txt))return "Ce fichier n’est pas un fichier GPX valide.";
+      if(ext==="tcx"&&!/<TrainingCenterDatabase/i.test(txt))return "Ce fichier n’est pas un fichier TCX valide.";
+    }
+    return "";
+  }
+  $("vbpActivityFile").onchange=async function(){
+    var f=this.files[0],err=$("vbpFileErr");
+    err.textContent="";
+    if(!f)return;
+    var e;
+    try{e=await checkActivityFile(f);}catch(x){e="Impossible de lire ce fichier. Réessaie.";}
+    if(e){err.textContent=e;this.value="";return;}
+    P.file=f;renderProof();
+  };
+  $("vbpFileRemove").onclick=function(){P.file=null;$("vbpActivityFile").value="";$("vbpFileErr").textContent="";renderProof();};
   // Ouvre directement la fiche d'un défi actif, même depuis Mon espace ou une notification.
   window.vtgOpenChallengeProofById=async function(id){
     var user=(typeof getLoggedUser==="function")?await getLoggedUser():null;
@@ -5619,36 +5781,23 @@ if (mobileMenuButton && mainNav) {
     if(!u){if(typeof openRegisterModal==="function")openRegisterModal();return;}
     openProof(c);
   });
-  function closeProof(){stopProofCamera();$("dmProof").classList.remove("open")}
+  function closeProof(){resetProofState();$("dmProof").classList.remove("open")}
   $("dmpCancel").onclick=closeProof;$("dmpCancelBottom").onclick=closeProof;
-  $("dmpFile").onchange=function(){
-    var f=this.files[0],p=$("dmpPrev");
-    if(f&&f.type&&f.type.indexOf("image/")===0){p.src=URL.createObjectURL(f);p.style.display="block";}else{p.removeAttribute("src");p.style.display="none";}
-  };
   $("dmpSend").onclick=async function(){
-    var type=(cur&&cur.validationType)||"photo_gallery",
-      cameraOnly=type.indexOf("photo_camera")===0||type.indexOf("photo_file_camera")===0,
+    var type=(cur&&cur.validationType)||"photo_camera",
       sportFile=type==="sport_file",
-      needsPhoto=type.indexOf("photo_")===0,
-      needsFile=sportFile||type.indexOf("file")===0||type.indexOf("photo_file_")===0,
-      fileOnly=type==="file"||type==="file_gps"||sportFile,
       needsGPS=type.endsWith("_gps"),
-      photoFile=cameraOnly?cameraCapturedPhoto:$("dmpFile").files[0],
-      extraFile=$("dmpExtraFile").files[0],
-      singleFile=fileOnly?$("dmpFile").files[0]:null,
-      btn=this,paths=[];
+      btn=this,paths=[],sent=false;
 
     if(!cur){msg("Impossible d'identifier ce défi. Ferme puis rouvre-le.");return;}
-    if(btn.disabled)return;
-    if(cameraOnly&&!photoFile){msg("Prends d’abord ta photo avec la caméra ouverte dans ValThoGame.");return;}
-    if(needsPhoto&&!photoFile){msg("Prends ou ajoute la photo demandée pour continuer.");return;}
-    if(fileOnly&&!singleFile){msg(sportFile?"Ajoute ton fichier d’activité FIT, GPX ou TCX pour continuer.":"Ajoute le fichier demandé pour continuer.");return;}
-    if(needsFile&&needsPhoto&&!extraFile){msg("Ajoute également le fichier demandé.");return;}
-    if(sportFile&&singleFile&&!/\.(fit|gpx|tcx)$/i.test(singleFile.name)){msg("Format non accepté. Importe un fichier FIT, GPX ou TCX.");return;}
-    if(sportFile&&extraFile&&(!extraFile.type||extraFile.type.indexOf("image/")!==0)){msg("La capture complémentaire doit être une image.");return;}
-    if(needsPhoto&&photoFile&&(!photoFile.type||photoFile.type.indexOf("image/")!==0)){msg("Le premier élément doit être une photo.");return;}
+    if(btn.disabled||P.busy)return;
+    /* Contrôles obligatoires (le bouton est déjà désactivé tant qu'il manque quelque chose) */
+    if(!P.selfie){msg("Prends d’abord ton selfie directement dans l’application.");return;}
+    if(!P.back||!P.combined){msg("Prends aussi ta photo avec la caméra arrière.");return;}
+    if(sportFile&&!P.file){msg("Ajoute ton fichier d’activité FIT, GPX ou TCX pour continuer.");return;}
+    if(sportFile&&!/\.(fit|gpx|tcx)$/i.test(P.file.name)){msg("Format non accepté. Importe un fichier FIT, GPX ou TCX.");return;}
 
-    btn.disabled=true;
+    P.busy=true;renderProof();
     btn.textContent="Envoi en cours…";
     msg("Préparation de ta preuve…",true);
     try{
@@ -5674,11 +5823,10 @@ if (mobileMenuButton && mainNav) {
         if(up.error)throw up.error;
         paths.push(path);return path;
       }
-      msg(sportFile?"Envoi de ton activité sportive…":"Envoi de ta preuve…",true);
-      var imagePath=null,filePath=null;
-      if(needsPhoto)imagePath=await uploadProof(photoFile,true);
-      if(sportFile&&extraFile)imagePath=await uploadProof(extraFile,true);
-      if(needsFile)filePath=await uploadProof(needsPhoto?extraFile:singleFile,false);
+      msg(sportFile?"Envoi de ta photo et de ton activité sportive…":"Envoi de ta preuve…",true);
+      /* image combinée (selfie + photo arrière) -> image_path ; fichier d'activité -> proof_file_path */
+      var imagePath=await uploadProof(P.combined,true),
+          filePath=sportFile?await uploadProof(P.file,false):null;
 
       msg("Enregistrement de ta participation…",true);
       var r=await supabaseClient.rpc("submit_challenge",{
@@ -5690,6 +5838,7 @@ if (mobileMenuButton && mainNav) {
       });
       if(r.error)throw r.error;
 
+      sent=true;
       stopProofCamera();
       msg("Preuve envoyée avec succès ! Elle est maintenant en attente de vérification.",true);
       toast("Preuve envoyée ! Elle est en attente de vérification.");
@@ -5704,8 +5853,9 @@ if (mobileMenuButton && mainNav) {
       if(/LIMITE|FORMULE/i.test(t)&&window.vtgUpsell)window.vtgUpsell(/FORMULE/i.test(t)&&!/LIMITE/i.test(t)?"formula":"limit");
       msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui.":/FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":/DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
     }finally{
-      btn.disabled=false;
+      P.busy=sent; /* après un envoi réussi, le bouton reste verrouillé jusqu'à la fermeture (évite un double envoi) */
       btn.textContent="Envoyer ma preuve";
+      renderProof();
     }
   };
   $("dmGeo").onclick=function(){
@@ -8847,6 +8997,45 @@ html body #dmProof .dmp-game-top{
  #dmProof .dmp-proof-block,#dmProof .dmp-location{margin:10px 12px!important;padding:12px!important}
  #dmProof .dmp-game-foot{padding:3px 12px 13px!important}
 }
+</style>
+
+<!-- ===== PREUVE DE DÉFI FAÇON BEREAL : selfie + photo arrière (ajout isolé) ===== -->
+<style id="vtgBerealProofStyle">
+#dmProof .vbp-stepper{display:flex;align-items:flex-start;margin:16px 18px 4px;padding:0}
+#dmProof .vbp-st{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;text-align:center}
+#dmProof .vbp-st:not(:last-child)::after{content:"";position:absolute;top:14px;left:calc(50% + 19px);right:calc(-50% + 19px);height:2px;border-radius:2px;background:#d3e2ea}
+#dmProof .vbp-st.done:not(:last-child)::after{background:#18865e}
+#dmProof .vbp-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:#e4eef3;color:#6b8798;border:2px solid #e4eef3;box-sizing:border-box}
+#dmProof .vbp-st.active .vbp-dot{background:#fff;border-color:#087c9d;color:#087c9d;box-shadow:0 0 0 4px rgba(8,124,157,.14)}
+#dmProof .vbp-st.done .vbp-dot{background:#18865e;border-color:#18865e;color:#fff}
+#dmProof .vbp-lbl{font-size:11px;font-weight:800;line-height:1.2;color:#6b8798;padding:0 2px}
+#dmProof .vbp-st.active .vbp-lbl,#dmProof .vbp-st.done .vbp-lbl{color:#173b53}
+#dmProof .vbp-head b{display:block;color:#173b53;font-size:14px;font-weight:800}
+#dmProof .vbp-head small{display:block;margin-top:3px;color:#668092;font-size:12px;line-height:1.45}
+#dmProof .vbp-cam{position:relative;margin-top:11px;min-height:190px;border-radius:14px;overflow:hidden;background:#0d2a3c;display:flex;align-items:center;justify-content:center}
+#dmProof .vbp-cam video{display:block;width:100%;max-height:340px;object-fit:contain;background:#0d2a3c}
+#dmProof .vbp-cam-idle{text-align:center;color:#9fc4d8;padding:30px 16px}
+#dmProof .vbp-cam-idle span{font-size:30px;display:block}
+#dmProof .vbp-cam-idle p{margin:6px 0 0;font-size:12.5px;color:#9fc4d8}
+#dmProof .vbp-thumb{position:absolute;top:10px;left:10px;width:26%;max-width:110px;border:2px solid #fff;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.35);object-fit:cover}
+#dmProof .vbp-badge{position:absolute;right:10px;bottom:10px;padding:5px 9px;border-radius:999px;background:rgba(8,32,48,.72);color:#e9fbff;font-size:10px;font-weight:900;letter-spacing:1px}
+#dmProof .vbp-actions{display:grid;gap:8px;margin-top:11px}
+#dmProof .vbp-btn{display:block;width:100%;box-sizing:border-box;min-height:46px;padding:12px 14px;border:0;border-radius:12px;background:linear-gradient(100deg,#087c9d,#1599ad);color:#fff;font:inherit;font-size:14px;font-weight:850;cursor:pointer;box-shadow:0 6px 16px rgba(8,124,157,.18)}
+#dmProof .vbp-btn:hover{filter:brightness(1.06)}
+#dmProof .vbp-btn:disabled{opacity:.5;cursor:not-allowed;filter:none}
+#dmProof .vbp-btn.ghost{margin-top:11px;background:#eaf4f7;color:#17627d;border:1px solid #c8dfe8;box-shadow:none}
+#dmProof .vbp-status{display:block;margin-top:9px;color:#668092;font-size:12px;line-height:1.45}
+#dmProof .vbp-sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+#dmProof .vbp-file{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#eef7fa;border:1px solid #d3e6ee}
+#dmProof .vbp-file i{font-style:normal;display:grid;place-items:center;min-width:42px;height:34px;border-radius:9px;background:#087c9d;color:#fff;font-size:11px;font-weight:900}
+#dmProof .vbp-file span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#173b53;font-size:12.5px;font-weight:700}
+#dmProof .vbp-file button{border:0;background:transparent;color:#b0382a;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+#dmProof .vbp-err{display:block;margin-top:8px;color:#c0392b;font-size:12px;line-height:1.4}
+#dmProof .vbp-err:empty{display:none}
+#dmProof .vbp-hint{margin:2px 0 8px;padding:9px 12px;border-radius:11px;background:#fff6e5;border:1px solid #efd9a3;color:#6b4b0a;font-size:12.5px;font-weight:700;line-height:1.4}
+#dmProof .vbp-hint.ok{background:#e8f7ef;border-color:#bfe6cf;color:#136a45}
+#dmProof .dmp-game-box #dmpSend:disabled{opacity:.45!important;cursor:not-allowed!important;filter:grayscale(.35)!important;transform:none!important}
+@media(max-width:600px){#dmProof .vbp-stepper{margin:14px 12px 2px}}
 </style>
 
 <!-- ===== NAVIGATION MOBILE VALTHOGAME (ajout isolé, desktop inchangé) ===== -->
