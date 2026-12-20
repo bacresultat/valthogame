@@ -12363,13 +12363,13 @@ html.vtg-up-open{overflow:hidden!important}
 .vtg-dcbar .vtg-dc-k{display:block;margin-bottom:2px;font-size:10.5px}
 .vtg-dcbar .vtg-dc-t{font-size:13.5px}
 .vtg-dcbar .vtg-dc-m{flex:1 1 220px;min-width:200px}
-.vtg-dc-cnt{margin:0 0 8px;font-size:13px;color:#c4d6e6}
-.vtg-dc-cnt b{color:#fff}
-.vtg-gg{display:flex;gap:6px}
-.vtg-gs{flex:1;height:12px;border-radius:99px;border:1.5px solid rgba(56,216,245,.55);box-sizing:border-box}
-.vtg-gs.done{background:#38d8f5;border-color:#38d8f5}
-.vtg-gs.lock{border:1.5px dashed rgba(255,255,255,.28);background:transparent}
-.vtg-dc-leg{margin:8px 0 0;font-size:12px;color:#9db6cf}
+.vtg-dcbar .vtg-dc-m{display:flex;flex-direction:column;gap:6px}
+.vtg-tiers{display:flex;flex-wrap:wrap;gap:8px}
+.vtg-tier{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;font-size:13px;font-weight:800;box-sizing:border-box;border:1.5px dashed rgba(255,255,255,.25);color:#8aa3bb;background:transparent}
+.vtg-tier svg{width:12px;height:12px}
+.vtg-tier.on{border:1.5px solid rgba(56,216,245,.55);color:#dff8ff}
+.vtg-tier.cur{background:rgba(56,216,245,.16);border-color:#38d8f5;color:#fff}
+.vtg-tiers-k{font-size:11.5px;color:#7f98b0}
 .vtg-dcbar .vtg-dc-r{flex:none}
 .vtg-dc-up{padding:9px 16px;border-radius:10px;border:1px solid rgba(56,216,245,.4);background:transparent;color:#8ff0ff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .vtg-dc-up:hover{background:rgba(56,216,245,.1)}
@@ -12544,24 +12544,21 @@ function renderCard(){
   if(card.dataset.sig===sig){card.hidden=false;return;}
   card.dataset.sig=sig;
 
-  var gauge="",i,j;
-  for(i=0;i<per;i++)gauge+='<i class="vtg-gs'+((used!==null&&i<used)?' done':'')+'"></i>';
-  for(j=per;j<nextPer;j++)gauge+='<i class="vtg-gs lock"></i>';
+  var tiers=ORDER.map(function(k){
+    var n=PERDAY[k],on=n<=per;
+    return '<span class="vtg-tier'+(on?' on':'')+(n===per?' cur':'')+'" title="'+(k==="free"?"Gratuit":LABEL[k])+'">'+(on?'':LOCK)+n+'</span>';
+  }).join("");
 
   var big,txt;
   if(left===null){big=per;txt='<b>'+(per>1?"défis":"défi")+'</b><br>par jour';}
   else if(left>0){big=left;txt='<b>'+(left>1?"défis restants":"défi restant")+'</b><br>aujourd’hui';}
   else{big=0;txt='<b>plus de défi</b><br>aujourd’hui';}
 
-  var cnt=used!==null?'<b>'+used+' / '+per+'</b> '+(per>1?'défis faits':'défi fait')+' aujourd’hui':'<b>'+per+'</b> '+(per>1?'défis':'défi')+' par jour avec ta formule';
-  var leg=left===0
-    ?"Tu as fait tous tes défis du jour : reviens demain ou débloque-en plus."
-    :"Les segments en pointillés s’ouvrent avec "+LABEL[next]+" (+"+(nextPer-per)+" défis par jour).";
   var pr=priceOf(next);
 
   card.innerHTML=
     '<div class="vtg-dc-l"><span class="vtg-dc-n">'+big+'</span><div><span class="vtg-dc-k">Défis du jour</span><span class="vtg-dc-t">'+txt+'</span></div></div>'+
-    '<div class="vtg-dc-m"><p class="vtg-dc-cnt">'+cnt+'</p><div class="vtg-gg" role="img" aria-label="'+(used||0)+' sur '+per+' défis faits">'+gauge+'</div><p class="vtg-dc-leg">'+leg+'</p></div>'+
+    '<div class="vtg-dc-m"><div class="vtg-tiers">'+tiers+'</div><span class="vtg-tiers-k">défis par jour</span></div>'+
     '<div class="vtg-dc-r"><button type="button" class="vtg-dc-up vtg-go-plans">Passer à '+LABEL[next]+(pr?' · '+pr:'')+'</button></div>';
   card.hidden=false;
 }
