@@ -5127,12 +5127,57 @@ if (mobileMenuButton && mainNav) {
 @media(max-width:899px){.dm-map-tools{width:100%;box-sizing:border-box}.dm-challenge-search-wrap{max-width:none}}
 @media(max-width:520px){.dm-map-tools{align-items:stretch;flex-direction:column;gap:11px;padding:14px}.dm-map-tools-top{min-width:0}.dm-challenge-search-wrap{width:100%;max-width:none}.dm-challenge-search{padding-top:13px;padding-bottom:13px}}
 </style>
+<style id="dmFlowStyle">
+/* Choix du lieu : une seule barre coupée en deux, la moitié choisie s'agrandit */
+.dm-switch{display:flex;gap:0;width:100%;max-width:640px;margin:0 auto;padding:0;border:0;border-radius:24px;background:none;box-shadow:0 14px 36px rgba(0,0,0,.28);backdrop-filter:none}
+.dm-switch button{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:110px;padding:18px 26px;text-align:center;text-transform:uppercase;border:0;color:#f4f8fc;cursor:pointer;
+  background:linear-gradient(#35d5f0,#8ae9f5) no-repeat center/0% 100%,linear-gradient(160deg,#17405d,#0e2a40);
+  transition:flex-grow .5s cubic-bezier(.65,0,.35,1),background-size .5s cubic-bezier(.65,0,.35,1),color .3s,filter .25s;animation:dmHalfL .6s cubic-bezier(.2,.8,.2,1) backwards}
+.dm-switch button:first-child{border-radius:24px 0 0 24px}
+.dm-switch button:last-child{border-radius:0 24px 24px 0;animation-name:dmHalfR}
+.dm-switch button::before{display:none}
+.dm-switch button:first-child{z-index:2}
+.dm-switch button b{transition:transform .5s cubic-bezier(.65,0,.35,1)}
+.dm-switch button.on b{transform:scale(1.12)}
+.dm-switch button:first-child::after{content:"OU";position:absolute;z-index:2;right:-19px;top:50%;margin-top:-19px;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#071927;border:2px solid rgba(157,203,231,.35);color:#8ceafa;font-size:11px;font-weight:900;letter-spacing:.06em;animation:dmPop .5s .35s cubic-bezier(.2,.8,.2,1) backwards}
+.dm-switch button small{font-size:11px;font-weight:800;letter-spacing:.16em;opacity:.75}
+.dm-switch button b{font-size:22px;line-height:1.1;font-weight:900}
+.dm-switch button:hover{filter:brightness(1.15)}
+.dm-switch button.on{flex-grow:1.5;background-size:100% 100%,100% 100%;color:#06121d}
+.dm-switch:has(.on) button:not(.on){color:#8fa9bf}
+@keyframes dmHalfL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes dmHalfR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes dmPop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes dmUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#dmAsk:not(.dm-hide),#dmMode:not(.dm-hide),#dmStage:not(.dm-hide){animation:dmUp .4s ease-out backwards}
+/* Défis : ticket symétrique, points en haut, perforation avec encoches des deux côtés */
+.dm-card{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;text-align:center;
+  -webkit-mask:radial-gradient(circle 9px at 0 70px,#0000 98%,#000),radial-gradient(circle 9px at 100% 70px,#0000 98%,#000);-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle 9px at 0 70px,#0000 98%,#000),radial-gradient(circle 9px at 100% 70px,#0000 98%,#000);mask-composite:intersect;
+  animation:dmPrint .55s cubic-bezier(.65,0,.35,1) backwards}
+.dm-card:nth-child(2){animation-delay:.1s}.dm-card:nth-child(3){animation-delay:.2s}.dm-card:nth-child(n+4){animation-delay:.3s}
+@keyframes dmPrint{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
+.dm-tk-stub{flex:none;height:70px;display:flex;align-items:center;justify-content:center;border-bottom:2px dashed rgba(255,255,255,.22);background:rgba(56,216,245,.08);transition:background .25s}
+.dm-pts{display:flex;flex-direction:row;align-items:baseline;gap:8px;color:#8ceafa}
+.dm-pts b{font-size:30px;font-weight:900;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.dm-pts small{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.dm-tk-main{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 18px 18px}
+.dm-tk-t{font-size:15px;line-height:1.25;color:#fff;text-transform:uppercase;letter-spacing:.03em}
+.dm-tk-main p{flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dm-tk-main .dm-card-meta{justify-content:center;text-transform:uppercase}
+.dm-tk-main .dm-go{margin-top:4px;min-width:150px;padding:10px 18px;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.dm-card.selected .dm-tk-stub{background:#38d8f5;border-bottom-color:rgba(6,18,29,.35)}
+.dm-card.selected .dm-pts,.dm-card.selected .dm-pts b{color:#06121d}
+@media(max-width:600px){.dm-switch button{min-height:100px;padding:14px 18px}.dm-switch button b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.dm-switch button,.dm-card,#dmAsk,#dmMode,#dmStage{animation:none!important}}
+</style>
 <div class="dm-in">
   <h2>CARTE DES DÉFIS</h2>
-  <p class="dm-sub">À Val Thorens ou ailleurs : indique où tu te trouves pour découvrir les défis disponibles autour de toi. Les défis « Partout » sont accessibles où que tu sois.</p>
+  <p class="dm-sub">Où es-tu en ce moment ?</p>
+  
   <div class="dm-switch">
-    <button type="button" data-dm="site">Je suis à Val Thorens</button>
-    <button type="button" data-dm="away">Je suis ailleurs</button>
+    <button type="button" data-dm="site"><small>Je suis à</small><b>Val Thorens</b></button>
+    <button type="button" data-dm="away"><small>Je suis</small><b>ailleurs</b></button>
   </div>
 
   <div class="dm-ask dm-hide" id="dmAsk">
@@ -5153,6 +5198,7 @@ if (mobileMenuButton && mainNav) {
     <div class="dm-map-tools">
       <div class="dm-map-tools-top"><strong>Trouve ton prochain défi</strong><span>Recherche dans les missions disponibles</span></div>
       <div class="dm-challenge-search-wrap"><input id="dmChallengeSearch" class="dm-challenge-search" type="search" placeholder="Un défi, un mot-clé…" aria-label="Rechercher un défi"></div>
+      
     </div>
     <div id="dmMap"></div>
     <div class="dm-grid" id="dmList"></div>
@@ -5190,7 +5236,7 @@ if (mobileMenuButton && mainNav) {
     }).catch(function(e){console.warn("Défis non chargés",e)});
   }
   setTimeout(loadChallenges,600);
-  var map=null,layer=null,zoneLayer=null,mapPins={},visibleChallenges=[],searchTerm="",selectedChallengeId=null;
+  var kindFilter="all";var map=null,layer=null,zoneLayer=null,mapPins={},visibleChallenges=[],searchTerm="",selectedChallengeId=null;
 
   function toast(t){if(typeof showToast==="function")showToast(t)}
   var selectedAudience="public",locationChoice=null,hasActiveTeam=false;
@@ -5247,7 +5293,7 @@ if (mobileMenuButton && mainNav) {
       var badge=local?"EMPLACEMENT PRÉCIS":(c.kind==="site"?"LIEU À PRÉCISER":"TOUTE LA VILLE");
       var meta=local?"Un point précis à rejoindre":(c.kind==="site"?"Le lieu sera précisé":"Réalisable partout dans "+(last&&last[2]?last[2]:"la ville choisie"));
       var action=local?"Voir l’emplacement ↗":(c.kind==="site"?"Lieu à préciser":"Voir la zone ↗");
-      return '<div class="dm-card'+(String(c.id)===selectedChallengeId?' selected':'')+'" data-id="'+esc(c.id)+'" tabindex="0" role="button" aria-label="Afficher '+esc(c.n)+' sur la carte"><div class="dm-top"><b>'+esc(c.n)+'</b><span class="dm-badge">'+badge+'</span></div><p>'+esc(c.d)+'</p><div class="dm-card-meta">'+esc(meta)+'</div><div class="dm-card-open"><span>+'+esc(c.p)+' points</span><span>'+action+'</span></div><div class="dm-top"><span></span><button type="button" class="dm-go" data-id="'+esc(c.id)+'">Je relève le défi</button></div></div>';
+      return '<div class="dm-card'+(String(c.id)===selectedChallengeId?' selected':'')+'" data-id="'+esc(c.id)+'" tabindex="0" role="button" aria-label="Afficher '+esc(c.n)+' sur la carte"><div class="dm-tk-stub"><span class="dm-pts"><b data-n="'+esc(c.p)+'">+'+esc(c.p)+'</b><small>points</small></span></div><div class="dm-tk-main"><b class="dm-tk-t">'+esc(c.n)+'</b><p>'+esc(c.d)+'</p><div class="dm-card-meta">'+esc(badge)+'</div><button type="button" class="dm-go" data-id="'+esc(c.id)+'">Je relève</button></div></div>';
     }).join("");
     $("dmList").innerHTML=html;
     $("dmEmpty").classList.toggle("dm-hide",list.length>0);
@@ -5256,7 +5302,7 @@ if (mobileMenuButton && mainNav) {
   function applyChallengeFilters(){
     var base=challenges.filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
     var term=searchTerm.toLocaleLowerCase("fr");
-    var filtered=base.filter(function(c){return !term||(c.n+" "+c.d).toLocaleLowerCase("fr").includes(term);});
+    var filtered=base.filter(function(c){return !term||(c.n+" "+c.d).toLocaleLowerCase("fr").includes(term);}).filter(function(c){return kindFilter==="all"||(kindFilter==="site"?c.kind==="site":c.kind!=="site");});
     visibleChallenges=filtered;
     if(layer){layer.clearLayers();mapPins={};}
     if(selectedChallengeId&&!filtered.some(function(c){return String(c.id)===selectedChallengeId;})){selectedChallengeId=null;if(zoneLayer)zoneLayer.clearLayers();}
@@ -5269,6 +5315,7 @@ if (mobileMenuButton && mainNav) {
       mapPins[id]=marker;
     });
     renderChallengeList(filtered);
+    countUp();
   }
   function show(lat,lng,name,zoom){
     last=[lat,lng,name,zoom];
@@ -5288,6 +5335,12 @@ if (mobileMenuButton && mainNav) {
     }
     map.setView([lat,lng],zoom);setTimeout(function(){map.invalidateSize();map.setView([lat,lng],zoom)},60);
     applyChallengeFilters();
+  }
+  function countUp(){
+    [].forEach.call(document.querySelectorAll("#dmList .dm-pts b"),function(el){
+      var n=parseInt(el.dataset.n,10);if(!n||window.matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent="+"+(n||0);return}
+      var t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/650);el.textContent="+"+Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0);
+    });
   }
   $("dmChallengeSearch").addEventListener("input",function(){searchTerm=this.value.trim();applyChallengeFilters();});
   $("dmList").addEventListener("click",function(e){var go=e.target.closest(".dm-go");if(go)return;var card=e.target.closest(".dm-card");if(!card)return;var c=challenges.find(function(x){return String(x.id)===card.dataset.id});if(c)selectChallenge(c,true);});
