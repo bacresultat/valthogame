@@ -9824,10 +9824,18 @@ html.pf-noscroll{overflow:hidden}
     try{
       var u=(await sb().auth.getUser()).data.user;
       if(!u)throw new Error("Connexion expirée. Reconnecte-toi puis réessaie.");
-      var r=await sb().from("challenge_submissions").delete().eq("id",it.id).eq("user_id",u.id).select("id");
-      if(r.error)throw r.error;
-      if(!r.data||!r.data.length)throw new Error("la suppression n’est pas autorisée par la base de données (voir la règle RLS « delete » sur challenge_submissions).");
-      if(it.image_path){try{await sb().storage.from(BUCKET).remove([it.image_path]);}catch(e){}}
+      var r=await sb().rpc("delete_my_submission",{p_id:String(it.id)});
+      var missing=r.error&&(r.error.code==="PGRST202"||r.error.code==="42883"||/could not find|does not exist/i.test(r.error.message||""));
+      if(missing){
+        r=await sb().from("challenge_submissions").delete().eq("id",it.id).eq("user_id",u.id).select("id");
+        if(r.error)throw r.error;
+        if(!r.data||!r.data.length)throw new Error("la base refuse la suppression. Lance le fichier 4_suppression_defi_joueur.sql dans Supabase (SQL Editor).");
+      }else{
+        if(r.error)throw r.error;
+        if(r.data===null||r.data===undefined)throw new Error("participation introuvable dans ton compte (id "+it.id+").");
+      }
+      var imgPath=(typeof r.data==="string"&&r.data)?r.data:it.image_path;
+      if(imgPath){try{await sb().storage.from(BUCKET).remove([imgPath]);}catch(e){}}
       S.data.items=(S.data.items||[]).filter(function(x){return x.id!==it.id;});
       if(S.data.validated>0)S.data.validated--;
       closeLb();renderGallery();
