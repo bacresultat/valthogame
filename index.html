@@ -13348,6 +13348,17 @@ setTimeout(updateBar,400);
 .dm-card.dm-off{opacity:.45;filter:grayscale(.85);cursor:not-allowed}
 .dm-card.dm-off .dm-go{pointer-events:none;background:#3a4a5a!important;color:#b9c7d3!important;box-shadow:none!important}
 </style>
+<style id="tmAlignFix">
+/* Ma team / profil : tout est dans UNE seule colonne centrée (avant, le formulaire collait à gauche des encadrés) */
+#profileView #tmBox>*:not(.tm-grid){width:100%;max-width:760px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+#profileView #tmBox>p,#profileView #tmBox>.sp-hint{text-align:center}
+#profileView #tmBox>.tm-form{margin-bottom:16px}
+#profileView #tmBox>.tm-form p{text-align:left}
+#profileView #tmBox>.sp-btn{display:block}
+/* la barre de défilement du profil ne fait plus « sauter » le contenu quand elle apparaît ou disparaît */
+html body #accountModal:has(#profileView:not(.hidden)),
+html body #accountModal:has(#adminView:not(.hidden)){scrollbar-gutter:stable both-edges}
+</style>
 <script id="vtgAutoRefresh">
 /* Rafraîchissements automatiques discrets (pas de « Chargement… », rien n'est effacé pendant que tu écris) */
 window.vtgSoftRefreshProfile=function(){
