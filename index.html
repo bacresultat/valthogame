@@ -4647,6 +4647,7 @@ async function loadPlayerSpace(data) {
     ).length;
 
     $("uxToday").textContent = today + " / " + info.perDay;
+    window.vtgDay={d:new Date().toDateString(),today:today,perDay:info.perDay};
     $("uxBar").style.width =
       Math.min(100, today / info.perDay * 100) + "%";
 
@@ -5427,6 +5428,7 @@ if (mobileMenuButton && mainNav) {
     }catch(err){stopProofCamera();$("dmpCameraStatus").textContent=err.message||"Impossible d’ouvrir la caméra. Vérifie l’autorisation du navigateur.";}
   }
   function openProof(c){
+    if(window.vtgGateLimit&&window.vtgGateLimit())return;
     cur=c;proofPosition=null;cameraCapturedPhoto=null;stopProofCamera();
     var type=c.validationType||"photo_gallery",sportFile=type==="sport_file",photo=type.indexOf("photo_")===0,fileOnly=type.indexOf("file")===0||sportFile,needsPhoto=photo,needsFile=sportFile||type.indexOf("photo_file_")===0||fileOnly,needsGPS=type.endsWith("_gps"),cameraOnly=type.indexOf("photo_camera")===0||type.indexOf("photo_file_camera")===0;
     var file=$("dmpFile"),extra=$("dmpExtraFile"),help=$("dmpEvidenceHelp"),loc=$("dmpLocation"),desktopNotice=$("dmpDesktopNotice"),sendBtn=$("dmpSend");
@@ -5553,12 +5555,14 @@ if (mobileMenuButton && mainNav) {
       msg("Preuve envoyée avec succès ! Elle est maintenant en attente de vérification.",true);
       toast("Preuve envoyée ! Elle est en attente de vérification.");
       setTimeout(closeProof,1400);
+      setTimeout(function(){if(window.vtgAfterSubmit)window.vtgAfterSubmit();},2200);
     }catch(err){
       if(paths.length){
         try{await supabaseClient.storage.from("challenge-proofs").remove(paths);}catch(cleanErr){console.warn("Nettoyage des fichiers impossible",cleanErr);}
       }
       console.error("Envoi de preuve impossible :",err);
       var t=String(err&&err.message||err||"Erreur inconnue");
+      if(/LIMITE|FORMULE/i.test(t)&&window.vtgUpsell)window.vtgUpsell(/FORMULE/i.test(t)&&!/LIMITE/i.test(t)?"formula":"limit");
       msg(/LIMITE/i.test(t)?"Limite de défis atteinte pour aujourd'hui.":/FORMULE/i.test(t)?"Ce défi demande une formule supérieure.":/DEJA/i.test(t)?"Tu as déjà envoyé ce défi aujourd'hui.":"Envoi impossible : "+t);
     }finally{
       btn.disabled=false;
@@ -12290,6 +12294,206 @@ html body #accountModal:has(#adminView:not(.hidden)) .panel{touch-action:pan-y}
 #accountModal .vtg-av #resendResetCode{margin-top:14px}
 #accountModal .vtg-av #resendResetCode[disabled]{opacity:.6;cursor:default}
 </style>
+<style id="vtgUpsellCss">
+/* ===== Pop-up et rappels d'upgrade ===== */
+html.vtg-up-open{overflow:hidden!important}
+.vtg-up{position:fixed;inset:0;z-index:100030;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(3,9,16,.74);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);overscroll-behavior:contain;touch-action:none}
+.vtg-up.open{display:flex;animation:vtgUpFade .2s ease both}
+@keyframes vtgUpFade{from{opacity:0}to{opacity:1}}
+@keyframes vtgUpPop{from{transform:translateY(18px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.vtg-up-box{position:relative;width:100%;max-width:440px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;
+  padding:28px 22px calc(20px + env(safe-area-inset-bottom,0px));border:1px solid #2c4a66;border-radius:24px;color:#eaf4ff;font-family:Arial,Helvetica,sans-serif;text-align:center;
+  background:radial-gradient(120% 70% at 50% 0,rgba(56,216,245,.14),transparent 60%),linear-gradient(180deg,#0e2439,#091a2c);box-shadow:0 26px 80px rgba(0,0,0,.6);animation:vtgUpPop .3s cubic-bezier(.2,.8,.2,1) both}
+.vtg-up-box *{box-sizing:border-box}
+.vtg-up-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.vtg-up-ico{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 14px;border-radius:50%;background:rgba(56,216,245,.12);border:1px solid rgba(56,216,245,.4);color:#38d8f5}
+.vtg-up-box h3{margin:0 0 8px;font-size:23px;line-height:1.15;font-weight:900;letter-spacing:-.03em;color:#fff}
+.vtg-up-lead{margin:0 0 18px;font-size:14.5px;line-height:1.6;color:#b9cde3}
+.vtg-up-plans{display:flex;flex-direction:column;gap:10px;margin-bottom:18px;text-align:left}
+.vtg-up-plan{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;width:100%;padding:13px 15px;border-radius:14px;border:1.5px solid #35506b;background:rgba(255,255,255,.04);color:#fff;font:inherit;cursor:pointer;text-align:left;transition:transform .15s,border-color .15s,background .15s}
+.vtg-up-plan:hover{transform:translateY(-1px);background:rgba(255,255,255,.08)}
+.vtg-up-plan[data-plan="explorer"]{border-color:rgba(255,255,255,.7)}
+.vtg-up-plan[data-plan="adventurer"]{border-color:#347bd0}
+.vtg-up-plan[data-plan="legend"]{border-color:#dcae4d}
+.vtg-up-plan.rec{background:rgba(56,216,245,.09);box-shadow:0 0 0 3px rgba(56,216,245,.12)}
+.vtg-up-pn{font-size:16px;font-weight:900;letter-spacing:.02em}
+.vtg-up-pn em{margin-left:8px;padding:3px 8px;border-radius:99px;background:#38d8f5;color:#06121d;font-size:10px;font-style:normal;font-weight:900;letter-spacing:.06em;text-transform:uppercase;vertical-align:2px}
+.vtg-up-pp{font-size:14px;font-weight:800;color:#dff8ff;white-space:nowrap}
+.vtg-up-pd{grid-column:1 / -1;font-size:13px;color:#b9cde3}
+.vtg-up-pd b{color:#fff;font-size:15px}
+.vtg-up-cta{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:#38d8f5;color:#06121d;font:inherit;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(56,216,245,.22)}
+.vtg-up-later{display:block;width:100%;min-height:46px;margin-top:8px;border:0;background:none;color:#9db6cf;font:inherit;font-size:14px;cursor:pointer}
+@media (max-width:560px){
+  .vtg-up{align-items:flex-end;padding:0}
+  .vtg-up-box{max-width:none;border-radius:24px 24px 0 0;border-bottom:0}
+}
+/* Carte d'upgrade dans le profil */
+.vtg-upcard{margin:14px 0 4px;padding:15px 16px;border-radius:16px;border:1px solid rgba(56,216,245,.3);background:linear-gradient(135deg,rgba(56,216,245,.12),rgba(52,123,208,.12));text-align:left}
+.vtg-upcard[hidden]{display:none}
+.vtg-upcard b{display:block;font-size:15.5px;color:#fff}
+.vtg-upcard p{margin:6px 0 0!important;font-size:13px!important;line-height:1.55;color:#c4d6e6}
+.vtg-upcard button{display:block;width:100%;min-height:46px;margin-top:12px;border:0;border-radius:12px;background:#38d8f5;color:#06121d;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer}
+/* Badge "Sans abonnement" du profil : invite à upgrader */
+#profileView .sp-plan[data-plan="free"]::after{content:" · Upgrade ›";color:#38d8f5;font-weight:800}
+@media (prefers-reduced-motion:reduce){.vtg-up.open,.vtg-up-box{animation:none}.vtg-up-plan{transition:none}}
+</style>
+<script id="vtgUpsellJs">
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var ORDER=["free","explorer","adventurer","legend"];
+var LABEL={explorer:"Explorer",adventurer:"Adventurer",legend:"Legend"};
+var PERDAY={free:1,explorer:3,adventurer:6,legend:10};
+var ICON='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l6.5-11 4 6.5L16 11l5 8z"/><path d="M9.5 8l1.6 2.7"/></svg>';
+
+function seenToday(k){try{return localStorage.getItem("vtg_up_"+k)===new Date().toDateString();}catch(e){return false;}}
+function markToday(k){try{localStorage.setItem("vtg_up_"+k,new Date().toDateString());}catch(e){}}
+function priceOf(k){var el=document.querySelector('.pp[data-for="'+k+'"]');return el?el.textContent.trim()+" €/mois":"";}
+
+async function curPlan(){
+  var b=$("spPlanBadge"),k=b&&b.dataset&&b.dataset.plan;
+  if(k&&ORDER.indexOf(k)>-1)return k;
+  try{if(typeof currentUser!=="undefined"&&currentUser&&typeof getMyPlan==="function"){k=await getMyPlan();if(ORDER.indexOf(k)>-1)return k;}}catch(e){}
+  return "free";
+}
+
+function build(){
+  var d=$("vtgUp");if(d)return d;
+  d=document.createElement("div");
+  d.id="vtgUp";d.className="vtg-up";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","vtgUpT");
+  d.innerHTML='<div class="vtg-up-box"><button type="button" class="vtg-up-x" aria-label="Fermer">×</button>'+
+    '<div class="vtg-up-ico">'+ICON+'</div><h3 id="vtgUpT"></h3><p class="vtg-up-lead" id="vtgUpL"></p>'+
+    '<div class="vtg-up-plans" id="vtgUpP"></div>'+
+    '<button type="button" class="vtg-up-cta vtg-go-plans">Voir les abonnements</button>'+
+    '<button type="button" class="vtg-up-later">Plus tard</button></div>';
+  document.body.appendChild(d);
+  d.addEventListener("click",function(e){
+    if(e.target===d||e.target.closest(".vtg-up-x,.vtg-up-later"))close();
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&d.classList.contains("open"))close();});
+  return d;
+}
+function close(){
+  var d=$("vtgUp");if(d)d.classList.remove("open");
+  document.documentElement.classList.remove("vtg-up-open");
+}
+
+function goPlans(){
+  close();
+  try{var v=$("dmpCameraVideo");if(v&&v.srcObject){v.srcObject.getTracks().forEach(function(t){t.stop();});v.srcObject=null;}}catch(e){}
+  var p=$("dmProof");if(p)p.classList.remove("open");
+  try{if(typeof closeModal==="function")closeModal();}catch(e){}
+  setTimeout(function(){var s=$("abonnement");if(s)s.scrollIntoView({behavior:"smooth",block:"start"});},140);
+}
+document.addEventListener("click",function(e){
+  var a=e.target.closest(".vtg-go-plans");
+  if(a){e.preventDefault();goPlans();}
+});
+
+async function show(reason){
+  var key=await curPlan();
+  if(key==="legend")return false;
+  var idx=ORDER.indexOf(key),above=ORDER.slice(idx+1),per=PERDAY[key],free=key==="free";
+  var T,L;
+  if(reason==="formula"){
+    T="Défi réservé à une formule supérieure";
+    L="Ce défi n’est pas accessible avec ta formule actuelle. Découvre ce que chaque abonnement débloque.";
+  }else if(reason==="done"){
+    T="Défis du jour terminés !";
+    L="Bravo, tu as réalisé "+per+(per>1?" défis":" défi")+" aujourd’hui. Avec un abonnement, tu peux en faire plus chaque jour : plus de défis, c’est plus de points.";
+  }else{
+    T="Limite du jour atteinte";
+    L=free?"Sans abonnement, tu peux faire 1 défi par jour. Reviens demain, ou débloque plus de défis chaque jour."
+          :"Avec ta formule "+LABEL[key]+", tu peux faire "+per+" défis par jour. Passe au niveau supérieur pour en faire plus.";
+  }
+  var d=build();
+  $("vtgUpT").textContent=T;
+  $("vtgUpL").textContent=L;
+  $("vtgUpP").innerHTML=above.map(function(k,i){
+    return '<button type="button" class="vtg-up-plan vtg-go-plans'+(i===0?' rec':'')+'" data-plan="'+k+'">'+
+      '<span class="vtg-up-pn">'+LABEL[k]+(i===0?'<em>Recommandé</em>':'')+'</span>'+
+      '<span class="vtg-up-pp">'+priceOf(k)+'</span>'+
+      '<span class="vtg-up-pd"><b>'+PERDAY[k]+'</b> défis par jour</span></button>';
+  }).join("");
+  d.classList.add("open");
+  document.documentElement.classList.add("vtg-up-open");
+  setTimeout(function(){var c=d.querySelector(".vtg-up-cta");if(c)c.focus({preventScroll:true});},60);
+  return true;
+}
+window.vtgUpsell=function(reason){return show(reason);};
+
+/* Nombre de défis faits aujourd'hui (même règle que l'affichage du profil) */
+async function refreshDay(){
+  try{
+    if(typeof currentUser==="undefined"||!currentUser||typeof supabaseClient==="undefined"||!supabaseClient)return null;
+    var key=await curPlan();
+    var perDay=PERDAY[key]||1;
+    var t0=new Date();t0.setHours(0,0,0,0);
+    var r=await supabaseClient.from("challenge_submissions").select("id",{count:"exact",head:true})
+      .eq("user_id",currentUser.id).gte("submitted_at",t0.toISOString()).neq("status","rejected");
+    if(r.error)return null;
+    window.vtgDay={d:new Date().toDateString(),today:r.count||0,perDay:perDay};
+    return {today:r.count||0,perDay:perDay,plan:key};
+  }catch(e){return null;}
+}
+
+/* Après l'envoi d'un défi : si c'était le dernier du jour, on propose l'upgrade (1 fois par jour) */
+window.vtgAfterSubmit=async function(){
+  var d=await refreshDay();
+  if(!d||d.today<d.perDay||d.plan==="legend")return;
+  if(seenToday("done"))return;
+  markToday("done");
+  show("done");
+};
+
+/* Ouverture d'un défi alors que la limite affichée dans le profil est déjà atteinte */
+window.vtgGateLimit=function(){
+  var d=window.vtgDay;
+  if(!d||d.d!==new Date().toDateString()||d.today<d.perDay)return false;
+  show("limit").then(function(ok){
+    if(!ok&&typeof showToast==="function")showToast("Limite atteinte pour aujourd’hui. Reviens demain !");
+  });
+  return true;
+};
+
+/* Carte d'upgrade dans le profil */
+function renderCard(){
+  var hint=$("uxPlanHint"),b=$("spPlanBadge");
+  if(!hint||!b)return;
+  var card=$("vtgUpCard");
+  if(!card){
+    card=document.createElement("div");
+    card.id="vtgUpCard";card.className="vtg-upcard";card.hidden=true;
+    hint.insertAdjacentElement("afterend",card);
+  }
+  var key=b.dataset.plan;
+  if(!key||key==="legend"||ORDER.indexOf(key)<0){card.hidden=true;return;}
+  var m=/(\d+)\s*\/\s*(\d+)/.exec(($("uxToday")||{}).textContent||"");
+  var reached=!!(m&&Number(m[1])>=Number(m[2]));
+  var t,x;
+  if(key==="free"){
+    t=reached?"Tu veux faire plus de défis aujourd’hui ?":"Débloque plus de défis";
+    x="Sans abonnement, tu peux faire 1 défi par jour. Explorer en débloque 3, Adventurer 6 et Legend 10 : plus de défis, c’est plus de points.";
+  }else{
+    t="Passe au niveau supérieur";
+    x=(reached?"Tu as atteint ta limite du jour. ":"")+"Tu peux faire jusqu’à "+PERDAY[key]+" défis par jour. "+
+      (key==="explorer"?"Adventurer en débloque 6, Legend 10.":"Legend en débloque 10.");
+  }
+  var sig=key+"|"+reached;
+  if(card.dataset.sig===sig){card.hidden=false;return;}
+  card.dataset.sig=sig;
+  card.innerHTML='<b></b><p></p><button type="button" class="vtg-go-plans">Voir les abonnements</button>';
+  card.querySelector("b").textContent=t;
+  card.querySelector("p").textContent=x;
+  card.hidden=false;
+}
+["spPlanBadge","uxToday"].forEach(function(id){
+  var el=$(id);if(!el||!window.MutationObserver)return;
+  new MutationObserver(renderCard).observe(el,{attributes:true,childList:true,characterData:true,subtree:true});
+});
+renderCard();
+})();
+</script>
 </body>
 </html>
 
