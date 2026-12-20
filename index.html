@@ -2812,10 +2812,12 @@ html.vf-noscroll{overflow:hidden}
         <input id="chTitle" placeholder="Titre du défi" required>
         <textarea id="chDesc" placeholder="Description" rows="2"></textarea>
         <div class="ad-row">
-          <input id="chPoints" type="number" min="1" placeholder="Points" required>
+          <input id="chPoints" type="number" min="1" value="1" placeholder="Points" required>
           <select id="chKind"><option value="anywhere">Partout</option><option value="site">Lieu précis</option></select>
           <input type="hidden" id="chTier" value="classic">
         </div>
+        <input type="hidden" id="chEditId" value="">
+        <div class="ad-row"><div><label for="chDate" class="ad-field-label">Date du défi (vide = toujours dispo)</label><input id="chDate" type="date"></div><div><label for="chAudience" class="ad-field-label">Pour qui</label><select id="chAudience"><option value="public">Public</option><option value="seasonal">Team SAISO</option></select></div></div>
         <label for="chValidationType" class="ad-field-label">Type de validation du défi</label>
         <select id="chValidationType" required>
           <option value="photo_camera">Photo · prise obligatoirement dans l'application</option>
@@ -2833,8 +2835,9 @@ html.vf-noscroll{overflow:hidden}
           <div id="chPlaceSelected" class="ch-place-selected">Aucun lieu sélectionné.</div>
           <input id="chLat" type="hidden"><input id="chLng" type="hidden">
         </div>
-        <button class="sp-btn main" type="submit">Ajouter le défi</button>
+        <button class="sp-btn main" type="submit" id="chSubmitBtn">Ajouter le défi</button>
       </form>
+      <div class="ad-row" style="margin:12px 0"><select id="admChFilter"><option value="tomorrow">Demain</option><option value="today">Aujourd’hui</option><option value="upcoming">À venir</option><option value="past">Passés</option><option value="nodate">Sans date</option><option value="all">Tous</option></select><select id="admChAud"><option value="all">Public + SAISO</option><option value="public">Public</option><option value="seasonal">SAISO</option></select><input id="admChSearch" type="search" placeholder="Rechercher…"></div><p class="sp-hint" id="admChCount"></p>
       <div id="admChList" class="sp-list">Chargement…</div>
     </div>
 
@@ -4791,13 +4794,36 @@ async function updateAdminStats(){
 const _loadSubs=loadChallengeSubmissions;
 loadChallengeSubmissions=async function(){await _loadSubs();updateAdminStats();};
 
+function parisDate(off){return new Date(Date.now()+off*864e5).toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});}
+let admChCache=[];
 async function loadAdminChallenges(){
  const box=$("admChList");
- const {data,error}=await supabaseClient.from("challenges").select("*").eq("archived",false).order("title");
- if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé admin.sql ?)";return;}
- const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};
- box.innerHTML=(data||[]).map(c=>`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pts · ${kinds[c.kind]||"–"} · ${c.proof_type==="sport_file"?"Fichier sportif":"Photo dans l’application"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`).join("")||"<p class='sp-hint'>Aucun défi pour l'instant.</p>";
+ const {data,error}=await supabaseClient.from("challenges").select("*").eq("archived",false).order("available_date",{ascending:true,nullsFirst:true}).order("title");
+ if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé migration_defis_du_jour.sql ?)";return;}
+ admChCache=data||[];renderAdminChallenges();
 }
+function renderAdminChallenges(){
+ const box=$("admChList"),f=$("admChFilter").value,au=$("admChAud").value,q=($("admChSearch").value||"").toLowerCase(),t=parisDate(0),tm=parisDate(1);
+ const list=admChCache.filter(c=>{const d=c.available_date||null;
+  if(f==="today"&&d!==t)return false;if(f==="tomorrow"&&d!==tm)return false;if(f==="upcoming"&&!(d&&d>t))return false;if(f==="past"&&!(d&&d<t))return false;if(f==="nodate"&&d)return false;
+  if(au!=="all"&&(c.audience||"public")!==au)return false;
+  return !q||((c.title||"")+" "+(c.description||"")).toLowerCase().includes(q);});
+ $("admChCount").textContent=list.length+" défi(s)";
+ const kinds={site:"Sur place",anywhere:"Partout",station:"Dans sa station"};let last="#",html="";
+ list.forEach(c=>{const d=c.available_date||"";
+  if(d!==last){last=d;const lab=!d?"Sans date":d===t?"Aujourd'hui · "+d:d===tm?"Demain · "+d:d;html+=`<h4 style="margin:14px 0 6px">${escapeHTML(lab)}</h4>`;}
+  html+=`<div class="sp-item challenge-admin-item"><div class="challenge-admin-info"><strong>${escapeHTML(c.title)}</strong><small>${c.points} pt · ${c.audience==="seasonal"?"SAISO":"Public"} · ${kinds[c.kind]||"–"}${c.kind==="site"&&c.lat==null?" (lieu à placer)":""} · ${c.proof_type==="sport_file"?"Fichier sportif":"Selfie + caméra arrière"} · ${c.active===false?"Inactif":"Actif"}</small></div><div class="challenge-admin-actions"><button type="button" class="challenge-toggle-btn" onclick="editChallenge('${c.id}')">Modifier</button><button type="button" class="challenge-toggle-btn" onclick="toggleChallenge('${c.id}',${c.active===false})">${c.active===false?"Activer":"Désactiver"}</button><button type="button" class="challenge-delete-btn" onclick="deleteChallenge('${c.id}')">Supprimer</button></div></div>`;});
+ box.innerHTML=html||"<p class='sp-hint'>Aucun défi pour ce filtre.</p>";
+}
+["admChFilter","admChAud"].forEach(i=>$(i).onchange=renderAdminChallenges);$("admChSearch").oninput=renderAdminChallenges;
+window.editChallenge=function(id){
+ const c=admChCache.find(x=>String(x.id)===String(id));if(!c)return;
+ $("chEditId").value=c.id;$("chTitle").value=c.title||"";$("chDesc").value=c.description||"";$("chPoints").value=c.points||1;
+ $("chKind").value=c.kind||"anywhere";$("chKind").dispatchEvent(new Event("change"));
+ $("chDate").value=c.available_date||"";$("chAudience").value=c.audience||"public";$("chValidationType").value=c.proof_type||"photo_camera";
+ if(c.lat!=null){$("chLat").value=c.lat;$("chLng").value=c.lng;$("chPlaceSelected").textContent="Lieu actuel conservé ("+c.lat+", "+c.lng+"). Choisis un autre lieu pour le changer.";}
+ $("chSubmitBtn").textContent="Enregistrer les modifications";$("chTitle").scrollIntoView({behavior:"smooth",block:"center"});
+};
 async function toggleChallenge(id,on){
  const {error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id);
  if(error)return alert("Erreur : "+error.message);
@@ -4817,14 +4843,14 @@ async function deleteChallenge(id){
 window.deleteChallenge=deleteChallenge;
 $("admChForm").onsubmit=async e=>{
  e.preventDefault();
- const row={title:$("chTitle").value.trim(),description:$("chDesc").value.trim(),points:+$("chPoints").value,kind:$("chKind").value,tier:"classic",proof_type:$("chValidationType").value,active:true};
+ const row={title:$("chTitle").value.trim(),description:$("chDesc").value.trim(),points:+$("chPoints").value,kind:$("chKind").value,tier:"classic",proof_type:$("chValidationType").value,active:true,available_date:$("chDate").value||null,audience:$("chAudience").value};
  if(row.kind==="site"){
   row.lat=parseFloat($("chLat").value);row.lng=parseFloat($("chLng").value);
-  if(!Number.isFinite(row.lat)||!Number.isFinite(row.lng))return alert("Choisis d'abord un lieu précis dans les résultats ou directement sur la carte.");
+  if(!Number.isFinite(row.lat)||!Number.isFinite(row.lng)){if(!$("chEditId").value)return alert("Choisis d'abord un lieu précis dans les résultats ou directement sur la carte.");delete row.lat;delete row.lng;}
  }
- const {error}=await supabaseClient.from("challenges").insert(row);
+ const editId=$("chEditId").value;let error;if(editId){delete row.active;({error}=await supabaseClient.from("challenges").update(row).eq("id",editId));}else{({error}=await supabaseClient.from("challenges").insert(row));}
  if(error)return alert("Erreur : "+error.message);
- e.target.reset();$("chValidationType").value="photo_camera";$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
+ e.target.reset();$("chEditId").value="";$("chSubmitBtn").textContent="Ajouter le défi";$("chValidationType").value="photo_camera";$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
 };
 $("chValidationType").onchange=()=>{
  const sport=$("chValidationType").value==="sport_file";
@@ -5228,7 +5254,7 @@ if (mobileMenuButton && mainNav) {
     if(typeof requireClient!=="function")return;
     requireClient().then(function(ok){
       if(!ok)return;
-      return supabaseClient.from("challenges").select("*").eq("active",true);
+      var todayStr=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});return supabaseClient.from("challenges").select("*").eq("active",true).or("available_date.is.null,available_date.eq."+todayStr);
     }).then(function(r){
       if(!r||r.error)return;
       challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",audience:String(c.audience||c.visibility||(c.seasonal_only?"seasonal":"public")).toLowerCase(),teamId:c.team_id||null,lat:c.lat,lng:c.lng,validationType:c.proof_type||"photo_gallery"}});
@@ -5475,9 +5501,9 @@ if (mobileMenuButton && mainNav) {
     try{
       stopProofCamera();
       if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("La caméra n’est pas accessible dans ce navigateur. Ouvre ValThoGame avec un navigateur récent en HTTPS.");
-      proofCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+      proofCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"user"}},audio:false});
       var video=$("dmpCameraVideo");video.srcObject=proofCameraStream;await video.play();
-      $("dmpCapturePhoto").classList.remove("hidden");$("dmpCameraStatus").textContent="Caméra activée. Cadre ton défi puis prends la photo.";
+      $("dmpCapturePhoto").classList.remove("hidden");$("dmpCameraStatus").textContent="Caméra selfie activée. Prends ton selfie : la caméra arrière se déclenche juste après, façon BeReal.";
     }catch(err){stopProofCamera();$("dmpCameraStatus").textContent=err.message||"Impossible d’ouvrir la caméra. Vérifie l’autorisation du navigateur.";}
   }
   function openProof(c){
@@ -5505,10 +5531,32 @@ if (mobileMenuButton && mainNav) {
     if(cameraOnly)startProofCamera();
   }
   $("dmpStartCamera").onclick=startProofCamera;
-  $("dmpCapturePhoto").onclick=function(){
-    var video=$("dmpCameraVideo");if(!proofCameraStream||!video.videoWidth){$("dmpCameraStatus").textContent="La caméra n’est pas encore prête.";return;}
-    var canvas=document.createElement("canvas");canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext("2d").drawImage(video,0,0,canvas.width,canvas.height);
-    canvas.toBlob(function(blob){if(!blob){$("dmpCameraStatus").textContent="La photo n’a pas pu être créée. Réessaie.";return;}cameraCapturedPhoto=new File([blob],"valthogame-photo-"+Date.now()+".jpg",{type:"image/jpeg"});var preview=$("dmpPrev");preview.src=URL.createObjectURL(blob);preview.style.display="block";$("dmpCameraStatus").textContent="Photo prise dans l’application. Tu peux envoyer ta preuve.";stopProofCamera();},"image/jpeg",0.9);
+  $("dmpCapturePhoto").onclick=async function(){
+    var video=$("dmpCameraVideo"),st=$("dmpCameraStatus"),btn=$("dmpCapturePhoto");
+    if(!proofCameraStream||!video.videoWidth){st.textContent="La caméra n’est pas encore prête.";return;}
+    btn.disabled=true;
+    var selfie=document.createElement("canvas");selfie.width=video.videoWidth;selfie.height=video.videoHeight;selfie.getContext("2d").drawImage(video,0,0);
+    var back=null;
+    try{
+      st.textContent="Selfie pris ! Garde la pose, la caméra arrière se déclenche…";
+      stopProofCamera();
+      proofCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+      video.srcObject=proofCameraStream;await video.play();await new Promise(function(r){setTimeout(r,1200);});
+      back=document.createElement("canvas");back.width=video.videoWidth;back.height=video.videoHeight;back.getContext("2d").drawImage(video,0,0);
+    }catch(err){back=null;}
+    var out=document.createElement("canvas"),cx=out.getContext("2d");
+    if(back){
+      out.width=back.width;out.height=back.height;cx.drawImage(back,0,0);
+      var w=Math.round(out.width*.32),h=Math.round(w*selfie.height/selfie.width),m=Math.round(out.width*.03);
+      cx.fillStyle="#fff";cx.fillRect(m-4,m-4,w+8,h+8);cx.drawImage(selfie,m,m,w,h);
+    }else{out.width=selfie.width;out.height=selfie.height;cx.drawImage(selfie,0,0);}
+    out.toBlob(function(blob){
+      btn.disabled=false;
+      if(!blob){st.textContent="La photo n’a pas pu être créée. Réessaie.";return;}
+      cameraCapturedPhoto=new File([blob],"valthogame-bereal-"+Date.now()+".jpg",{type:"image/jpeg"});
+      var preview=$("dmpPrev");preview.src=URL.createObjectURL(blob);preview.style.display="block";
+      st.textContent="Selfie + caméra arrière pris dans l’application. Tu peux envoyer ta preuve.";stopProofCamera();
+    },"image/jpeg",0.9);
   };
   // Ouvre directement la fiche d'un défi actif, même depuis Mon espace ou une notification.
   window.vtgOpenChallengeProofById=async function(id){
