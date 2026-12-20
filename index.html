@@ -4800,7 +4800,7 @@ async function loadAdminChallenges(){
  const box=$("admChList");
  const {data,error}=await supabaseClient.from("challenges").select("*").eq("archived",false).order("available_date",{ascending:true,nullsFirst:true}).order("title");
  if(error){box.textContent="Erreur : "+error.message+" (as-tu lancé migration_defis_du_jour.sql ?)";return;}
- admChCache=data||[];renderAdminChallenges();
+ admChCache=data||[];renderAdminChallenges();if(window.vtgReloadChallenges)window.vtgReloadChallenges();
 }
 function renderAdminChallenges(){
  const box=$("admChList"),f=$("admChFilter").value,au=$("admChAud").value,q=($("admChSearch").value||"").toLowerCase(),t=parisDate(0),tm=parisDate(1);
@@ -4825,20 +4825,20 @@ window.editChallenge=function(id){
  $("chSubmitBtn").textContent="Enregistrer les modifications";$("chTitle").scrollIntoView({behavior:"smooth",block:"center"});
 };
 async function toggleChallenge(id,on){
- const {error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id);
+ const {data,error}=await supabaseClient.from("challenges").update({active:on}).eq("id",id).select("id");
  if(error)return alert("Erreur : "+error.message);
- loadAdminChallenges();updateAdminStats();
+ if(!data||!data.length)return alert("La base a refusé la modification (0 ligne changée). Ton compte n’a sûrement pas le droit de modifier la table challenges : il manque la règle admin (RLS).");
+ const c=admChCache.find(x=>String(x.id)===String(id));if(c)c.active=on;
+ renderAdminChallenges();updateAdminStats();if(window.vtgReloadChallenges)window.vtgReloadChallenges();
 }
 async function deleteChallenge(id){
  if(!confirm("Retirer ce défi de la liste ?\n\nIl ne sera plus proposé aux joueurs et disparaîtra de cette liste d'administration. Les participations, preuves et résultats déjà enregistrés seront conservés."))return;
- const {error}=await supabaseClient.from("challenges").update({active:false,archived:true}).eq("id",id);
- if(error){
-  alert("Le défi n'a pas pu être retiré.\n\n"+error.message+"\n\nVérifie que la colonne archived a bien été ajoutée dans Supabase avec le SQL fourni.");
-  return;
- }
- toast("Défi retiré. Son historique est conservé.");
- await loadAdminChallenges();
- updateAdminStats();
+ const {data,error}=await supabaseClient.from("challenges").update({active:false,archived:true}).eq("id",id).select("id");
+ if(error){alert("Le défi n'a pas pu être retiré.\n\n"+error.message);return;}
+ if(!data||!data.length){alert("La base a refusé la suppression (0 ligne changée). Ton compte n’a sûrement pas le droit de modifier la table challenges : il manque la règle admin (RLS).");return;}
+ admChCache=admChCache.filter(x=>String(x.id)!==String(id));
+ renderAdminChallenges();updateAdminStats();toast("Défi retiré. Son historique est conservé.");
+ if(window.vtgReloadChallenges)window.vtgReloadChallenges();
 }
 window.deleteChallenge=deleteChallenge;
 $("admChForm").onsubmit=async e=>{
@@ -5250,14 +5250,24 @@ if (mobileMenuButton && mainNav) {
 (function(){
   var VT={lat:45.2979,lng:6.5806},$=function(i){return document.getElementById(i)};
   var challenges=[],last=null,cur=null;
+  var VT_AREA={"cime caron":[45.3015,6.5690],"glacier":[45.2880,6.5870],"plateau":[45.2925,6.5850],"funitel":[45.2960,6.5835],"téléphérique":[45.2995,6.5740],"télécabine":[45.2990,6.5760],"folie douce":[45.2968,6.5779],"piste":[45.2995,6.5755],"télésiège":[45.2940,6.5790]};
+  window.vtgReloadChallenges=function(){loadChallenges();};
+  function spot(c){
+    if(c.lat!=null&&c.lng!=null)return[c.lat,c.lng];
+    if((c.kind||"anywhere")!=="site")return[null,null];
+    var p=String(c.place||c.title||"").toLowerCase(),b=[45.2979,6.5806];
+    for(var k in VT_AREA){if(p.indexOf(k)>-1){b=VT_AREA[k];break;}}
+    var h=0,id=String(c.id);for(var i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;
+    return[b[0]+((h%1000)/1000-.5)*.0045,b[1]+(((h>>10)%1000)/1000-.5)*.0065];
+  }
   function loadChallenges(){
     if(typeof requireClient!=="function")return;
     requireClient().then(function(ok){
       if(!ok)return;
-      var todayStr=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});return supabaseClient.from("challenges").select("*").eq("active",true).or("available_date.is.null,available_date.eq."+todayStr);
+      var todayStr=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"});return supabaseClient.from("challenges").select("*").eq("active",true).or("available_date.is.null,available_date.eq."+todayStr).then(function(r){if(r.error){return supabaseClient.from("challenges").select("*").eq("active",true);}return r;});
     }).then(function(r){
       if(!r||r.error)return;
-      challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",audience:String(c.audience||c.visibility||(c.seasonal_only?"seasonal":"public")).toLowerCase(),teamId:c.team_id||null,lat:c.lat,lng:c.lng,validationType:c.proof_type||"photo_gallery"}});
+      challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",audience:String(c.audience||c.visibility||(c.seasonal_only?"seasonal":"public")).toLowerCase(),teamId:c.team_id||null,lat:spot(c)[0],lng:spot(c)[1],place:c.place,validationType:c.proof_type||"photo_gallery"}});
       if(last&&!$("dmStage").classList.contains("dm-hide"))show.apply(null,last);
     }).catch(function(e){console.warn("Défis non chargés",e)});
   }
