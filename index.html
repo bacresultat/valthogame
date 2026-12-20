@@ -5427,13 +5427,56 @@ if (mobileMenuButton && mainNav) {
   }
   function isAway(){return !!last&&!inVT(last[0],last[1]);}
   function showAwayPopup(){
-    if(typeof window.vtgConfirm!=="function")return;
-    window.vtgConfirm({
-      title:"Défis indisponibles ici",
-      text:"Les défis ne sont disponibles qu'à Val Thorens. Tu peux regarder la carte, mais aucun défi ne peut être relevé depuis cet endroit.",
-      ok:"Voir les défis à Val Thorens",
-      cancel:"Fermer"
-    }).then(function(go){if(go)setMode("site");});
+    var el=$("vtgAway");
+    if(!el){
+      var css=[
+        '#vtgAway{position:fixed;inset:0;z-index:2147482000;display:none;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 30%,rgba(56,216,245,.16),rgba(3,10,20,.78) 62%);-webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2);font-family:Arial,sans-serif}',
+        '#vtgAway.open{display:flex;animation:vaFade .35s ease both}',
+        '#vtgAway .va-card{position:relative;width:100%;max-width:400px;padding:34px 26px 24px;border-radius:28px;text-align:center;color:#eaf4ff;overflow:hidden;background:linear-gradient(160deg,rgba(22,52,84,.94),rgba(8,22,38,.96));border:1px solid rgba(140,210,240,.28);box-shadow:0 30px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.12);animation:vaPop .5s cubic-bezier(.2,.9,.25,1.15) both}',
+        '#vtgAway .va-card:before{content:"";position:absolute;width:260px;height:260px;left:50%;top:-150px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(56,216,245,.35),transparent 70%);pointer-events:none}',
+        '#vtgAway .va-snow{position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 90px 80px,#cfeeff,transparent),radial-gradient(2px 2px at 160px 40px,#fff,transparent),radial-gradient(1.5px 1.5px at 240px 110px,#cfeeff,transparent),radial-gradient(2px 2px at 330px 60px,#fff,transparent);background-size:360px 140px;animation:vaSnow 9s linear infinite}',
+        '#vtgAway .va-ico{position:relative;width:84px;height:84px;margin:0 auto 18px;display:grid;place-items:center}',
+        '#vtgAway .va-ico i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(56,216,245,.5);animation:vaPulse 2.4s ease-out infinite}',
+        '#vtgAway .va-ico i:nth-child(2){animation-delay:.8s}#vtgAway .va-ico i:nth-child(3){animation-delay:1.6s}',
+        '#vtgAway .va-ico span{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#38d8f5,#2a7fd6);box-shadow:0 10px 26px rgba(56,216,245,.45)}',
+        '#vtgAway .va-ico svg{width:28px;height:28px;display:block}',
+        '#vtgAway .va-pill{display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.14em;color:#06121d;background:linear-gradient(90deg,#7cf0ff,#38d8f5)}',
+        '#vtgAway h3{margin:0 0 10px;font-size:25px;line-height:1.15;font-weight:900;color:#fff;letter-spacing:-.01em}',
+        '#vtgAway p{margin:0 0 8px;font-size:14.5px;line-height:1.55;color:#bcd3e6}',
+        '#vtgAway p b{color:#fff}',
+        '#vtgAway .va-sub{margin-bottom:22px;font-size:13px;color:#8fb0c8}',
+        '#vtgAway .va-go{display:block;width:100%;padding:15px 16px;border:0;border-radius:16px;font:inherit;font-size:15px;font-weight:900;color:#06121d;cursor:pointer;background:linear-gradient(90deg,#7cf0ff,#38d8f5 55%,#3b9bff);box-shadow:0 12px 28px rgba(56,216,245,.35);transition:transform .15s ease,box-shadow .15s ease}',
+        '#vtgAway .va-go:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(56,216,245,.45)}#vtgAway .va-go:active{transform:scale(.98)}',
+        '#vtgAway .va-no{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:14px;font:inherit;font-size:14px;font-weight:700;color:#a9c4d8;background:transparent;cursor:pointer}',
+        '#vtgAway .va-no:hover{color:#fff;background:rgba(255,255,255,.06)}',
+        '@keyframes vaFade{from{opacity:0}to{opacity:1}}',
+        '@keyframes vaPop{from{opacity:0;transform:translateY(26px) scale(.92)}to{opacity:1;transform:none}}',
+        '@keyframes vaPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.5);opacity:0}}',
+        '@keyframes vaSnow{from{background-position:0 0}to{background-position:-40px 140px}}',
+        '@media(prefers-reduced-motion:reduce){#vtgAway,#vtgAway *{animation:none!important}}'
+      ].join("\n");
+      var st=document.createElement("style");st.id="vtgAwayCss";st.textContent=css;document.head.appendChild(st);
+      el=document.createElement("div");el.id="vtgAway";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-labelledby","vaTitle");
+      el.innerHTML='<div class="va-card"><div class="va-snow"></div>'+
+        '<div class="va-ico"><i></i><i></i><i></i><span><svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg></span></div>'+
+        '<span class="va-pill">BIENTÔT DISPONIBLE</span>'+
+        '<h3 id="vaTitle">Pas encore ici… mais ça arrive !</h3>'+
+        '<p>Les défis à <b id="vaPlace"></b> sont indisponibles pour le moment.</p>'+
+        '<p class="va-sub">De nouvelles zones de jeu arrivent bientôt. En attendant, tous les défis se relèvent à Val Thorens.</p>'+
+        '<button type="button" class="va-go" id="vaGo">⛷ Jouer à Val Thorens</button>'+
+        '<button type="button" class="va-no" id="vaNo">Explorer la carte</button></div>';
+      document.body.appendChild(el);
+      var onKey=function(e){if(e.key==="Escape")closeAway();};
+      function closeAway(){el.classList.remove("open");document.removeEventListener("keydown",onKey,true);}
+      el._close=closeAway;el._key=onKey;
+      $("vaNo").onclick=closeAway;
+      $("vaGo").onclick=function(){closeAway();setMode("site");};
+      el.addEventListener("click",function(e){if(e.target===el)closeAway();});
+    }
+    $("vaPlace").textContent=(last&&last[2])?last[2]:"cet endroit";
+    el.classList.add("open");
+    document.addEventListener("keydown",el._key,true);
+    var go=$("vaGo");if(go)go.focus();
   }
   function awayOnly(c){
     if(!c||c.kind!=="site"||!last)return false;
