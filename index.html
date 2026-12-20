@@ -5874,6 +5874,7 @@ if (mobileMenuButton && mainNav) {
     if(!challenge){if(typeof showToast==="function")showToast("Ce défi n'est plus disponible.");return;}
     var accountModal=document.getElementById("accountModal");
     if(accountModal)accountModal.classList.remove("open");
+    document.body.classList.remove("vtg-account-open");
     openProof(challenge);
   };
   function getProofPosition(){return new Promise(function(resolve,reject){if(!navigator.geolocation)return reject(new Error("La géolocalisation n'est pas disponible sur cet appareil."));navigator.geolocation.getCurrentPosition(function(pos){proofPosition={latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy,captured_at:new Date().toISOString()};$("dmpLocationStatus").textContent="✓ Position récupérée (précision estimée : "+Math.round(pos.coords.accuracy)+" m).";resolve(proofPosition);},function(err){reject(new Error(err.code===1?"Autorise la localisation pour envoyer cette preuve.":"Impossible de récupérer ta position. Réessaie."));},{enableHighAccuracy:true,timeout:15000,maximumAge:0});});}
@@ -8847,6 +8848,7 @@ $("admTeamsBody").addEventListener("click",async e=>{
       if (adminButton) adminButton.classList.add("hidden");
       const accountModal = document.getElementById("accountModal");
       if (accountModal) accountModal.classList.remove("open");
+      document.body.classList.remove("vtg-account-open");
       if (typeof showView === "function") showView("choiceView");
       if (typeof message === "function") message("Déconnexion automatique : 10 minutes sans activité. Reconnecte-toi pour continuer.");
     } catch (error) {
@@ -9550,6 +9552,7 @@ html body #dmProof .dmp-game-top{
     if(accountModal&&accountModal.classList.contains('open')){
       e.preventDefault();
       accountModal.classList.remove('open');
+      document.body.classList.remove('vtg-account-open');
       var target=document.getElementById(targetId);
       if(target)setTimeout(function(){target.scrollIntoView({behavior:'smooth',block:'start'});},80);
     }
@@ -13250,6 +13253,15 @@ setTimeout(updateBar,400);
 .dm-map-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:#e5f8fc;color:#075b78!important;text-decoration:none!important;font-size:12px;font-weight:850;border:1px solid #a9e8f2}.dm-map-nav span{font-size:17px}.dm-map-nav:hover{background:#c9f1f8}
 @media(max-width:520px){.dm-locate-btn{width:100%;padding:12px}.dm-map-tools{gap:10px}}
 </style>
+<script id="vtgScrollUnlockSafety">
+(function(){
+  var m=document.getElementById("accountModal");
+  if(!m)return;
+  function sync(){document.body.classList.toggle("vtg-account-open",m.classList.contains("open"));}
+  new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:["class"]});
+  sync();
+})();
+</script>
 </body>
 </html>
 
