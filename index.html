@@ -12071,6 +12071,29 @@ body:has(#accountModal.open):not(:has(#profileView:not(.hidden))):not(:has(#admi
     padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))!important;
   }
 }
+/* Verrouillage du defilement de la page derriere les fenetres ouvertes (mobile) */
+html:has(.pf.open),
+html:has(.pf-lb.open),
+html:has(.pf-dr-bg.open),
+html:has(#accountModal.open:has(#profileView:not(.hidden))),
+html:has(#accountModal.open:has(#adminView:not(.hidden))){
+  overflow:hidden!important;overscroll-behavior:none;height:100%;
+}
+body:has(.pf.open),
+body:has(.pf-lb.open),
+body:has(.pf-dr-bg.open),
+body:has(#accountModal.open:has(#profileView:not(.hidden))),
+body:has(#accountModal.open:has(#adminView:not(.hidden))){
+  overflow:hidden!important;overscroll-behavior:none;touch-action:none;
+}
+/* ...mais les fenetres elles-memes restent defilables et ne "passent" plus le scroll a la page */
+.pf,.pf-lb,.pf-lb-info,.pf-dr-bg,#pfDr .pf-dr-scroll,
+#accountModal.open,#accountModal .panel{overscroll-behavior:contain}
+.pf,.pf-lb-info,#pfDr .pf-dr-scroll,
+html body #accountModal:has(#profileView:not(.hidden)) .panel,
+html body #accountModal:has(#adminView:not(.hidden)) .panel{touch-action:pan-y}
+.pf-lb-stage,.pf-lb{touch-action:none}
+.pf-lb-info{touch-action:pan-y}
 </style>
 </body>
 </html>
