@@ -12333,6 +12333,7 @@ html.vtg-up-open{overflow:hidden!important}
 .vtg-upcard b{display:block;font-size:15.5px;color:#fff}
 .vtg-upcard p{margin:6px 0 0!important;font-size:13px!important;line-height:1.55;color:#c4d6e6}
 .vtg-upcard button{display:block;width:100%;min-height:46px;margin-top:12px;border:0;border-radius:12px;background:#38d8f5;color:#06121d;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer}
+.vh-side .vtg-upcard{margin:6px 0 0}
 /* Badge "Sans abonnement" du profil : invite à upgrader */
 #profileView .sp-plan[data-plan="free"]::after{content:" · Upgrade ›";color:#38d8f5;font-weight:800}
 @media (prefers-reduced-motion:reduce){.vtg-up.open,.vtg-up-box{animation:none}.vtg-up-plan{transition:none}}
@@ -12464,8 +12465,11 @@ function renderCard(){
   if(!card){
     card=document.createElement("div");
     card.id="vtgUpCard";card.className="vtg-upcard";card.hidden=true;
-    hint.insertAdjacentElement("afterend",card);
   }
+  /* Nouveau profil : la carte va sous les boutons « Modifier mon profil / Copier le lien » (l'ancien en-tête est masqué) */
+  var side=document.querySelector("#vtgHero .vh-side");
+  if(side){if(card.parentNode!==side)side.appendChild(card);}
+  else if(!card.parentNode)hint.insertAdjacentElement("afterend",card);
   var key=b.dataset.plan;
   if(!key||key==="legend"||ORDER.indexOf(key)<0){card.hidden=true;return;}
   var m=/(\d+)\s*\/\s*(\d+)/.exec(($("uxToday")||{}).textContent||"");
