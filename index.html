@@ -2808,90 +2808,37 @@ html.vf-noscroll{overflow:hidden}
     </div>
 
     <div id="admChallenges" class="ad-pane hidden">
-      <section class="adm-ch-editor">
-        <div class="adm-ch-section-head">
-          <div>
-            <span class="adm-ch-kicker">CONFIGURATION</span>
-            <h3 id="admChFormTitle">Créer un défi</h3>
-            <p>Renseigne les informations, puis publie le défi.</p>
-          </div>
-          <span class="adm-ch-step">01</span>
+      <form id="admChForm" class="ad-form">
+        <input id="chTitle" placeholder="Titre du défi" required>
+        <textarea id="chDesc" placeholder="Description" rows="2"></textarea>
+        <div class="ad-row">
+          <input id="chPoints" type="number" min="1" value="1" placeholder="Points" required>
+          <select id="chKind"><option value="anywhere">Partout</option><option value="site">Lieu précis</option></select>
+          <input type="hidden" id="chTier" value="classic">
         </div>
-        <form id="admChForm" class="ad-form">
-          <input type="hidden" id="chEditId" value="">
-          <div class="adm-ch-field">
-            <label for="chTitle">Nom du défi</label>
-            <input id="chTitle" placeholder="Ex. Réaliser une descente…" required>
+        <input type="hidden" id="chEditId" value="">
+        <div class="ad-row"><div><label for="chDate" class="ad-field-label">Date du défi (vide = toujours dispo)</label><input id="chDate" type="date"></div><div><label for="chAudience" class="ad-field-label">Pour qui</label><select id="chAudience"><option value="public">Public</option><option value="seasonal">Team SAISO</option></select></div></div>
+        <label for="chValidationType" class="ad-field-label">Type de validation du défi</label>
+        <select id="chValidationType" required>
+          <option value="photo_camera">Photo · prise obligatoirement dans l'application</option>
+          <option value="sport_file">Performance sportive · fichier FIT, GPX ou TCX</option>
+        </select>
+        <p class="ad-field-help" id="chProofHelp">Photo : le joueur doit prendre une nouvelle photo avec la caméra ouverte dans ValThoGame. Performance : fichier d'activité obligatoire ; capture Strava/Garmin facultative.</p>
+        <div id="chGeo" class="ch-location hidden">
+          <label for="chPlaceSearch">Lieu du défi</label>
+          <div class="ch-place-wrap">
+            <input id="chPlaceSearch" type="search" placeholder="Rechercher une adresse, une piste, un lieu…" autocomplete="off">
+            <div id="chPlaceSuggestions" class="ch-place-suggestions hidden"></div>
           </div>
-          <div class="adm-ch-field">
-            <label for="chDesc">Description et consigne</label>
-            <textarea id="chDesc" placeholder="Explique clairement ce que le joueur doit réaliser…" rows="3"></textarea>
-          </div>
-          <div class="adm-ch-field">
-            <label for="chPoints">Récompense en points</label>
-            <div class="adm-ch-points">
-              <input id="chPoints" type="number" min="1" value="1" required>
-              <span>POINTS</span>
-            </div>
-          </div>
-          <div class="adm-ch-field">
-            <label for="chKind">Zone de réalisation</label>
-            <select id="chKind"><option value="anywhere">Partout · sans emplacement précis</option><option value="site">Lieu précis · choisir sur la carte</option></select>
-            <input type="hidden" id="chTier" value="classic">
-          </div>
-          <div id="chGeo" class="ch-location hidden adm-ch-location">
-            <div class="adm-ch-subhead"><strong>Emplacement du défi</strong><span>CARTE</span></div>
-            <label for="chPlaceSearch">Rechercher un lieu</label>
-            <div class="ch-place-wrap">
-              <input id="chPlaceSearch" type="search" placeholder="Adresse, piste, bâtiment…" autocomplete="off">
-              <div id="chPlaceSuggestions" class="ch-place-suggestions hidden"></div>
-            </div>
-            <p class="ch-map-help">Sélectionne un résultat ou clique sur la carte pour placer le repère.</p>
-            <div id="chAdminMap" role="application" aria-label="Carte pour choisir le lieu du défi"></div>
-            <div id="chPlaceSelected" class="ch-place-selected">Aucun lieu sélectionné.</div>
-            <input id="chLat" type="hidden"><input id="chLng" type="hidden">
-          </div>
-          <div class="adm-ch-two">
-            <div class="adm-ch-field">
-              <label for="chDate">Date de disponibilité</label>
-              <input id="chDate" type="date">
-              <small>Laisser vide pour un défi toujours disponible.</small>
-            </div>
-            <div class="adm-ch-field">
-              <label for="chAudience">Public concerné</label>
-              <select id="chAudience"><option value="public">Tous les joueurs</option><option value="seasonal">Team SAISO</option></select>
-            </div>
-          </div>
-          <div class="adm-ch-field">
-            <label for="chValidationType">Preuve demandée</label>
-            <select id="chValidationType" required>
-              <option value="photo_camera">Photo · caméra intégrée à l'application</option>
-              <option value="sport_file">Fichier sportif · FIT, GPX ou TCX</option>
-            </select>
-            <p class="ad-field-help" id="chProofHelp">Le joueur doit prendre une nouvelle photo avec la caméra ouverte directement dans ValThoGame. Aucun import depuis la galerie ne sera proposé.</p>
-          </div>
-          <button class="sp-btn main adm-ch-submit" type="submit" id="chSubmitBtn">Ajouter le défi</button>
-        </form>
-      </section>
-
-      <section class="adm-ch-library">
-        <div class="adm-ch-section-head adm-ch-library-head">
-          <div>
-            <span class="adm-ch-kicker">BIBLIOTHÈQUE</span>
-            <h3>Défis enregistrés</h3>
-            <p>Retrouve, filtre et gère les défis déjà créés.</p>
-          </div>
-          <span class="adm-ch-step">02</span>
+          <p class="ch-map-help">Choisis une adresse dans les résultats ou clique directement sur la carte pour placer le repère.</p>
+          <div id="chAdminMap" role="application" aria-label="Carte pour choisir le lieu du défi"></div>
+          <div id="chPlaceSelected" class="ch-place-selected">Aucun lieu sélectionné.</div>
+          <input id="chLat" type="hidden"><input id="chLng" type="hidden">
         </div>
-        <div class="adm-ch-filters">
-          <label class="adm-ch-search"><span>Rechercher un défi</span><input id="admChSearch" type="search" placeholder="Nom ou description…"></label>
-          <div class="adm-ch-filter-row">
-            <label><span>Période</span><select id="admChFilter"><option value="tomorrow">Demain</option><option value="today">Aujourd’hui</option><option value="upcoming">À venir</option><option value="past">Passés</option><option value="nodate">Sans date</option><option value="all">Tous</option></select></label>
-            <label><span>Audience</span><select id="admChAud"><option value="all">Public + SAISO</option><option value="public">Public</option><option value="seasonal">SAISO</option></select></label>
-          </div>
-        </div>
-        <div class="adm-ch-results"><p class="adm-ch-count" id="admChCount"></p><div id="admChList" class="sp-list">Chargement…</div></div>
-      </section>
+        <button class="sp-btn main" type="submit" id="chSubmitBtn">Ajouter le défi</button>
+      </form>
+      <div class="ad-row" style="margin:12px 0"><select id="admChFilter"><option value="tomorrow">Demain</option><option value="today">Aujourd’hui</option><option value="upcoming">À venir</option><option value="past">Passés</option><option value="nodate">Sans date</option><option value="all">Tous</option></select><select id="admChAud"><option value="all">Public + SAISO</option><option value="public">Public</option><option value="seasonal">SAISO</option></select><input id="admChSearch" type="search" placeholder="Rechercher…"></div><p class="sp-hint" id="admChCount"></p>
+      <div id="admChList" class="sp-list">Chargement…</div>
     </div>
 
     <div id="admPlayersPane" class="ad-pane hidden">
@@ -4903,7 +4850,7 @@ $("admChForm").onsubmit=async e=>{
  }
  const editId=$("chEditId").value;let error;if(editId){delete row.active;({error}=await supabaseClient.from("challenges").update(row).eq("id",editId));}else{({error}=await supabaseClient.from("challenges").insert(row));}
  if(error)return alert("Erreur : "+error.message);
- e.target.reset();$("chEditId").value="";$("chSubmitBtn").textContent="Ajouter le défi";$("admChFormTitle").textContent="Créer un défi";$("chValidationType").value="photo_camera";$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
+ e.target.reset();$("chEditId").value="";$("chSubmitBtn").textContent="Ajouter le défi";$("chValidationType").value="photo_camera";$("chPlaceSelected").textContent="Aucun lieu sélectionné.";if(chAdminMarker&&chAdminMap)chAdminMap.removeLayer(chAdminMarker);loadAdminChallenges();updateAdminStats();
 };
 $("chValidationType").onchange=()=>{
  const sport=$("chValidationType").value==="sport_file";
@@ -5277,6 +5224,7 @@ if (mobileMenuButton && mainNav) {
     <div class="dm-map-tools">
       <div class="dm-map-tools-top"><strong>Trouve ton prochain défi</strong><span>Recherche dans les missions disponibles</span></div>
       <div class="dm-challenge-search-wrap"><input id="dmChallengeSearch" class="dm-challenge-search" type="search" placeholder="Un défi, un mot-clé…" aria-label="Rechercher un défi"></div>
+      <button type="button" class="dm-locate-btn" id="dmLocateMe" aria-label="Afficher ma position sur la carte"><span aria-hidden="true">⌖</span> Ma position</button>
       
     </div>
     <div id="dmMap"></div>
@@ -5326,6 +5274,7 @@ if (mobileMenuButton && mainNav) {
   }
   setTimeout(loadChallenges,600);
   var kindFilter="all";var map=null,layer=null,zoneLayer=null,mapPins={},visibleChallenges=[],searchTerm="",selectedChallengeId=null;
+  var userPosition=null,userMarker=null,userAccuracyCircle=null,geoRequested=false;
 
   function toast(t){if(typeof showToast==="function")showToast(t)}
   var selectedAudience="public",locationChoice=null,hasActiveTeam=false;
@@ -5354,7 +5303,8 @@ if (mobileMenuButton && mainNav) {
     var citywide=c.kind!=="site";
     var place=last&&last[2]?last[2]:"la ville sélectionnée";
     var detail=citywide?"Ce défi peut être réalisé n’importe où dans "+place+". La zone colorée indique toute la zone de jeu.":"Rends-toi à cet emplacement pour réaliser le défi.";
-    return '<div class="dm-popup"><strong>'+esc(c.n)+'</strong><p>'+esc(c.d||"Relève ce défi et envoie ta preuve pour gagner des points.")+'</p><div class="dm-popup-meta">+'+esc(c.p)+' points · '+(citywide?"Toute la ville":"Emplacement précis")+'</div><p>'+esc(detail)+'</p><button type="button" class="dm-map-action" data-id="'+esc(c.id)+'">Voir les détails et relever</button></div>';
+    var nav=(c.kind==="site"&&Number.isFinite(Number(c.lat))&&Number.isFinite(Number(c.lng)))?'<a class="dm-map-nav" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(Number(c.lat)+','+Number(c.lng))+'&travelmode=walking" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">➤</span> Itinéraire vers ce défi</a>':'';
+    return '<div class="dm-popup"><strong>'+esc(c.n)+'</strong><p>'+esc(c.d||"Relève ce défi et envoie ta preuve pour gagner des points.")+'</p><div class="dm-popup-meta">+'+esc(c.p)+' points · '+(citywide?"Toute la ville":"Emplacement précis")+'</div><p>'+esc(detail)+'</p>'+nav+'<button type="button" class="dm-map-action" data-id="'+esc(c.id)+'">Voir les détails et relever</button></div>';
   }
   function selectChallenge(c,openPopup){
     if(!c)return;selectedChallengeId=String(c.id);
@@ -5406,6 +5356,28 @@ if (mobileMenuButton && mainNav) {
     renderChallengeList(filtered);
     countUp();
   }
+  function updateUserMarker(){
+    if(!map||!userPosition)return;
+    var icon=L.divIcon({className:"dm-user-marker-wrap",html:'<div class="dm-user-marker"><span>➤</span></div>',iconSize:[38,38],iconAnchor:[19,19]});
+    if(!userMarker)userMarker=L.marker([userPosition.lat,userPosition.lng],{icon:icon,zIndexOffset:1000,keyboard:true,title:"Ma position"}).addTo(map);
+    else userMarker.setLatLng([userPosition.lat,userPosition.lng]);
+    if(userAccuracyCircle)userAccuracyCircle.setLatLng([userPosition.lat,userPosition.lng]).setRadius(Math.max(8,userPosition.accuracy||20));
+    else userAccuracyCircle=L.circle([userPosition.lat,userPosition.lng],{radius:Math.max(8,userPosition.accuracy||20),color:"#36bdf2",weight:1,fillColor:"#36bdf2",fillOpacity:.10,interactive:false}).addTo(map);
+  }
+  function locateMe(centerMap){
+    if(!navigator.geolocation){toast("La géolocalisation n’est pas disponible sur cet appareil.");return;}
+    var btn=$("dmLocateMe");if(btn){btn.disabled=true;btn.classList.add("loading");}
+    navigator.geolocation.getCurrentPosition(function(pos){
+      userPosition={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy||20};
+      updateUserMarker();
+      if(centerMap!==false)map.flyTo([userPosition.lat,userPosition.lng],Math.max(map.getZoom(),15),{duration:.55});
+      if(btn){btn.disabled=false;btn.classList.remove("loading");btn.innerHTML='<span aria-hidden="true">⌖</span> Ma position';}
+      toast("Ta position est affichée sur la carte.");
+    },function(err){
+      if(btn){btn.disabled=false;btn.classList.remove("loading");btn.innerHTML='<span aria-hidden="true">⌖</span> Ma position';}
+      toast(err&&err.code===1?"Autorise la localisation dans ton navigateur pour afficher ta position.":"Impossible de récupérer ta position. Réessaie dans un instant.");
+    },{enableHighAccuracy:true,timeout:12000,maximumAge:10000});
+  }
   function show(lat,lng,name,zoom){
     last=[lat,lng,name,zoom];
     selectedChallengeId=null;
@@ -5423,6 +5395,9 @@ if (mobileMenuButton && mainNav) {
       map.on("popupopen",function(e){var btn=e.popup.getElement().querySelector(".dm-map-action");if(btn)btn.addEventListener("click",async function(){var c=challenges.find(function(x){return String(x.id)===btn.dataset.id});if(!c)return;var u=(typeof getLoggedUser==="function")?await getLoggedUser():null;if(!u){if(typeof openRegisterModal==="function")openRegisterModal();return;}openProof(c);});});
     }
     map.setView([lat,lng],zoom);setTimeout(function(){map.invalidateSize();map.setView([lat,lng],zoom)},60);
+    if(userPosition)updateUserMarker();
+    var locateButton=$("dmLocateMe");if(locateButton&&!locateButton.dataset.bound){locateButton.dataset.bound="1";locateButton.addEventListener("click",function(){locateMe(true);});}
+    if(!geoRequested){geoRequested=true;locateMe(false);}
     applyChallengeFilters();
   }
   function countUp(){
@@ -12810,91 +12785,12 @@ setTimeout(updateBar,400);
 })();
 </script>
 
-<style id="admChallengesRedesign">
-/* Refonte ciblée : espace admin > Défis uniquement */
-#admChallenges:not(.hidden){
-  display:grid!important;
-  grid-template-columns:minmax(310px,390px) minmax(0,1fr)!important;
-  gap:20px!important;
-  align-items:start!important;
-  text-align:left;
-}
-#admChallenges .adm-ch-editor,
-#admChallenges .adm-ch-library{
-  min-width:0;background:linear-gradient(155deg,rgba(17,39,59,.96),rgba(8,22,37,.98));
-  border:1px solid #29445d;border-radius:18px;padding:20px;
-  box-shadow:0 12px 32px rgba(0,0,0,.13);
-}
-#admChallenges .adm-ch-section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
-#admChallenges .adm-ch-kicker{display:block;color:#38d8f5;font-size:10px;font-weight:900;letter-spacing:2px;margin-bottom:7px}
-#admChallenges .adm-ch-section-head h3{margin:0;color:#f4f9ff;font-size:21px;letter-spacing:-.5px}
-#admChallenges .adm-ch-section-head p{margin:6px 0 0;color:#9eb3c7;font-size:12px;line-height:1.5}
-#admChallenges .adm-ch-step{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:rgba(56,216,245,.1);border:1px solid rgba(56,216,245,.25);color:#38d8f5;font-size:12px;font-weight:900}
-#admChallenges .ad-form{gap:15px;margin:0}
-#admChallenges .adm-ch-field{display:flex;flex-direction:column;gap:7px;min-width:0}
-#admChallenges .adm-ch-field>label,
-#admChallenges .adm-ch-location>label{color:#dceaf5;font-size:12px;font-weight:800}
-#admChallenges .adm-ch-field input,
-#admChallenges .adm-ch-field textarea,
-#admChallenges .adm-ch-field select,
-#admChallenges .adm-ch-filters input,
-#admChallenges .adm-ch-filters select{
-  width:100%;min-width:0;min-height:44px;padding:11px 12px;
-  background:#081727;border:1px solid #304b64;border-radius:10px;color:#f4f9ff;
-  font:inherit;font-size:13px;outline:none;transition:border-color .18s,box-shadow .18s;
-}
-#admChallenges .adm-ch-field textarea{resize:vertical;min-height:82px;line-height:1.5}
-#admChallenges .adm-ch-field input:focus,
-#admChallenges .adm-ch-field textarea:focus,
-#admChallenges .adm-ch-field select:focus,
-#admChallenges .adm-ch-filters input:focus,
-#admChallenges .adm-ch-filters select:focus{border-color:#38d8f5;box-shadow:0 0 0 3px rgba(56,216,245,.1)}
-#admChallenges .adm-ch-field small{color:#8fa8bd;font-size:11px;line-height:1.4}
-#admChallenges .adm-ch-points{position:relative}
-#admChallenges .adm-ch-points input{padding-right:76px}
-#admChallenges .adm-ch-points span{position:absolute;right:13px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:900;letter-spacing:1px;color:#38d8f5;pointer-events:none}
-#admChallenges .adm-ch-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#admChallenges .adm-ch-location{padding:14px;background:rgba(3,14,26,.55);border:1px solid #29445d;border-radius:13px}
-#admChallenges .adm-ch-subhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;color:#eaf7ff;font-size:13px}
-#admChallenges .adm-ch-subhead span{font-size:9px;letter-spacing:1.5px;color:#38d8f5;font-weight:900}
-#admChallenges .adm-ch-field .ad-field-help{margin:0;padding:10px 11px;background:rgba(56,216,245,.06);border:1px solid rgba(56,216,245,.14);border-radius:9px;color:#a9c5d8;font-size:11px;line-height:1.5}
-#admChallenges .adm-ch-submit{margin-top:3px;min-height:48px;box-shadow:0 8px 22px rgba(56,216,245,.13)}
-#admChallenges .adm-ch-library-head{margin-bottom:17px}
-#admChallenges .adm-ch-filters{padding:13px;background:rgba(3,14,26,.5);border:1px solid #263f56;border-radius:13px;margin-bottom:13px}
-#admChallenges .adm-ch-filters label{display:flex;flex-direction:column;gap:6px;min-width:0}
-#admChallenges .adm-ch-filters label>span{font-size:10px;font-weight:800;letter-spacing:.6px;color:#9eb3c7}
-#admChallenges .adm-ch-filter-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-#admChallenges .adm-ch-filters input,#admChallenges .adm-ch-filters select{min-height:41px}
-#admChallenges .adm-ch-count{margin:0 0 10px;color:#8fa8bd;font-size:11px;font-weight:700}
-#admChallenges #admChList{display:flex;flex-direction:column;gap:9px}
-#admChallenges #admChList>h4{margin:12px 0 2px!important;padding:0 0 7px;border-bottom:1px solid rgba(143,168,189,.16);color:#38d8f5;font-size:11px;letter-spacing:.7px}
-#admChallenges .challenge-admin-item{display:flex;align-items:center;gap:12px;padding:14px!important;margin:0!important;background:rgba(255,255,255,.035)!important;border:1px solid #29445d!important;border-radius:12px!important}
-#admChallenges .challenge-admin-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
-#admChallenges .challenge-admin-info strong{font-size:14px;color:#f4f9ff;line-height:1.35}
-#admChallenges .challenge-admin-info small{color:#9db4c8;font-size:11px;line-height:1.55}
-#admChallenges .challenge-admin-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:0 0 auto}
-#admChallenges .challenge-admin-actions button{min-height:34px;padding:8px 10px;border-radius:8px;font-size:11px;font-weight:800}
-#admChallenges .challenge-toggle-btn{background:#17344b;border:1px solid #31546c;color:#dff8ff}
-#admChallenges .challenge-delete-btn{background:rgba(196,61,61,.12);border:1px solid rgba(255,110,110,.35);color:#ffaaaa}
-#admChallenges .ch-place-selected{padding:9px 10px;background:rgba(56,216,245,.07);border-radius:8px}
-@media(max-width:1100px){
- #admChallenges:not(.hidden){grid-template-columns:minmax(0,1fr)!important}
- #admChallenges .adm-ch-editor{max-width:none}
-}
-@media(max-width:600px){
- #admChallenges:not(.hidden){display:flex!important;flex-direction:column;gap:13px!important}
- #admChallenges .adm-ch-editor,#admChallenges .adm-ch-library{width:100%;padding:16px;border-radius:15px}
- #admChallenges .adm-ch-section-head h3{font-size:19px}
- #admChallenges .adm-ch-two{grid-template-columns:1fr}
- #admChallenges .adm-ch-filter-row{grid-template-columns:1fr 1fr}
- #admChallenges .challenge-admin-item{align-items:stretch;flex-direction:column}
- #admChallenges .challenge-admin-actions{justify-content:flex-start}
- #admChallenges .challenge-admin-actions button{flex:1}
- #admChallenges #chAdminMap{height:240px}
-}
-@media(prefers-reduced-motion:reduce){
- #admChallenges *{transition:none!important}
-}
+<style id="dm-user-navigation-style">
+.dm-locate-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:12px 16px;border:1px solid rgba(95,218,239,.42);border-radius:13px;background:linear-gradient(135deg,#123d55,#0c2b40);color:#eafaff;font:inherit;font-size:12px;font-weight:800;letter-spacing:.15px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.14);transition:transform .18s,border-color .18s,background .18s}
+.dm-locate-btn span{font-size:21px;line-height:1;color:#6ce4f4}.dm-locate-btn:hover{transform:translateY(-1px);border-color:#72e8f6;background:linear-gradient(135deg,#18516b,#10374e)}.dm-locate-btn:disabled{opacity:.65;cursor:wait}.dm-locate-btn.loading span{animation:dm-locate-pulse 1s infinite alternate}@keyframes dm-locate-pulse{to{opacity:.35;transform:scale(.8)}}
+.dm-user-marker-wrap{background:transparent;border:0}.dm-user-marker{width:34px;height:34px;display:grid;place-items:center;border:3px solid #fff;border-radius:50%;background:linear-gradient(145deg,#39c8ff,#0876d1);box-shadow:0 0 0 5px rgba(43,174,239,.22),0 5px 16px rgba(0,0,0,.38);color:#fff;font-size:20px;font-weight:900}.dm-user-marker span{transform:rotate(-35deg);display:block;text-shadow:0 1px 3px #07518b}
+.dm-map-nav{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 8px;padding:10px 12px;border-radius:10px;background:#e5f8fc;color:#075b78!important;text-decoration:none!important;font-size:12px;font-weight:850;border:1px solid #a9e8f2}.dm-map-nav span{font-size:17px}.dm-map-nav:hover{background:#c9f1f8}
+@media(max-width:520px){.dm-locate-btn{width:100%;padding:12px}.dm-map-tools{gap:10px}}
 </style>
 </body>
 </html>
