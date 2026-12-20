@@ -2487,7 +2487,7 @@ html.vf-noscroll{overflow:hidden}
 
 <section id="choiceView" class="vtg-av">
  <h2>Bienvenue sur ValThoGame</h2>
- <p class="subtitle">Connecte-toi pour relever les défis de Val Thorens, cumuler des points et suivre ton équipe.</p>
+ <p class="subtitle">Connecte-toi pour relever des défis et gagner tes forfaits de ski à Val Thorens.</p>
  <button class="primary" id="showLogin" type="button">Me connecter</button>
  <button class="secondary" id="showRegister" type="button">Créer mon compte</button>
  <div class="vtg-or"><span>ou</span></div>
@@ -2550,7 +2550,7 @@ html.vf-noscroll{overflow:hidden}
    <h3 class="vs-title">Tes accès</h3>
    <div class="field"><label for="registerEmail">Adresse e-mail</label><input type="email" id="registerEmail" name="new-register-email" required autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email"></div>
    <div class="field"><label for="registerPassword">Mot de passe</label><div class="pw"><input type="password" id="registerPassword" required autocomplete="new-password" minlength="8"><button type="button" class="pw-eye" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div><div class="company-hint">8 caractères minimum.</div></div>
-   <div class="vs-nav"><button class="secondary" type="button" data-vs-prev>Retour</button><button class="primary" type="submit">Créer mon compte</button></div>
+   <div class="vs-nav"><button class="secondary" type="button" data-vs-prev>Retour</button><button class="primary" type="submit">Recevoir mon code</button></div>
   </div>
  </form>
  <p class="vtg-switch">Déjà inscrit ? <button type="button" class="link" id="goLogin">Me connecter</button></p>
@@ -2559,7 +2559,7 @@ html.vf-noscroll{overflow:hidden}
 <section id="verifyView" class="vtg-av hidden">
  <button class="vtg-back" id="backToRegister" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Modifier mon inscription</button>
  <h2>Vérifie ton e-mail</h2>
- <p class="subtitle">On t’a envoyé un code à 8 chiffres. Saisis-le pour activer ton compte.</p>
+ <p class="subtitle">On t’a envoyé un code à 8 chiffres. Ton compte ne sera créé qu’une fois ce code validé.</p>
  <form id="verifyForm">
   <input type="hidden" id="verifyEmail">
   <div class="vtg-dest"><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span><div><small>Code envoyé à</small><strong id="verifyEmailLabel"></strong></div></div>
@@ -2614,6 +2614,39 @@ html.vf-noscroll{overflow:hidden}
  </form>
  <p class="note">Tes informations personnelles ne seront pas affichées publiquement dans les classements.</p>
 </section>
+
+<section id="welcomeView" class="vtg-av hidden" data-step="0">
+ <div class="steps four" aria-hidden="true"><i></i><i></i><i></i><i></i><span id="wlStepTxt"></span></div>
+ <div class="vs on wl-intro">
+  <div class="wl-badge"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2>Ton compte est activé !</h2>
+  <p class="wl-text">Bienvenue<span id="wlName"></span> ! Voici comment gagner des forfaits de ski à Val Thorens, en 4 étapes.</p>
+  <button class="primary" type="button" data-wl="start">Comment ça marche ?</button>
+  <button class="secondary" type="button" data-wl="defis">Aller directement aux défis</button>
+ </div>
+ <div class="vs">
+  <div class="wl-head"><span class="wl-num">1</span><h3 class="wl-title">Choisis un défi</h3></div>
+  <p class="wl-text">Ouvre la carte des défis et choisis celui qui te tente, à Val Thorens comme ailleurs.</p>
+  <div class="vs-nav"><button class="secondary" type="button" data-wl="prev">Retour</button><button class="primary" type="button" data-wl="next">Suivant</button></div>
+ </div>
+ <div class="vs">
+  <div class="wl-head"><span class="wl-num">2</span><h3 class="wl-title">Réalise-le</h3></div>
+  <p class="wl-text">Relève le défi toi-même, puis envoie une preuve, en général une photo, pour valider ta participation.</p>
+  <div class="vs-nav"><button class="secondary" type="button" data-wl="prev">Retour</button><button class="primary" type="button" data-wl="next">Suivant</button></div>
+ </div>
+ <div class="vs">
+  <div class="wl-head"><span class="wl-num">3</span><h3 class="wl-title">Gagne des points</h3></div>
+  <p class="wl-text">Chaque défi validé te rapporte des points. Sans abonnement, tu peux faire 1 défi par jour : les abonnements en débloquent plus.</p>
+  <div class="vs-nav"><button class="secondary" type="button" data-wl="prev">Retour</button><button class="primary" type="button" data-wl="next">Suivant</button></div>
+ </div>
+ <div class="vs">
+  <div class="wl-head"><span class="wl-num">4</span><h3 class="wl-title">Vise les forfaits</h3></div>
+  <p class="wl-text">Tes points te font grimper au classement de la semaine. Les 3 premiers gagnent des jours de forfait : 6 jours pour le 1er, 3 pour le 2e, 1 pour le 3e.</p>
+  <div class="vs-nav"><button class="secondary" type="button" data-wl="prev">Retour</button><button class="primary" type="button" data-wl="defis">Voir les défis</button></div>
+  <p class="vtg-switch"><button type="button" class="link" data-wl="profile">Voir mon profil</button></p>
+ </div>
+</section>
+
 
 
 <section id="profileView" class="hidden">
@@ -2963,7 +2996,7 @@ function formError(text){
 
 function showView(view){
  [
-  "choiceView","loginView","registerView","verifyView","completeView",
+  "choiceView","loginView","registerView","verifyView","completeView","welcomeView",
   "profileView","editView","adminView"
  ].forEach(id=>{
   $(id).classList.toggle("hidden",id!==view);
@@ -3435,7 +3468,7 @@ $("registerForm").addEventListener("submit",vtgBusy("registerForm",async e=>{
   return;
  }
 
- message("Création de ton compte...");
+ message("Envoi de ton code par e-mail...");
 
  try{
   const {data,error}=await supabaseClient.auth.signUp({
@@ -3486,7 +3519,7 @@ $("registerForm").addEventListener("submit",vtgBusy("registerForm",async e=>{
    $("verifyEmailLabel").textContent=pendingEmail;
    $("verifyCode").value="";
    showView("verifyView");
-   message("Compte créé ! Saisis le code à 8 chiffres envoyé à ton adresse e-mail.");
+   message("Code envoyé ! Ton compte sera créé dès que tu l'auras validé.");
   }
 
  }catch(error){
@@ -3519,6 +3552,7 @@ $("verifyForm").addEventListener("submit",async e=>{
  submit.disabled=true; submit.classList.add("is-loading");
  message("Vérification de ton code…");
  try{
+  window.vtgWelcomeMode=true;
   const {data,error}=await supabaseClient.auth.verifyOtp({email,token,type:"signup"});
   if(error)throw error;
   sessionStorage.removeItem(PENDING_SIGNUP_EMAIL_KEY);
@@ -3532,6 +3566,7 @@ $("verifyForm").addEventListener("submit",async e=>{
    company_name:metadata.company_name||null
   });
  }catch(error){
+  window.vtgWelcomeMode=false;
   console.error("Vérification du code :",error);
   const t=String(error?.message||"").toLowerCase();
   if(t.includes("expired")||t.includes("invalid")||t.includes("token"))
@@ -11794,6 +11829,16 @@ body:has(#accountModal.open):not(:has(#profileView:not(.hidden))):not(:has(#admi
   .ring .fg{transition:none}
 }
 
+/* ===== Écran de bienvenue (mode d'emploi après validation) ===== */
+#welcomeView[data-step="0"] .steps{display:none}
+#accountModal .vtg-av .wl-intro{text-align:center}
+#accountModal .vtg-av .wl-intro h2{padding-right:0}
+.wl-badge{width:68px;height:68px;margin:8px auto 14px;display:grid;place-items:center;border-radius:50%;color:var(--v-cyan);border:1.5px solid rgba(56,216,245,.55);background:radial-gradient(circle,rgba(56,216,245,.28),rgba(56,216,245,.06))}
+#accountModal .vtg-av .wl-text{margin:0 0 18px;font-size:15.5px;line-height:1.55;color:#c3d3e2}
+.wl-head{display:flex;align-items:center;gap:14px;margin:8px 0 12px;padding-right:44px}
+.wl-num{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;font:800 22px Arial,sans-serif;color:#04121d;background:linear-gradient(180deg,#5ee6fc,#2fcbea);box-shadow:0 6px 18px rgba(56,216,245,.25)}
+#accountModal .vtg-av .wl-title{margin:0;font-size:22px;line-height:1.15;letter-spacing:-.3px;color:#fff}
+
 </style>
 <script id="vtgAuthV2Js">
 /* ValThoGame : améliorations de l'espace connexion / inscription (v2) */
@@ -11943,6 +11988,53 @@ body:has(#accountModal.open):not(:has(#profileView:not(.hidden))):not(:has(#admi
    }
   };
  });
+
+ /* 7. Mode d'emploi après la validation du compte */
+ (function(){
+  const view=$("welcomeView"),panes=[...view.querySelectorAll(".vs")],segs=[...view.querySelectorAll(".steps i")],txt=$("wlStepTxt");
+  let i=0;
+  function go(n){
+   i=Math.max(0,Math.min(panes.length-1,n));
+   panes.forEach((p,k)=>p.classList.toggle("on",k===i));
+   segs.forEach((s,k)=>s.classList.toggle("done",k<i));
+   view.dataset.step=String(i);
+   txt.textContent="Étape "+i+" sur "+segs.length;
+  }
+  window.vtgShowWelcome=function(){
+   if(view.classList.contains("hidden")){
+    const n=(typeof currentProfile!=="undefined"&&currentProfile&&currentProfile.username)||"";
+    $("wlName").textContent=n?" "+n:"";
+    go(0);
+   }
+   showView("welcomeView");
+  };
+  /* tant que le mode d'emploi est attendu, l'affichage du profil le déclenche à la place */
+  const rp=window.renderProfile;
+  if(typeof rp==="function"){
+   window.renderProfile=function(){
+    const r=rp.apply(this,arguments);
+    if(window.vtgWelcomeMode)window.vtgShowWelcome();
+    return r;
+   };
+  }
+  const stop=()=>{window.vtgWelcomeMode=false;};
+  $("closeModal").addEventListener("click",stop);
+  $("accountModal").addEventListener("click",e=>{if(e.target===$("accountModal"))stop();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")stop();});
+  $("completeForm").addEventListener("submit",()=>{window.vtgWelcomeMode=true;});
+  view.addEventListener("click",e=>{
+   const b=e.target.closest("[data-wl]");if(!b)return;
+   const a=b.dataset.wl;
+   if(a==="start")go(1);
+   else if(a==="next")go(i+1);
+   else if(a==="prev")go(i-1);
+   else if(a==="defis"){
+    stop();closeModal();
+    setTimeout(()=>{const c=document.getElementById("carte-defis");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});},150);
+   }else if(a==="profile"){stop();loadProfile();}
+  });
+  go(0);
+ })();
 })();
 
 </script>
