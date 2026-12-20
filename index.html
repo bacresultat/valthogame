@@ -10995,8 +10995,6 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
 @media(min-width:900px){html body #accountModal #profileView:not(.hidden){grid-template-columns:minmax(0,1fr)}}
 #profileView .pv-main{width:100%;max-width:1060px;margin:0 auto}
 #vtgHero{grid-column:1/-1;order:0;width:100%;--c:#38d8f5;--ink:#0b2a4a;--acc:#1d6fa5;--mute:#a9bbce}
-.vh-top{display:flex;justify-content:center;gap:10px;max-width:1060px;margin:0 auto;padding:14px clamp(14px,3vw,30px) 16px}
-.vh-top .vh-btn{flex:0 1 220px;min-height:44px}
 .vh-cover{height:130px;overflow:hidden;background:linear-gradient(180deg,#0a2a52,#1d6fa5)}
 .vh-cover svg{display:block;width:100%;height:100%}
 .vh-body{max-width:1060px;margin:-56px auto 0;padding:0 clamp(14px,3vw,30px);display:flex;align-items:flex-end;justify-content:center;gap:22px;flex-wrap:wrap}
@@ -11036,10 +11034,9 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   var pv=$('profileView'); if(!pv||$('vtgHero'))return;
   var hero=document.createElement('div'); hero.id='vtgHero';
   hero.innerHTML=
-   '<div class="vh-top"><button type="button" class="vh-btn main" id="vhEdit">Modifier mon profil</button><button type="button" class="vh-btn" id="vhCopy">Copier le lien</button></div>'+
    '<div class="vh-cover" aria-hidden="true"><svg viewBox="0 0 1440 130" preserveAspectRatio="xMidYMax slice"><g fill="none" stroke="#dff8ff" stroke-opacity=".14"><ellipse cx="1120" cy="30" rx="140" ry="36"/><ellipse cx="1120" cy="30" rx="280" ry="72"/><ellipse cx="1120" cy="30" rx="420" ry="108"/></g><path d="M0 130V80L110 60 205 84 350 44 470 80 610 52 770 88 910 58 1050 90 1190 66 1310 90 1440 72V130Z" fill="#0b2a4a" fill-opacity=".8"/><path d="M0 130V102L140 84 260 106 420 74 560 108 720 82 880 112 1040 86 1200 110 1330 92 1440 106V130Z" fill="#07111e"/></svg></div>'+
    '<div class="vh-body"><div class="vh-slot" id="vhSlot"></div>'+
-   '<div class="vh-side"></div></div>'+
+   '<div class="vh-side"><button type="button" class="vh-btn main" id="vhEdit">Modifier mon profil</button><button type="button" class="vh-btn" id="vhCopy">Copier le lien</button></div></div>'+
    '<div class="vh-gal"><h3>Ma galerie</h3><div class="vh-strip" id="vhStrip"><span class="vh-empty">Chargement…</span></div></div>';
   pv.insertBefore(hero,pv.firstChild);
 
@@ -12357,12 +12354,26 @@ html.vtg-up-open{overflow:hidden!important}
 .vtg-dc-btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:vtgShine 3.4s ease-in-out infinite;pointer-events:none}
 @keyframes vtgShine{0%,60%{left:-60%}100%{left:130%}}
 .vh-side .vtg-upcard{margin:0}
-/* Offre d'abonnement : bandeau horizontal sobre sous la carte et les défis */
-.vtg-upstrip{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;width:calc(100% - 28px);max-width:742px;margin:18px auto 0;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#9db6cf;font:13px/1.45 Arial,Helvetica,sans-serif;box-sizing:border-box}
-.vtg-upstrip[hidden]{display:none}
-.vtg-upstrip-btn{flex:none;padding:8px 14px;border-radius:10px;border:1px solid rgba(56,216,245,.4);background:transparent;color:#8ff0ff;font:inherit;font-weight:700;cursor:pointer}
-.vtg-upstrip-btn:hover{background:rgba(56,216,245,.1)}
-@media (max-width:560px){.vtg-upstrip{flex-direction:column;align-items:stretch;text-align:center}}
+/* Défis du jour : bandeau horizontal sous la carte, avec jauge */
+.vtg-upcard.vtg-dcbar{display:flex;align-items:center;gap:16px 28px;flex-wrap:wrap;width:calc(100% - 28px);max-width:742px;margin:18px auto 0;padding:16px 20px;border-radius:16px;box-shadow:none;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12)}
+.vtg-dcbar.hot{border-color:rgba(56,216,245,.5);box-shadow:none}
+.vtg-dcbar .vtg-dc-l{display:flex;align-items:center;gap:12px;flex:none}
+.vtg-dcbar .vtg-dc-n{font-size:40px;text-shadow:none}
+.vtg-dcbar .vtg-dc-k{display:block;margin-bottom:2px;font-size:10.5px}
+.vtg-dcbar .vtg-dc-t{font-size:13.5px}
+.vtg-dcbar .vtg-dc-m{flex:1 1 220px;min-width:200px}
+.vtg-dc-cnt{margin:0 0 8px;font-size:13px;color:#c4d6e6}
+.vtg-dc-cnt b{color:#fff}
+.vtg-gg{display:flex;gap:6px}
+.vtg-gs{flex:1;height:12px;border-radius:99px;border:1.5px solid rgba(56,216,245,.55);box-sizing:border-box}
+.vtg-gs.done{background:#38d8f5;border-color:#38d8f5}
+.vtg-gs.lock{border:1.5px dashed rgba(255,255,255,.28);background:transparent}
+.vtg-dc-leg{margin:8px 0 0;font-size:12px;color:#9db6cf}
+.vtg-dcbar .vtg-dc-r{flex:none}
+.vtg-dc-up{padding:9px 16px;border-radius:10px;border:1px solid rgba(56,216,245,.4);background:transparent;color:#8ff0ff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.vtg-dc-up:hover{background:rgba(56,216,245,.1)}
+@media (max-width:640px){.vtg-dcbar .vtg-dc-r{flex:1 1 100%}.vtg-dc-up{width:100%}}
 /* Bandeau discret en haut de l'accueil (fixe, visible uniquement connecté) */
 .vtg-upbar{position:relative;display:flex;align-items:center;justify-content:center;min-height:34px;padding:6px 44px 6px 14px;color:#9db6cf;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;line-height:1.4;text-align:center;
   background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.08)}
@@ -12518,45 +12529,41 @@ function renderCard(){
     card.id="vtgUpCard";card.className="vtg-upcard";card.hidden=true;
   }
   /* Nouveau profil : la carte va sous les boutons « Modifier mon profil / Copier le lien » (l'ancien en-tête est masqué) */
-  var side=document.querySelector("#vtgHero .vh-side");
-  if(side){if(card.parentNode!==side)side.appendChild(card);}
-  else if(!card.parentNode)hint.insertAdjacentElement("afterend",card);
-  var strip=$("vtgUpStrip");
-  if(!strip){strip=document.createElement("div");strip.id="vtgUpStrip";strip.className="vtg-upstrip";strip.hidden=true;}
+  /* Nouveau profil : bandeau horizontal sous la carte et les boutons */
+  card.classList.add("vtg-dcbar");
   var hbody=document.querySelector("#vtgHero .vh-body");
-  if(hbody){if(strip.previousElementSibling!==hbody)hbody.insertAdjacentElement("afterend",strip);}
-  else if(!strip.parentNode)card.insertAdjacentElement("afterend",strip);
+  if(hbody){if(card.previousElementSibling!==hbody)hbody.insertAdjacentElement("afterend",card);}
+  else if(!card.parentNode)hint.insertAdjacentElement("afterend",card);
 
   var key=b.dataset.plan;
-  if(!key||key==="legend"||ORDER.indexOf(key)<0){card.hidden=true;strip.hidden=true;return;}
+  if(!key||key==="legend"||ORDER.indexOf(key)<0){card.hidden=true;return;}
   var per=PERDAY[key],next=ORDER[ORDER.indexOf(key)+1],nextPer=PERDAY[next];
   var di=dayInfo(),used=di?Math.min(di.today,per):null,left=di?Math.max(0,per-used):null;
   var sig=key+"|"+used;
   card.classList.toggle("hot",left===0);
-  if(card.dataset.sig===sig){card.hidden=false;strip.hidden=false;return;}
+  if(card.dataset.sig===sig){card.hidden=false;return;}
   card.dataset.sig=sig;
 
-  var slots="",i,j;
-  for(i=0;i<per;i++)slots+=(used!==null&&i<used)?'<i class="vtg-dc-s done">'+CHECK+'</i>':'<i class="vtg-dc-s free"></i>';
-  for(j=per;j<nextPer;j++)slots+='<i class="vtg-dc-s lock">'+LOCK+'</i>';
+  var gauge="",i,j;
+  for(i=0;i<per;i++)gauge+='<i class="vtg-gs'+((used!==null&&i<used)?' done':'')+'"></i>';
+  for(j=per;j<nextPer;j++)gauge+='<i class="vtg-gs lock"></i>';
 
   var big,txt;
-  if(left===null){big=per;txt='<b>'+(per>1?"défis":"défi")+'</b> par jour<br>avec ta formule';}
+  if(left===null){big=per;txt='<b>'+(per>1?"défis":"défi")+'</b><br>par jour';}
   else if(left>0){big=left;txt='<b>'+(left>1?"défis restants":"défi restant")+'</b><br>aujourd’hui';}
   else{big=0;txt='<b>plus de défi</b><br>aujourd’hui';}
 
-  var note=left===0
-    ?"Tu as fait tous tes défis du jour. Débloque-en plus maintenant, ou reviens demain."
-    :"Avec "+LABEL[next]+", les cadenas s’ouvrent : +"+(nextPer-per)+" défis chaque jour.";
+  var cnt=used!==null?'<b>'+used+' / '+per+'</b> '+(per>1?'défis faits':'défi fait')+' aujourd’hui':'<b>'+per+'</b> '+(per>1?'défis':'défi')+' par jour avec ta formule';
+  var leg=left===0
+    ?"Tu as fait tous tes défis du jour : reviens demain ou débloque-en plus."
+    :"Les segments en pointillés s’ouvrent avec "+LABEL[next]+" (+"+(nextPer-per)+" défis par jour).";
   var pr=priceOf(next);
 
   card.innerHTML=
-    '<div class="vtg-dc-top"><span class="vtg-dc-k">Défis du jour</span><span class="vtg-dc-chip">'+(key==="free"?"Free":LABEL[key])+'</span></div>'+
-    '<div class="vtg-dc-main"><span class="vtg-dc-n">'+big+'</span><span class="vtg-dc-t">'+txt+'</span></div>'+
-    '<div class="vtg-dc-slots" aria-hidden="true">'+slots+'</div>';
-  strip.innerHTML='<span>'+note+'</span>'+
-    '<button type="button" class="vtg-upstrip-btn vtg-go-plans">Passer à '+LABEL[next]+' · +'+(nextPer-per)+' défis/jour'+(pr?' · '+pr:'')+'</button>';
-  card.hidden=false;strip.hidden=false;
+    '<div class="vtg-dc-l"><span class="vtg-dc-n">'+big+'</span><div><span class="vtg-dc-k">Défis du jour</span><span class="vtg-dc-t">'+txt+'</span></div></div>'+
+    '<div class="vtg-dc-m"><p class="vtg-dc-cnt">'+cnt+'</p><div class="vtg-gg" role="img" aria-label="'+(used||0)+' sur '+per+' défis faits">'+gauge+'</div><p class="vtg-dc-leg">'+leg+'</p></div>'+
+    '<div class="vtg-dc-r"><button type="button" class="vtg-dc-up vtg-go-plans">Passer à '+LABEL[next]+(pr?' · '+pr:'')+'</button></div>';
+  card.hidden=false;
 }
 ["spPlanBadge","uxToday"].forEach(function(id){
   var el=$(id);if(!el||!window.MutationObserver)return;
