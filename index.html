@@ -2470,153 +2470,147 @@ html.vf-noscroll{overflow:hidden}
 
 
 
-<div class="modal" id="accountModal">
+<div class="modal" id="accountModal" role="dialog" aria-modal="true" aria-label="Espace ValThoGame">
 <div class="panel">
-<button class="close" id="closeModal">×</button>
+<button class="close" id="closeModal" type="button" aria-label="Fermer">&times;</button>
 
-<section id="choiceView">
- <h2>Bienvenue !</h2>
- <p class="subtitle">Accède à ton espace ValThoGame.</p>
- <button class="primary" id="showLogin">ME CONNECTER</button>
- <button class="secondary" id="showRegister">CRÉER UN COMPTE</button>
- <button class="google" id="googleChoice"><span>G</span> CONTINUER AVEC GOOGLE</button>
+<svg class="vtg-ridge" viewBox="0 0 460 64" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+ <defs>
+  <linearGradient id="vtgRg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38d8f5" stop-opacity=".2"/><stop offset="1" stop-color="#38d8f5" stop-opacity="0"/></linearGradient>
+  <linearGradient id="vtgRg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38d8f5" stop-opacity=".38"/><stop offset="1" stop-color="#38d8f5" stop-opacity="0"/></linearGradient>
+ </defs>
+ <path d="M0 44L48 26 84 38 140 12 196 40 238 24 290 46 340 20 392 42 430 30 460 40V64H0Z" fill="url(#vtgRg1)"/>
+ <path d="M0 57L60 40 104 52 170 30 230 54 300 36 356 55 410 38 460 53V64H0Z" fill="url(#vtgRg2)"/>
+ <path d="M0 57L60 40 104 52 170 30 230 54 300 36 356 55 410 38 460 53" fill="none" stroke="#38d8f5" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/>
+ <g transform="translate(34 8)" stroke="#8fe9fb" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".9"><path d="M9 0v18M1.2 4.5l15.6 9M1.2 13.5l15.6-9M9 3l-2-1.7M9 3l2-1.7M9 15l-2 1.7M9 15l2 1.7"/></g>
+</svg>
+
+<section id="choiceView" class="vtg-av">
+ <h2>Bienvenue sur ValThoGame</h2>
+ <p class="subtitle">Connecte-toi pour relever les défis de Val Thorens, cumuler des points et suivre ton équipe.</p>
+ <button class="primary" id="showLogin" type="button">Me connecter</button>
+ <button class="secondary" id="showRegister" type="button">Créer mon compte</button>
+ <div class="vtg-or"><span>ou</span></div>
+ <button class="google" id="googleChoice" type="button"><svg class="g-logo" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button>
 </section>
 
-<section id="loginView" class="hidden">
- <h2>Connexion</h2>
- <p class="subtitle">Retrouve ton compte ValThoGame.</p>
+<section id="loginView" class="vtg-av hidden">
+ <button class="vtg-back" id="backChoice" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
+ <h2>Content de te revoir</h2>
+ <p class="subtitle">Entre tes identifiants pour retrouver ton espace.</p>
  <form id="loginForm">
   <div class="field">
-   <label>ADRESSE EMAIL</label>
-   <input type="email" id="loginEmail" required autocomplete="email">
+   <label for="loginEmail">Adresse e-mail</label>
+   <input type="email" id="loginEmail" required autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
   </div>
   <div class="field">
-   <label>MOT DE PASSE</label>
-   <input type="password" id="loginPassword" required autocomplete="current-password">
+   <label for="loginPassword">Mot de passe</label>
+   <div class="pw"><input type="password" id="loginPassword" required autocomplete="current-password"><button type="button" class="pw-eye" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
   </div>
-  <button class="primary" type="submit">SE CONNECTER</button>
+  <button class="primary" type="submit">Me connecter</button>
  </form>
- <button class="google" id="googleLogin"><span>G</span> CONTINUER AVEC GOOGLE</button>
- <div class="link" id="goRegister">Pas encore de compte ? Créer un compte</div>
- <div class="link" id="backChoice">← Retour</div>
+ <div class="vtg-or"><span>ou</span></div>
+ <button class="google" id="googleLogin" type="button"><svg class="g-logo" viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuer avec Google</button>
+ <p class="vtg-switch">Pas encore de compte ? <button type="button" class="link" id="goRegister">Créer un compte</button></p>
 </section>
 
-<section id="registerView" class="hidden">
- <h2>Créer un compte</h2>
- <p class="subtitle">Rejoins l'aventure ValThoGame.</p>
+<section id="registerView" class="vtg-av hidden" data-step="1">
+ <button class="vtg-back" id="backChoice2" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Retour</button>
+ <h2>Créer mon compte</h2>
+ <div class="steps" aria-hidden="true"><i></i><i></i><i></i><span id="regStepTxt">Étape 1 sur 3</span></div>
  <form id="registerForm">
-  <div class="field">
-   <label>PRÉNOM</label>
-   <input id="firstName" required autocomplete="given-name">
-  </div>
-  <div class="field">
-   <label>NOM</label>
-   <input id="lastName" required autocomplete="family-name">
-  </div>
-  <div class="field">
-   <label>PSEUDO</label>
-   <input id="username" required minlength="3" maxlength="24">
-  </div>
-  <div class="field">
-   <label>DATE DE NAISSANCE</label>
-   <input type="date" id="birthDate" required>
-   <div class="company-hint">Obligatoire : tu dois avoir au moins 15 ans.</div>
-  </div>
-  <div class="field">
-   <label>TÉLÉPHONE (FACULTATIF)</label>
-   <input type="tel" id="phone">
-  </div>
-  <div class="field">
-   <label>TYPE DE COMPTE</label>
-   <select id="accountType">
-    <option value="public">Grand public</option>
-    <option value="seasonal">Saisonnier</option>
-   </select>
-  </div>
-  <div class="field hidden" id="companyField">
-   <label>ENTREPRISE À VAL THORENS</label>
-   <div class="company-autocomplete">
-    <input id="companyName" placeholder="Commence à écrire le nom..." autocomplete="off">
-    <input type="hidden" id="companyId">
-    <div class="company-suggestions hidden" id="companySuggestions"></div>
+  <div class="vs on">
+   <h3 class="vs-title">Qui es-tu ?</h3>
+   <div class="row2">
+    <div class="field"><label for="firstName">Prénom</label><input id="firstName" required autocomplete="given-name"></div>
+    <div class="field"><label for="lastName">Nom</label><input id="lastName" required autocomplete="family-name"></div>
    </div>
-   <div class="company-hint">Sélectionne ton entreprise dans la liste proposée.</div>
+   <div class="field"><label for="username">Pseudo</label><input id="username" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false"></div>
+   <div class="field"><label for="birthDate">Date de naissance</label><input type="date" id="birthDate" required><div class="company-hint">Tu dois avoir au moins 15 ans.</div></div>
+   <div class="vs-nav"><button class="primary" type="button" data-vs-next>Continuer</button></div>
   </div>
-  <div class="field">
-   <label>ADRESSE EMAIL</label>
-   <input type="email" id="registerEmail" name="new-register-email" required autocomplete="off" autocapitalize="none" spellcheck="false">
+  <div class="vs">
+   <h3 class="vs-title">Ton profil</h3>
+   <div class="field"><label for="phone">Téléphone <small>(facultatif)</small></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
+   <div class="field"><label for="accountType">Type de compte</label>
+    <select id="accountType"><option value="public">Grand public</option><option value="seasonal">Saisonnier</option></select>
+   </div>
+   <div class="field hidden" id="companyField">
+    <label for="companyName">Entreprise à Val Thorens</label>
+    <div class="company-autocomplete">
+     <input id="companyName" placeholder="Commence à écrire le nom…" autocomplete="off">
+     <input type="hidden" id="companyId">
+     <div class="company-suggestions hidden" id="companySuggestions"></div>
+    </div>
+    <div class="company-hint">Choisis ton entreprise dans la liste proposée.</div>
+   </div>
+   <div class="vs-nav"><button class="secondary" type="button" data-vs-prev>Retour</button><button class="primary" type="button" data-vs-next>Continuer</button></div>
   </div>
-  <div class="field">
-   <label>MOT DE PASSE (8 CARACTÈRES MINIMUM)</label>
-   <input type="password" id="registerPassword" required minlength="8" autocomplete="new-password">
+  <div class="vs">
+   <h3 class="vs-title">Tes accès</h3>
+   <div class="field"><label for="registerEmail">Adresse e-mail</label><input type="email" id="registerEmail" name="new-register-email" required autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="email"></div>
+   <div class="field"><label for="registerPassword">Mot de passe</label><div class="pw"><input type="password" id="registerPassword" required autocomplete="new-password" minlength="8"><button type="button" class="pw-eye" aria-label="Afficher le mot de passe" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div><div class="company-hint">8 caractères minimum.</div></div>
+   <div class="vs-nav"><button class="secondary" type="button" data-vs-prev>Retour</button><button class="primary" type="submit">Créer mon compte</button></div>
   </div>
-  <button class="primary" type="submit">CRÉER MON COMPTE</button>
  </form>
- <div class="link" id="goLogin">Déjà inscrit ? Se connecter</div>
- <div class="link" id="backChoice2">← Retour</div>
+ <p class="vtg-switch">Déjà inscrit ? <button type="button" class="link" id="goLogin">Me connecter</button></p>
 </section>
 
-<section id="verifyView" class="hidden">
- <h2>Vérifie ton adresse e-mail</h2>
- <p class="subtitle">Nous t'avons envoyé un code à 8 chiffres. Saisis-le ci-dessous pour activer ton compte.</p>
+<section id="verifyView" class="vtg-av hidden">
+ <button class="vtg-back" id="backToRegister" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Modifier mon inscription</button>
+ <h2>Vérifie ton e-mail</h2>
+ <p class="subtitle">On t’a envoyé un code à 8 chiffres. Saisis-le pour activer ton compte.</p>
  <form id="verifyForm">
   <input type="hidden" id="verifyEmail">
-  <div class="verify-destination"><span class="verify-destination-label">CODE ENVOYÉ À</span><strong id="verifyEmailLabel"></strong></div>
-  <div class="field verify-code-field">
-   <label>TON CODE À 8 CHIFFRES</label>
-   <input type="text" id="verifyCode" required inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" placeholder="Ex. : 12345678">
+  <div class="vtg-dest"><span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 6 8-6"/></svg></span><div><small>Code envoyé à</small><strong id="verifyEmailLabel"></strong></div></div>
+  <div class="otp-wrap">
+   <label for="verifyCode">Ton code</label>
+   <div class="otp" id="otp"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <input type="text" id="verifyCode" required inputmode="numeric" autocomplete="one-time-code" maxlength="8" minlength="8" pattern="[0-9]{8}" aria-label="Code à 8 chiffres">
+   </div>
   </div>
-  <button class="primary" type="submit">VÉRIFIER MON CODE</button>
+  <button class="primary" type="submit">Vérifier mon code</button>
  </form>
- <button class="secondary" type="button" id="resendSignupCode">Je n’ai pas reçu le code — Renvoyer</button>
- <div class="link" id="backToRegister">← Retour à l'inscription</div>
+ <div class="resend" id="resendRow">
+  <div class="ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="16"/><circle class="fg" id="resendRing" cx="20" cy="20" r="16"/></svg><b id="resendSecs">60</b></div>
+  <p id="resendHint" aria-live="polite">Pas de code ? Regarde dans tes courriers indésirables.</p>
+ </div>
+ <button class="secondary" type="button" id="resendSignupCode">Renvoyer le code</button>
 </section>
 
-<section id="completeView" class="hidden">
+<section id="completeView" class="vtg-av hidden" data-step="1">
  <h2>Bienvenue sur ValThoGame !</h2>
- <p class="subtitle">Complète ton profil pour accéder à ton espace personnel.</p>
+ <p class="subtitle">Complète ton profil pour accéder à ton espace.</p>
+ <div class="steps two" aria-hidden="true"><i></i><i></i><span id="cmpStepTxt">Étape 1 sur 2</span></div>
  <form id="completeForm">
-  <div class="field">
-   <label>ADRESSE EMAIL</label>
-   <input id="googleEmail" disabled>
-  </div>
-  <div class="field">
-   <label>PRÉNOM</label>
-   <input id="completeFirstName" required>
-  </div>
-  <div class="field">
-   <label>NOM</label>
-   <input id="completeLastName" required>
-  </div>
-  <div class="field">
-   <label>PSEUDO</label>
-   <input id="completeUsername" required minlength="3" maxlength="24">
-  </div>
-  <div class="field">
-   <label>DATE DE NAISSANCE</label>
-   <input type="date" id="completeBirthDate" required>
-  </div>
-  <div class="field">
-   <label>TÉLÉPHONE (FACULTATIF)</label>
-   <input type="tel" id="completePhone">
-  </div>
-  <div class="field">
-   <label>TYPE DE COMPTE</label>
-   <select id="completeAccountType">
-    <option value="public">Grand public</option>
-    <option value="seasonal">Saisonnier</option>
-   </select>
-  </div>
-  <div class="field hidden" id="completeCompanyField">
-   <label>ENTREPRISE À VAL THORENS</label>
-   <div class="company-autocomplete">
-    <input id="completeCompany" placeholder="Commence à écrire le nom..." autocomplete="off">
-    <input type="hidden" id="completeCompanyId">
-    <div class="company-suggestions hidden" id="completeCompanySuggestions"></div>
+  <div class="vs on">
+   <h3 class="vs-title">Qui es-tu ?</h3>
+   <div class="row2">
+    <div class="field"><label for="completeFirstName">Prénom</label><input id="completeFirstName" required autocomplete="given-name"></div>
+    <div class="field"><label for="completeLastName">Nom</label><input id="completeLastName" required autocomplete="family-name"></div>
    </div>
-   <div class="company-hint">Sélectionne ton entreprise dans la liste proposée.</div>
+   <div class="field"><label for="completeUsername">Pseudo</label><input id="completeUsername" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false"></div>
+   <div class="field"><label for="completeBirthDate">Date de naissance</label><input type="date" id="completeBirthDate" required></div>
+   <div class="vs-nav"><button class="primary" type="button" data-vs-next>Continuer</button></div>
   </div>
-  <button class="primary" type="submit">TERMINER MON INSCRIPTION</button>
+  <div class="vs">
+   <h3 class="vs-title">Ton profil</h3>
+   <div class="field"><label for="googleEmail">Adresse e-mail</label><input id="googleEmail" disabled></div>
+   <div class="field"><label for="completePhone">Téléphone <small>(facultatif)</small></label><input type="tel" id="completePhone" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
+   <div class="field"><label for="completeAccountType">Type de compte</label>
+    <select id="completeAccountType"><option value="public">Grand public</option><option value="seasonal">Saisonnier</option></select>
+   </div>
+   <div class="field hidden" id="completeCompanyField">
+    <label for="completeCompany">Entreprise à Val Thorens</label>
+    <div class="company-autocomplete">
+     <input id="completeCompany" placeholder="Commence à écrire le nom…" autocomplete="off">
+     <input type="hidden" id="completeCompanyId">
+     <div class="company-suggestions hidden" id="completeCompanySuggestions"></div>
+    </div>
+    <div class="company-hint">Choisis ton entreprise dans la liste proposée.</div>
+   </div>
+   <div class="vs-nav"><button class="secondary" type="button" data-vs-prev>Retour</button><button class="primary" type="submit">Terminer mon inscription</button></div>
+  </div>
  </form>
  <p class="note">Tes informations personnelles ne seront pas affichées publiquement dans les classements.</p>
 </section>
@@ -2784,7 +2778,7 @@ html.vf-noscroll{overflow:hidden}
 </section>
 
 
-<div class="message" id="statusMessage"></div>
+<div class="message" id="statusMessage" role="status" aria-live="polite"></div>
 </div>
 </div>
 
@@ -2800,6 +2794,16 @@ let currentUser = null;
 let currentProfile = null;
 
 const $ = id => document.getElementById(id);
+
+/* Chargement (flocon) sur le bouton de validation pendant qu'un formulaire travaille */
+function vtgBusy(formId,fn){
+ return async function(e){
+  const b=$(formId).querySelector('button[type="submit"]');
+  if(b){b.disabled=true;b.classList.add("is-loading");}
+  try{return await fn.call(this,e);}
+  finally{if(b){b.disabled=false;b.classList.remove("is-loading");}}
+ };
+}
 
 /* SAUVEGARDE AUTOMATIQUE DES FORMULAIRES
    Aucun mot de passe ni e-mail n'est enregistré dans le navigateur. */
@@ -3404,7 +3408,7 @@ function friendlyAuthError(err){
  ["birthDate","completeBirthDate","editBirthDate"].forEach(id=>{const e=document.getElementById(id);if(e){e.max=max;e.min=min;}});
 })();
 
-$("registerForm").addEventListener("submit",async e=>{
+$("registerForm").addEventListener("submit",vtgBusy("registerForm",async e=>{
  e.preventDefault();
 
  if(!await requireClient())return;
@@ -3474,6 +3478,7 @@ $("registerForm").addEventListener("submit",async e=>{
    const pendingEmail=$("registerEmail").value.trim();
    clearDraft(REGISTER_DRAFT_KEY);
    sessionStorage.setItem(PENDING_SIGNUP_EMAIL_KEY,pendingEmail);
+   window.vtgStartResendCooldown&&window.vtgStartResendCooldown(60);
    $("registerForm").reset();
    registerCompanyAutocomplete.reset();
 
@@ -3488,7 +3493,7 @@ $("registerForm").addEventListener("submit",async e=>{
   console.error(error);
   formError(friendlyAuthError(error)||"Erreur d'inscription : "+error.message);
  }
-});
+}));
 
 /* VÉRIFICATION DU CODE EMAIL */
 
@@ -3549,14 +3554,15 @@ $("resendSignupCode").onclick=async()=>{
   if(error)throw error;
   $("verifyCode").value="";
   message("Nouveau code envoyé à "+email+". Vérifie aussi tes courriers indésirables.");
+  window.vtgStartResendCooldown&&window.vtgStartResendCooldown(60);
   $("verifyCode").focus();
  }catch(error){
   console.error("Renvoi du code :",error);
   const t=String(error?.message||"").toLowerCase();
-  if(t.includes("rate")||t.includes("too many")) formError("Trop de demandes rapprochées. Attends un peu avant de renvoyer un code.");
+  if(t.includes("rate")||t.includes("too many")) (window.vtgStartResendCooldown&&window.vtgStartResendCooldown(60),formError("Trop de demandes rapprochées. Attends un peu avant de renvoyer un code."));
   else formError("Le renvoi a échoué : "+(error.message||"erreur inconnue"));
  }finally{
-  button.disabled=false; button.classList.remove("is-loading");
+  button.classList.remove("is-loading"); window.vtgRenderResend&&window.vtgRenderResend();
  }
 };
 
@@ -3568,7 +3574,7 @@ $("backToRegister").onclick=()=>{
 
 /* CONNEXION EMAIL */
 
-$("loginForm").addEventListener("submit",async e=>{
+$("loginForm").addEventListener("submit",vtgBusy("loginForm",async e=>{
  e.preventDefault();
 
  if(!await requireClient())return;
@@ -3588,9 +3594,21 @@ $("loginForm").addEventListener("submit",async e=>{
 
  }catch(error){
   console.error(error);
-  message("Erreur de connexion : "+error.message);
+  const t=String(error?.message||"").toLowerCase();
+  if(t.includes("not confirmed")){
+   const em=$("loginEmail").value.trim();
+   sessionStorage.setItem(PENDING_SIGNUP_EMAIL_KEY,em);
+   $("verifyEmail").value=em;
+   $("verifyEmailLabel").textContent=em;
+   $("verifyCode").value="";
+   showView("verifyView");
+   message("Ton adresse n'est pas encore confirmée. Saisis le code reçu par e-mail, ou demandes-en un nouveau.");
+   return;
+  }
+  if(t.includes("invalid login")||t.includes("invalid credentials"))formError("E-mail ou mot de passe incorrect.");
+  else formError(friendlyAuthError(error)||"Connexion impossible : "+error.message);
  }
-});
+}));
 
 /* CHARGEMENT PROFIL */
 
@@ -3718,7 +3736,7 @@ async function saveProfile(profileData){
 
 /* FINALISER INSCRIPTION GOOGLE */
 
-$("completeForm").addEventListener("submit",async e=>{
+$("completeForm").addEventListener("submit",vtgBusy("completeForm",async e=>{
  e.preventDefault();
 
  if(!currentUser)return;
@@ -3743,7 +3761,7 @@ $("completeForm").addEventListener("submit",async e=>{
   account_type:accountType,
   company_name:accountType==="seasonal"?companyName:null
  });
-});
+}));
 
 /* AFFICHAGE PROFIL */
 
@@ -11552,6 +11570,382 @@ body:has(#accountModal.open) .vtg-mobile-bottom-nav a[data-vtg-section].is-activ
 .pf-chip.plan[data-plan="adventurer"]{border-color:var(--tier-adventurer);color:#8bb9f1;background:rgba(52,123,208,.2)}
 .pf-chip.plan[data-plan="legend"]{border-color:var(--tier-legend);color:#f0c46a;background:rgba(220,174,77,.18)}
 </style>
+
+<style id="vtgAuthV2">
+/* ===== ValThoGame : espace connexion / inscription (v2) ===== */
+#accountModal{
+  --v-cyan:#38d8f5; --v-ink:#eaf6ff; --v-mut:#9fb4c8; --v-line:#2b4560; --v-field:#071321; --v-err:#ff8f8f;
+  --vtg-flake:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate%280 12 12%29'%3E%3Cpath d='M12 12V2.6M12 6.4l-2.4-2.1M12 6.4l2.4-2.1'/%3E%3C/g%3E%3Cg transform='rotate%2860 12 12%29'%3E%3Cpath d='M12 12V2.6M12 6.4l-2.4-2.1M12 6.4l2.4-2.1'/%3E%3C/g%3E%3Cg transform='rotate%28120 12 12%29'%3E%3Cpath d='M12 12V2.6M12 6.4l-2.4-2.1M12 6.4l2.4-2.1'/%3E%3C/g%3E%3Cg transform='rotate%28180 12 12%29'%3E%3Cpath d='M12 12V2.6M12 6.4l-2.4-2.1M12 6.4l2.4-2.1'/%3E%3C/g%3E%3Cg transform='rotate%28240 12 12%29'%3E%3Cpath d='M12 12V2.6M12 6.4l-2.4-2.1M12 6.4l2.4-2.1'/%3E%3C/g%3E%3Cg transform='rotate%28300 12 12%29'%3E%3Cpath d='M12 12V2.6M12 6.4l-2.4-2.1M12 6.4l2.4-2.1'/%3E%3C/g%3E%3C/svg%3E");
+}
+.vtg-ridge{display:none}
+
+/* fenêtre : pas de barre de défilement, la carte se centre et s'adapte */
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))){
+  align-items:flex-start!important; overflow-y:auto!important; overflow-x:hidden!important;
+  padding:10px 12px!important; scrollbar-width:none; -ms-overflow-style:none;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  background:radial-gradient(ellipse at 50% 0%,rgba(35,119,153,.28),transparent 58%),rgba(1,7,15,.9)!important;
+}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden)))::-webkit-scrollbar{display:none}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .panel{
+  margin:auto!important; width:100%!important; max-width:460px!important; max-height:none!important;
+  overflow:visible!important; padding:0!important; box-sizing:border-box;
+  border-radius:22px!important; border:1px solid rgba(56,216,245,.3)!important;
+  background:linear-gradient(160deg,#152b40 0%,#0a1626 72%)!important;
+  box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 46px rgba(56,216,245,.08)!important;
+  font-family:Arial,sans-serif;
+}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .vtg-ridge{display:block;width:100%;height:56px;border-radius:22px 22px 0 0;pointer-events:none}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .close{
+  position:absolute!important; top:12px!important; right:12px!important; z-index:3; width:38px; height:38px; padding:0;
+  display:grid; place-items:center; border-radius:50%; font-size:24px; line-height:1; color:#dff4ff;
+  background:rgba(7,19,33,.55); border:1px solid rgba(255,255,255,.1); cursor:pointer;
+}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .close:hover{background:rgba(56,216,245,.18)}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .close:focus-visible,#accountModal .vtg-av button:focus-visible,#accountModal .vtg-av select:focus-visible{outline:3px solid rgba(56,216,245,.6);outline-offset:2px}
+
+/* vues */
+#accountModal .vtg-av{padding:14px 28px 24px;color:var(--v-ink)}
+#accountModal .vtg-av:not(.hidden){animation:vtgAvIn .24s ease both}
+@keyframes vtgAvIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#accountModal .vtg-av h2{font-size:27px;line-height:1.15;margin:4px 0 8px;padding:0 44px 0 0;letter-spacing:-.5px;color:#fff}
+#accountModal .vtg-av .subtitle{font-size:14.5px;line-height:1.5;margin:0 0 20px;color:var(--v-mut)}
+#accountModal .vtg-av .vs-title{font-size:17px;line-height:1.2;margin:0 0 14px;color:#fff;font-weight:700}
+#accountModal .vtg-av .note{font-size:12.5px;line-height:1.5;color:var(--v-mut);margin:16px 0 0}
+
+.vtg-back{
+  display:inline-flex; align-items:center; gap:2px; min-height:36px; margin:-4px 0 6px -8px; padding:6px 10px 6px 6px;
+  background:none; border:0; border-radius:10px; color:var(--v-mut); font:700 13.5px/1 Arial,sans-serif; cursor:pointer;
+}
+.vtg-back:hover{color:var(--v-cyan)}
+
+/* champs */
+#accountModal .vtg-av .field{margin:0 0 14px;text-align:left}
+#accountModal .vtg-av .field label{display:block;margin:0 0 7px;font-size:13px;font-weight:700;color:#c3d3e2;letter-spacing:0;text-transform:none}
+#accountModal .vtg-av .field label small{font-weight:400;color:var(--v-mut);font-size:12.5px}
+#accountModal .vtg-av .field input,
+#accountModal .vtg-av .field select{
+  width:100%; min-height:50px; padding:12px 14px; box-sizing:border-box; font:16px Arial,sans-serif; color:#fff;
+  background:var(--v-field); border:1.5px solid var(--v-line); border-radius:12px; outline:none;
+  transition:border-color .18s,box-shadow .18s; -webkit-appearance:none; appearance:none;
+}
+#accountModal .vtg-av .field input::placeholder{color:#5f7890}
+#accountModal .vtg-av .field input:focus,
+#accountModal .vtg-av .field select:focus{border-color:var(--v-cyan);box-shadow:0 0 0 4px rgba(56,216,245,.14);background:#091827}
+#accountModal .vtg-av .field input:user-invalid{border-color:var(--v-err)}
+#accountModal .vtg-av .field input:disabled{opacity:.65}
+#accountModal .vtg-av .field select{
+  padding-right:42px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fb4c8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center; background-size:20px;
+}
+#accountModal .vtg-av input[type=date]{text-align:left;min-width:0}
+#accountModal .vtg-av input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8);opacity:.7}
+#accountModal .vtg-av .company-hint{margin:7px 0 0;font-size:12.5px;line-height:1.45;color:var(--v-mut)}
+#accountModal .vtg-av .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#accountModal .vtg-av .row2>.field{min-width:0}
+#accountModal .vtg-av .company-suggestions{position:static;margin-top:8px;max-height:176px;border-radius:12px;border-color:rgba(56,216,245,.5)}
+
+.pw{position:relative}
+#accountModal .vtg-av .pw input{padding-right:52px}
+.pw-eye{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:10px;color:var(--v-mut);cursor:pointer}
+.pw-eye:hover{color:var(--v-cyan)}
+.pw-eye .slash{display:none}
+.pw-eye.on .slash{display:block}
+
+/* boutons */
+#accountModal .vtg-av .primary,
+#accountModal .vtg-av .secondary,
+#accountModal .vtg-av .google{
+  position:relative; display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:52px;
+  margin:12px 0 0; padding:0 16px; box-sizing:border-box; border-radius:14px; font:800 16px/1.1 Arial,sans-serif;
+  cursor:pointer; transition:transform .15s,filter .15s,border-color .15s,background .15s; --sp:#06202c;
+}
+#accountModal .vtg-av .primary{background:linear-gradient(180deg,#5ee6fc,#2fcbea);color:#04121d;border:0;box-shadow:0 8px 22px rgba(56,216,245,.24),inset 0 1px 0 rgba(255,255,255,.5)}
+#accountModal .vtg-av .secondary{background:rgba(56,216,245,.07);color:#e6f8ff;border:1.5px solid rgba(56,216,245,.45);--sp:#7fe9ff}
+#accountModal .vtg-av .google{background:#fff;color:#1d2733;border:0;font-weight:700;--sp:#2a3b4d}
+#accountModal .vtg-av .primary:hover,#accountModal .vtg-av .secondary:hover,#accountModal .vtg-av .google:hover{transform:translateY(-1px);filter:brightness(1.06)}
+#accountModal .vtg-av .primary:active,#accountModal .vtg-av .secondary:active,#accountModal .vtg-av .google:active{transform:scale(.99)}
+#accountModal .vtg-av button:disabled{opacity:.55;transform:none!important;filter:none!important;cursor:not-allowed!important}
+#accountModal .vtg-av button.is-loading:disabled{opacity:1;cursor:progress!important}
+
+/* chargement : flocon qui tourne */
+#accountModal .vtg-av button.is-loading{color:transparent!important;pointer-events:none}
+#accountModal .vtg-av button.is-loading>svg{opacity:0}
+#accountModal .vtg-av button.is-loading::after{
+  content:""!important; position:absolute; left:calc(50% - 12px); top:calc(50% - 12px); width:24px; height:24px;
+  border:0!important; border-radius:0; background:var(--sp)!important;
+  -webkit-mask:var(--vtg-flake) center/contain no-repeat; mask:var(--vtg-flake) center/contain no-repeat;
+  animation:vtgFlakeSpin 1s linear infinite;
+}
+@keyframes vtgFlakeSpin{to{transform:rotate(360deg)}}
+
+.vtg-or{display:flex;align-items:center;gap:12px;margin:16px 0 4px;color:#7f97ad;font-size:13px}
+.vtg-or::before,.vtg-or::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(159,180,200,.35))}
+.vtg-or::after{transform:scaleX(-1)}
+#accountModal .vtg-av .vtg-switch{margin:18px 0 0;text-align:center;font-size:14px;line-height:1.4;color:var(--v-mut)}
+#accountModal .vtg-av .vtg-switch .link{display:inline;width:auto;margin:0;padding:6px 2px;background:none;border:0;font:700 14px Arial,sans-serif;color:var(--v-cyan);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* étapes */
+#accountModal .vtg-av .steps{display:flex;align-items:center;gap:6px;margin:0 0 18px}
+#accountModal .vtg-av .steps i{flex:1;height:5px;border-radius:5px;background:#21384e;transition:background .3s}
+#accountModal .vtg-av .steps i.done{background:var(--v-cyan)}
+#accountModal .vtg-av .steps span{margin-left:8px;font-size:12.5px;color:var(--v-mut);white-space:nowrap}
+.vs{display:none}
+.vs.on{display:block;animation:vtgStepIn .22s ease both}
+@keyframes vtgStepIn{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+#accountModal .vtg-av .vs-nav{display:flex;gap:10px}
+#accountModal .vtg-av .vs-nav>button{margin-top:10px}
+#accountModal .vtg-av .vs-nav .secondary{flex:0 0 auto;width:auto;min-width:96px}
+#accountModal .vtg-av .vs-nav .primary{flex:1;min-width:0}
+#registerView:not([data-step="1"]) #backChoice2{display:none}
+
+/* e-mail de destination + code à 8 cases */
+.vtg-dest{display:flex;align-items:center;gap:12px;margin:0 0 20px;padding:12px 14px;border:1px solid rgba(56,216,245,.25);border-radius:14px;background:rgba(5,17,30,.6)}
+.vtg-dest .ico{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:rgba(56,216,245,.12);color:var(--v-cyan)}
+.vtg-dest small{display:block;margin-bottom:2px;font-size:12px;color:var(--v-mut)}
+.vtg-dest strong{font-size:15px;color:#fff;overflow-wrap:anywhere}
+.otp-wrap label{display:block;margin:0 0 8px;font-size:13px;font-weight:700;color:#c3d3e2}
+.otp{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.otp i{height:54px;display:grid;place-items:center;font:800 24px Arial,sans-serif;font-style:normal;color:#fff;background:var(--v-field);border:1.5px solid var(--v-line);border-radius:10px;transition:border-color .15s,box-shadow .15s}
+.otp i.full{border-color:rgba(56,216,245,.55)}
+.otp:focus-within i.on{border-color:var(--v-cyan);box-shadow:0 0 0 3px rgba(56,216,245,.18)}
+#accountModal .otp input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;border:0;background:transparent;font-size:16px;z-index:2;caret-color:transparent;cursor:text}
+
+/* décompte du renvoi */
+.resend{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding:12px 14px;border:1px dashed rgba(159,180,200,.3);border-radius:14px;background:rgba(255,255,255,.03)}
+.resend p{margin:0;font-size:13.5px;line-height:1.45;color:var(--v-mut)}
+.resend:not(.counting) .ring{display:none}
+.ring{position:relative;flex:none;width:46px;height:46px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3.2}
+.ring .bg{stroke:#21384e}
+.ring .fg{stroke:var(--v-cyan);stroke-linecap:round;stroke-dasharray:100.53;stroke-dashoffset:0;transition:stroke-dashoffset .3s linear}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 14px Arial,sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+
+#accountModal .vtg-av #resendSignupCode{min-height:46px;margin-top:10px;font-size:15px}
+
+/* message d'état */
+#accountModal #statusMessage:empty{display:none}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) #statusMessage:not(:empty){
+  display:flex; align-items:flex-start; gap:10px; margin:0 28px 20px!important; padding:11px 13px;
+  background:#0d2b3e; border:1px solid rgba(56,216,245,.22); border-radius:12px;
+  color:#c8f6ff!important; font-size:13.5px; line-height:1.45;
+}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) #statusMessage.is-busy::before{
+  content:""; flex:none; width:18px; height:18px; margin-top:1px; background:var(--v-cyan);
+  -webkit-mask:var(--vtg-flake) center/contain no-repeat; mask:var(--vtg-flake) center/contain no-repeat;
+  animation:vtgFlakeSpin 1s linear infinite;
+}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) #statusMessage[style*="255, 143, 143"]{color:#ffd0d0!important;background:#35181f;border-color:rgba(255,143,143,.45)}
+#accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) #statusMessage[style*="255, 143, 143"]::before{
+  content:"!"; flex:none; width:18px; height:18px; display:grid; place-items:center; margin-top:1px; border-radius:50%;
+  background:var(--v-err); color:#2a0a0a; font:800 12px/1 Arial,sans-serif;
+}
+
+/* petits écrans */
+@media (max-width:480px){
+  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))){padding:8px!important}
+  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .panel{border-radius:18px!important}
+  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .vtg-ridge{height:48px;border-radius:18px 18px 0 0}
+  #accountModal .vtg-av{padding:10px 18px 22px}
+  #accountModal .vtg-av h2{font-size:24px}
+  #accountModal .vtg-av .subtitle{font-size:14px;margin-bottom:16px}
+  #accountModal .vtg-av .field{margin-bottom:12px}
+  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) #statusMessage:not(:empty){margin:0 18px 18px!important}
+  .otp{gap:5px}
+  .otp i{height:50px;font-size:21px;border-radius:9px}
+}
+@media (max-width:360px){
+  #accountModal .vtg-av{padding-left:14px;padding-right:14px}
+  #accountModal .vtg-av .row2{gap:8px}
+  #accountModal .vtg-av .vs-nav .secondary{min-width:80px}
+}
+@media (max-height:760px){
+  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .vtg-ridge{display:none!important}
+  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .close{top:8px!important;right:8px!important}
+  #accountModal .vtg-av{padding-top:10px}
+  #accountModal .vtg-av .vs-title{display:none}
+  #accountModal .vtg-av .subtitle{margin-bottom:14px}
+  .vtg-dest{margin-bottom:14px;padding:9px 12px}
+  .resend{margin-top:14px;padding:9px 12px}
+  /* le flocon du bouton suffit : pas de message qui pousse le contenu */
+  #accountModal:not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) #statusMessage.is-busy{display:none}
+  #verifyView:not(.hidden)~#statusMessage:not([style*="255, 143, 143"]){display:none!important}
+}
+/* mobile : la barre du bas du site est masquée pendant la connexion pour ne rien recouvrir */
+body:has(#accountModal.open):not(:has(#profileView:not(.hidden))):not(:has(#adminView:not(.hidden))) .vtg-mobile-bottom-nav{display:none!important}
+@media (max-height:600px){
+  #accountModal .vtg-av .subtitle{display:none}
+  #accountModal .vtg-av h2{font-size:22px;margin-bottom:12px}
+  #accountModal .vtg-av .field{margin-bottom:9px}
+  #accountModal .vtg-av .field label{margin-bottom:5px}
+  #accountModal .vtg-av .field input,#accountModal .vtg-av .field select{min-height:44px}
+  #accountModal .vtg-av .primary,#accountModal .vtg-av .secondary,#accountModal .vtg-av .google{min-height:46px;margin-top:9px}
+  #accountModal .vtg-av .steps{margin-bottom:12px}
+  #accountModal .vtg-av .company-hint{margin-top:4px}
+  .vtg-or{margin:10px 0 0}
+  #accountModal .vtg-av .vtg-switch{margin-top:8px}
+  .vtg-dest{margin-bottom:10px}
+  .otp i{height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  #accountModal .vtg-av:not(.hidden),.vs.on{animation:none}
+  .ring .fg{transition:none}
+}
+
+</style>
+<script id="vtgAuthV2Js">
+/* ValThoGame : améliorations de l'espace connexion / inscription (v2) */
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ if(!$("accountModal"))return;
+
+ /* 1. Afficher / masquer le mot de passe */
+ document.querySelectorAll("#accountModal .pw-eye").forEach(b=>{
+  b.addEventListener("click",()=>{
+   const i=b.parentElement.querySelector("input"); const show=i.type==="password";
+   i.type=show?"text":"password"; b.classList.toggle("on",show);
+   b.setAttribute("aria-pressed",String(show));
+   b.setAttribute("aria-label",show?"Masquer le mot de passe":"Afficher le mot de passe");
+  });
+ });
+
+ /* 2. Formulaires en étapes (plus de longue liste à faire défiler) */
+ function validStep(step){
+  for(const el of step.querySelectorAll("input,select")){
+   if(el.type==="hidden"||el.disabled||!el.offsetParent)continue;
+   if(!el.checkValidity()){el.reportValidity();return false;}
+  }
+  return true;
+ }
+ function makeStepper(viewId,formId,txtId,extras){
+  const view=$(viewId),form=$(formId),steps=[...form.querySelectorAll(".vs")];
+  const segs=[...view.querySelectorAll(".steps i")],txt=$(txtId);
+  let i=0;
+  function go(n,focus){
+   i=Math.max(0,Math.min(steps.length-1,n));
+   steps.forEach((s,k)=>s.classList.toggle("on",k===i));
+   segs.forEach((s,k)=>s.classList.toggle("done",k<=i));
+   view.dataset.step=String(i+1);
+   txt.textContent="Étape "+(i+1)+" sur "+steps.length;
+   if(focus!==false&&window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+    const f=steps[i].querySelector("input:not([type=hidden]):not(:disabled),select");
+    if(f)setTimeout(()=>f.focus({preventScroll:true}),30);
+   }
+  }
+  function next(){
+   if(!validStep(steps[i]))return;
+   if(extras[i]&&!extras[i]())return;
+   message("");
+   go(i+1);
+  }
+  form.addEventListener("click",e=>{
+   if(e.target.closest("[data-vs-next]"))next();
+   else if(e.target.closest("[data-vs-prev]")){message("");go(i-1);}
+  });
+  /* Entrée sur une étape intermédiaire = étape suivante (pas d'envoi) */
+  form.addEventListener("keydown",e=>{
+   if(e.key==="Enter"&&!e.defaultPrevented&&i<steps.length-1&&e.target.matches("input")){e.preventDefault();next();}
+  });
+  view.addEventListener("submit",e=>{
+   if(i<steps.length-1){e.preventDefault();e.stopPropagation();next();}
+  },true);
+  let wasHidden=view.classList.contains("hidden");
+  new MutationObserver(()=>{
+   const h=view.classList.contains("hidden");
+   if(wasHidden&&!h)go(0);
+   wasHidden=h;
+  }).observe(view,{attributes:true,attributeFilter:["class"]});
+  go(0,false);
+ }
+ const fail=(msg,id)=>{formError(msg);const el=$(id);if(el)el.focus();return false;};
+ makeStepper("registerView","registerForm","regStepTxt",[
+  ()=>{const e=birthError($("birthDate").value);return e?fail(e,"birthDate"):true;},
+  ()=>{
+   const pe=phoneError($("phone").value);if(pe)return fail(pe,"phone");
+   if($("accountType").value==="seasonal"&&!$("companyId").value)return fail("Choisis ton entreprise dans la liste proposée.","companyName");
+   return true;
+  }
+ ]);
+ makeStepper("completeView","completeForm","cmpStepTxt",[
+  ()=>{const e=birthError($("completeBirthDate").value);return e?fail(e,"completeBirthDate"):true;}
+ ]);
+
+ /* 3. Code à 8 cases (le vrai champ reste le même : collage et saisie auto fonctionnent) */
+ (function(){
+  const inp=$("verifyCode"),cells=[...document.querySelectorAll("#otp i")],form=$("verifyForm");
+  const desc=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value");
+  function paint(){
+   const v=desc.get.call(inp);
+   cells.forEach((c,k)=>{c.textContent=v[k]||"";c.classList.toggle("full",!!v[k]);c.classList.toggle("on",k===Math.min(v.length,7));});
+  }
+  Object.defineProperty(inp,"value",{configurable:true,get(){return desc.get.call(this);},set(x){desc.set.call(this,x);paint();}});
+  const toEnd=()=>{const n=inp.value.length;try{inp.setSelectionRange(n,n);}catch(e){}};
+  inp.addEventListener("focus",toEnd);inp.addEventListener("click",toEnd);
+  inp.addEventListener("input",()=>{
+   paint();
+   if(inp.value.length===8)setTimeout(()=>{
+    const b=form.querySelector('button[type="submit"]');
+    if(inp.value.length===8&&b&&!b.disabled)b.click();
+   },250);
+  });
+  paint();
+ })();
+
+ /* 4. Décompte avant de pouvoir renvoyer le code */
+ (function(){
+  const KEY="valthogame_resend_until_v1",TOTAL=60,C=100.53;
+  const btn=$("resendSignupCode"),row=$("resendRow"),secs=$("resendSecs"),ring=$("resendRing"),hint=$("resendHint");
+  let timer=null;
+  const left=()=>Math.max(0,Math.ceil(((+sessionStorage.getItem(KEY)||0)-Date.now())/1000));
+  function render(){
+   const r=left(),busy=btn.classList.contains("is-loading");
+   row.classList.toggle("counting",r>0);
+   secs.textContent=r;
+   ring.style.strokeDashoffset=String(C*(1-r/TOTAL));
+   hint.textContent=r>0?"Tu pourras demander un nouveau code dans "+r+" s.":"Pas de code ? Regarde dans tes courriers indésirables.";
+   btn.disabled=r>0||busy;
+   if(r>0&&!timer)timer=setInterval(render,250);
+   if(r===0&&timer){clearInterval(timer);timer=null;}
+  }
+  window.vtgRenderResend=render;
+  window.vtgStartResendCooldown=function(n){
+   try{sessionStorage.setItem(KEY,String(Date.now()+(n||TOTAL)*1000));}catch(e){}
+   render();
+  };
+  const view=$("verifyView");let wasHidden=view.classList.contains("hidden");
+  new MutationObserver(()=>{
+   const h=view.classList.contains("hidden");
+   if(wasHidden&&!h){render();requestAnimationFrame(()=>$("verifyCode").focus({preventScroll:true}));}
+   wasHidden=h;
+  }).observe(view,{attributes:true,attributeFilter:["class"]});
+  $("backToRegister").addEventListener("click",()=>{try{sessionStorage.removeItem(KEY);}catch(e){}render();});
+  render();
+ })();
+
+ /* 5. Flocon sur le message d'état quand ça charge */
+ const sm=$("statusMessage");
+ new MutationObserver(()=>{sm.classList.toggle("is-busy",/(…|\.{3})\s*$/.test(sm.textContent.trim()));})
+  .observe(sm,{childList:true,characterData:true,subtree:true});
+
+ /* 6. Flocon sur les boutons Google */
+ ["googleChoice","googleLogin"].forEach(id=>{
+  const b=$(id),h=b.onclick;if(typeof h!=="function")return;
+  b.onclick=async function(ev){
+   if(b.disabled)return;
+   b.disabled=true;b.classList.add("is-loading");
+   try{await h.call(this,ev);}
+   finally{
+    const redirecting=/^Redirection/.test(sm.textContent.trim());
+    setTimeout(()=>{b.disabled=false;b.classList.remove("is-loading");},redirecting?8000:0);
+   }
+  };
+ });
+})();
+
+</script>
 </body>
 </html>
 
