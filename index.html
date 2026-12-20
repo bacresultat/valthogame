@@ -12094,6 +12094,14 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel,
 html body #accountModal:has(#adminView:not(.hidden)) .panel{touch-action:pan-y}
 .pf-lb-stage,.pf-lb{touch-action:none}
 .pf-lb-info{touch-action:pan-y}
+/* Visionneuse : plus de barre de defilement fantome derriere, boutons plus espaces */
+.pf:has(.pf-lb.open),.pf:has(.pf-dr-bg.open){overflow:hidden!important}
+.pf-lb-info{scrollbar-width:none;-ms-overflow-style:none}
+.pf-lb-info::-webkit-scrollbar{display:none;width:0;height:0}
+.pf-lb-own{display:flex;flex-direction:column;gap:14px}
+.pf-lb-own p{margin:0!important}
+.pf-lb-own .pf-btn{width:100%;min-height:50px;margin:0!important;padding:13px 16px;display:flex;align-items:center;justify-content:center;text-align:center}
+.pf-lb-own #pfDel{margin-top:6px!important}
 </style>
 </body>
 </html>
