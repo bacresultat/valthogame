@@ -12327,13 +12327,47 @@ html.vtg-up-open{overflow:hidden!important}
   .vtg-up{align-items:flex-end;padding:0}
   .vtg-up-box{max-width:none;border-radius:24px 24px 0 0;border-bottom:0}
 }
-/* Carte d'upgrade dans le profil */
-.vtg-upcard{margin:14px 0 4px;padding:15px 16px;border-radius:16px;border:1px solid rgba(56,216,245,.3);background:linear-gradient(135deg,rgba(56,216,245,.12),rgba(52,123,208,.12));text-align:left}
+/* Carte "Défis du jour" dans le profil */
+.vtg-upcard{position:relative;margin:6px 0 0;padding:16px 16px 14px;border-radius:20px;overflow:hidden;text-align:left;color:#eaf4ff;font-family:Arial,Helvetica,sans-serif;
+  background:radial-gradient(120% 90% at 0 0,rgba(56,216,245,.2),transparent 55%),linear-gradient(160deg,#10304d,#0a1b2e);
+  border:1px solid rgba(56,216,245,.35);box-shadow:0 12px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.07)}
 .vtg-upcard[hidden]{display:none}
-.vtg-upcard b{display:block;font-size:15.5px;color:#fff}
-.vtg-upcard p{margin:6px 0 0!important;font-size:13px!important;line-height:1.55;color:#c4d6e6}
-.vtg-upcard button{display:block;width:100%;min-height:46px;margin-top:12px;border:0;border-radius:12px;background:#38d8f5;color:#06121d;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer}
+.vtg-upcard.hot{border-color:#38d8f5;box-shadow:0 0 0 1px rgba(56,216,245,.45),0 14px 40px rgba(56,216,245,.2)}
+.vtg-upcard *{box-sizing:border-box}
+.vtg-dc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.vtg-dc-k{font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:#8ff0ff}
+.vtg-dc-chip{padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.07);font-size:11px;font-weight:800;color:#dff8ff}
+.vtg-dc-main{display:flex;align-items:center;gap:12px}
+.vtg-dc-n{font-size:52px;line-height:1;font-weight:900;letter-spacing:-.05em;color:#fff;text-shadow:0 0 28px rgba(56,216,245,.35)}
+.vtg-dc-t{font-size:14px;line-height:1.35;color:#c4d6e6}
+.vtg-dc-t b{color:#fff;font-size:15px}
+.vtg-dc-slots{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 2px}
+.vtg-dc-s{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-style:normal}
+.vtg-dc-s.done{background:#38d8f5;color:#06121d}
+.vtg-dc-s.free{border:2px solid #38d8f5;box-shadow:0 0 0 3px rgba(56,216,245,.14)}
+.vtg-dc-s.lock{border:1.5px dashed rgba(255,255,255,.3);background:rgba(255,255,255,.04);color:#8aa3bb}
+.vtg-dc-note{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:#9db6cf}
+.vtg-dc-btn{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:56px;margin-top:13px;padding:8px 14px;border:0;border-radius:15px;
+  background:linear-gradient(135deg,#38d8f5,#5aa7ff);color:#06121d;font:inherit;font-weight:900;cursor:pointer;box-shadow:0 8px 24px rgba(56,216,245,.3)}
+.vtg-dc-bt{display:inline-flex;align-items:center;gap:8px;font-size:15.5px}
+.vtg-dc-btn small{font-size:12px;font-weight:800;opacity:.72}
+.vtg-dc-btn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:vtgShine 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes vtgShine{0%,60%{left:-60%}100%{left:130%}}
 .vh-side .vtg-upcard{margin:6px 0 0}
+/* Bandeau défilant en haut de l'accueil */
+.vtg-upbar{position:relative;display:flex;align-items:center;min-height:42px;overflow:hidden;color:#eaf4ff;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;
+  background:linear-gradient(90deg,#0b2a4a,#12426b 50%,#0b2a4a);border-bottom:1px solid rgba(56,216,245,.3)}
+.vtg-upbar[hidden]{display:none}
+.vtg-upbar-track{display:flex;flex:none;width:max-content;white-space:nowrap;cursor:pointer;animation:vtgMarq var(--vtg-mq,40s) linear infinite;will-change:transform}
+.vtg-upbar:hover .vtg-upbar-track,.vtg-upbar:active .vtg-upbar-track{animation-play-state:paused}
+.vtg-upbar-grp{display:flex;align-items:center;flex:none}
+.vtg-upbar-i{display:inline-flex;align-items:center;gap:8px;padding:0 22px 0 0;margin-left:22px}
+.vtg-upbar-i::after{content:"";width:5px;height:5px;margin-left:22px;border-radius:50%;background:rgba(143,240,255,.6)}
+.vtg-upbar-i b{color:#8ff0ff}
+.vtg-upbar-go{padding:5px 13px;border-radius:99px;background:#38d8f5;color:#06121d;font-weight:900}
+.vtg-upbar-x{position:absolute;top:0;right:0;bottom:0;z-index:2;width:46px;border:0;background:linear-gradient(90deg,transparent,#0b2a4a 45%);color:#fff;font-size:20px;cursor:pointer}
+@keyframes vtgMarq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.vtg-upbar-track{animation:none}.vtg-dc-btn::after{animation:none;display:none}}
 /* Badge "Sans abonnement" du profil : invite à upgrader */
 #profileView .sp-plan[data-plan="free"]::after{content:" · Upgrade ›";color:#38d8f5;font-weight:800}
 @media (prefers-reduced-motion:reduce){.vtg-up.open,.vtg-up-box{animation:none}.vtg-up-plan{transition:none}}
@@ -12457,7 +12491,19 @@ window.vtgGateLimit=function(){
   return true;
 };
 
-/* Carte d'upgrade dans le profil */
+/* Carte "Défis du jour" dans le profil */
+var LOCK='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+var CHECK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+var ARROW='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+function dayInfo(){
+  var m=/(\d+)\s*\/\s*(\d+)/.exec(($("uxToday")||{}).textContent||"");
+  if(m)return {today:Number(m[1]),per:Number(m[2])};
+  var d=window.vtgDay;
+  if(d&&d.d===new Date().toDateString())return {today:d.today,per:d.perDay};
+  return null;
+}
+
 function renderCard(){
   var hint=$("uxPlanHint"),b=$("spPlanBadge");
   if(!hint||!b)return;
@@ -12470,25 +12516,37 @@ function renderCard(){
   var side=document.querySelector("#vtgHero .vh-side");
   if(side){if(card.parentNode!==side)side.appendChild(card);}
   else if(!card.parentNode)hint.insertAdjacentElement("afterend",card);
+
   var key=b.dataset.plan;
   if(!key||key==="legend"||ORDER.indexOf(key)<0){card.hidden=true;return;}
-  var m=/(\d+)\s*\/\s*(\d+)/.exec(($("uxToday")||{}).textContent||"");
-  var reached=!!(m&&Number(m[1])>=Number(m[2]));
-  var t,x;
-  if(key==="free"){
-    t=reached?"Tu veux faire plus de défis aujourd’hui ?":"Débloque plus de défis";
-    x="Sans abonnement, tu peux faire 1 défi par jour. Explorer en débloque 3, Adventurer 6 et Legend 10 : plus de défis, c’est plus de points.";
-  }else{
-    t="Passe au niveau supérieur";
-    x=(reached?"Tu as atteint ta limite du jour. ":"")+"Tu peux faire jusqu’à "+PERDAY[key]+" défis par jour. "+
-      (key==="explorer"?"Adventurer en débloque 6, Legend 10.":"Legend en débloque 10.");
-  }
-  var sig=key+"|"+reached;
+  var per=PERDAY[key],next=ORDER[ORDER.indexOf(key)+1],nextPer=PERDAY[next];
+  var di=dayInfo(),used=di?Math.min(di.today,per):null,left=di?Math.max(0,per-used):null;
+  var sig=key+"|"+used;
+  card.classList.toggle("hot",left===0);
   if(card.dataset.sig===sig){card.hidden=false;return;}
   card.dataset.sig=sig;
-  card.innerHTML='<b></b><p></p><button type="button" class="vtg-go-plans">Voir les abonnements</button>';
-  card.querySelector("b").textContent=t;
-  card.querySelector("p").textContent=x;
+
+  var slots="",i,j;
+  for(i=0;i<per;i++)slots+=(used!==null&&i<used)?'<i class="vtg-dc-s done">'+CHECK+'</i>':'<i class="vtg-dc-s free"></i>';
+  for(j=per;j<nextPer;j++)slots+='<i class="vtg-dc-s lock">'+LOCK+'</i>';
+
+  var big,txt;
+  if(left===null){big=per;txt='<b>'+(per>1?"défis":"défi")+'</b> par jour<br>avec ta formule';}
+  else if(left>0){big=left;txt='<b>'+(left>1?"défis restants":"défi restant")+'</b><br>aujourd’hui';}
+  else{big=0;txt='<b>plus de défi</b><br>aujourd’hui';}
+
+  var note=left===0
+    ?"Tu as fait tous tes défis du jour. Débloque-en plus maintenant, ou reviens demain."
+    :"Avec "+LABEL[next]+", les cadenas s’ouvrent : +"+(nextPer-per)+" défis chaque jour, donc plus de points.";
+  var pr=priceOf(next);
+
+  card.innerHTML=
+    '<div class="vtg-dc-top"><span class="vtg-dc-k">Défis du jour</span><span class="vtg-dc-chip">'+(key==="free"?"Free":LABEL[key])+'</span></div>'+
+    '<div class="vtg-dc-main"><span class="vtg-dc-n">'+big+'</span><span class="vtg-dc-t">'+txt+'</span></div>'+
+    '<div class="vtg-dc-slots" aria-hidden="true">'+slots+'</div>'+
+    '<p class="vtg-dc-note">'+note+'</p>'+
+    '<button type="button" class="vtg-dc-btn vtg-go-plans"><span class="vtg-dc-bt">Passer à '+LABEL[next]+' '+ARROW+'</span>'+
+    '<small>+'+(nextPer-per)+' défis par jour'+(pr?' · '+pr:'')+'</small></button>';
   card.hidden=false;
 }
 ["spPlanBadge","uxToday"].forEach(function(id){
@@ -12496,6 +12554,87 @@ function renderCard(){
   new MutationObserver(renderCard).observe(el,{attributes:true,childList:true,characterData:true,subtree:true});
 });
 renderCard();
+
+/* Bandeau défilant en haut de l'accueil, adapté à la formule du joueur */
+var barT=null,barSig="";
+function ensureBar(){
+  var bar=$("vtgUpBar");if(bar)return bar;
+  var h=document.querySelector("header");if(!h)return null;
+  bar=document.createElement("div");
+  bar.id="vtgUpBar";bar.className="vtg-upbar";bar.hidden=true;
+  bar.setAttribute("role","region");bar.setAttribute("aria-label","Offres d’abonnement");
+  h.insertAdjacentElement("afterend",bar);
+  bar.addEventListener("click",function(e){
+    if(e.target.closest(".vtg-upbar-x")){
+      try{sessionStorage.setItem("vtg_upbar_x","1");}catch(x){}
+      bar.hidden=true;
+    }
+  });
+  return bar;
+}
+async function resolveState(){
+  var b=$("spPlanBadge");
+  try{
+    if(typeof supabaseClient==="undefined"||!supabaseClient)return {loggedIn:false,plan:"free"};
+    var r=await supabaseClient.auth.getSession();
+    if(!r.data||!r.data.session)return {loggedIn:false,plan:"free"};
+    var k=b&&b.dataset.plan;
+    if(!k||ORDER.indexOf(k)<0)k=(typeof getMyPlan==="function")?await getMyPlan():"free";
+    return {loggedIn:true,plan:ORDER.indexOf(k)>-1?k:"free"};
+  }catch(e){return {loggedIn:false,plan:"free"};}
+}
+function barItems(st){
+  var P=function(k){var p=priceOf(k);return p?" · "+p:"";};
+  var out=[],di=st.loggedIn?dayInfo():null;
+  if(st.plan==="free"){
+    if(di){
+      var left=Math.max(0,PERDAY.free-di.today);
+      out.push(left>0?'Il te reste <b>'+left+' défi</b> aujourd’hui':'Défi du jour terminé : <b>débloque-en plus</b>');
+    }else out.push('<b>1 défi par jour</b> offert avec un compte gratuit');
+    out.push('<b>Explorer</b> : 3 défis par jour'+P("explorer"));
+    out.push('<b>Adventurer</b> : 6 défis par jour'+P("adventurer"));
+    out.push('<b>Legend</b> : 10 défis par jour'+P("legend"));
+    out.push('<span class="vtg-upbar-go">Voir les abonnements</span>');
+  }else if(st.plan==="explorer"){
+    out.push('Tu fais <b>3 défis par jour</b> avec Explorer');
+    out.push('<b>Adventurer</b> : 6 défis par jour'+P("adventurer"));
+    out.push('<b>Legend</b> : 10 défis par jour'+P("legend"));
+    out.push('<span class="vtg-upbar-go">Passer au niveau supérieur</span>');
+  }else if(st.plan==="adventurer"){
+    out.push('Tu fais <b>6 défis par jour</b> avec Adventurer');
+    out.push('<b>Legend</b> : 10 défis par jour'+P("legend"));
+    out.push('<span class="vtg-upbar-go">Passer à Legend</span>');
+  }
+  return out;
+}
+async function updateBar(){
+  var bar=ensureBar();if(!bar)return;
+  try{if(sessionStorage.getItem("vtg_upbar_x")==="1"){bar.hidden=true;return;}}catch(e){}
+  var st=await resolveState();
+  if(!st||st.plan==="legend"){bar.hidden=true;barSig="";return;}
+  var items=barItems(st);
+  var sig=st.plan+"|"+st.loggedIn+"|"+items.join("");
+  if(sig===barSig&&!bar.hidden)return;
+  barSig=sig;
+  var one=items.map(function(t){return '<span class="vtg-upbar-i">'+t+'</span>';}).join("");
+  var mk=function(reps){var g="";for(var i=0;i<reps;i++)g+=one;return g;};
+  var draw=function(reps){
+    bar.innerHTML='<div class="vtg-upbar-track vtg-go-plans"><div class="vtg-upbar-grp">'+mk(reps)+'</div><div class="vtg-upbar-grp" aria-hidden="true">'+mk(reps)+'</div></div>'+
+      '<button type="button" class="vtg-upbar-x" aria-label="Masquer le bandeau">×</button>';
+  };
+  draw(1);
+  bar.hidden=false;
+  var g=bar.querySelector(".vtg-upbar-grp"),w=g?g.offsetWidth:0;
+  if(w>0&&w<bar.offsetWidth){draw(Math.ceil(bar.offsetWidth/w));g=bar.querySelector(".vtg-upbar-grp");w=g.offsetWidth;}
+  bar.querySelector(".vtg-upbar-track").style.setProperty("--vtg-mq",Math.max(18,Math.round(w/55))+"s");
+}
+function scheduleBar(){clearTimeout(barT);barT=setTimeout(updateBar,500);}
+["spPlanBadge","uxToday"].forEach(function(id){
+  var el=$(id);if(!el||!window.MutationObserver)return;
+  new MutationObserver(scheduleBar).observe(el,{attributes:true,childList:true,characterData:true,subtree:true});
+});
+try{if(typeof supabaseClient!=="undefined"&&supabaseClient)supabaseClient.auth.onAuthStateChange(function(){clearTimeout(barT);barT=setTimeout(updateBar,800);});}catch(e){}
+setTimeout(updateBar,400);
 })();
 </script>
 </body>
