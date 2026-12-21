@@ -13458,6 +13458,39 @@ window.vtgSoftRefreshProfile=function(){
   sync();
 })();
 </script>
+<style id="vtgMobileFixes">
+/* 1. La confirmation passe devant la fenêtre de preuve (croix après les photos) */
+#vtgConfirm{z-index:2147483600!important}
+
+@media (max-width:899px){
+  /* 2. Messages courts : sous le header, jamais cachés */
+  #vtgToast{
+    top:calc(var(--header-height,76px) + env(safe-area-inset-top,0px) + 12px)!important;
+    bottom:auto!important;box-sizing:border-box;width:max-content;
+    max-width:calc(100vw - 28px);text-align:center;line-height:1.4;
+    z-index:2147483500!important;pointer-events:none;
+  }
+  /* Popup « bientôt disponible » : reste lisible sur petit écran */
+  #vtgAway{overflow-y:auto;align-items:flex-start!important}
+  #vtgAway .va-card{margin:auto 0;flex-shrink:0}
+
+  /* 3. Page « Modifier mes informations » */
+  #editView:not(.hidden){box-sizing:border-box;width:100%;max-width:480px;margin:0 auto;
+    padding:64px 20px calc(110px + env(safe-area-inset-bottom,0px))!important}
+  #editView h2{margin:0 0 22px!important;font-size:24px;line-height:1.2;text-align:left}
+  #editView #editForm{display:flex;flex-direction:column;gap:16px;margin:0}
+  #editView .field{margin:0!important;text-align:left}
+  #editView .field.hidden{display:none!important}
+  #editView .field label{display:block;margin:0 0 7px;font-size:12px;letter-spacing:.04em;color:#a9bbce}
+  #editView .field input{display:block;box-sizing:border-box;width:100%!important;min-width:0;
+    height:52px;margin:0;padding:0 16px!important;font-size:16px;border-radius:14px!important;
+    -webkit-appearance:none;appearance:none;text-align:left}
+  #editView input[type=date]::-webkit-date-and-time-value{text-align:left}
+  #editView .edit-note{margin:0;padding:12px 14px;border-radius:12px;background:rgba(56,216,245,.09)}
+  #editView .primary{box-sizing:border-box;width:100%;min-height:52px;margin:6px 0 0!important;border-radius:14px}
+  #editView #backProfile{margin:14px 0 0;padding:12px;text-align:center}
+}
+</style>
 </body>
 </html>
 
