@@ -2678,7 +2678,7 @@ html.vf-noscroll{overflow:hidden}
  </div>
  <div class="vs">
   <div class="wl-head"><span class="wl-num">4</span><h3 class="wl-title">Vise les forfaits</h3></div>
-  <p class="wl-text">Tes points te font grimper au classement de la semaine. Les 3 premiers gagnent des jours de forfait : 6 jours pour le 1er, 3 pour le 2e, 1 pour le 3e.</p>
+  <p class="wl-text">Tes points te font grimper au classement de la semaine. Les 3 premiers gagnent des jours de forfait : 7 jours pour le 1er, 3 pour le 2e, 1 pour le 3e.</p>
   <div class="vs-nav"><button class="secondary" type="button" data-wl="prev">Retour</button><button class="primary" type="button" data-wl="defis">Voir les défis</button></div>
   <p class="vtg-switch"><button type="button" class="link" data-wl="profile">Voir mon profil</button></p>
  </div>
@@ -6251,6 +6251,15 @@ if (mobileMenuButton && mainNav) {
     <div class="leaderboard-count hidden" id="teamsCount"></div>
     <div class="leaderboard-list hidden" id="leaderboardTeams"></div>
 
+    <div class="lb-rules">
+      <h3>Les règles du classement joueurs</h3>
+      <ul>
+        <li>Le classement est réinitialisé chaque semaine.</li>
+        <li>Les récompenses sont remises chaque semaine aux 3 premiers.</li>
+        <li>1er : forfait 7 jours. 2e : forfait 3 jours. 3e : forfait 1 jour.</li>
+      </ul>
+    </div>
+
     
   </div>
 
@@ -6312,11 +6321,18 @@ if (mobileMenuButton && mainNav) {
             <div class="leaderboard-player" style="--row-index:${index}" role="button" tabindex="0" data-user="${escapeHTML(player.username)}" title="Voir le profil">
               <div class="player-rank">${rank}</div>
               <div class="player-avatar" aria-hidden="true">${avatarMarkup}</div>
-              <div class="player-name">${escapeHTML(player.username)}</div>
+              <div class="player-name">${escapeHTML(player.username)}${lbPrize(rank, player.points)}</div>
               <div class="player-points">${Number(player.points) || 0}<small>PTS</small></div>
             </div>
           `;
         }).join("");
+      }
+
+      /* Forfait gagné par les 3 premiers (il faut avoir au moins 1 point) */
+      function lbPrize(rank, points) {
+        const days = { 1: 7, 2: 3, 3: 1 }[Number(rank)];
+        if (!days || !(Number(points) > 0)) return "";
+        return `<span class="lb-prize"><span class="lb-pass"><b>VAL THORENS</b><i>Forfait</i><img src="forfait-valtho.jpg" alt="Forfait Val Thorens" onerror="this.remove()"></span><span class="lb-days">× ${days} jour${days > 1 ? "s" : ""}</span></span>`;
       }
 
       function escapeHTML(value) {
@@ -7594,7 +7610,7 @@ body{padding-bottom:46px}
 <h2>5. Points et classement</h2>
 <p>Chaque défi validé rapporte le nombre de points indiqué pour ce défi. Les points sont identiques pour tous les joueurs et sont ajoutés au classement après validation. Le classement est organisé par période hebdomadaire ; les scores et le décompte de la période sont affichés sur le site. En cas d'égalité, le départage peut s'effectuer selon l'ordre d'obtention du score, lorsque cette information est disponible.</p>
 <h2>6. Récompenses</h2>
-<p>Les récompenses annoncées pour les trois premières places du classement hebdomadaire sont les suivantes : <b>1er : 6 jours de forfait ; 2e : 3 jours de forfait ; 3e : 1 jour de forfait.</b> Les modalités pratiques de remise et les éventuelles conditions d'utilisation du forfait sont communiquées aux gagnants. Les récompenses ne sont pas convertibles en espèces, sauf disposition légale contraire ou indication expresse de ValThoGame.</p>
+<p>Les récompenses annoncées pour les trois premières places du classement hebdomadaire sont les suivantes : <b>1er : 7 jours de forfait ; 2e : 3 jours de forfait ; 3e : 1 jour de forfait.</b> Les modalités pratiques de remise et les éventuelles conditions d'utilisation du forfait sont communiquées aux gagnants. Les récompenses ne sont pas convertibles en espèces, sauf disposition légale contraire ou indication expresse de ValThoGame.</p>
 <h2>7. Fraude et sanctions</h2>
 <p>Sont notamment interdits : les fausses preuves, les photographies d'une autre personne ou récupérées ailleurs, la modification destinée à tromper la vérification, les comptes multiples destinés à contourner les limites, l'usurpation d'identité et toute manipulation du classement. En cas de fraude ou de tentative de fraude, ValThoGame peut refuser la preuve, retirer les points concernés, annuler la participation ou suspendre le compte. La mesure est adaptée à la gravité des faits.</p>
 <h2>8. Sécurité et respect des règles locales</h2>
@@ -13490,6 +13506,18 @@ window.vtgSoftRefreshProfile=function(){
   #editView .primary{box-sizing:border-box;width:100%;min-height:52px;margin:6px 0 0!important;border-radius:14px}
   #editView #backProfile{margin:14px 0 0;padding:12px;text-align:center}
 }
+</style>
+<style id="vtgPrizes">
+.lb-prize{display:flex;align-items:center;gap:8px;margin-top:5px;white-space:nowrap}
+.lb-pass{position:relative;display:flex;flex-direction:column;justify-content:center;flex:none;box-sizing:border-box;width:62px;height:39px;padding:0 6px;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,#0b2a4a,#1780b5);color:#fff;text-align:left;line-height:1.2}
+.lb-pass b{font-size:6.5px;letter-spacing:.02em}
+.lb-pass i{font-size:11px;font-style:normal;font-weight:800}
+.lb-pass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lb-days{font-size:13px;font-weight:800;color:#1780b5}
+.lb-rules{margin-top:20px;padding:16px 18px;border-radius:16px;background:#eef6fb;color:#17364f;text-align:left}
+.lb-rules h3{margin:0 0 8px;font-size:15px;color:#0b2a4a}
+.lb-rules ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
+@media(max-width:600px){.lb-prize{gap:6px}.lb-pass{width:52px;height:33px;padding:0 4px}.lb-pass b{font-size:5.5px}.lb-pass i{font-size:9px}.lb-days{font-size:12px}}
 </style>
 </body>
 </html>
