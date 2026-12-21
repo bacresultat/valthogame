@@ -5860,8 +5860,8 @@ if (mobileMenuButton && mainNav) {
     var c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
     return c;
   }
-  function openProof(c){
-    if(window.vtgGateLimit&&window.vtgGateLimit())return;
+  async function openProof(c){
+    if(window.vtgGateLimit&&await window.vtgGateLimit())return;
     cur=c;proofPosition=null;resetProofState();
     var type=c.validationType||"photo_camera",
         sportFile=type==="sport_file", /* seul type « sportif » : tout autre type = défi classique (selfie + photo arrière) */
@@ -13264,12 +13264,11 @@ window.vtgAfterSubmit=async function(){
 };
 
 /* Ouverture d'un défi alors que la limite affichée dans le profil est déjà atteinte */
-window.vtgGateLimit=function(){
-  var d=window.vtgDay;
-  if(!d||d.d!==new Date().toDateString()||d.today<d.perDay)return false;
-  show("limit").then(function(ok){
-    if(!ok&&typeof showToast==="function")showToast("Limite atteinte pour aujourd’hui. Reviens demain !");
-  });
+window.vtgGateLimit=async function(){
+  /* On recompte dans la base au moment du clic ; à défaut, dernier compte connu */
+  var d=await refreshDay()||window.vtgDay;
+  if(!d||(d.d&&d.d!==new Date().toDateString())||d.today<d.perDay)return false;
+  if(!await show("limit")&&typeof showToast==="function")showToast("Limite atteinte pour aujourd’hui. Reviens demain !");
   return true;
 };
 
