@@ -10875,8 +10875,15 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     var on=!!S.following[lower(username)],pd=!on&&!!S.pending[lower(username)];
     return '<button type="button" class="vf-fbtn'+(on||pd?" on":"")+'" data-vf-follow="'+esc(username)+'" aria-pressed="'+on+'">'+(on?"Abonné":pd?"Demande envoyée":"S’abonner")+'</button>';
   }
+  /* Jamais de bouton « S’abonner » sur son propre compte */
+  function isMine(k){
+    var names=[S.me&&S.me.username,typeof currentProfile!=="undefined"&&currentProfile&&currentProfile.username];
+    return names.some(function(n){return !!n&&lower(String(n).trim())===k;});
+  }
   function paintBtn(el){
     var k=lower(el.getAttribute("data-vf-follow")),on=!!S.following[k],pd=!on&&!!S.pending[k];
+    if(isMine(lower(String(el.getAttribute("data-vf-follow")).trim()))){el.style.setProperty("display","none","important");return;}
+    el.style.removeProperty("display");
     if(el.classList.contains("pf-btn")){
       el.classList.toggle("main",!on&&!pd);
       el.classList.toggle("ghost",on||pd);
@@ -10888,6 +10895,13 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
     el.setAttribute("aria-pressed",on?"true":"false");
   }
   window.vtgPaintFollow=function(){try{paintAllButtons();}catch(e){}};
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){Array.prototype.forEach.call(m.addedNodes,function(n){
+      if(n.nodeType!==1)return;
+      var all=n.matches("[data-vf-follow]")?[n]:n.querySelectorAll("[data-vf-follow]");
+      Array.prototype.forEach.call(all,function(el){if(isMine(lower(String(el.getAttribute("data-vf-follow")).trim())))el.style.setProperty("display","none","important");});
+    });});
+  }).observe(document.body,{childList:true,subtree:true});
   /* La photo de la carte pass suit toujours la photo du profil */
   document.addEventListener("vtg-avatar",function(ev){
     var url=ev&&ev.detail;
@@ -10917,6 +10931,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
       var r=await c.from("profiles").select("id,username,first_name,avatar_url,company_name,account_type").eq("id",S.user.id).maybeSingle();
       S.me=r.data||{id:S.user.id};
     }catch(e){S.me={id:S.user.id};}
+    paintAllButtons();
   }
   async function loadStats(){
     var r=await rpc("vtg_follow_stats",{p_username:null});
@@ -11259,6 +11274,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
   }
   async function setFollow(username,on,btn){
     var key=lower(username),r,state="";
+    if(isMine(lower(String(username).trim()))){paintAllButtons();return;}
     if(!on&&!S.pending[key]&&!(await window.vtgConfirm({title:"Ne plus suivre ?",text:"Voulez-vous vraiment vous désabonner de @"+username+" ?",ok:"Me désabonner",danger:true})))return;
     if(btn)btn.disabled=true;
     if(on){
