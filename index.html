@@ -6252,13 +6252,13 @@ if (mobileMenuButton && mainNav) {
     <div class="leaderboard-list hidden" id="leaderboardTeams"></div>
 
     <div class="lb-rules">
-      <h3>Chaque semaine, 3 forfaits à gagner</h3>
-      <div class="lb-podium">
-        <div><span>1er</span><b>7 jours</b></div>
-        <div><span>2e</span><b>3 jours</b></div>
-        <div><span>3e</span><b>1 jour</b></div>
-      </div>
-      <p>Le classement des joueurs repart à zéro chaque semaine, et les récompenses sont remises chaque semaine.</p>
+      <h3>Une semaine pour monter</h3>
+      <ol>
+        <li><b>Départ</b>Tout le monde est à 0 point</li>
+        <li><b>7 jours</b>Tes défis validés te font grimper</li>
+        <li><b>Arrivée</b>Le top 3 reçoit son forfait</li>
+      </ol>
+      <p>Puis une nouvelle semaine commence, compteurs à zéro.</p>
     </div>
 
     
@@ -6322,8 +6322,8 @@ if (mobileMenuButton && mainNav) {
             <div class="leaderboard-player" style="--row-index:${index}" role="button" tabindex="0" data-user="${escapeHTML(player.username)}" title="Voir le profil">
               <div class="player-rank">${rank}</div>
               <div class="player-avatar" aria-hidden="true">${avatarMarkup}</div>
-              <div class="player-name">${escapeHTML(player.username)}${lbPrize(rank, player.points)}</div>
-              <div class="player-points">${Number(player.points) || 0}<small>PTS</small></div>
+              <div class="player-name">${escapeHTML(player.username)}</div>
+              <div class="player-points">${lbPrize(rank, player.points)}${Number(player.points) || 0}<small>PTS</small></div>
             </div>
           `;
         }).join("");
@@ -6333,7 +6333,7 @@ if (mobileMenuButton && mainNav) {
       function lbPrize(rank, points) {
         const days = { 1: 7, 2: 3, 3: 1 }[Number(rank)];
         if (!days) return "";
-        return `<span class="lb-prize"><span class="lb-pass"><b>VAL THORENS</b><i>Forfait</i><img src="forfait-valtho.jpg" alt="Forfait Val Thorens" onerror="this.remove()"></span><span class="lb-days">× ${days} jour${days > 1 ? "s" : ""}</span></span>`;
+        return `<span class="lb-prize" role="img" aria-label="Forfait ${days} jour${days > 1 ? "s" : ""}"><span class="lb-pass" aria-hidden="true"><strong>VAL THORENS</strong><small>3 VALLÉES</small></span><b>×${days} j</b></span>`;
       }
 
       function escapeHTML(value) {
@@ -13509,22 +13509,20 @@ window.vtgSoftRefreshProfile=function(){
 }
 </style>
 <style id="vtgPrizes">
-.lb-prize{display:flex;align-items:center;gap:8px;margin-top:5px;white-space:nowrap}
-.lb-pass{position:relative;display:flex;flex-direction:column;justify-content:center;flex:none;box-sizing:border-box;width:62px;height:39px;padding:0 6px;border-radius:6px;overflow:hidden;background:linear-gradient(135deg,#0b2a4a,#1780b5);color:#fff;text-align:left;line-height:1.2}
-.lb-pass b{font-size:6.5px;letter-spacing:.02em}
-.lb-pass i{font-size:11px;font-style:normal;font-weight:800}
-.lb-pass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.lb-days{font-size:13px;font-weight:800;color:#1780b5}
-.lb-rules{margin-top:22px;padding:20px 16px;border-radius:20px;background:linear-gradient(160deg,#0b2a4a,#08182b);color:#fff;text-align:center}
-.lb-rules h3{margin:0 0 14px;font-size:17px;line-height:1.3;color:#fff}
-.lb-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.lb-podium div{padding:12px 4px;border-radius:14px;background:rgba(255,255,255,.08);border-top:3px solid #f2c14e}
-.lb-podium div:nth-child(2){border-top-color:#c3cfdb}
-.lb-podium div:nth-child(3){border-top-color:#d39a6a}
-.lb-podium span{display:block;font-size:12px;color:#b9cde3}
-.lb-podium b{display:block;margin-top:3px;font-size:17px;color:#38d8f5}
-.lb-rules p{margin:14px auto 0;max-width:36ch;font-size:13px;line-height:1.55;color:#c9dbea}
-@media(max-width:600px){.lb-prize{gap:6px}.lb-pass{width:52px;height:33px;padding:0 4px}.lb-pass b{font-size:5.5px}.lb-pass i{font-size:9px}.lb-days{font-size:12px}}
+.leaderboard-player .player-points{display:flex;flex-direction:row;align-items:center;justify-content:flex-end}
+.lb-prize{display:inline-flex;align-items:center;gap:4px;margin-right:8px;white-space:nowrap}
+.lb-pass{display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;width:50px;height:31px;padding:4px;border-radius:5px;background:linear-gradient(160deg,#0b2a4a 55%,#1780b5);color:#fff;text-align:left;line-height:1;box-shadow:0 2px 6px rgba(11,42,74,.3)}
+.lb-pass strong{font-size:6px;font-weight:900}
+.lb-pass small{font-size:5.5px;font-weight:700;color:#8fe6f8;letter-spacing:.04em}
+.lb-prize b{font-size:12px;color:#1780b5}
+.lb-rules{margin:22px 4px 0;color:#0b2a4a;text-align:left}
+.lb-rules h3{margin:0 0 12px;font-size:14px;color:inherit}
+.lb-rules ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;padding:0;list-style:none}
+.lb-rules li{position:relative;padding:14px 8px 0 0;border-top:2px solid #b5d6e8;font-size:11.5px;line-height:1.4;color:#4d6478}
+.lb-rules li::before{content:"";position:absolute;top:-6px;left:0;width:10px;height:10px;border-radius:50%;background:#1780b5}
+.lb-rules li b{display:block;font-size:12.5px;color:#0b2a4a}
+.lb-rules p{margin:10px 0 0;font-size:11.5px;color:#4d6478}
+@media(max-width:380px){.lb-prize{margin-right:5px;gap:2px}.lb-pass{width:44px;height:28px;padding:3px}.lb-pass strong{font-size:5.3px}.lb-pass small{font-size:5px}.lb-prize b{font-size:11px}}
 </style>
 </body>
 </html>
