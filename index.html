@@ -13593,12 +13593,12 @@ window.vtgSoftRefreshProfile=function(){
       if(!o.isConnected)return;
       if(start===null){start=t;last=-999;}
       var e=t-start;
-      if(e<1700&&t-last>280){burst();last=t;}
+      if(e<5000&&t-last>300){burst();last=t;}
       g.clearRect(0,0,w,h);
       parts.forEach(function(q){q.x+=q.vx;q.y+=q.vy;q.vy+=.05;q.vx*=.98;q.life-=.017;
         if(q.life>0){g.globalAlpha=q.life;g.fillStyle=q.c;g.beginPath();g.arc(q.x,q.y,2.6,0,6.283);g.fill();}});
       parts=parts.filter(function(q){return q.life>0;});
-      if(e<2600)requestAnimationFrame(frame);else g.clearRect(0,0,w,h);
+      if(e<6200)requestAnimationFrame(frame);else g.clearRect(0,0,w,h);
     }
     requestAnimationFrame(frame);
   }
@@ -13616,38 +13616,57 @@ window.vtgSoftRefreshProfile=function(){
 })();
 </script>
 <style id="vtgProofFolders">
-#adminView #admValidate:not(.hidden){display:flex!important;flex-direction:column!important;align-items:stretch!important;box-sizing:border-box;width:100%;max-width:720px;margin:0 auto!important}
-#admValidate>.av-center-head,#admValidate>.av-tools,#admValidate>.av-list{box-sizing:border-box;width:100%;max-width:100%}
-#admValidate .av-list{gap:10px}
-#admValidate .av-card:not(.av-open){padding:0!important;gap:0}
-#admValidate .av-card:not(.av-open)>:not(.av-mini){display:none!important}
-#admValidate .av-mini{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;padding:13px 16px;border:0;background:none;cursor:pointer;font:inherit;text-align:left;color:#142c40}
-#admValidate .av-mini i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:#174b69;color:#fff;font-style:normal;font-weight:900}
-#admValidate .av-mini span{flex:1;min-width:0}
-#admValidate .av-mini strong,#admValidate .av-mini small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#admValidate .av-mini strong{font-size:14px}
-#admValidate .av-mini small{margin-top:3px;font-size:12px;color:#5a7286}
-#admValidate .av-mini b{flex:none;font-size:12.5px;color:#1780b5}
-#admValidate .av-open>.av-mini{padding:0 0 12px;border-bottom:1px solid #dbe5ec}
+#adminView #admValidate:not(.hidden){display:block!important;width:100%;margin:0!important}
+#adminView #admValidate #challengeAdminPanel,#adminView #admValidate #challengeAdminList{display:block!important;box-sizing:border-box;width:100%;max-width:1000px;margin:0 auto}
+#adminView #challengeAdminList .av-center-head{display:block;text-align:left;margin:4px 0 12px;padding:0;max-width:none}
+#adminView #challengeAdminList .av-center-head h2{margin:0;font-size:22px;line-height:1.3;letter-spacing:0}
+#adminView #challengeAdminList .av-center-head .av-kicker,#adminView #challengeAdminList .av-center-head p{display:none}
+#adminView #challengeAdminList .av-tools{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;max-width:none;margin:0 0 12px;padding:12px;border-radius:14px}
+#adminView #challengeAdminList .av-list{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#adminView #challengeAdminList .av-card{box-sizing:border-box;width:100%;max-width:none}
+#adminView #challengeAdminList .av-card:not(.av-open){padding:0!important;gap:0;border-radius:12px;box-shadow:none}
+#adminView #challengeAdminList .av-card:not(.av-open)>:not(.av-mini){display:none!important}
+#challengeAdminList .av-mini{display:grid;grid-template-columns:38px minmax(90px,1fr) minmax(0,2.2fr) minmax(0,1.4fr) auto;align-items:center;gap:14px;box-sizing:border-box;width:100%;padding:11px 16px;border:0;background:none;cursor:pointer;font:inherit;font-size:13px;text-align:left;color:#142c40}
+#challengeAdminList .av-mini i{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#174b69;color:#fff;font-style:normal;font-weight:900}
+#challengeAdminList .av-mini span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#challengeAdminList .av-mini .m-n{font-weight:900;font-size:14px}
+#challengeAdminList .av-mini .m-t{color:#5a7286}
+#challengeAdminList .av-mini b{color:#1780b5}
+#challengeAdminList .av-back{display:none}
+/* dossier ouvert : lui seul, photo à gauche et détails à droite */
+#challengeAdminList.av-reading .av-center-head,#challengeAdminList.av-reading .av-tools,#challengeAdminList.av-reading .av-card:not(.av-open),#challengeAdminList .av-open>.av-mini{display:none!important}
+#challengeAdminList .av-open>.av-back{display:inline-block;justify-self:start;grid-column:1/-1;padding:9px 16px;border:1px solid #c5d6e2;border-radius:999px;background:#fff;color:#142c40;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+@media(min-width:900px){
+  #adminView #challengeAdminList .av-card.av-open{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;row-gap:12px;align-content:start;align-items:start}
+  #challengeAdminList .av-open>*{grid-column:2;min-width:0}
+  #challengeAdminList .av-open>.av-back,#challengeAdminList .av-open>.av-card-header,#challengeAdminList .av-open>.av-actions,#challengeAdminList .av-open>.av-reject-box{grid-column:1/-1}
+  #challengeAdminList .av-open>.av-proof-content{grid-column:1;grid-row:3/span 7}
+}
+#challengeAdminList .av-open .av-proof-content,#challengeAdminList .av-open .av-proof-content .av-media-block,#challengeAdminList .av-open .av-proof-content a{display:block!important;width:100%!important;max-width:none!important}
+#challengeAdminList .av-open .av-proof-content img{width:100%!important;height:auto!important;max-height:65vh!important;object-fit:contain!important;background:#071b2c}
+@media(max-width:600px){
+  #adminView #challengeAdminList .av-tools{grid-template-columns:1fr}
+  #challengeAdminList .av-mini{grid-template-columns:38px minmax(0,1fr) auto;row-gap:2px;column-gap:12px}
+  #challengeAdminList .av-mini i{grid-row:1/span 3}
+  #challengeAdminList .av-mini span{grid-column:2}
+  #challengeAdminList .av-mini b{grid-column:3;grid-row:1/span 3}
+}
 </style>
 <script>
 /* message de confirmation utilisé par l'espace admin */
 if(typeof window.toast!=='function')window.toast=function(t){if(typeof showToast==='function')showToast(t);};
 window.vtgFoldProofs=function(list){
+  var root=list.parentElement;root.classList.remove('av-reading');
   list.querySelectorAll('.av-card').forEach(function(card){
     function t(q){var e=card.querySelector(q);return e?e.textContent.trim():'';}
-    var name=t('.av-player-identity strong'),btn=document.createElement('button');
-    btn.type='button';btn.className='av-mini';btn.setAttribute('aria-expanded','false');
-    btn.innerHTML='<i></i><span><strong></strong><small></small></span><b>Ouvrir</b>';
-    btn.querySelector('i').textContent=name.charAt(0).toUpperCase();
-    btn.querySelector('strong').textContent=name;
-    btn.querySelector('small').textContent=t('.av-challenge-block h3')+', '+t('.av-submitted strong');
-    btn.onclick=function(){
-      var open=!card.classList.contains('av-open');
-      list.querySelectorAll('.av-card.av-open').forEach(function(o){o.classList.remove('av-open');var m=o.querySelector('.av-mini');m.setAttribute('aria-expanded','false');m.querySelector('b').textContent='Ouvrir';});
-      if(open){card.classList.add('av-open');btn.setAttribute('aria-expanded','true');btn.querySelector('b').textContent='Fermer';card.scrollIntoView({block:'nearest'});}
-    };
-    card.insertBefore(btn,card.firstChild);
+    var name=t('.av-player-identity strong'),mini=document.createElement('button'),back=document.createElement('button');
+    mini.type=back.type='button';mini.className='av-mini';back.className='av-back';back.textContent='← Retour aux dossiers';
+    mini.innerHTML='<i></i><span class="m-n"></span><span></span><span class="m-t"></span><b>Ouvrir</b>';
+    var c=mini.children;c[0].textContent=name.charAt(0).toUpperCase();c[1].textContent=name;
+    c[2].textContent=t('.av-challenge-block h3');c[3].textContent=t('.av-submitted strong');
+    mini.onclick=function(){card.classList.add('av-open');root.classList.add('av-reading');back.focus();card.scrollIntoView({block:'nearest'});};
+    back.onclick=function(){card.classList.remove('av-open');root.classList.remove('av-reading');mini.focus();};
+    card.insertBefore(mini,card.firstChild);card.insertBefore(back,mini);
   });
 };
 </script>
