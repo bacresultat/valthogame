@@ -9643,7 +9643,8 @@ html body #dmProof .dmp-game-top{
       var result=await supabaseClient.from('challenge_submissions').select('id,status,admin_comment,submitted_at,reviewed_at,challenge_attempts(challenge_id,challenges(title))').eq('user_id',user.id).in('status',['approved','rejected']).order('reviewed_at',{ascending:false}).limit(30);
       if(result.error)throw result.error;
       var fresh=result.data||[];
-      if(notifInitialized){fresh.forEach(function(x){if(!notifItems.some(function(old){return String(old.id)===String(x.id);}))showMobileNotice(x.status==='approved'?'Bonne nouvelle : une preuve a été validée !':'Une preuve a reçu une réponse. Consulte tes notifications.');});}
+      window.vtgCheckApproved&&window.vtgCheckApproved(user.id,fresh);
+      if(notifInitialized){fresh.forEach(function(x){if(x.status!=='approved'&&!notifItems.some(function(old){return String(old.id)===String(x.id);}))showMobileNotice(x.status==='approved'?'Bonne nouvelle : une preuve a été validée !':'Une preuve a reçu une réponse. Consulte tes notifications.');});}
       var hadNew=notifInitialized&&fresh.some(function(x){return !notifItems.some(function(old){return String(old.id)===String(x.id);});});
       notifItems=fresh;
       notifInitialized=true;
@@ -13542,6 +13543,68 @@ window.vtgSoftRefreshProfile=function(){
 .dm-popup-row{display:flex;gap:5px}
 .dm-popup-row .dm-map-nav,.dm-popup-row .dm-map-action{flex:1;display:flex!important;align-items:center;justify-content:center;gap:4px!important;box-sizing:border-box;width:auto!important;height:30px!important;min-height:0!important;margin:0!important;padding:0 6px!important;font-size:11px!important;line-height:1!important;border-radius:8px!important;white-space:nowrap}
 </style>
+<style id="vtgPartyCss">
+#vtgParty{position:fixed;inset:0;z-index:2147483550;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(4,12,24,.82)}
+#vtgParty canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#vtgParty .pt-box{position:relative;width:100%;max-width:340px;padding:28px 22px 16px;border-radius:24px;background:#0e2740;border:1px solid #2b5578;color:#fff;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+#vtgParty h3{margin:0 0 8px;font-size:23px;line-height:1.2;color:#fff}
+#vtgParty p{margin:0 0 20px;font-size:14px;line-height:1.5;color:#c9dbea}
+#vtgParty button{display:block;width:100%;border:0;cursor:pointer;font:inherit;font-weight:800;border-radius:999px}
+#vtgParty .pt-go{padding:14px;background:#38d8f5;color:#06121d}
+#vtgParty .pt-no{margin-top:6px;padding:11px;background:none;color:#a9bbce}
+</style>
+<script>
+(function(){
+  function celebrate(title,count){
+    if(document.getElementById('vtgParty'))return;
+    var o=document.createElement('div');o.id='vtgParty';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','ptTitle');
+    o.innerHTML='<canvas aria-hidden="true"></canvas><div class="pt-box"><h3 id="ptTitle"></h3><p></p><button type="button" class="pt-go">Voir mon classement</button><button type="button" class="pt-no">Fermer</button></div>';
+    o.querySelector('h3').textContent=count>1?count+' défis acceptés !':'Ton défi a été accepté !';
+    o.querySelector('p').textContent=(count>1?'Tes preuves sont validées':'« '+title+' » est validé')+'. Tes points comptent pour le classement.';
+    document.body.appendChild(o);
+    o.querySelector('.pt-no').onclick=function(){o.remove();};
+    o.querySelector('.pt-go').onclick=function(){
+      o.remove();
+      var a=document.getElementById('accountModal');if(a)a.classList.remove('open');
+      document.body.classList.remove('vtg-account-open');
+      var link=document.querySelector('[data-vtg-section="classement"]')||document.querySelector('a[href="#classement"]');
+      if(link)link.click();
+      setTimeout(function(){var c=document.getElementById('classement');if(c)c.scrollIntoView({behavior:'smooth'});},150);
+    };
+    o.querySelector('.pt-go').focus();
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var cv=o.querySelector('canvas'),g=cv.getContext('2d'),w=cv.width=innerWidth,h=cv.height=innerHeight,
+        colors=['#38d8f5','#ffd166','#ff5d73','#ffffff','#7cf29a'],parts=[],start=null,last=0;
+    function burst(){
+      var x=w*(.15+Math.random()*.7),y=h*(.1+Math.random()*.4),col=colors[Math.random()*colors.length|0];
+      for(var i=0;i<44;i++){var an=i/44*6.283,v=1.5+Math.random()*3.5;parts.push({x:x,y:y,vx:Math.cos(an)*v,vy:Math.sin(an)*v,life:1,c:col});}
+    }
+    function frame(t){
+      if(!o.isConnected)return;
+      if(start===null){start=t;last=-999;}
+      var e=t-start;
+      if(e<1700&&t-last>280){burst();last=t;}
+      g.clearRect(0,0,w,h);
+      parts.forEach(function(q){q.x+=q.vx;q.y+=q.vy;q.vy+=.05;q.vx*=.98;q.life-=.017;
+        if(q.life>0){g.globalAlpha=q.life;g.fillStyle=q.c;g.beginPath();g.arc(q.x,q.y,2.6,0,6.283);g.fill();}});
+      parts=parts.filter(function(q){return q.life>0;});
+      if(e<2600)requestAnimationFrame(frame);else g.clearRect(0,0,w,h);
+    }
+    requestAnimationFrame(frame);
+  }
+  window.vtgCelebrate=celebrate;
+  /* Fête une seule fois chaque défi nouvellement validé, même validé pendant que le site était fermé */
+  window.vtgCheckApproved=function(uid,rows){
+    var key='vtg_party_'+uid,ok=rows.filter(function(x){return x.status==='approved';}),seen=null;
+    try{seen=JSON.parse(localStorage.getItem(key));}catch(_){}
+    var fresh=seen?ok.filter(function(x){return seen.indexOf(String(x.id))<0;}):[];
+    try{localStorage.setItem(key,JSON.stringify(ok.map(function(x){return String(x.id);}).concat(seen||[]).filter(function(v,i,a){return a.indexOf(v)===i;}).slice(0,200)));}catch(_){}
+    if(!fresh.length)return;
+    var at=fresh[0].challenge_attempts;if(Array.isArray(at))at=at[0];
+    celebrate(at&&at.challenges&&at.challenges.title||'Ton défi',fresh.length);
+  };
+})();
+</script>
 </body>
 </html>
 
