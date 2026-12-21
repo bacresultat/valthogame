@@ -13529,6 +13529,19 @@ window.vtgSoftRefreshProfile=function(){
 .lb-rules p{margin:10px 0 0;font-size:11.5px;color:#4d6478}
 @media(max-width:380px){#leaderboardPlayers .leaderboard-player{grid-template-columns:26px 34px minmax(0,1fr) auto;gap:6px}#leaderboardPlayers .leaderboard-player:has(.lb-prize){grid-template-columns:26px 34px minmax(0,1fr) auto auto}}
 </style>
+<style id="vtgTeamMapFix">
+/* Ma team sans équipe : pas de colonne vide à droite, le bloc est centré */
+#vtgFeed.vf-team-on .vf-grid:has(.vf-team .vf-empty){grid-template-columns:minmax(0,640px)!important}
+#vtgFeed.vf-team-on .vf-grid:has(.vf-team .vf-empty) .vf-side{display:none!important}
+
+/* Bulle d'un défi sur la carte : version compacte */
+.leaflet-popup-content:has(.dm-popup){margin:10px 12px!important;width:200px!important}
+.dm-popup{min-width:0!important}
+.dm-popup p{display:none!important}
+.dm-popup strong{font-size:13px!important;margin:0 16px 3px 0!important}
+.dm-popup .dm-popup-meta{margin:0 0 7px!important;font-size:11px!important}
+.dm-popup .dm-map-nav,.dm-popup .dm-map-action{display:block!important;box-sizing:border-box;width:100%;min-height:0!important;margin:5px 0 0!important;padding:7px 8px!important;font-size:11.5px!important;line-height:1.3!important;text-align:center;border-radius:9px!important}
+</style>
 </body>
 </html>
 
