@@ -13721,6 +13721,50 @@ window.vtgFoldProofs=function(list){
   });
 };
 </script>
+<script>
+/* ===== Se placer directement sur ce qu'on vient d'ouvrir (PC + mobile) ===== */
+(function(){
+  var lastClick=0,timer=null;
+  function headerBottom(){
+    var h=document.querySelector("header");
+    if(!h)return 0;
+    var p=getComputedStyle(h).position;
+    return p==="fixed"||p==="sticky"?Math.max(0,h.getBoundingClientRect().bottom):0;
+  }
+  function goTo(el){
+    clearTimeout(timer);
+    function move(){
+      var y=el.getBoundingClientRect().top+window.scrollY-headerBottom()-10;
+      if(Math.abs(y-window.scrollY)>12)window.scrollTo({top:y,behavior:"smooth"});
+    }
+    timer=setTimeout(function(){move();timer=setTimeout(move,700);},200);
+  }
+  /* si la personne défile elle-même, on ne la ramène pas */
+  ["wheel","touchstart"].forEach(function(t){window.addEventListener(t,function(){clearTimeout(timer);},{passive:true});});
+  document.addEventListener("click",function(e){
+    lastClick=Date.now();
+    var a=e.target.closest('a[href="#classement"],a[href="#carte-defis"],[data-vtg-section="classement"],[data-vtg-section="carte-defis"]');
+    if(!a)return;
+    var id=a.getAttribute("data-vtg-section")||a.getAttribute("href").slice(1);
+    var s=document.getElementById(id);
+    if(s)goTo(s.querySelector("h2")||s);   /* le titre, sans le grand vide au-dessus */
+  },true);
+  ["dmAsk","dmMode","dmStage"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el)return;
+    new MutationObserver(function(m){
+      var opened=/\bdm-hide\b/.test(m[0].oldValue||"")&&!el.classList.contains("dm-hide");
+      if(!opened||Date.now()-lastClick>15000)return;
+      var target=el,map=document.getElementById("dmMap");
+      /* petit écran : si la carte ne tient pas entière, on vise la carte elle-même */
+      setTimeout(function(){
+        if(id==="dmStage"&&map&&map.getBoundingClientRect().bottom-el.getBoundingClientRect().top>window.innerHeight-headerBottom()-90)target=map;
+        goTo(target);
+      },100);
+    }).observe(el,{attributes:true,attributeFilter:["class"],attributeOldValue:true});
+  });
+})();
+</script>
 </body>
 </html>
 
