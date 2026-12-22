@@ -5383,10 +5383,22 @@ if (mobileMenuButton && mainNav) {
     }).then(function(r){
       if(!r||r.error)return;
       challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",audience:String(c.audience||c.visibility||(c.seasonal_only?"seasonal":"public")).toLowerCase(),teamId:c.team_id||null,lat:spot(c)[0],lng:spot(c)[1],place:c.place,validationType:c.proof_type||"photo_gallery"}});
+      challenges.forEach(function(c){if(c.n.indexOf("{ville}")>-1){c.commune=true;c.tn=c.n;c.td=c.d;}});
+      nameCommune();
       if(last&&!$("dmStage").classList.contains("dm-hide"))show.apply(null,last);
     }).catch(function(e){console.warn("Défis non chargés",e)});
   }
   setTimeout(loadChallenges,600);
+  /* Défis par commune : {ville} est remplacé par la commune trouvée avec le GPS ou le lieu choisi */
+  var commune=null,communeAsk=0;
+  function findCommune(lat,lng){
+    return fetch("https://geo.api.gouv.fr/communes?fields=nom,code&lat="+encodeURIComponent(lat)+"&lon="+encodeURIComponent(lng))
+      .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){return d[0]||null;});
+  }
+  function nameCommune(){
+    if(!commune)return;
+    challenges.forEach(function(c){if(c.commune){c.n=c.tn.split("{ville}").join(commune.nom);c.d=c.td.split("{ville}").join(commune.nom);}});
+  }
   var kindFilter="all";var map=null,layer=null,zoneLayer=null,mapPins={},visibleChallenges=[],searchTerm="",selectedChallengeId=null;
   var userPosition=null,userMarker=null,userAccuracyCircle=null,geoRequested=false;
 
@@ -5540,10 +5552,10 @@ if (mobileMenuButton && mainNav) {
     }).join("");
     $("dmList").innerHTML=html;
     $("dmEmpty").classList.toggle("dm-hide",list.length>0);
-    if(!list.length){$("dmEmpty").textContent=isAway()?"Les défis sont disponibles uniquement à Val Thorens.":(searchTerm?"Aucun défi ne correspond à ta recherche.":"Aucun défi disponible pour le moment.");}
+    if(!list.length){$("dmEmpty").textContent=isAway()?(commune?"Aucun défi pour "+commune.nom+" aujourd’hui.":"Recherche de ta commune… Les défis hors Val Thorens sont réservés aux communes françaises."):(searchTerm?"Aucun défi ne correspond à ta recherche.":"Aucun défi disponible pour le moment.");}
   }
   function applyChallengeFilters(){
-    var base=isAway()?[]:challenges.filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
+    var away=isAway(),base=challenges.filter(function(c){return away?(!!c.commune&&!!commune):!c.commune;}).filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
     var term=searchTerm.toLocaleLowerCase("fr");
     var filtered=base.filter(function(c){return !term||(c.n+" "+c.d).toLocaleLowerCase("fr").includes(term);}).filter(function(c){return kindFilter==="all"||(kindFilter==="site"?c.kind==="site":c.kind!=="site");});
     filtered=filtered.slice().sort(function(a,b){return (awayOnly(a)?1:0)-(awayOnly(b)?1:0);});
@@ -5605,7 +5617,16 @@ if (mobileMenuButton && mainNav) {
     var locateButton=$("dmLocateMe");if(locateButton&&!locateButton.dataset.bound){locateButton.dataset.bound="1";locateButton.addEventListener("click",function(){locateMe(true);});}
     if(!geoRequested){geoRequested=true;locateMe(false);}
     applyChallengeFilters();
-    if(isAway()&&(wasHidden||!prevLast||prevLast[0]!==lat||prevLast[1]!==lng))setTimeout(showAwayPopup,350);
+    commune=null;var ask=++communeAsk;
+    if(isAway()){
+      applyChallengeFilters();
+      findCommune(lat,lng).then(function(x){
+        if(ask!==communeAsk)return;
+        commune=x;if(x){last[2]=x.nom;nameCommune();}
+        applyChallengeFilters();
+        if(!x)showAwayPopup();
+      }).catch(function(){if(ask===communeAsk)toast("Impossible de trouver ta commune. Réessaie.");});
+    }
   }
   function countUp(){
     [].forEach.call(document.querySelectorAll("#dmList .dm-pts b"),function(el){
@@ -5861,11 +5882,12 @@ if (mobileMenuButton && mainNav) {
     return c;
   }
   async function openProof(c){
+    if(c.commune&&(!commune||!isAway())){toast("Choisis d’abord ta commune sur la carte.");return;}
     if(window.vtgGateLimit&&await window.vtgGateLimit())return;
     cur=c;proofPosition=null;resetProofState();
     var type=c.validationType||"photo_camera",
         sportFile=type==="sport_file", /* seul type « sportif » : tout autre type = défi classique (selfie + photo arrière) */
-        needsGPS=type.endsWith("_gps");
+        needsGPS=type.endsWith("_gps")||!!c.commune;
     P.sport=sportFile;
     $("dmpTitle").textContent=c.n;$("dmpInfo").textContent=(c.d||"Relève le défi, prépare ta preuve et gagne "+c.p+" points.");$("dmpPointsLabel").textContent="+"+c.p+" points à gagner";
     $("dmpComment").value="";$("dmpLocationStatus").textContent="Ta position sera utilisée uniquement comme preuve de ce défi.";
@@ -5989,7 +6011,7 @@ if (mobileMenuButton && mainNav) {
   $("dmpSend").onclick=async function(){
     var type=(cur&&cur.validationType)||"photo_camera",
       sportFile=type==="sport_file",
-      needsGPS=type.endsWith("_gps"),
+      needsGPS=type.endsWith("_gps")||!!(cur&&cur.commune),
       btn=this,paths=[],sent=false;
 
     if(!cur){msg("Impossible d'identifier ce défi. Ferme puis rouvre-le.");return;}
@@ -6010,6 +6032,15 @@ if (mobileMenuButton && mainNav) {
       }
       if(needsGPS&&(!proofPosition||!Number.isFinite(proofPosition.latitude)||!Number.isFinite(proofPosition.longitude)))
         throw new Error("La position GPS est obligatoire pour cette mission.");
+
+      if(cur.commune){
+        msg("Vérification de ta commune…",true);
+        var here=await findCommune(proofPosition.latitude,proofPosition.longitude);
+        if(!here||!commune||here.code!==commune.code){
+          proofPosition=null;
+          throw new Error("Tu n’es pas dans la commune de ce défi"+(here?" (position détectée : "+here.nom+")":"")+".");
+        }
+      }
 
       var u=await getLoggedUser();
       if(!u)throw new Error("Ta connexion a expiré. Reconnecte-toi puis réessaie.");
@@ -13763,6 +13794,14 @@ window.vtgFoldProofs=function(list){
       },100);
     }).observe(el,{attributes:true,attributeFilter:["class"],attributeOldValue:true});
   });
+})();
+</script>
+<script>
+/* Historique, notifications et fil : pas de {ville} visible */
+(function(){
+  function fix(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))if(n.nodeValue.indexOf("{ville}")>-1)n.nodeValue=n.nodeValue.split("{ville}").join("Ma commune");}
+  new MutationObserver(function(){fix(document.body);}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  fix(document.body);
 })();
 </script>
 </body>
