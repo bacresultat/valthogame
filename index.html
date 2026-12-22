@@ -5366,7 +5366,7 @@ if (mobileMenuButton && mainNav) {
   var VT={lat:45.2979,lng:6.5806},$=function(i){return document.getElementById(i)};
   var challenges=[],last=null,cur=null;
   var VT_AREA={"cime caron":[45.3015,6.5690],"glacier":[45.2880,6.5870],"plateau":[45.2925,6.5850],"funitel":[45.2960,6.5835],"téléphérique":[45.2995,6.5740],"télécabine":[45.2990,6.5760],"folie douce":[45.2968,6.5779],"piste":[45.2995,6.5755],"télésiège":[45.2940,6.5790]};
-  window.vtgReloadChallenges=function(){loadChallenges();};
+  window.vtgReloadChallenges=function(){loadChallenges();loadPlan();};
   function spot(c){
     if(c.lat!=null&&c.lng!=null)return[c.lat,c.lng];
     if((c.kind||"anywhere")!=="site")return[null,null];
@@ -5394,6 +5394,19 @@ if (mobileMenuButton && mainNav) {
   function findCommune(lat,lng){
     return fetch("https://geo.api.gouv.fr/communes?fields=nom,code&lat="+encodeURIComponent(lat)+"&lon="+encodeURIComponent(lng))
       .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){return d[0]||null;});
+  }
+  /* Nombre de défis de commune visibles selon la formule : 1, 3, 6 ou 10 (les mêmes d'abord) */
+  var communePerDay=1;
+  async function loadPlan(){
+    var n=1;
+    try{
+      var u=(typeof getLoggedUser==="function")?await getLoggedUser():null;
+      if(u)n=planInfo(await getMyPlan()).perDay;
+    }catch(e){}
+    if(n!==communePerDay){communePerDay=n;if(last)applyChallengeFilters();}
+  }
+  function myCommuneIds(){
+    return challenges.filter(function(c){return c.commune;}).map(function(c){return String(c.id);}).sort().slice(0,communePerDay);
   }
   function nameCommune(){
     if(!commune)return;
@@ -5555,7 +5568,7 @@ if (mobileMenuButton && mainNav) {
     if(!list.length){$("dmEmpty").textContent=isAway()?(commune?"Aucun défi pour "+commune.nom+" aujourd’hui.":"Recherche de ta commune… Les défis hors Val Thorens sont réservés aux communes françaises."):(searchTerm?"Aucun défi ne correspond à ta recherche.":"Aucun défi disponible pour le moment.");}
   }
   function applyChallengeFilters(){
-    var away=isAway(),base=challenges.filter(function(c){return away?(!!c.commune&&!!commune):!c.commune;}).filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
+    var away=isAway(),mine=myCommuneIds(),base=challenges.filter(function(c){return away?(!!c.commune&&!!commune&&mine.indexOf(String(c.id))>-1):!c.commune;}).filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
     var term=searchTerm.toLocaleLowerCase("fr");
     var filtered=base.filter(function(c){return !term||(c.n+" "+c.d).toLocaleLowerCase("fr").includes(term);}).filter(function(c){return kindFilter==="all"||(kindFilter==="site"?c.kind==="site":c.kind!=="site");});
     filtered=filtered.slice().sort(function(a,b){return (awayOnly(a)?1:0)-(awayOnly(b)?1:0);});
@@ -5618,6 +5631,7 @@ if (mobileMenuButton && mainNav) {
     if(!geoRequested){geoRequested=true;locateMe(false);}
     applyChallengeFilters();
     commune=null;var ask=++communeAsk;
+    loadPlan();
     if(isAway()){
       applyChallengeFilters();
       findCommune(lat,lng).then(function(x){
@@ -5883,6 +5897,7 @@ if (mobileMenuButton && mainNav) {
   }
   async function openProof(c){
     if(c.commune&&(!commune||!isAway())){toast("Choisis d’abord ta commune sur la carte.");return;}
+    if(c.commune){await loadPlan();if(myCommuneIds().indexOf(String(c.id))<0){if(window.vtgUpsell)window.vtgUpsell("limit");else toast("Ce défi n’est pas dans ta formule.");return;}}
     if(window.vtgGateLimit&&await window.vtgGateLimit())return;
     cur=c;proofPosition=null;resetProofState();
     var type=c.validationType||"photo_camera",
