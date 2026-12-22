@@ -7802,6 +7802,7 @@ body{padding-bottom:46px}
 .tm-head small,.tm-card small{color:#9db6cf;font-size:12px;letter-spacing:.5px}
 .tm-head h3{margin:2px 0 4px;font-size:26px;color:#fff}
 .tm-head p{margin:0;font-size:14px;color:#9db6cf;line-height:1.5}
+.tm-lock{text-align:center}.tm-lock strong{display:block;font-size:26px;font-variant-numeric:tabular-nums;margin:4px 0 10px}.tm-lock p{overflow-wrap:anywhere}
 .tm-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px;margin-bottom:12px}
 .tm-card h3{margin:2px 0 6px;font-size:22px;color:#fff}
 .tm-card h4{margin:0 0 6px;font-size:16px;color:#fff}
@@ -8032,7 +8033,42 @@ async function loadTeam(silent){
 }
 function reload(){TM.osig="";return loadTeam(true);}
 /* affiche tout de suite le nouvel état, sans attendre le serveur */
-function optimistic(role){if(!TM.ov)return;TM.ov.me={status:"pending",role:role};TM.osig="";renderTeam();}
+function optimistic(role){reqWrite({sent:Date.now()});if(!TM.ov)return;TM.ov.me={status:"pending",role:role};TM.osig="";renderTeam();}
+
+/* ---------- Une demande par semaine ---------- */
+const WEEK=7*24*3600*1000;
+function reqKey(){return "vtg_req_"+(currentUser&&currentUser.id);}
+function reqRead(){try{return JSON.parse(localStorage.getItem(reqKey()))||{};}catch(_){return {};}}
+function reqWrite(v){try{localStorage.setItem(reqKey(),JSON.stringify(v));}catch(_){}}
+function lockUntil(o){
+ const s=reqRead(),L=o.last;
+ let refusedAt=0;
+ if(L&&L.status==="rejected"){
+  refusedAt=Date.parse(L.reviewed_at||L.refused_at||L.updated_at||"")||0;
+  if(!refusedAt){   /* pas de date du serveur : on part de la 1re fois où le refus est vu */
+   if(!s.seen){s.seen=Date.now();reqWrite(s);}
+   refusedAt=s.seen;
+  }
+ }
+ const start=Math.max(refusedAt,s.sent||0);
+ return start&&start+WEEK>Date.now()?start+WEEK:0;
+}
+function leftText(ms){
+ const t=Math.max(0,Math.floor(ms/1000));
+ return Math.floor(t/86400)+" j "+Math.floor(t%86400/3600)+" h "+Math.floor(t%3600/60)+" min "+(t%60)+" s";
+}
+function lockCard(o,until){
+ const L=o.last,no=L&&L.status==="rejected";
+ return '<div class="tm-card tm-lock"><h4>'+(no?"Ta demande a été refusée":"Tu as déjà envoyé une demande cette semaine")+'</h4>'+
+  (no&&L.reason?'<p><b>Motif :</b> '+E(L.reason)+'</p>':'')+
+  '<p>Tu pourras réessayer dans</p><strong id="tmLeft" data-until="'+until+'">'+leftText(until-Date.now())+'</strong>'+
+  '<p class="tm-fine">Une seule demande par semaine, pour éviter les abus.</p></div>';
+}
+setInterval(()=>{
+ const el=$("tmLeft");if(!el)return;
+ const ms=el.dataset.until-Date.now();
+ if(ms>0)el.textContent=leftText(ms);else renderTeam();
+},1000);
 
 /* ---------- Rendu ---------- */
 function box(cls,html){return '<div class="tm-info '+cls+'">'+html+'</div>';}
@@ -8071,10 +8107,9 @@ function showPublicBlock(prefix){
 function renderTeam(){
  const b=$("tmBox"),o=TM.ov;
  if(!o)return;
+ const until=o.me?0:lockUntil(o);
  if(!o.eligible&&!o.me){
-  const L=o.last;
-  const refused=(L&&L.status==="rejected")?box("bad","Ta dernière demande a été refusée."+(L.reason?"<br><b>Raison :</b> "+E(L.reason):"")+"<br>Tu peux en refaire une avec un autre code."):"";
-  showPublicBlock(refused);
+  if(until)b.innerHTML=lockCard(o,until);else showPublicBlock("");
   return;
  }
  const me=o.me;
@@ -8083,7 +8118,6 @@ function renderTeam(){
  let h='<div class="tm-head"><small>SAISON '+E(o.season)+'</small><h3>'+E(o.company||"Ton entreprise")+'</h3>'+
   '<p>Team Saison : représente ton entreprise et affronte les autres équipes de la station.</p></div>';
  const L=o.last;
- if(!me&&L&&L.status==="rejected")h+=box("bad","Ta dernière demande a été refusée."+(L.reason?'<br><b>Raison :</b> '+E(L.reason):"")+'<br>Tu peux en refaire une.');
  if(!me&&L&&L.status==="removed")h+=box("bad","Tu as été retiré de l'équipe."+(L.reason?'<br>'+E(L.reason):""));
 
  if(me&&me.status==="pending"){
@@ -8091,6 +8125,8 @@ function renderTeam(){
    ?box("wait","⏳ <b>Vérification en cours.</b> L'équipe ValThoGame contrôle ta preuve. Tu verras la réponse ici.")
    :box("wait","⏳ <b>Demande envoyée.</b> Le capitaine de l'équipe doit l'accepter. Tu seras averti ici.");
   h+='<button class="sp-btn" data-act="cancel">Annuler ma demande</button>';
+ }else if(until){
+  h+=lockCard(o,until);
  }else if(o.cooldown_until){
   h+=box("wait","Tu pourras rejoindre une équipe à partir du <b>"+fmtDate(o.cooldown_until)+"</b> (7 jours après un départ, pour éviter de passer d'une équipe à l'autre).");
  }else if(o.team_ready){
@@ -8190,7 +8226,7 @@ $("tmBox").addEventListener("click",async e=>{
   }
   else if(a==="cap-back"){TM.capCompany=null;showPublicBlock("");return;}
   else if(a==="cancel"){
-   if(!await window.vtgConfirm({title:"Annuler ta demande ?",text:"Ta demande ne sera plus envoyée. Tu pourras en refaire une quand tu veux.",ok:"Oui, annuler ma demande",cancel:"Non, la garder",danger:true}))return;
+   if(!await window.vtgConfirm({title:"Annuler ta demande ?",text:"Ta demande ne sera plus envoyée. Tu ne pourras en refaire une que 7 jours après son envoi.",ok:"Oui, annuler ma demande",cancel:"Non, la garder",danger:true}))return;
    btn.disabled=true;btn.textContent="Annulation…";
    const r=await ok(rpc("cancel_request"));
    if(r&&r.proof_path)Promise.resolve(supabaseClient.storage.from(BUCKET).remove([r.proof_path])).catch(()=>{});
