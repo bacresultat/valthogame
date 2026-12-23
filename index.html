@@ -5904,14 +5904,23 @@ if (mobileMenuButton && mainNav) {
     return c;
   }
   async function openProof(c){
-    if(c.saiso){window.vtgSaiso();return;}
+    if(c.saiso){
+      var slot=Number(String(c.id).split("-")[1]);
+      var read=async function(){var r=await supabaseClient.rpc("saiso_today");if(r.error)throw r.error;return r.data.team?r.data.defis[slot-1]:null;};
+      try{
+        var d=await read();
+        if(d&&d.status==="new"){var st=await supabaseClient.rpc("saiso_start",{p_slot:slot});if(st.error)throw st.error;d=await read();}
+      }catch(e){toast(e.message||"Impossible de lancer le défi.");return;}
+      if(!d||d.status!=="open"||d.mine){window.vtgSaiso();return;}
+      c=Object.assign({},c,{d:"Preuve SAISO : "+d.need+" membres de la team, en moins de 10 minutes. Sur la photo, faites ce signe : "+d.sign+" ("+d.count+" / "+d.need+" envoyées, il reste "+Math.ceil(d.left/60)+" min)."});
+    }
     if(c.commune&&(!commune||!isAway())){toast("Choisis d’abord ta commune sur la carte.");return;}
     if(c.commune){await loadPlan();if(myCommuneIds().indexOf(String(c.id))<0){if(window.vtgUpsell)window.vtgUpsell("limit");else toast("Ce défi n’est pas dans ta formule.");return;}}
-    if(window.vtgGateLimit&&await window.vtgGateLimit())return;
+    if(!c.saiso&&window.vtgGateLimit&&await window.vtgGateLimit())return;
     cur=c;proofPosition=null;resetProofState();
     var type=c.validationType||"photo_camera",
         sportFile=type==="sport_file", /* seul type « sportif » : tout autre type = défi classique (selfie + photo arrière) */
-        needsGPS=type.endsWith("_gps")||!!c.commune;
+        needsGPS=type.endsWith("_gps")||!!c.commune||!!c.saiso;
     P.sport=sportFile;
     $("dmpTitle").textContent=c.n;$("dmpInfo").textContent=(c.d||"Relève le défi, prépare ta preuve et gagne "+c.p+" points.");$("dmpPointsLabel").textContent="+"+c.p+" points à gagner";
     $("dmpComment").value="";$("dmpLocationStatus").textContent="Ta position sera utilisée uniquement comme preuve de ce défi.";
@@ -6000,6 +6009,7 @@ if (mobileMenuButton && mainNav) {
   };
   $("vbpFileRemove").onclick=function(){P.file=null;$("vbpActivityFile").value="";$("vbpFileErr").textContent="";renderProof();};
   // Ouvre directement la fiche d'un défi actif, même depuis Mon espace ou une notification.
+  window.vtgSaisoProof=function(d){openProof({id:"saiso-"+d.slot,saiso:true,n:d.title,d:"",p:1});};
   window.vtgOpenChallengeProofById=async function(id){
     var user=(typeof getLoggedUser==="function")?await getLoggedUser():null;
     if(!user){if(typeof openRegisterModal==="function")openRegisterModal();return;}
@@ -6035,7 +6045,7 @@ if (mobileMenuButton && mainNav) {
   $("dmpSend").onclick=async function(){
     var type=(cur&&cur.validationType)||"photo_camera",
       sportFile=type==="sport_file",
-      needsGPS=type.endsWith("_gps")||!!(cur&&cur.commune),
+      needsGPS=type.endsWith("_gps")||!!(cur&&(cur.commune||cur.saiso)),
       btn=this,paths=[],sent=false;
 
     if(!cur){msg("Impossible d'identifier ce défi. Ferme puis rouvre-le.");return;}
@@ -6080,6 +6090,16 @@ if (mobileMenuButton && mainNav) {
         var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:contentType});
         if(up.error)throw up.error;
         paths.push(path);return path;
+      }
+      if(cur.saiso){
+        msg("Envoi de ta preuve SAISO…",true);
+        var sp=await uploadProof(P.combined,true);
+        var sj=await supabaseClient.rpc("saiso_join",{p_slot:Number(String(cur.id).split("-")[1]),p_image:sp,p_lat:proofPosition.latitude,p_lng:proofPosition.longitude});
+        if(sj.error)throw sj.error;
+        sent=true;stopProofCamera();
+        msg("Preuve envoyée pour ta team !",true);
+        setTimeout(function(){closeProof();window.vtgSaiso();},1400);
+        return;
       }
       msg(sportFile?"Envoi de ta photo et de ton activité sportive…":"Envoi de ta preuve…",true);
       /* image combinée (selfie + photo arrière) -> image_path ; fichier d'activité -> proof_file_path */
@@ -8289,7 +8309,7 @@ $("tmBox").addEventListener("click",async e=>{
    toast("Demande annulée.");
   }
   else if(a==="accept"||a==="refuse"){await ok(rpc("captain_review",{p_member:id,p_accept:a==="accept"}));toast(a==="accept"?"Membre accepté !":"Demande refusée.");}
-  else if(a==="kick"){if(!await window.vtgConfirm({title:"Retirer ce membre ?",text:"Il ne fera plus partie de ton équipe.",ok:"Oui, le retirer",cancel:"Non",danger:true}))return;await ok(rpc("captain_remove",{p_member:id}));toast("Membre retiré.");}
+  else if(a==="kick"){const why=await window.vtgReason();if(!why)return;await ok(rpc("captain_remove",{p_member:id}));await ok(rpc("captain_set_reason",{p_member:id,p_reason:why}));toast("Membre retiré.");}
   else if(a==="new-code"){if(!await window.vtgConfirm({title:"Nouveau code d'invitation ?",text:"L'ancien code ne fonctionnera plus.",ok:"Générer un nouveau code",cancel:"Non, garder l'ancien"}))return;await ok(rpc("captain_new_code"));toast("Nouveau code généré.");}
   else if(a==="copy-code"){
    try{await navigator.clipboard.writeText(TM.ov.invite_code||"");toast("Code copié !");}catch(_){toast("Code : "+(TM.ov.invite_code||""));}
@@ -13878,11 +13898,7 @@ window.vtgFoldProofs=function(list){
       else if(d.status==="approved")el("p","Validé !",k);
       else if(d.status==="rejected")el("p","Refusé.",k);
       else if(d.mine&&d.status==="open")el("p","Ta photo est envoyée. En attente des autres…",k);
-      else el("button",d.status==="new"?"Lancer le défi":"Rejoindre",k,BTN).onclick=async function(){
-        if(d.status!=="new"){camera(d);return;}
-        var s=await supabaseClient.rpc("saiso_start",{p_slot:d.slot});
-        if(s.error)el("p",s.error.message,k);else draw();
-      };
+      else el("button",d.status==="new"?"Lancer le défi":"Rejoindre",k,BTN).onclick=function(){close();window.vtgSaisoProof(d);};
     });
   }
   async function camera(d){
@@ -13911,6 +13927,36 @@ window.vtgFoldProofs=function(list){
     var u=await getLoggedUser();if(!u){openRegisterModal();return;}
     close();frame();draw();timer=setInterval(draw,5000);
   };
+})();
+</script>
+<script>
+/* Retrait d'un membre : raison obligatoire et avis au joueur */
+(function(){
+  function modal(title,text,withInput){
+    return new Promise(function(done){
+      var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(3,10,20,.85);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,sans-serif";
+      var c=document.createElement("div");c.style.cssText="width:100%;max-width:380px;background:#12293f;color:#eaf4ff;border-radius:16px;padding:20px";o.appendChild(c);
+      function add(tag,t,css){var e=document.createElement(tag);e.textContent=t||"";e.style.cssText=css||"";c.appendChild(e);return e;}
+      add("h3",title);add("p",text,"white-space:pre-line");
+      var i=withInput?add("textarea","","width:100%;box-sizing:border-box;min-height:80px;border-radius:10px;padding:10px;font-size:16px"):null;
+      var css="width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;font-weight:800;cursor:pointer;background:";
+      add("button",withInput?"Retirer ce membre":"Compris",css+(withInput?"#ff6b6b":"#38d8f5")).onclick=function(){
+        var v=i?i.value.trim():true;if(!v){i.placeholder="La raison est obligatoire.";i.focus();return;}o.remove();done(v);};
+      if(withInput)add("button","Annuler",css+"#cfe0f0").onclick=function(){o.remove();done(null);};
+      document.body.appendChild(o);
+    });
+  }
+  window.vtgReason=function(){return modal("Retirer ce membre ?","Écris la raison : le joueur la verra.",true);};
+  var busy=false;
+  async function check(){
+    if(busy)return;busy=true;
+    try{
+      if(await getLoggedUser()){var r=await supabaseClient.rpc("my_removal_notice");
+        if(r.data)await modal("Tu as été retiré de la team",(r.data.team||"")+"\nRaison : "+(r.data.reason||"non précisée"),false);}
+    }catch(e){}
+    busy=false;
+  }
+  setTimeout(check,2500);setInterval(check,60000);
 })();
 </script>
 </body>
