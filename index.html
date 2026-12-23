@@ -5431,7 +5431,7 @@ if (mobileMenuButton && mainNav) {
     var team='<svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg>';
     var solo='<svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>';
     actions.innerHTML=
-      '<button type="button" class="vm-choice soon" data-audience="seasonal" aria-label="Défis SAISO, bientôt disponibles"><span class="vm-soon">BIENTÔT</span><span class="vm-ico">'+team+'</span><b class="vm-name">Défis SAISO</b></button>'+
+      '<button type="button" class="vm-choice" data-audience="seasonal" aria-label="Défis SAISO"><span class="vm-ico">'+team+'</span><b class="vm-name">Défis SAISO</b></button>'+
       '<button type="button" class="vm-choice pub" data-audience="public" aria-label="Défis publics"><span class="vm-ico">'+solo+'</span><b class="vm-name">Défis publics</b><span class="vm-arrow" aria-hidden="true">→</span></button>';
     note.innerHTML='';
   }
@@ -5662,7 +5662,7 @@ if (mobileMenuButton && mainNav) {
   $("dmModeActions").addEventListener("click",function(e){
     var b=e.target.closest("[data-audience]");if(!b||!locationChoice)return;
     var audience=b.dataset.audience;
-    if(audience==="seasonal"){showSeasonalSoon();return;}
+    if(audience==="seasonal"){window.vtgSaiso();return;}
     selectedAudience=audience;
     show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);
   });
@@ -13817,6 +13817,91 @@ window.vtgFoldProofs=function(list){
   function fix(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))if(n.nodeValue.indexOf("{ville}")>-1)n.nodeValue=n.nodeValue.split("{ville}").join("Ma commune");}
   new MutationObserver(function(){fix(document.body);}).observe(document.body,{childList:true,subtree:true,characterData:true});
   fix(document.body);
+})();
+</script>
+<script>
+/* Défis SAISO : 2 défis d'équipe par jour, à faire à plusieurs en 10 minutes */
+(function(){
+  var box,timer,stream;
+  function stop(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;}}
+  function close(){stop();clearInterval(timer);if(box){box.remove();box=null;}}
+  function el(tag,text,parent,css){var e=document.createElement(tag);if(text)e.textContent=text;if(css)e.style.cssText=css;parent.appendChild(e);return e;}
+  var BTN="display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:#38d8f5;color:#06121d;font-weight:800;cursor:pointer";
+  function frame(){
+    if(!box){box=el("div","",document.body,"position:fixed;inset:0;z-index:2147482500;background:rgba(3,10,20,.92);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px 30px;color:#eaf4ff;font-family:Arial,sans-serif");}
+    box.textContent="";var c=el("div","",box,"max-width:440px;margin:0 auto");
+    el("button","Fermer",c,BTN).onclick=close;el("h2","Défis SAISO de ta team",c);return c;
+  }
+  async function review(){
+    clearInterval(timer);stop();
+    var r=await supabaseClient.rpc("saiso_review_list");if(!box)return;
+    var c=frame();el("h3","Preuves à valider",c);
+    if(r.error){el("p",r.error.message,c);return;}
+    if(!r.data.length)el("p","Rien à valider.",c);
+    r.data.forEach(function(x){
+      var k=el("div","",c,"background:#12293f;border-radius:16px;padding:16px;margin-top:14px");
+      el("b",x.team+" · "+x.title,k);el("p",x.day+" · signe attendu : "+x.sign,k);
+      var g=el("div","",k,"display:grid;grid-template-columns:1fr 1fr;gap:8px");
+      (x.photos||[]).forEach(function(p){
+        var fig=el("div","",g);el("small",(p.name||"?")+" · "+new Date(p.at).toLocaleTimeString("fr-FR"),fig);
+        var img=el("img","",fig,"width:100%;border-radius:10px");
+        supabaseClient.storage.from("challenge-proofs").createSignedUrl(p.path,3600).then(function(u){if(u.data)img.src=u.data.signedUrl;});
+      });
+      [["Valider",true],["Refuser",false]].forEach(function(a){el("button",a[0],k,BTN).onclick=async function(){
+        var z=await supabaseClient.rpc("saiso_review",{p_id:x.id,p_ok:a[1]});if(z.error)el("p",z.error.message,k);else review();
+      };});
+    });
+  }
+  async function draw(){
+    if(stream)return;
+    var r=await supabaseClient.rpc("saiso_today");if(!box||stream)return;
+    var c=frame();
+    if(typeof currentProfile!=="undefined"&&String(currentProfile&&currentProfile.role).toLowerCase()==="admin")el("button","Valider les preuves (admin)",c,BTN).onclick=review;
+    if(r.error){el("p","Impossible de charger les défis : "+r.error.message,c);return;}
+    if(!r.data.team){el("p","Crée une équipe ou rejoins-en une pour jouer.",c);el("button","Ma team",c,BTN).onclick=function(){close();window.vtgGoTeam&&window.vtgGoTeam();};return;}
+    r.data.defis.forEach(function(d){
+      var k=el("div","",c,"background:#12293f;border-radius:16px;padding:16px;margin-top:14px");
+      el("b",d.title,k);
+      el("p",d.need+" personnes · "+d.points+(d.points>1?" points":" point")+" pour la team",k);
+      if(d.status==="open")el("p",d.count+" / "+d.need+" · il reste "+Math.floor(d.left/60)+" min "+(d.left%60)+" s",k);
+      if(d.status==="open")el("p","Signe secret à montrer : "+d.sign,k,"font-size:18px;font-weight:800;color:#ffd76a");
+      if(d.status==="pending")el("p","Envoyé, en attente de validation.",k);
+      else if(d.status==="approved")el("p","Validé !",k);
+      else if(d.status==="rejected")el("p","Refusé.",k);
+      else if(d.mine&&d.status==="open")el("p","Ta photo est envoyée. En attente des autres…",k);
+      else el("button",d.status==="new"?"Lancer le défi":"Rejoindre",k,BTN).onclick=async function(){
+        if(d.status!=="new"){camera(d);return;}
+        var s=await supabaseClient.rpc("saiso_start",{p_slot:d.slot});
+        if(s.error)el("p",s.error.message,k);else draw();
+      };
+    });
+  }
+  async function camera(d){
+    var c=frame();el("p",d.title,c);el("p","Photographie les autres en train de faire le défi, avec le signe : "+d.sign,c);
+    var v=el("video","",c,"width:100%;border-radius:14px");v.autoplay=true;v.muted=true;v.playsInline=true;
+    var msg=el("p","",c),b=el("button","Prendre la photo et envoyer",c,BTN);
+    el("button","Retour",c,BTN).onclick=function(){stop();draw();};
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});v.srcObject=stream;if(!box)stop();}
+    catch(e){msg.textContent="Caméra indisponible : autorise-la dans ton navigateur.";return;}
+    b.onclick=async function(){
+      if(!v.videoWidth)return;b.disabled=true;msg.textContent="Envoi…";
+      var path="";
+      try{
+        var cv=document.createElement("canvas");cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext("2d").drawImage(v,0,0);
+        var pos=await new Promise(function(ok,ko){navigator.geolocation.getCurrentPosition(ok,function(){ko(new Error("Position GPS obligatoire."))},{enableHighAccuracy:true,timeout:15000});});
+        var blob=await new Promise(function(ok){cv.toBlob(ok,"image/jpeg",.85)});
+        var u=await getLoggedUser();path=u.id+"/saiso-"+Date.now()+".jpg";
+        var up=await supabaseClient.storage.from("challenge-proofs").upload(path,blob,{contentType:"image/jpeg"});if(up.error)throw up.error;
+        var r=await supabaseClient.rpc("saiso_join",{p_slot:d.slot,p_image:path,p_lat:pos.coords.latitude,p_lng:pos.coords.longitude});
+        if(r.error){await supabaseClient.storage.from("challenge-proofs").remove([path]);throw r.error;}
+        stop();draw();
+      }catch(e){msg.textContent=e.message||"Envoi impossible.";b.disabled=false;}
+    };
+  }
+  window.vtgSaiso=async function(){
+    var u=await getLoggedUser();if(!u){openRegisterModal();return;}
+    close();frame();draw();timer=setInterval(draw,5000);
+  };
 })();
 </script>
 </body>
