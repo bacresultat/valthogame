@@ -5364,7 +5364,14 @@ if (mobileMenuButton && mainNav) {
 <script>
 (function(){
   var VT={lat:45.2979,lng:6.5806},$=function(i){return document.getElementById(i)};
-  var challenges=[],last=null,cur=null;
+  var challenges=[],last=null,cur=null,saisoList=[];
+  async function saisoMap(){
+    var u=await getLoggedUser(),r=u?await supabaseClient.rpc("saiso_today"):null;
+    if(!r||r.error||!r.data.team){window.vtgSaiso();return;}
+    saisoList=r.data.defis.map(function(d){return{id:"saiso-"+d.slot,saiso:true,n:d.title,d:"Défi de team : "+d.need+" personnes en même temps.",p:1,kind:"site",tier:"classic",audience:"seasonal",lat:d.lat,lng:d.lng};});
+    challenges=challenges.filter(function(c){return c.audience!=="seasonal";}).concat(saisoList);
+    selectedAudience="seasonal";show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);
+  }
   var VT_AREA={"cime caron":[45.3015,6.5690],"glacier":[45.2880,6.5870],"plateau":[45.2925,6.5850],"funitel":[45.2960,6.5835],"téléphérique":[45.2995,6.5740],"télécabine":[45.2990,6.5760],"folie douce":[45.2968,6.5779],"piste":[45.2995,6.5755],"télésiège":[45.2940,6.5790]};
   window.vtgReloadChallenges=function(){loadChallenges();loadPlan();};
   function spot(c){
@@ -5384,6 +5391,7 @@ if (mobileMenuButton && mainNav) {
       if(!r||r.error)return;
       challenges=(r.data||[]).map(function(c){return{id:c.id,n:c.title,d:c.description||"",p:c.points,kind:c.kind||"anywhere",tier:c.tier||"classic",audience:String(c.audience||c.visibility||(c.seasonal_only?"seasonal":"public")).toLowerCase(),teamId:c.team_id||null,lat:spot(c)[0],lng:spot(c)[1],place:c.place,validationType:c.proof_type||"photo_gallery"}});
       challenges.forEach(function(c){if(c.n.indexOf("{ville}")>-1){c.commune=true;c.tn=c.n;c.td=c.d;}});
+      challenges=challenges.filter(function(c){return c.audience!=="seasonal";}).concat(saisoList);
       nameCommune();
       if(last&&!$("dmStage").classList.contains("dm-hide"))show.apply(null,last);
     }).catch(function(e){console.warn("Défis non chargés",e)});
@@ -5662,7 +5670,7 @@ if (mobileMenuButton && mainNav) {
   $("dmModeActions").addEventListener("click",function(e){
     var b=e.target.closest("[data-audience]");if(!b||!locationChoice)return;
     var audience=b.dataset.audience;
-    if(audience==="seasonal"){window.vtgSaiso();return;}
+    if(audience==="seasonal"){saisoMap();return;}
     selectedAudience=audience;
     show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);
   });
@@ -5896,6 +5904,7 @@ if (mobileMenuButton && mainNav) {
     return c;
   }
   async function openProof(c){
+    if(c.saiso){window.vtgSaiso();return;}
     if(c.commune&&(!commune||!isAway())){toast("Choisis d’abord ta commune sur la carte.");return;}
     if(c.commune){await loadPlan();if(myCommuneIds().indexOf(String(c.id))<0){if(window.vtgUpsell)window.vtgUpsell("limit");else toast("Ce défi n’est pas dans ta formule.");return;}}
     if(window.vtgGateLimit&&await window.vtgGateLimit())return;
