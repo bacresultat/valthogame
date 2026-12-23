@@ -8232,7 +8232,7 @@ function sideHTML(){
 
  h+='<div class="tm-card"><h4>Membres</h4>'+(o.members||[]).map(m=>
    '<div class="tm-member"><div><b>'+E(m.username||"?")+'</b>'+(m.role==="captain"?'<span class="tm-cap">CAPITAINE</span>':'')+(m.mine?' <small style="display:inline">(toi)</small>':'')+'<small>'+(m.points||0)+' pts</small></div>'+
-   (cap&&m.role!=="captain"&&!m.mine?'<div class="tm-btns"><button data-act="kick" data-id="'+E(m.id)+'">Retirer</button></div>':'')+'</div>').join('')+'</div>';
+   (m.username?'<div class="tm-btns"><button type="button" data-vprofile="'+E(m.username)+'">Voir le profil</button>'+(cap&&m.role!=="captain"&&!m.mine?'<button data-act="kick" data-id="'+E(m.id)+'">Retirer</button>':'')+'</div>':'')+'</div>').join('')+'</div>';
 
  if(cap){
   h+='<div class="tm-card"><h4>Code d\'invitation</h4><div class="tm-code">'+E(o.invite_code||"")+'</div>'+
@@ -13857,7 +13857,7 @@ window.vtgFoldProofs=function(list){
   function el(tag,text,parent,css){var e=document.createElement(tag);if(text)e.textContent=text;if(css)e.style.cssText=css;parent.appendChild(e);return e;}
   var BTN="display:block;width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:#38d8f5;color:#06121d;font-weight:800;cursor:pointer";
   function frame(){
-    if(!box){box=el("div","",document.body,"position:fixed;inset:0;z-index:2147482500;background:rgba(3,10,20,.92);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px 30px;color:#eaf4ff;font-family:Arial,sans-serif");}
+    if(!box){box=el("div","",document.body,"position:fixed;inset:0;z-index:2147482500;background:rgba(3,10,20,.92);overflow:auto;padding:max(20px,env(safe-area-inset-top)) 16px 30px;color:#eaf4ff;font-family:Arial,sans-serif");box.id="vtgSaisoBox";}
     box.textContent="";var c=el("div","",box,"max-width:440px;margin:0 auto");
     el("button","Fermer",c,BTN).onclick=close;el("h2","Défis SAISO de ta team",c);return c;
   }
@@ -13935,7 +13935,7 @@ window.vtgFoldProofs=function(list){
   function modal(title,text,withInput){
     return new Promise(function(done){
       var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(3,10,20,.85);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,sans-serif";
-      var c=document.createElement("div");c.style.cssText="width:100%;max-width:380px;background:#12293f;color:#eaf4ff;border-radius:16px;padding:20px";o.appendChild(c);
+      var c=document.createElement("div");c.style.cssText="box-sizing:border-box;max-height:100%;overflow:auto;width:100%;max-width:380px;background:#12293f;color:#eaf4ff;border-radius:16px;padding:20px";o.appendChild(c);
       function add(tag,t,css){var e=document.createElement(tag);e.textContent=t||"";e.style.cssText=css||"";c.appendChild(e);return e;}
       add("h3",title);add("p",text,"white-space:pre-line");
       var i=withInput?add("textarea","","width:100%;box-sizing:border-box;min-height:80px;border-radius:10px;padding:10px;font-size:16px"):null;
@@ -13959,6 +13959,22 @@ window.vtgFoldProofs=function(list){
   setTimeout(check,2500);setInterval(check,60000);
 })();
 </script>
+<script>
+document.addEventListener("click",function(e){
+  var b=e.target.closest&&e.target.closest("[data-vprofile]");
+  if(b&&typeof window.vtgOpenProfile==="function")window.vtgOpenProfile(b.getAttribute("data-vprofile"));
+});
+</script>
+<style>
+#vtgSaisoBox{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))!important;overflow-wrap:anywhere}
+#vtgSaisoBox button,[data-vprofile]{min-height:44px;touch-action:manipulation}
+@media (max-width:600px){
+  .tm-member{flex-wrap:wrap;row-gap:8px}
+  .tm-member .tm-btns{display:flex;gap:8px;width:100%}
+  .tm-member .tm-btns button{flex:1;min-height:44px;margin:0}
+  #vtgSaisoBox h2{font-size:21px}
+}
+</style>
 </body>
 </html>
 
