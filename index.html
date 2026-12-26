@@ -9729,11 +9729,11 @@ html body #dmProof .dmp-game-top{
     var tries = 0, timer = setInterval(function(){
       var view = document.getElementById('profileView');
       var open = view && !view.classList.contains('hidden');
-      var block = open && view.querySelector('.ux-defi-section');
+      var block = open && view.querySelector('.vh-gal');
       if (block) {
         var tab = view.querySelector('[data-pv="defis"]');
         if (tab) tab.click();
-        setTimeout(function(){ block = view.querySelector('.ux-defi-section'); if (block) block.scrollIntoView({behavior:'smooth', block:'start'}); }, 300);
+        setTimeout(function(){ block.scrollIntoView({behavior:'smooth', block:'start'}); }, 400);
       }
       if (block || ++tries > 40) clearInterval(timer);
     }, 150);
@@ -9743,6 +9743,12 @@ html body #dmProof .dmp-game-top{
   if (profile) profile.addEventListener('click', function(){
     var account = document.getElementById('accountButton');
     if (account) account.click();
+    [80, 400, 900].forEach(function(d){ setTimeout(function(){
+      var m = document.getElementById('accountModal');
+      if (!m) return;
+      m.scrollTop = 0;
+      var p = m.querySelector('.panel'); if (p) p.scrollTop = 0;
+    }, d); });
   });
 
   var toast;
@@ -13867,7 +13873,10 @@ window.vtgFoldProofs=function(list){
   function goTo(el){
     clearTimeout(timer);
     function move(){
-      var y=el.getBoundingClientRect().top+window.scrollY-headerBottom()-10;
+      var r=el.getBoundingClientRect(),marge=10;
+      /* la carte se place au milieu de la place libre (100 = menu du bas) */
+      if(el.id==="dmMap")marge=Math.max(10,(window.innerHeight-headerBottom()-100-r.height)/2);
+      var y=r.top+window.scrollY-headerBottom()-marge;
       if(Math.abs(y-window.scrollY)>12)window.scrollTo({top:y,behavior:"smooth"});
     }
     timer=setTimeout(function(){move();timer=setTimeout(move,700);},200);
@@ -13885,12 +13894,8 @@ window.vtgFoldProofs=function(list){
       if(cible){
         e.preventDefault();
         clearTimeout(timer);
-        var centrer=function(){
-          var libre=window.innerHeight-headerBottom()-100; /* 100 = menu du bas */
-          var r=cible.getBoundingClientRect();
-          window.scrollTo({top:r.top+window.scrollY-headerBottom()-Math.max(10,(libre-r.height)/2),behavior:"smooth"});
-        };
-        timer=setTimeout(function(){centrer();timer=setTimeout(centrer,700);},200);
+        goTo(cible);
+        setTimeout(function(){goTo(cible);},1200); /* au cas où la page bouge encore */
         return;
       }
     }
@@ -13907,7 +13912,7 @@ window.vtgFoldProofs=function(list){
       var target=el,map=document.getElementById("dmMap");
       /* petit écran : si la carte ne tient pas entière, on vise la carte elle-même */
       setTimeout(function(){
-        if(id==="dmStage"&&map&&map.getBoundingClientRect().bottom-el.getBoundingClientRect().top>window.innerHeight-headerBottom()-90)target=map;
+        if(id==="dmStage"&&map)target=map;
         goTo(target);
       },100);
     }).observe(el,{attributes:true,attributeFilter:["class"],attributeOldValue:true});
@@ -14222,6 +14227,10 @@ document.addEventListener("click",async function(e){
 @media (max-width:760px){
   html.vtg-app body .vtg-mobile-bottom-nav{bottom:max(28px, calc(env(safe-area-inset-bottom, 0px) + 8px)) !important}
   html.vtg-app body{padding-bottom:calc(108px + env(safe-area-inset-bottom, 0px)) !important}
+}
+@media (max-width:760px){
+  html body #accountModal:has(#profileView:not(.hidden)) #closeModal{display:none !important}
+  #profileView .vh-gal{scroll-margin-top:calc(var(--header-height, 76px) + 8px)}
 }
 </style>
 <script>
