@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ValThoGame</title>
+<script>window.SAISO_OUVERT=false; /* mettre true pour rouvrir les défis SAISO */</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -2570,7 +2571,7 @@ html.vf-noscroll{overflow:hidden}
    <h3 class="vs-title">Ton profil</h3>
    <div class="field"><label for="phone">Téléphone <small>(facultatif)</small></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
    <div class="field"><label for="accountType">Type de compte</label>
-    <select id="accountType"><option value="public">Grand public</option><option value="seasonal">Saisonnier</option></select>
+    <select id="accountType"><option value="public">Grand public</option><option value="seasonal" disabled>Saisonnier (indisponible pour le moment)</option></select>
    </div>
    <div class="field hidden" id="companyField">
     <label for="companyName">Entreprise à Val Thorens</label>
@@ -2635,7 +2636,7 @@ html.vf-noscroll{overflow:hidden}
    <div class="field"><label for="googleEmail">Adresse e-mail</label><input id="googleEmail" disabled></div>
    <div class="field"><label for="completePhone">Téléphone <small>(facultatif)</small></label><input type="tel" id="completePhone" autocomplete="tel" inputmode="tel" placeholder="06 12 34 56 78"></div>
    <div class="field"><label for="completeAccountType">Type de compte</label>
-    <select id="completeAccountType"><option value="public">Grand public</option><option value="seasonal">Saisonnier</option></select>
+    <select id="completeAccountType"><option value="public">Grand public</option><option value="seasonal" disabled>Saisonnier (indisponible pour le moment)</option></select>
    </div>
    <div class="field hidden" id="completeCompanyField">
     <label for="completeCompany">Entreprise à Val Thorens</label>
@@ -3001,7 +3002,7 @@ function restoreRegisterDraft(){
  $("username").value=draft.username||"";
  $("birthDate").value=draft.birthDate||"";
  $("phone").value=draft.phone||"";
- $("accountType").value=draft.accountType==="seasonal"?"seasonal":"public";
+ $("accountType").value="public";
  $("companyName").value=draft.companyName||"";
  $("companyId").value=draft.companyId||"";
 
@@ -3044,7 +3045,7 @@ function restoreCompleteDraft(){
  $("completeUsername").value=draft.username||$("completeUsername").value;
  $("completeBirthDate").value=draft.birthDate||$("completeBirthDate").value;
  $("completePhone").value=draft.phone||$("completePhone").value;
- $("completeAccountType").value=draft.accountType==="seasonal"?"seasonal":"public";
+ $("completeAccountType").value="public";
 
  completeCompanyAutocomplete.set(
   draft.companyName||"",
@@ -5439,7 +5440,7 @@ if (mobileMenuButton && mainNav) {
     var team='<svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.2c2.4.3 4 2.2 4 4.8"/></svg>';
     var solo='<svg viewBox="0 0 24 24" fill="none" stroke="#06121d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>';
     actions.innerHTML=
-      '<button type="button" class="vm-choice" data-audience="seasonal" aria-label="Défis SAISO"><span class="vm-ico">'+team+'</span><b class="vm-name">Défis SAISO</b></button>'+
+      '<button type="button" class="vm-choice" data-audience="seasonal" aria-label="Défis SAISO, disponibles prochainement"><span class="vm-ico">'+team+'</span><b class="vm-name">Défis SAISO</b><span class="vm-soon">BIENTÔT</span></button>'+
       '<button type="button" class="vm-choice pub" data-audience="public" aria-label="Défis publics"><span class="vm-ico">'+solo+'</span><b class="vm-name">Défis publics</b><span class="vm-arrow" aria-hidden="true">→</span></button>';
     note.innerHTML='';
   }
@@ -5527,10 +5528,11 @@ if (mobileMenuButton && mainNav) {
     });
   }
   function showSeasonalSoon(){
+    window.vtgForfait(function(){selectedAudience="public";if(locationChoice)show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);});return;
     showSoonPopup({
       icon:ICO_TEAM,
       title:"Les défis saisonniers arrivent !",
-      text:"Les défis saisonniers ne sont pas encore disponibles.",
+      text:"Les défis SAISO seront disponibles prochainement.",
       sub:"On prépare le grand lancement. En attendant, relève les défis publics et grimpe au classement.",
       go:"🏔 Voir les défis publics",no:"Fermer",
       onGo:function(){selectedAudience="public";if(locationChoice)show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);}
@@ -5670,7 +5672,7 @@ if (mobileMenuButton && mainNav) {
   $("dmModeActions").addEventListener("click",function(e){
     var b=e.target.closest("[data-audience]");if(!b||!locationChoice)return;
     var audience=b.dataset.audience;
-    if(audience==="seasonal"){saisoMap();return;}
+    if(audience==="seasonal"){if(window.SAISO_OUVERT)saisoMap();else showSeasonalSoon();return;}
     selectedAudience=audience;
     show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);
   });
@@ -8284,10 +8286,12 @@ $("tmBox").addEventListener("click",async e=>{
  const a=btn.dataset.act,id=btn.dataset.id;
  try{
   TM.busy=true;
+  if((a==="join"||a==="join-code")&&!window.SAISO_OUVERT){toast("Les équipes SAISO seront disponibles prochainement.");return;}
   if(a==="join"){await ok(rpc("request_join",{p_code:null}));optimistic("member");toast("Demande envoyée au capitaine !");}
   else if(a==="join-code"){
    const c=($("tmCodeIn").value||"").trim();
    if(!c){toast("Entre le code d'invitation.");return;}
+   if(!window.SAISO_OUVERT){toast("Les équipes SAISO seront disponibles prochainement.");return;}
    await ok(rpc("request_join",{p_code:c}));optimistic("member");toast("Demande envoyée au capitaine !");
   }
   else if(a==="become-captain"){
@@ -8344,6 +8348,7 @@ $("tmBox").addEventListener("submit",async e=>{
  else if(f.id==="tmCapForm"){
   e.preventDefault();
   if(TM.busy)return;
+  if(!window.SAISO_OUVERT){toast("Les équipes SAISO seront disponibles prochainement.");return;}
   const file=$("tmProof").files[0];
   if(currentProfile&&currentProfile.account_type!=="seasonal"&&!TM.capCompany){toast("Choisis d'abord ton entreprise.");return;}
   if(!file){toast("Ajoute la photo de ta preuve.");return;}
@@ -13934,7 +13939,7 @@ window.vtgFoldProofs=function(list){
 (function(){
   function modal(title,text,withInput){
     return new Promise(function(done){
-      var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(3,10,20,.85);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,sans-serif";
+      var o=document.createElement("div");o.className="vtg-panneau"+(withInput?"":" vtg-ferme");o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(3,10,20,.85);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Arial,sans-serif";
       var c=document.createElement("div");c.style.cssText="box-sizing:border-box;max-height:100%;overflow:auto;width:100%;max-width:380px;background:#12293f;color:#eaf4ff;border-radius:16px;padding:20px";o.appendChild(c);
       function add(tag,t,css){var e=document.createElement(tag);e.textContent=t||"";e.style.cssText=css||"";c.appendChild(e);return e;}
       add("h3",title);add("p",text,"white-space:pre-line");
@@ -13975,6 +13980,39 @@ document.addEventListener("click",function(e){
   #vtgSaisoBox h2{font-size:21px}
 }
 </style>
+<style>
+.vtg-pop{position:fixed;inset:0;z-index:2147483500;display:flex;overflow:auto;padding:18px;background:rgba(3,10,20,.86);font-family:Arial,sans-serif}
+.vtg-pass{position:relative;margin:auto;width:100%;max-width:360px;background:#f4fbff;color:#0b2238;border-radius:22px;text-align:center;overflow:hidden;animation:vtgIn .45s cubic-bezier(.2,1.4,.4,1)}
+.vtg-ciel{position:relative;background:linear-gradient(#0d3b66,#38d8f5);color:#fff;padding-top:18px;font-weight:900;letter-spacing:3px;font-size:12px}
+.vtg-ciel svg{display:block;width:100%;height:90px}
+.vtg-ciel i{position:absolute;top:-8px;font-style:normal;animation:vtgNeige 3.5s linear infinite}
+.vtg-corps{padding:14px 20px 20px}.vtg-corps h3{margin:6px 0;font-size:23px}.vtg-corps p{margin:8px 0;line-height:1.4}
+.vtg-trou{border-top:3px dashed #9cc7dd;margin:0 14px}
+.vtg-tampon{display:inline-block;border:3px solid #e8473f;color:#e8473f;border-radius:8px;padding:4px 12px;font-weight:900;transform:rotate(-7deg)}
+.vtg-pop button{display:block;width:100%;min-height:46px;margin-top:10px;border:0;border-radius:14px;font-weight:800;cursor:pointer;background:#0d3b66;color:#fff}
+.vtg-pop button+button{background:#dcecf5;color:#0b2238}
+.vtg-panneau>div{border:3px solid #38d8f5}
+.vtg-panneau>div::before{content:"⛷️";display:block;text-align:center;font-size:38px}
+.vtg-ferme>div{border-color:#ff6b6b;text-align:center}
+.vtg-ferme>div::before{content:"⛔ PISTE FERMÉE";font-size:17px;font-weight:900;letter-spacing:2px;color:#ff8d86}
+@keyframes vtgIn{from{transform:translateY(60px) rotate(4deg);opacity:0}}
+@keyframes vtgNeige{to{transform:translateY(150px)}}
+@media (prefers-reduced-motion:reduce){.vtg-pass,.vtg-ciel i{animation:none}}
+</style>
+<script>
+window.vtgForfait=function(onPublic){
+  if(document.querySelector(".vtg-pop"))return;
+  var o=document.createElement("div");o.className="vtg-pop";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+  var neige="";for(var i=0;i<9;i++)neige+='<i aria-hidden="true" style="left:'+(6+i*11)+'%;animation-delay:-'+(i*0.7%3.5).toFixed(1)+'s">❄</i>';
+  o.innerHTML='<div class="vtg-pass"><div class="vtg-ciel">FORFAIT SAISO · VAL THORENS'+neige+'<svg viewBox="0 0 360 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90L70 30l45 34 70-56 75 62 40-28 60 48z" fill="#f4fbff"/></svg></div>'+
+    '<div class="vtg-corps"><span class="vtg-tampon">BIENTÔT</span><h3>Les remontées SAISO sont encore fermées</h3><p>Les défis d’équipe seront disponibles prochainement. Garde ta team au chaud !</p></div>'+
+    '<div class="vtg-trou"></div><div class="vtg-corps"><button type="button">🏔 Rider les défis publics</button><button type="button">J’attends l’ouverture</button></div></div>';
+  var b=o.querySelectorAll("button");
+  b[0].onclick=function(){o.remove();onPublic&&onPublic();};
+  b[1].onclick=function(){o.remove();};
+  document.body.appendChild(o);b[1].focus();
+};
+</script>
 </body>
 </html>
 
