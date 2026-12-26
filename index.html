@@ -14282,39 +14282,95 @@ document.addEventListener('click', function(e){
       open = false;
     });
   }
-  /* Fausse panne (aucune saisie demandée), puis écran noir, cœur et message */
+  /* Fausse panne (aucune saisie demandée), puis indice du bracelet et message d'amour */
   function play(message, done){
-    var ov = document.createElement('div');
-    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483646;overflow:hidden;background:rgba(3,10,20,.55);color:#fff;font-family:system-ui,sans-serif;touch-action:none';
-    document.body.appendChild(ov);
-    var textes = ['Erreur 0x0000F4','L’application ne répond plus','Échec de synchronisation','Fichier corrompu','Connexion perdue','Erreur critique','Mémoire saturée'];
-    var n = 0, t = setInterval(function(){
+    var css = document.createElement('style');
+    css.textContent =
+      '#suOv{position:fixed;inset:0;z-index:2147483646;overflow:hidden;background:rgba(3,10,20,.55);color:#fff;font-family:system-ui,sans-serif}' +
+      '#suOv .p{position:absolute;inset:0;overflow:auto;display:flex;padding:28px;text-align:center;animation:suIn .7s ease both}' +
+      '#suOv .c{margin:auto;width:100%;max-width:380px}#suOv p{font-size:18px;line-height:1.55;white-space:pre-wrap}#suOv h2{font-size:26px}' +
+      '#suOv button{margin:8px 5px;padding:14px 26px;border:0;border-radius:999px;background:#fff;color:#a3124a;font-weight:800;font-size:16px}' +
+      '#suOv .br{width:150px;height:150px;margin:20px auto;border-radius:50%;border:13px solid #f6c65b;box-shadow:0 0 35px #ffd97a,inset 0 0 18px #ffd97a;animation:suBr 4s linear infinite;position:relative}' +
+      '#suOv .br:after{content:"💖";position:absolute;bottom:-28px;left:50%;margin-left:-18px;font-size:34px}' +
+      '#suOv .h{position:absolute;bottom:-50px;font-size:28px;animation:suUp 6s linear infinite;pointer-events:none}' +
+      '@keyframes suIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}' +
+      '@keyframes suBr{from{transform:perspective(500px) rotateY(0) rotate(-8deg)}to{transform:perspective(500px) rotateY(360deg) rotate(-8deg)}}' +
+      '@keyframes suUp{to{transform:translateY(-115vh) rotate(30deg)}}';
+    var ov = document.createElement('div'); ov.id = 'suOv';
+    document.head.appendChild(css); document.body.appendChild(ov);
+    var boucles = [];
+    function ecran(fond, html){
+      boucles.forEach(clearInterval); boucles = [];
+      ov.style.background = fond;
+      ov.innerHTML = '<div class="p"><div class="c">' + html + '</div></div>';
+    }
+    function clic(id, f){ ov.querySelector('#' + id).onclick = f; }
+
+    var textes = ['Erreur 0x0000F4','L’application ne répond plus','Échec de synchronisation','Fichier corrompu','Accès non autorisé','Erreur critique','Mémoire saturée'];
+    var n = 0;
+    boucles.push(setInterval(function(){
+      if(n >= 32) return;
       var w = document.createElement('div'), larg = Math.min(260, window.innerWidth * .7);
       w.style.cssText = 'position:absolute;width:' + larg + 'px;border-radius:12px;overflow:hidden;background:#f2f2f7;color:#111;box-shadow:0 10px 30px rgba(0,0,0,.5);left:' +
         Math.random() * (window.innerWidth - larg) + 'px;top:' + (40 + Math.random() * (window.innerHeight - 190)) + 'px';
       w.innerHTML = '<div style="background:#d7263d;color:#fff;padding:7px 10px;font-weight:700">⚠️ Alerte</div><div style="padding:14px 10px;text-align:center;font-size:14px"></div>';
-      w.lastChild.textContent = textes[n % textes.length];
+      w.lastChild.textContent = textes[n++ % textes.length];
       ov.appendChild(w);
-      if(ov.animate) ov.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}], 120);
-      if(++n >= 20) clearInterval(t);
-    }, 230);
-    function ecran(fond, html){
-      ov.style.background = fond;
-      ov.innerHTML = '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;overflow:auto">' + html + '</div>';
-    }
-    setTimeout(function(){ ecran('#8b0000', '<div style="font-size:70px">☠️</div><h2>Votre compte a été piraté</h2><p>Toutes vos informations sont en danger…</p>'); }, 5200);
-    setTimeout(function(){ ecran('#000', ''); }, 9000);
+      if(w.animate) w.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}], 130);
+    }, 220));
+
     setTimeout(function(){
-      ecran('#000', '<div id="suCoeur" style="font-size:110px">❤️</div><p id="suTexte" style="white-space:pre-wrap;font-size:20px;line-height:1.5;max-width:360px"></p>' +
-        '<button type="button" style="margin-top:14px;padding:13px 26px;border:0;border-radius:999px;background:#fff;color:#c4123f;font-weight:800">Fermer</button>');
-      ov.querySelector('#suTexte').textContent = message;
-      var c = ov.querySelector('#suCoeur');
-      if(c.animate) c.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}], {duration:900, iterations:Infinity});
-      ov.querySelector('button').onclick = function(){ ov.remove(); done(); };
-    }, 11000);
+      ecran('#000', '');
+      var pre = document.createElement('pre');
+      pre.style.cssText = 'position:absolute;inset:0;margin:0;padding:40px 12px;overflow:hidden;color:#35ff6a;font:12px/1.5 monospace;text-align:left;display:flex;flex-direction:column;justify-content:flex-end';
+      ov.appendChild(pre);
+      var mots = ['> connexion au serveur distant…','> copie des photos…','> lecture des messages…','> pare-feu désactivé','> extraction des données…','ACCESS GRANTED'], l = [], k = 0;
+      boucles.push(setInterval(function(){
+        l.push(k % 4 ? '0x' + Math.random().toString(16).slice(2,10) + '  ' + Math.random().toString(36).slice(2,14) : mots[(k/4) % mots.length] + ' ' + Math.min(99, k) + '%');
+        k++; if(l.length > 45) l.shift();
+        pre.textContent = l.join('\n');
+      }, 90));
+    }, 7500);
+
+    setTimeout(function(){
+      ecran('#f1f3f4', '<div style="background:#fff;color:#202124;border-radius:18px;padding:26px 20px;box-shadow:0 8px 30px rgba(0,0,0,.25)"><div style="font-size:54px">🛡️</div><h2 style="color:#d93025">Alerte de sécurité critique</h2><p>Une connexion suspecte a été détectée sur votre compte.<br>Appareil inconnu · à l’instant</p></div>');
+    }, 16500);
+
+    setTimeout(function(){
+      ecran('#8b0000', '<div style="font-size:74px">☠️</div><h2>Votre compte a été piraté</h2><p>Toutes vos informations sont en danger.<br>Suppression dans</p><div id="suNb" style="font-size:80px;font-weight:900">7</div>');
+      var s = 7;
+      boucles.push(setInterval(function(){ s = Math.max(0, s - 1); var e = ov.querySelector('#suNb'); if(e) e.textContent = s; ov.style.background = s % 2 ? '#c00018' : '#8b0000'; }, 1000));
+    }, 22500);
+
+    setTimeout(function(){ ecran('#000', ''); }, 30500);
+
+    setTimeout(function(){
+      ecran('linear-gradient(160deg,#101b3d,#3b1250)', '<div style="font-size:64px">🔐</div><h2>Récupération possible</h2><p>Pour récupérer vos données, veuillez vous munir du <b>bracelet de sécurité</b>.</p><button id="suOu">Où est-il ?</button>');
+      clic('suOu', indice);
+    }, 33500);
+
+    function indice(){
+      ecran('linear-gradient(160deg,#2a0f4a,#8a1c5c)', '<div class="br"></div><h2>Bracelet de sécurité localisé</h2><p>Il est <b>sous le lit</b>, dans la chambre dans laquelle vous êtes.</p><p>L’avez-vous obtenu ?</p><button id="suOui">Oui, je l’ai !</button><button id="suNon">Pas encore</button><p id="suAide"></p>');
+      clic('suOui', fin);
+      clic('suNon', function(){ ov.querySelector('#suAide').textContent = 'Regarde bien sous le lit… 👀'; });
+    }
+
+    function fin(){
+      ecran('linear-gradient(160deg,#ff5f8f,#8a1c7c)', '<div style="font-size:100px">❤️</div><h2 id="suT"></h2><button id="suFin">Fermer</button>');
+      var t = ov.querySelector('#suT'), lettres = Array.from(message), i = 0;
+      t.style.cssText = 'white-space:pre-wrap;line-height:1.5';
+      boucles.push(setInterval(function(){ if(i < lettres.length) t.textContent += lettres[i++]; }, 70));
+      for(var h = 0; h < 18; h++){
+        var c = document.createElement('span'); c.className = 'h'; c.textContent = ['💖','💕','✨','🌹'][h % 4];
+        c.style.left = Math.random() * 95 + '%'; c.style.animationDelay = Math.random() * 6 + 's';
+        ov.appendChild(c);
+      }
+      clic('suFin', function(){ boucles.forEach(clearInterval); ov.remove(); css.remove(); done(); });
+    }
   }
   var essai = document.getElementById('suSend');
   if(essai){
+    document.getElementById('suMsg').value = 'T’es sauvée, petit bébé d’amour.\nJe t’aime ❤️\n\nDe la part de Kyky';
     var bt = document.createElement('button');
     bt.type = 'button'; bt.className = 'sp-btn'; bt.textContent = 'Voir l’aperçu'; bt.style.marginTop = '8px';
     bt.onclick = function(){
