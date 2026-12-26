@@ -10706,6 +10706,18 @@ html.pf-noscroll{overflow:hidden}
     }catch(e){
       console.error(e);
       var m=String(e&&e.message||e);
+      var old=document.getElementById("pfNameNote");if(old)old.remove();
+      if(/changé ton nom/i.test(m)){
+        say("");
+        var inp=$("pfUser"),note=document.createElement("div");note.id="pfNameNote";note.setAttribute("role","alert");
+        var next=new Date();next=new Date(next.getFullYear(),next.getMonth()+1,1).toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+        note.style.cssText="margin:8px 0;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.45;color:#eaf4ff;background:linear-gradient(160deg,#163454,#081626);border:1px solid rgba(56,216,245,.55)";
+        note.textContent="❄ Tu as utilisé tes 2 changements de nom ce mois-ci. Tu pourras le modifier à partir du "+next+".";
+        inp.value=S.name||inp.value;
+        (inp.closest("label,.field")||inp).insertAdjacentElement("afterend",note);
+        note.scrollIntoView({behavior:"smooth",block:"center"});
+        btn.disabled=false;return;
+      }
       say(/column|schema/i.test(m)?"Les réglages de confidentialité ne sont pas encore activés : exécute profil_public.sql dans Supabase.":"Enregistrement impossible : "+m,true);
       btn.disabled=false;
     }
