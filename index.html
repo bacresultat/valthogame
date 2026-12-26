@@ -14249,6 +14249,57 @@ document.addEventListener('click', function(e){
   if(m && m.classList.contains('open') && typeof closeModal === 'function') closeModal();
 }, true);
 </script>
+<script>
+/* ===== Surprise envoyée depuis l'admin ===== */
+(function(){
+  var side = document.querySelector('#adminView .pv-side');
+  if(side){
+    var box = document.createElement('details');
+    box.style.cssText = 'margin:12px 0;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.18);color:#fff';
+    box.innerHTML = '<summary style="cursor:pointer;font-weight:700">🎁 Envoyer une surprise</summary>' +
+      '<input id="suPseudo" placeholder="Son pseudo" style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px;font-size:16px">' +
+      '<textarea id="suMsg" rows="4" maxlength="1000" placeholder="Ton message" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font-size:16px"></textarea>' +
+      '<button type="button" class="sp-btn" id="suSend" style="margin-top:8px">Programmer le pop-up</button><p id="suInfo"></p>';
+    side.appendChild(box);
+    box.querySelector('#suSend').onclick = async function(){
+      var p = box.querySelector('#suPseudo').value.trim(), m = box.querySelector('#suMsg').value.trim(), info = box.querySelector('#suInfo');
+      if(!p || !m){ info.textContent = 'Indique le pseudo et le message.'; return; }
+      var r = await supabaseClient.rpc('send_surprise', {p_pseudo:p, p_message:m});
+      info.textContent = r.error ? 'Erreur : ' + r.error.message : 'Enregistré ✔ Il s’affichera à sa prochaine connexion.';
+    };
+  }
+  var open = false;
+  async function check(){
+    if(open || typeof supabaseClient === 'undefined' || !supabaseClient) return;
+    var s = await supabaseClient.auth.getSession(), user = s.data.session && s.data.session.user;
+    if(!user) return;
+    var r = await supabaseClient.from('surprises').select('id,message').eq('to_user', user.id).is('seen_at', null).order('id').limit(1);
+    if(open || r.error || !r.data.length) return;
+    open = true;
+    var item = r.data[0], ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100010;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,10,20,.85)';
+    ov.innerHTML = '<div style="max-width:360px;width:100%;max-height:80vh;overflow:auto;padding:26px 22px;border-radius:20px;text-align:center;background:#10294a;color:#fff">' +
+      '<div style="font-size:44px">⚠️</div><h3>Un problème est survenu</h3><p style="white-space:pre-wrap">Un message urgent concerne ton compte.</p>' +
+      '<button type="button" style="padding:13px 24px;border:0;border-radius:999px;background:#38d8f5;color:#06101c;font-weight:800">Voir le détail</button></div>';
+    document.body.appendChild(ov);
+    var btn = ov.querySelector('button');
+    btn.onclick = function(){
+      ov.querySelector('div div').textContent = '🎁';
+      ov.querySelector('h3').textContent = 'Surprise !';
+      ov.querySelector('p').textContent = item.message;
+      btn.textContent = 'Je pars à la recherche';
+      btn.onclick = async function(){
+        await supabaseClient.from('surprises').update({seen_at:new Date().toISOString()}).eq('id', item.id);
+        ov.remove(); open = false;
+      };
+    };
+  }
+  setTimeout(check, 2500);
+  /* aussi quand elle rouvre l'appli ou se connecte */
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
+  document.addEventListener('submit', function(){ setTimeout(check, 3000); }, true);
+})();
+</script>
 </body>
 </html>
 
