@@ -796,6 +796,8 @@ html body #accountModal:has(#adminView:not(.hidden)) .close{
 }
 
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 
 <body>
@@ -2789,6 +2791,7 @@ html.vf-noscroll{overflow:hidden}
       <button type="button" data-adm="players">Joueurs</button>
       <button type="button" data-adm="teams">Équipes<i class="pv-dot hidden" id="admTeamsBadge"></i></button>
       <button type="button" data-adm="rank">Classement</button>
+      <button type="button" data-adm="reports">Signalements</button>
     </div>
 
     <div class="sp-actions">
@@ -2806,6 +2809,7 @@ html.vf-noscroll{overflow:hidden}
     </div>
 
     <div id="admRankPane" class="ad-pane hidden"></div>
+    <div id="admReportsPane" class="ad-pane hidden"></div>
     <div id="admValidate" class="ad-pane">
       <section id="challengeAdminPanel"><div id="challengeAdminList">Chargement des preuves...</div></section>
     </div>
@@ -4841,12 +4845,13 @@ async function loadPlayerSpace(data) {
 /* ===== ADMIN : onglets, stats, défis, joueurs ===== */
 function admTab(n){
  document.querySelectorAll(".ad-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.adm===n));
- ["admValidate","admChallenges","admPlayersPane","admTeamsPane","admRankPane"].forEach(id=>$(id).classList.add("hidden"));
- $({validate:"admValidate",challenges:"admChallenges",players:"admPlayersPane",teams:"admTeamsPane",rank:"admRankPane"}[n]).classList.remove("hidden");
+ ["admValidate","admChallenges","admPlayersPane","admTeamsPane","admRankPane","admReportsPane"].forEach(id=>$(id).classList.add("hidden"));
+ $({validate:"admValidate",challenges:"admChallenges",players:"admPlayersPane",teams:"admTeamsPane",rank:"admRankPane",reports:"admReportsPane"}[n]).classList.remove("hidden");
  if(n==="challenges")loadAdminChallenges();
  if(n==="players")loadAdminPlayers();
  if(n==="teams")loadAdminTeams();
  if(n==="rank"&&window.vtgAdminRank)window.vtgAdminRank();
+ if(n==="reports"&&window.vtgAdminReports)window.vtgAdminReports();
 }
 document.querySelectorAll(".ad-tabs button").forEach(b=>b.onclick=()=>admTab(b.dataset.adm));
 
@@ -11174,6 +11179,7 @@ html body #accountModal:has(#profileView:not(.hidden)) .panel {
         '<div class="vf-rail-act">'+
           '<button type="button" class="vf-act like'+(it.liked_by_me?" on":"")+'" aria-pressed="'+(it.liked_by_me?"true":"false")+'" aria-label="Féliciter" title="Bravo"><span class="vf-act-ic">'+ICON_PEAK+'</span><b>'+num(it.like_count)+'</b></button>'+
           '<button type="button" class="vf-act cm" aria-label="Commentaires" title="Commentaires"><span class="vf-act-ic">'+ICON_CMT+'</span><b>'+num(it.comment_count)+'</b></button>'+
+          '<button type="button" class="vf-act" data-vtg-report="'+esc(it.submission_id)+'" data-u="'+esc(it.username)+'" aria-label="Signaler ou bloquer" title="Signaler ou bloquer"><span class="vf-act-ic">⚑</span></button>'+
         '</div>'+
       '</div>'+
       '<div class="vf-stub"><i class="vf-notch l"></i><i class="vf-notch r"></i>'+
@@ -14126,6 +14132,62 @@ document.addEventListener("click",async function(e){
     await navigator.clipboard.writeText(text+" "+url);b.textContent="Message copié, colle-le à tes amis";
   }catch(x){if(x&&x.name!=="AbortError")b.textContent="Partage impossible sur cet appareil";}
 });
+</script>
+<script>
+/* Signalement, blocage, avis de validation */
+(function(){
+  var blocked=[];
+  function modal(title,text,actions){
+    var o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:2147483600;display:flex;padding:18px;overflow:auto;background:rgba(3,10,20,.82);font-family:Arial,sans-serif";
+    var c=document.createElement("div");c.style.cssText="box-sizing:border-box;margin:auto;width:100%;max-width:370px;padding:22px;border-radius:22px;text-align:center;color:#eaf4ff;background:linear-gradient(160deg,#163454,#081626);border:1px solid rgba(56,216,245,.5)";o.appendChild(c);
+    var t=document.createElement("h3");t.textContent=title;c.appendChild(t);var p=document.createElement("p");p.textContent=text;c.appendChild(p);
+    actions.concat([["Fermer"]]).forEach(function(a){var b=document.createElement("button");b.type="button";b.textContent=a[0];
+      b.style.cssText="display:block;width:100%;min-height:44px;margin-top:10px;border:0;border-radius:12px;font-weight:800;cursor:pointer;background:"+(a[1]?"#38d8f5":"#dcecf5")+";color:#06121d";
+      b.onclick=function(){o.remove();if(a[1])a[1]();};c.appendChild(b);});
+    o.onclick=function(e){if(e.target===o)o.remove();};document.body.appendChild(o);
+  }
+  function hidePosts(){document.querySelectorAll(".vf-post .vf-name").forEach(function(n){if(blocked.indexOf(n.dataset.user)>-1)n.closest(".vf-post").style.display="none";});}
+  new MutationObserver(function(){if(blocked.length)hidePosts();}).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener("click",async function(e){
+    var b=e.target.closest&&e.target.closest("[data-vtg-report]");if(!b)return;e.stopPropagation();
+    if(!await getLoggedUser()){openRegisterModal();return;}
+    var id=b.dataset.vtgReport,u=b.dataset.u;
+    modal("Cette publication","@"+u,[
+      ["Signaler la photo",async function(){var r=await supabaseClient.from("photo_reports").insert({sub:id});
+        modal(r.error&&r.error.code!=="23505"?"Envoi impossible":"Merci, c’est signalé",r.error&&r.error.code!=="23505"?r.error.message:"L’équipe ValThoGame va vérifier.",[]);}],
+      ["Bloquer @"+u,async function(){var r=await supabaseClient.from("user_blocks").upsert({username:u});
+        if(r.error){modal("Blocage impossible",r.error.message,[]);return;}blocked.push(u);hidePosts();}]
+    ]);
+  },true);
+  window.vtgAdminReports=async function(sub,remove){
+    var box=document.getElementById("admReportsPane"),r=await supabaseClient.rpc("admin_reports",{p_sub:sub||null,p_remove:!!remove});
+    box.textContent="";
+    function el(tag,text,parent){var x=document.createElement(tag);x.textContent=text||"";parent.appendChild(x);return x;}
+    if(r.error){el("p",r.error.message,box);return;}
+    if(!r.data.length)el("p","Aucun signalement.",box);
+    r.data.forEach(function(s){
+      var k=el("div","",box);k.style.cssText="padding:14px;margin-bottom:12px;border-radius:16px;background:#12293f;color:#eaf4ff";
+      el("b","@"+s.username+" · "+s.nb+" signalement(s)",k);
+      var img=el("img","",k);img.style.cssText="display:block;max-width:100%;max-height:260px;margin:10px 0;border-radius:10px";
+      supabaseClient.storage.from("challenge-proofs").createSignedUrl(s.image_path,3600).then(function(x){if(x.data)img.src=x.data.signedUrl;});
+      [["Retirer la photo",true],["Garder",false]].forEach(function(a){var z=el("button",a[0],k);z.style.cssText="min-height:44px;margin:0 8px 0 0;padding:0 16px;border:0;border-radius:12px;font-weight:800;cursor:pointer";
+        z.onclick=function(){window.vtgAdminReports(s.id,a[1]);};});
+    });
+  };
+  async function start(){
+    try{
+      var u=await getLoggedUser();if(!u)return;
+      var bl=await supabaseClient.from("user_blocks").select("username");if(bl.data){blocked=bl.data.map(function(x){return x.username;});hidePosts();}
+      var since=new Date(Date.now()-7*864e5).toISOString(),key="vtgSeen_"+u.id,seen=localStorage.getItem(key)||since;
+      var r=await supabaseClient.from("challenge_submissions").select("status,reviewed_at,admin_comment").eq("user_id",u.id).in("status",["approved","rejected"]).gt("reviewed_at",seen>since?seen:since).order("reviewed_at",{ascending:false});
+      if(!r.data||!r.data.length)return;
+      localStorage.setItem(key,r.data[0].reviewed_at);
+      var ok=r.data.filter(function(x){return x.status==="approved";}).length,no=r.data.length-ok,why=r.data.filter(function(x){return x.status==="rejected"&&x.admin_comment;})[0];
+      modal(ok?"Preuve validée !":"Preuve refusée",(ok?ok+" validée(s). ":"")+(no?no+" refusée(s). ":"")+(why?"Motif : "+why.admin_comment:""),[]);
+    }catch(e){console.warn(e);}
+  }
+  setTimeout(start,3000);
+})();
 </script>
 </body>
 </html>
