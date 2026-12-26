@@ -5528,10 +5528,9 @@ if (mobileMenuButton && mainNav) {
     });
   }
   function showSeasonalSoon(){
-    window.vtgForfait(function(){selectedAudience="public";if(locationChoice)show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);});return;
     showSoonPopup({
       icon:ICO_TEAM,
-      title:"Les défis saisonniers arrivent !",
+      title:"La saison SAISO arrive !",
       text:"Les défis SAISO seront disponibles prochainement.",
       sub:"On prépare le grand lancement. En attendant, relève les défis publics et grimpe au classement.",
       go:"🏔 Voir les défis publics",no:"Fermer",
@@ -13948,6 +13947,7 @@ window.vtgFoldProofs=function(list){
       add("button",withInput?"Retirer ce membre":"Compris",css+(withInput?"#ff6b6b":"#38d8f5")).onclick=function(){
         var v=i?i.value.trim():true;if(!v){i.placeholder="La raison est obligatoire.";i.focus();return;}o.remove();done(v);};
       if(withInput)add("button","Annuler",css+"#cfe0f0").onclick=function(){o.remove();done(null);};
+      o.addEventListener("click",function(e){if(e.target===o){o.remove();done(null);}});
       document.body.appendChild(o);
     });
   }
@@ -14012,6 +14012,34 @@ window.vtgForfait=function(onPublic){
   b[1].onclick=function(){o.remove();};
   document.body.appendChild(o);b[1].focus();
 };
+</script>
+<style>
+#vtgTip{position:fixed;z-index:2147483640;display:none;max-width:260px;padding:10px 14px;border-radius:12px;pointer-events:none;text-align:center;font:700 13px/1.35 Arial,sans-serif;color:#eaf4ff;background:linear-gradient(160deg,#163454,#081626);border:1px solid rgba(56,216,245,.6);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+html body #tmBox button,html body #tmBox input,html body #tmBox .tm-code{cursor:not-allowed}
+</style>
+<script>
+/* Ma team : SAISO indisponible (survol, toucher ou clic) */
+(function(){
+  var tip=document.createElement("div"),timer;tip.id="vtgTip";tip.setAttribute("role","status");
+  tip.textContent="❄ La fonctionnalité saisonnier est indisponible pour le moment.";document.body.appendChild(tip);
+  function zone(e){return !window.SAISO_OUVERT&&e.target.closest&&e.target.closest("#tmBox .tm-card");}
+  function show(x,y){clearTimeout(timer);tip.style.display="block";
+    tip.style.left=Math.max(8,Math.min(x-130,innerWidth-tip.offsetWidth-8))+"px";
+    tip.style.top=Math.max(8,y-tip.offsetHeight-16)+"px";}
+  function hide(){tip.style.display="none";}
+  document.addEventListener("mousemove",function(e){if(zone(e))show(e.clientX,e.clientY);else hide();});
+  ["pointerdown","click","focusin","keydown"].forEach(function(type){
+    document.addEventListener(type,function(e){
+      if(!zone(e)||!e.target.closest("button,input,textarea,select,label"))return;
+      if(type==="keydown"&&e.key==="Tab")return;
+      e.preventDefault();e.stopImmediatePropagation();
+      var r=e.target.getBoundingClientRect();show(r.left+r.width/2,r.top);
+      timer=setTimeout(hide,2500);
+      if(type==="focusin")e.target.blur();
+    },true);
+  });
+  document.addEventListener("scroll",hide,true);
+})();
 </script>
 </body>
 </html>
