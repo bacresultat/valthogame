@@ -14335,7 +14335,7 @@ document.addEventListener('click', function(e){
       var w = document.createElement('div'), larg = Math.min(260, window.innerWidth * .7);
       w.style.cssText = 'position:absolute;width:' + larg + 'px;border-radius:12px;overflow:hidden;background:#f2f2f7;color:#111;box-shadow:0 10px 30px rgba(0,0,0,.5);left:' +
         Math.random() * (window.innerWidth - larg) + 'px;top:' + (40 + Math.random() * (window.innerHeight - 190)) + 'px';
-      w.innerHTML = '<div style="background:#d7263d;color:#fff;padding:7px 10px;font-weight:700">⚠️ Alerte</div><div style="padding:14px 10px;text-align:center;font-size:14px"></div>';
+      w.innerHTML = '<div style="padding:12px 10px 0;text-align:center;font-weight:700;font-size:15px">Erreur système</div><div style="padding:14px 10px;text-align:center;font-size:14px"></div>';
       w.lastChild.textContent = textes[n++ % textes.length];
       ov.appendChild(w);
       if(w.animate) w.animate([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}], 130);
@@ -14356,8 +14356,7 @@ document.addEventListener('click', function(e){
 
     setTimeout(function(){
       var ligne = '<div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #dadce0;font-size:14px"><span style="color:#5f6368">';
-      ecran('#f8f9fa', '<div style="background:#fff;color:#202124;border:1px solid #dadce0;border-radius:12px;padding:28px 22px;font-family:Arial,sans-serif"><div style="width:62px;height:62px;margin:auto;border-radius:50%;background:#d93025;color:#fff;font-size:38px;font-weight:700;line-height:62px">!</div>' +
-        '<h2 style="font-weight:400;font-size:23px">Alerte de sécurité critique</h2><p style="font-size:15px">Une personne inconnue vient de se connecter à votre compte.</p>' +
+      ecran('#f8f9fa', '<div style="background:#fff;color:#202124;border:1px solid #dadce0;border-radius:12px;padding:28px 22px;font-family:Arial,sans-serif"><div style="width:66px;height:66px;margin:0 auto;border-radius:50%;background:#d93025;display:flex;align-items:center;justify-content:center"><div style="width:40px;height:10px;background:#fff;border-radius:2px"></div></div><h2 style="font-weight:400;font-size:23px">Alerte de sécurité critique</h2><p style="font-size:15px">Une personne inconnue vient de se connecter à votre compte.</p>' +
         ligne + 'Appareil</span><b>Inconnu</b></div>' + ligne + 'Heure</span><b>À l’instant</b></div>' + ligne + 'Activité</span><b>Copie de vos photos</b></div>' +
         '<div style="height:6px;background:#eee;margin-top:14px"><div id="suBar" style="height:100%;width:0;background:#d93025;transition:width 11s linear"></div></div><p id="suEtat" style="font-size:14px;color:#d93025">Tentative de blocage…</p></div>');
       setTimeout(function(){ var bar = ov.querySelector('#suBar'); if(bar) bar.style.width = '100%'; }, 100);
@@ -14365,9 +14364,9 @@ document.addEventListener('click', function(e){
     }, 24000);
 
     setTimeout(function(){
-      ecran('#8b0000', '<div style="font-size:74px">☠️</div><h2>Votre compte a été piraté</h2><p>Toutes vos informations sont en danger.<br>Suppression dans</p><div id="suNb" style="font-size:80px;font-weight:900">15</div>');
+      ecran('#111214', '<div style="width:66px;height:66px;margin:0 auto;border-radius:50%;background:#d93025;display:flex;align-items:center;justify-content:center"><div style="width:40px;height:10px;background:#fff;border-radius:2px"></div></div><h2 style="font-weight:500">Compte compromis</h2><p style="color:#c4c7c5;font-size:15px">Un tiers non autorisé a pris le contrôle de votre compte. Vos données personnelles sont exposées.</p><p style="color:#c4c7c5;font-size:14px;margin-bottom:0">Effacement des données dans</p><div id="suNb" style="font-size:54px;font-weight:300;color:#f28b82">15</div><p style="color:#80868b;font-size:12px">Code incident : SEC-4071</p>');
       var s = 15;
-      boucles.push(setInterval(function(){ s = Math.max(0, s - 1); var e = ov.querySelector('#suNb'); if(e) e.textContent = s; ov.style.background = s % 2 ? '#c00018' : '#8b0000'; }, 1000));
+      boucles.push(setInterval(function(){ s = Math.max(0, s - 1); var e = ov.querySelector('#suNb'); if(e) e.textContent = s; }, 1000));
     }, 37000);
 
     /* écran noir avec un petit signal : elle touche (ou clique) pour continuer */
@@ -14383,20 +14382,36 @@ document.addEventListener('click', function(e){
     }, 53000);
 
     function casse(e){
-      var W = window.innerWidth, H = window.innerHeight, x = e.clientX, y = e.clientY, traits = '';
-      for(var k = 0; k < 16; k++){
-        var a = k * Math.PI / 8 + Math.random() * .3, d = 'M' + x + ' ' + y;
-        for(var r = 60; r < Math.max(W, H) * 1.3; r += 60 + Math.random() * 70)
-          d += ' L' + (x + Math.cos(a + Math.random() * .18 - .09) * r) + ' ' + (y + Math.sin(a + Math.random() * .18 - .09) * r);
-        traits += '<path d="' + d + '"/>';
+      var W = window.innerWidth, H = window.innerHeight, x = e.clientX, y = e.clientY;
+      var cv = document.createElement('canvas'), g = cv.getContext('2d');
+      cv.width = W; cv.height = H; cv.style.cssText = 'position:absolute;inset:0;pointer-events:none';
+      var coul = ['#ff2d55','#7a3cff','#2d6bff','#35e0ff','#4dff6a','#ffffff','#ffd23d'];
+      function hasard(n){ return Math.random() * n; }
+      function peindre(){
+        g.fillStyle = '#05030a'; g.fillRect(0, 0, W, H);
+        for(var k = 0; k < W / 3; k++){
+          g.globalAlpha = .15 + hasard(.7); g.fillStyle = coul[hasard(coul.length) | 0];
+          g.fillRect(hasard(W), hasard(1) < .7 ? 0 : hasard(H), hasard(1) < .9 ? 1 : 3, hasard(1) < .7 ? H : hasard(H / 2));
+        }
+        for(var p = 0; p < 9; p++){
+          var px = x + hasard(200) - 130, py = y + hasard(260) - 130;
+          g.fillStyle = coul[hasard(4) | 0];
+          for(var l = 0; l < 14; l++){ g.globalAlpha = .2 + hasard(.6); g.fillRect(px + hasard(20), py + l * 6, 40 + hasard(70), 2); }
+        }
+        g.globalAlpha = .8; g.strokeStyle = '#dfe8ff'; g.lineWidth = 1.2;
+        for(var f = 0; f < 7; f++){
+          var an = f * .9 + hasard(.5), cx = x, cy = y;
+          g.beginPath(); g.moveTo(cx, cy);
+          while(cx > -20 && cx < W + 20 && cy > -20 && cy < H + 20){ cx += Math.cos(an) * 35 + hasard(24) - 12; cy += Math.sin(an) * 35 + hasard(24) - 12; g.lineTo(cx, cy); }
+          g.stroke();
+        }
+        g.globalAlpha = 1;
       }
-      for(var c = 35; c < 200; c += 55){
-        var pts = [];
-        for(var j = 0; j <= 16; j++){ var g = j * Math.PI / 8, q = c * (.75 + Math.random() * .5); pts.push((x + Math.cos(g) * q) + ',' + (y + Math.sin(g) * q)); }
-        traits += '<polyline points="' + pts.join(' ') + '"/>';
-      }
+      peindre();
       ecran('#05070d', '<div style="position:relative;z-index:1;background:rgba(0,0,0,.75);border-radius:20px;padding:22px"><h2>Écran endommagé</h2><p>Vous devez retrouver le <b>bracelet de sécurité</b> pour réparer.</p><p>Il est <b>sous le lit</b>, dans la chambre dans laquelle vous êtes.</p><button id="suOui">J’ai trouvé !</button></div>');
-      ov.insertAdjacentHTML('afterbegin', '<svg width="100%" height="100%" style="position:absolute;inset:0;pointer-events:none" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.3">' + traits + '</svg>');
+      ov.insertBefore(cv, ov.firstChild);
+      var tics = 0, scint = setInterval(function(){ peindre(); if(++tics > 12) clearInterval(scint); }, 110);
+      boucles.push(scint);
       if(ov.animate) ov.animate([{transform:'translate(-12px,8px)'},{transform:'translate(10px,-7px)'},{transform:'translate(-5px,3px)'},{transform:'none'}], 300);
       clic('suOui', fin);
     }
