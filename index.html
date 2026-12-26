@@ -5540,7 +5540,7 @@ if (mobileMenuButton && mainNav) {
       title:"La saison SAISO arrive !",
       text:"Les défis SAISO seront disponibles prochainement.",
       sub:"On prépare le grand lancement. En attendant, relève les défis publics et grimpe au classement.",
-      go:"🏔 Voir les défis publics",no:"Fermer",
+      go:"Voir les défis publics",no:"Fermer",
       onGo:function(){selectedAudience="public";if(locationChoice)show(locationChoice.lat,locationChoice.lng,locationChoice.name,locationChoice.zoom);}
     });
   }
@@ -14063,6 +14063,36 @@ html body #tmBox button,html body #tmBox input,html body #tmBox .tm-code{cursor:
     },true);
   });
   document.addEventListener("scroll",hide,true);
+})();
+</script>
+<script>
+/* Admin : classement de la semaine, compte à rebours et podiums */
+(function(){
+  var view=document.getElementById("adminView");if(!view)return;
+  var timer,box=document.createElement("section");
+  box.style.cssText="box-sizing:border-box;max-width:640px;margin:14px auto;padding:16px;border-radius:18px;color:#eaf4ff;font-family:Arial,sans-serif;background:linear-gradient(160deg,#163454,#081626);border:1px solid rgba(56,216,245,.4)";
+  function el(tag,text,parent,css){var e=document.createElement(tag);e.textContent=text||"";if(css)e.style.cssText=css;parent.appendChild(e);return e;}
+  el("h3","Classement de la semaine",box,"margin:0 0 10px");
+  var open=el("button","Afficher",box,"width:100%;min-height:44px;border:0;border-radius:12px;background:#38d8f5;color:#06121d;font-weight:800;cursor:pointer");
+  var out=el("div","",box);view.insertBefore(box,view.firstChild);
+  function jour(s){return new Date(s+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"});}
+  open.onclick=async function(){
+    open.textContent="Actualiser";clearInterval(timer);out.textContent="Chargement…";
+    var r=await supabaseClient.rpc("admin_weekly_top");out.textContent="";
+    if(r.error){el("p",r.error.message,out);return;}
+    var count=el("p","",out,"font-size:18px;font-weight:800;color:#7cf0ff"),fin=new Date(r.data.fin);
+    function tick(){
+      var s=Math.max(0,Math.floor((fin-Date.now())/1000));
+      count.textContent=s?"Remise à zéro dans "+Math.floor(s/86400)+" j "+Math.floor(s%86400/3600)+" h "+Math.floor(s%3600/60)+" min "+(s%60)+" s":"Nouvelle semaine : appuie sur Actualiser.";
+    }
+    tick();timer=setInterval(tick,1000);
+    var sem="";
+    r.data.semaines.forEach(function(x){
+      if(x.semaine!==sem){sem=x.semaine;el("b",(sem===r.data.courante?"En cours, depuis le ":"Gagnants de la semaine du ")+jour(sem),out,"display:block;margin-top:14px");}
+      el("div",["🥇","🥈","🥉"][x.rang-1]+" "+(x.nom||"?")+" · "+x.points+" pt"+(x.points>1?"s":""),out,"padding:6px 0;overflow-wrap:anywhere");
+    });
+    if(!r.data.semaines.length)el("p","Aucune preuve validée pour le moment.",out);
+  };
 })();
 </script>
 </body>
