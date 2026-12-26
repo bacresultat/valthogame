@@ -2788,6 +2788,7 @@ html.vf-noscroll{overflow:hidden}
       <button type="button" data-adm="challenges">Défis</button>
       <button type="button" data-adm="players">Joueurs</button>
       <button type="button" data-adm="teams">Équipes<i class="pv-dot hidden" id="admTeamsBadge"></i></button>
+      <button type="button" data-adm="rank">Classement</button>
     </div>
 
     <div class="sp-actions">
@@ -2804,6 +2805,7 @@ html.vf-noscroll{overflow:hidden}
       <div><strong id="admActive">–</strong><small>Défis actifs</small></div>
     </div>
 
+    <div id="admRankPane" class="ad-pane hidden"></div>
     <div id="admValidate" class="ad-pane">
       <section id="challengeAdminPanel"><div id="challengeAdminList">Chargement des preuves...</div></section>
     </div>
@@ -3088,6 +3090,13 @@ function formError(text){
 }
 
 function showView(view){
+ /* Reste sur l'admin quand on quitte la page puis qu'on revient */
+ try{
+  if(view==="adminView")sessionStorage.setItem("vtgAdmin","1");
+  else if(view==="profileView"&&sessionStorage.getItem("vtgAdmin")&&currentProfile&&String(currentProfile.role).toLowerCase()==="admin"){
+   setTimeout(openAdminPanel,0);
+  }
+ }catch(e){}
  [
   "choiceView","loginView","forgotView","resetView","registerView","verifyView","completeView","welcomeView",
   "profileView","editView","adminView"
@@ -4830,11 +4839,12 @@ async function loadPlayerSpace(data) {
 /* ===== ADMIN : onglets, stats, défis, joueurs ===== */
 function admTab(n){
  document.querySelectorAll(".ad-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.adm===n));
- ["admValidate","admChallenges","admPlayersPane","admTeamsPane"].forEach(id=>$(id).classList.add("hidden"));
- $({validate:"admValidate",challenges:"admChallenges",players:"admPlayersPane",teams:"admTeamsPane"}[n]).classList.remove("hidden");
+ ["admValidate","admChallenges","admPlayersPane","admTeamsPane","admRankPane"].forEach(id=>$(id).classList.add("hidden"));
+ $({validate:"admValidate",challenges:"admChallenges",players:"admPlayersPane",teams:"admTeamsPane",rank:"admRankPane"}[n]).classList.remove("hidden");
  if(n==="challenges")loadAdminChallenges();
  if(n==="players")loadAdminPlayers();
  if(n==="teams")loadAdminTeams();
+ if(n==="rank"&&window.vtgAdminRank)window.vtgAdminRank();
 }
 document.querySelectorAll(".ad-tabs button").forEach(b=>b.onclick=()=>admTab(b.dataset.adm));
 
@@ -7520,7 +7530,7 @@ body{padding-bottom:46px}
   ov.className = "vtg-soon-ov";
   ov.innerHTML = '<div class="vtg-soon-box" role="dialog" aria-modal="true">' +
     '<div class="em">🎿</div><h3>Ouverture le 1er janvier</h3>' +
-    '<p>ValThoGame ouvre ses portes le 1er janvier 2027. Les défis, les comptes et les abonnements seront disponibles à ce moment-là. Reviens nous retrouver !</p>' +
+    '<p>Tu peux déjà créer ton compte. Les défis et les abonnements ouvrent le 1er janvier 2027. À très vite !</p>' +
     '<button type="button">COMPRIS</button></div>';
   document.body.appendChild(ov);
 
@@ -7529,7 +7539,7 @@ body{padding-bottom:46px}
   document.addEventListener("keydown", function(e){ if(e.key==="Escape") close(); });
 
   // Boutons bloqués avant l'ouverture
- var BLOCKED = "#accountButton, #mainAccountButton, [data-vtgx-open], .plan-button, .dm-go";
+ var BLOCKED = ".plan-button, .dm-go, .dm-map-action[data-id], [data-act=\"challenge\"]"; // inscription et connexion restent ouvertes
   document.addEventListener("click", function(e){
     if(!e.target.closest(BLOCKED)) return;
     e.preventDefault();
@@ -14074,7 +14084,7 @@ html body #tmBox button,html body #tmBox input,html body #tmBox .tm-code{cursor:
   function el(tag,text,parent,css){var e=document.createElement(tag);e.textContent=text||"";if(css)e.style.cssText=css;parent.appendChild(e);return e;}
   el("h3","Classement de la semaine",box,"margin:0 0 10px");
   var open=el("button","Afficher",box,"width:100%;min-height:44px;border:0;border-radius:12px;background:#38d8f5;color:#06121d;font-weight:800;cursor:pointer");
-  var out=el("div","",box);view.insertBefore(box,view.firstChild);
+  var out=el("div","",box);window.vtgAdminRank=function(){open.click();};document.getElementById("admRankPane").appendChild(box);
   function jour(s){return new Date(s+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"});}
   open.onclick=async function(){
     open.textContent="Actualiser";clearInterval(timer);out.textContent="Chargement…";
@@ -14094,6 +14104,11 @@ html body #tmBox button,html body #tmBox input,html body #tmBox .tm-code{cursor:
     if(!r.data.semaines.length)el("p","Aucune preuve validée pour le moment.",out);
   };
 })();
+</script>
+<script>
+document.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("#backToProfile,#adminLogout"))try{sessionStorage.removeItem("vtgAdmin");}catch(x){}
+},true);
 </script>
 </body>
 </html>
