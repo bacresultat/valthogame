@@ -9715,11 +9715,29 @@ html body #dmProof .dmp-game-top{
   nav.setAttribute('aria-label','Navigation mobile');
   nav.innerHTML =
     '<a href="#accueil" data-vtg-section="accueil" class="is-active" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></a>' +
-    '<a href="#carte-defis" data-vtg-section="carte-defis" aria-label="Défis"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 7-13 4 7 3-5 4 11z"/><path d="m8 20 3-5 3 2 2-3"/></svg><span>Défis</span></a>' +
+    '<button type="button" id="vtgMobilePending" aria-label="Mes défis"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 20 7-13 4 7 3-5 4 11z"/><path d="m8 20 3-5 3 2 2-3"/></svg><span>Défis</span></button>' +
     '<a href="#carte-defis" data-vtg-section="carte-defis" class="vtg-nav-create" aria-label="Jouer et choisir un défi"><span class="vtg-create-circle"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span>Jouer</span></a>' +
     '<a href="#classement" data-vtg-section="classement" aria-label="Classement"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 7H4v2a4 4 0 0 0 4 4M17 7h3v2a4 4 0 0 1-4 4"/></svg><span>Classement</span></a>' +
     '<button type="button" id="vtgMobileProfile" aria-label="Profil"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profil</span></button>';
   document.body.appendChild(nav);
+
+  // « Défis » : ouvre le profil sur « Mes défis ».
+  document.getElementById('vtgMobilePending').addEventListener('click', function(){
+    var account = document.getElementById('accountButton');
+    if (!account) return;
+    account.click();
+    var tries = 0, timer = setInterval(function(){
+      var view = document.getElementById('profileView');
+      var open = view && !view.classList.contains('hidden');
+      var block = open && view.querySelector('.ux-defi-section');
+      if (block) {
+        var tab = view.querySelector('[data-pv="defis"]');
+        if (tab) tab.click();
+        setTimeout(function(){ block = view.querySelector('.ux-defi-section'); if (block) block.scrollIntoView({behavior:'smooth', block:'start'}); }, 300);
+      }
+      if (block || ++tries > 40) clearInterval(timer);
+    }, 150);
+  });
 
   var profile = document.getElementById('vtgMobileProfile');
   if (profile) profile.addEventListener('click', function(){
@@ -13860,6 +13878,22 @@ window.vtgFoldProofs=function(list){
     lastClick=Date.now();
     var a=e.target.closest('a[href="#classement"],a[href="#carte-defis"],[data-vtg-section="classement"],[data-vtg-section="carte-defis"]');
     if(!a)return;
+    /* bouton « Jouer » : centrer la carte (ou l'étape à remplir avant qu'elle s'affiche) */
+    if(a.classList.contains("vtg-nav-create")){
+      var cible=["dmMap","dmMode","dmAsk"].map(function(i){return document.getElementById(i);})
+        .filter(function(el){return el&&el.getClientRects().length;})[0];
+      if(cible){
+        e.preventDefault();
+        clearTimeout(timer);
+        var centrer=function(){
+          var libre=window.innerHeight-headerBottom()-100; /* 100 = menu du bas */
+          var r=cible.getBoundingClientRect();
+          window.scrollTo({top:r.top+window.scrollY-headerBottom()-Math.max(10,(libre-r.height)/2),behavior:"smooth"});
+        };
+        timer=setTimeout(function(){centrer();timer=setTimeout(centrer,700);},200);
+        return;
+      }
+    }
     var id=a.getAttribute("data-vtg-section")||a.getAttribute("href").slice(1);
     var s=document.getElementById(id);
     if(s)goTo(s.querySelector("h2")||s);   /* le titre, sans le grand vide au-dessus */
