@@ -9729,11 +9729,11 @@ html body #dmProof .dmp-game-top{
     var tries = 0, timer = setInterval(function(){
       var view = document.getElementById('profileView');
       var open = view && !view.classList.contains('hidden');
-      var block = open && view.querySelector('.vh-gal');
+      var block = open && view.querySelector('[data-pv="defis"]');
       if (block) {
-        var tab = view.querySelector('[data-pv="defis"]');
-        if (tab) tab.click();
-        setTimeout(function(){ block.scrollIntoView({behavior:'smooth', block:'start'}); }, 400);
+        block.click();
+        /* deux passages : la galerie au-dessus peut finir de charger entre-temps */
+        [400, 1400].forEach(function(d){ setTimeout(function(){ block.scrollIntoView({behavior:'smooth', block:'start'}); }, d); });
       }
       if (block || ++tries > 40) clearInterval(timer);
     }, 150);
@@ -14229,15 +14229,24 @@ document.addEventListener("click",async function(e){
   html.vtg-app body{padding-bottom:calc(108px + env(safe-area-inset-bottom, 0px)) !important}
 }
 @media (max-width:760px){
-  html body #accountModal:has(#profileView:not(.hidden)) #closeModal{display:none !important}
-  #profileView .vh-gal{scroll-margin-top:calc(var(--header-height, 76px) + 8px)}
+  #profileView [data-pv="defis"]{scroll-margin-top:calc(var(--header-height, 76px) + 34px)}
 }
+/* plus de croix sur le profil, mobile et PC */
+html body #accountModal:has(#profileView:not(.hidden)) #closeModal{display:none !important}
 </style>
 <script>
 (function(){
   var app = !!window.navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
   if(app) document.documentElement.classList.add('vtg-app');
 })();
+</script>
+<script>
+/* Sans croix : un clic sur le logo ou un lien du haut de page ferme le profil. */
+document.addEventListener('click', function(e){
+  if(!e.target.closest('header a[href^="#"]')) return;
+  var m = document.getElementById('accountModal');
+  if(m && m.classList.contains('open') && typeof closeModal === 'function') closeModal();
+}, true);
 </script>
 </body>
 </html>
