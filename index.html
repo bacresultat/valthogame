@@ -14232,7 +14232,8 @@ document.addEventListener("click",async function(e){
   #profileView [data-pv="defis"]{scroll-margin-top:calc(var(--header-height, 76px) + 34px)}
 }
 /* plus de croix sur le profil, mobile et PC */
-html body #accountModal:has(#profileView:not(.hidden)) #closeModal{display:none !important}
+html body #accountModal:has(#profileView:not(.hidden)) #closeModal,
+html body #accountModal:has(#adminView:not(.hidden)) #closeModal{display:none !important}
 </style>
 <script>
 (function(){
