@@ -14191,8 +14191,15 @@ document.addEventListener("click",async function(e){
 }
 </style>
 <script>
-if(window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches)
-  document.documentElement.classList.add('vtg-app');
+(function(){
+  var app = !!window.navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  if(app) document.documentElement.classList.add('vtg-app');
+  // REPÈRE DE TEST : à supprimer une fois le menu réglé
+  var t = document.createElement('div');
+  t.textContent = 'TEST 3 · appli : ' + (app ? 'oui' : 'non');
+  t.style.cssText = 'position:fixed;top:45%;left:8px;z-index:2147483647;background:#ff0;color:#000;font:bold 14px sans-serif;padding:6px 9px;pointer-events:none';
+  document.body.appendChild(t);
+})();
 </script>
 </body>
 </html>
