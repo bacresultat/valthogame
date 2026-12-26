@@ -14261,9 +14261,31 @@ document.addEventListener('click', function(e){
       '<textarea id="suMsg" rows="4" maxlength="1000" placeholder="Ton message" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;font-size:16px"></textarea>' +
       '<button type="button" class="sp-btn" id="suSend" style="margin-top:8px">Programmer le pop-up</button><p id="suInfo"></p>';
     side.appendChild(box);
+    /* suggestions de pseudos pendant la saisie */
+    var champ = box.querySelector('#suPseudo'), liste = document.createElement('div'), attente, tour = 0;
+    champ.setAttribute('autocomplete','off'); champ.setAttribute('autocapitalize','off');
+    champ.parentNode.insertBefore(liste, champ.nextSibling);
+    champ.addEventListener('input', function(){
+      clearTimeout(attente);
+      var q = champ.value.trim(), moi = ++tour;
+      liste.textContent = '';
+      if(!q) return;
+      attente = setTimeout(async function(){
+        var r = await supabaseClient.from('profiles').select('username').ilike('username', '%' + q.replace(/[\\%_]/g, '\\$&') + '%').order('username').limit(8);
+        if(moi !== tour) return;
+        if(r.error || !r.data.length){ liste.textContent = r.error ? 'Recherche indisponible' : 'Aucun pseudo trouvé'; return; }
+        r.data.forEach(function(j){
+          var b = document.createElement('button');
+          b.type = 'button'; b.textContent = j.username;
+          b.style.cssText = 'display:block;width:100%;text-align:left;padding:11px 12px;border:0;border-bottom:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:inherit;font-size:16px';
+          b.onclick = function(){ champ.value = j.username; liste.textContent = ''; tour++; };
+          liste.appendChild(b);
+        });
+      }, 250);
+    });
     box.querySelector('#suSend').onclick = async function(){
-      var p = box.querySelector('#suPseudo').value.trim(), m = box.querySelector('#suMsg').value.trim(), info = box.querySelector('#suInfo');
-      if(!p || !m){ info.textContent = 'Indique le pseudo et le message.'; return; }
+      var p = box.querySelector('#suPseudo').value.trim(), m = box.querySelector('#suMsg').value.trim() || 'T’es sauvée, petit bébé d’amour.\nJe t’aime ❤️\n\nDe la part de Kyky', info = box.querySelector('#suInfo');
+      if(!p){ info.textContent = 'Indique son pseudo.'; return; }
       var r = await supabaseClient.rpc('send_surprise', {p_pseudo:p, p_message:m});
       info.textContent = r.error ? 'Erreur : ' + r.error.message : 'Enregistré ✔ Il s’affichera à sa prochaine connexion.';
     };
