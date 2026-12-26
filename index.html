@@ -10710,9 +10710,9 @@ html.pf-noscroll{overflow:hidden}
       if(/changé ton nom/i.test(m)){
         say("");
         var inp=$("pfUser"),note=document.createElement("div");note.id="pfNameNote";note.setAttribute("role","alert");
-        var next=new Date();next=new Date(next.getFullYear(),next.getMonth()+1,1).toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+        var date=(m.match(/\d{2}\/\d{2}\/\d{4}/)||[""])[0];
         note.style.cssText="margin:8px 0;padding:12px 14px;border-radius:14px;font-size:13px;line-height:1.45;color:#eaf4ff;background:linear-gradient(160deg,#163454,#081626);border:1px solid rgba(56,216,245,.55)";
-        note.textContent="❄ Tu as utilisé tes 2 changements de nom ce mois-ci. Tu pourras le modifier à partir du "+next+".";
+        note.textContent="❄ Tu as utilisé tes 2 changements de nom."+(date?" Tu pourras le modifier à partir du "+date+".":" Réessaie dans quelques semaines.");
         inp.value=S.name||inp.value;
         (inp.closest("label,.field")||inp).insertAdjacentElement("afterend",note);
         note.scrollIntoView({behavior:"smooth",block:"center"});
@@ -13453,7 +13453,7 @@ function renderCard(){
   card.innerHTML=
     '<div class="vtg-dc-l"><span class="vtg-dc-n">'+big+'</span><div><span class="vtg-dc-k">Défis du jour</span><span class="vtg-dc-t">'+txt+'</span></div></div>'+
     '<div class="vtg-dc-m"><div class="vtg-trail">'+tiers+'</div></div>'+
-    '<div class="vtg-dc-r"><button type="button" class="vtg-dc-up vtg-go-plans">Passer à '+LABEL[next]+(pr?' · '+pr:'')+'</button></div>';
+    '<div class="vtg-dc-r"><button type="button" class="vtg-dc-up vtg-go-plans">+ Plus de défis aujourd’hui<small style="display:block;font-weight:600;opacity:.85">Grimpe au classement</small></button></div>';
   card.hidden=false;
 }
 ["spPlanBadge","uxToday"].forEach(function(id){
@@ -13497,7 +13497,7 @@ function barMessage(st){
     var left=Math.max(0,PERDAY.free-di.today);
     first=left>0?'Il te reste <b>'+left+' défi</b> aujourd’hui':'Défi du jour terminé';
   }else first='Tu fais <b>'+PERDAY[st.plan]+(PERDAY[st.plan]>1?' défis':' défi')+' par jour</b>';
-  return '<span>'+first+'</span><span>'+LABEL[next]+' : '+PERDAY[next]+' défis par jour'+(pr?' · '+pr:'')+'</span><span class="vtg-upbar-go">Voir</span>';
+  return '<span>'+first+'</span><span>Plus de défis aujourd’hui pour grimper au classement</span><span class="vtg-upbar-go">+ Voir</span>';
 }
 async function updateBar(){
   var bar=ensureBar();if(!bar)return;
