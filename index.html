@@ -14331,7 +14331,7 @@ document.addEventListener('click', function(e){
     var textes = ['Erreur 0x0000F4','L’application ne répond plus','Échec de synchronisation','Fichier corrompu','Accès non autorisé','Erreur critique','Mémoire saturée'];
     var n = 0;
     boucles.push(setInterval(function(){
-      if(n >= 32) return;
+      if(n >= 45) return;
       var w = document.createElement('div'), larg = Math.min(260, window.innerWidth * .7);
       w.style.cssText = 'position:absolute;width:' + larg + 'px;border-radius:12px;overflow:hidden;background:#f2f2f7;color:#111;box-shadow:0 10px 30px rgba(0,0,0,.5);left:' +
         Math.random() * (window.innerWidth - larg) + 'px;top:' + (40 + Math.random() * (window.innerHeight - 190)) + 'px';
@@ -14352,29 +14352,53 @@ document.addEventListener('click', function(e){
         k++; if(l.length > 45) l.shift();
         pre.textContent = l.join('\n');
       }, 90));
-    }, 7500);
+    }, 10500);
 
     setTimeout(function(){
-      ecran('#f1f3f4', '<div style="background:#fff;color:#202124;border-radius:18px;padding:26px 20px;box-shadow:0 8px 30px rgba(0,0,0,.25)"><div style="font-size:54px">🛡️</div><h2 style="color:#d93025">Alerte de sécurité critique</h2><p>Une connexion suspecte a été détectée sur votre compte.<br>Appareil inconnu · à l’instant</p></div>');
-    }, 16500);
+      var ligne = '<div style="display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid #dadce0;font-size:14px"><span style="color:#5f6368">';
+      ecran('#f8f9fa', '<div style="background:#fff;color:#202124;border:1px solid #dadce0;border-radius:12px;padding:28px 22px;font-family:Arial,sans-serif"><div style="width:62px;height:62px;margin:auto;border-radius:50%;background:#d93025;color:#fff;font-size:38px;font-weight:700;line-height:62px">!</div>' +
+        '<h2 style="font-weight:400;font-size:23px">Alerte de sécurité critique</h2><p style="font-size:15px">Une personne inconnue vient de se connecter à votre compte.</p>' +
+        ligne + 'Appareil</span><b>Inconnu</b></div>' + ligne + 'Heure</span><b>À l’instant</b></div>' + ligne + 'Activité</span><b>Copie de vos photos</b></div>' +
+        '<div style="height:6px;background:#eee;margin-top:14px"><div id="suBar" style="height:100%;width:0;background:#d93025;transition:width 11s linear"></div></div><p id="suEtat" style="font-size:14px;color:#d93025">Tentative de blocage…</p></div>');
+      setTimeout(function(){ var bar = ov.querySelector('#suBar'); if(bar) bar.style.width = '100%'; }, 100);
+      setTimeout(function(){ var e = ov.querySelector('#suEtat'); if(e) e.textContent = 'Échec du blocage.'; }, 11000);
+    }, 24000);
 
     setTimeout(function(){
-      ecran('#8b0000', '<div style="font-size:74px">☠️</div><h2>Votre compte a été piraté</h2><p>Toutes vos informations sont en danger.<br>Suppression dans</p><div id="suNb" style="font-size:80px;font-weight:900">7</div>');
-      var s = 7;
+      ecran('#8b0000', '<div style="font-size:74px">☠️</div><h2>Votre compte a été piraté</h2><p>Toutes vos informations sont en danger.<br>Suppression dans</p><div id="suNb" style="font-size:80px;font-weight:900">15</div>');
+      var s = 15;
       boucles.push(setInterval(function(){ s = Math.max(0, s - 1); var e = ov.querySelector('#suNb'); if(e) e.textContent = s; ov.style.background = s % 2 ? '#c00018' : '#8b0000'; }, 1000));
-    }, 22500);
+    }, 37000);
 
-    setTimeout(function(){ ecran('#000', ''); }, 30500);
-
+    /* écran noir avec un petit signal : elle touche (ou clique) pour continuer */
     setTimeout(function(){
-      ecran('linear-gradient(160deg,#101b3d,#3b1250)', '<div style="font-size:64px">🔐</div><h2>Récupération possible</h2><p>Pour récupérer vos données, veuillez vous munir du <b>bracelet de sécurité</b>.</p><button id="suOu">Où est-il ?</button>');
-      clic('suOu', indice);
-    }, 33500);
+      ecran('#000', '');
+      var zone = ov.querySelector('.p');
+      zone.style.cursor = 'pointer';
+      var point = document.createElement('div');
+      point.style.cssText = 'position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#35ff6a';
+      zone.appendChild(point);
+      if(point.animate) point.animate([{boxShadow:'0 0 0 0 rgba(53,255,106,.8)'},{boxShadow:'0 0 0 38px rgba(53,255,106,0)'}], {duration:1600, iterations:Infinity});
+      zone.onclick = casse;
+    }, 53000);
 
-    function indice(){
-      ecran('linear-gradient(160deg,#2a0f4a,#8a1c5c)', '<div class="br"></div><h2>Bracelet de sécurité localisé</h2><p>Il est <b>sous le lit</b>, dans la chambre dans laquelle vous êtes.</p><p>L’avez-vous obtenu ?</p><button id="suOui">Oui, je l’ai !</button><button id="suNon">Pas encore</button><p id="suAide"></p>');
+    function casse(e){
+      var W = window.innerWidth, H = window.innerHeight, x = e.clientX, y = e.clientY, traits = '';
+      for(var k = 0; k < 16; k++){
+        var a = k * Math.PI / 8 + Math.random() * .3, d = 'M' + x + ' ' + y;
+        for(var r = 60; r < Math.max(W, H) * 1.3; r += 60 + Math.random() * 70)
+          d += ' L' + (x + Math.cos(a + Math.random() * .18 - .09) * r) + ' ' + (y + Math.sin(a + Math.random() * .18 - .09) * r);
+        traits += '<path d="' + d + '"/>';
+      }
+      for(var c = 35; c < 200; c += 55){
+        var pts = [];
+        for(var j = 0; j <= 16; j++){ var g = j * Math.PI / 8, q = c * (.75 + Math.random() * .5); pts.push((x + Math.cos(g) * q) + ',' + (y + Math.sin(g) * q)); }
+        traits += '<polyline points="' + pts.join(' ') + '"/>';
+      }
+      ecran('#05070d', '<div style="position:relative;z-index:1;background:rgba(0,0,0,.75);border-radius:20px;padding:22px"><h2>Écran endommagé</h2><p>Vous devez retrouver le <b>bracelet de sécurité</b> pour réparer.</p><p>Il est <b>sous le lit</b>, dans la chambre dans laquelle vous êtes.</p><button id="suOui">J’ai trouvé !</button></div>');
+      ov.insertAdjacentHTML('afterbegin', '<svg width="100%" height="100%" style="position:absolute;inset:0;pointer-events:none" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.3">' + traits + '</svg>');
+      if(ov.animate) ov.animate([{transform:'translate(-12px,8px)'},{transform:'translate(10px,-7px)'},{transform:'translate(-5px,3px)'},{transform:'none'}], 300);
       clic('suOui', fin);
-      clic('suNon', function(){ ov.querySelector('#suAide').textContent = 'Regarde bien sous le lit… 👀'; });
     }
 
     function fin(){
