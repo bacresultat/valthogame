@@ -4765,6 +4765,8 @@ async function loadPlayerSpace(data) {
           ${x.status === "rejected" && x.admin_comment
             ? `<div class="ux-defi-comment"><strong>Message de l'équipe</strong><p>${escapeHTML(x.admin_comment)}</p></div>`
             : x.status === "approved" ? `<div class="ux-defi-approved-note">Bonne nouvelle : ta preuve a été validée et tes points ont été attribués.</div>` : ""}
+          ${x.status === "approved"
+            ? `<button type="button" class="vtg-share" data-share="${escapeHTML(challenge.title || "un défi")}" data-pts="${points}">Partager ma réussite</button>` : ""}
           ${x.status === "rejected"
             ? `<div class="ux-retry-countdown" data-deadline="${retryDeadline}">Temps restant pour recommencer : <strong>calcul…</strong></div><button type="button" class="ux-defi-retry" data-challenge-id="${escapeHTML(String(challengeId))}">Recommencer</button>`
             : ""}
@@ -14109,6 +14111,21 @@ html body #tmBox button,html body #tmBox input,html body #tmBox .tm-code{cursor:
 document.addEventListener("click",function(e){
   if(e.target.closest&&e.target.closest("#backToProfile,#adminLogout"))try{sessionStorage.removeItem("vtgAdmin");}catch(x){}
 },true);
+</script>
+<style>
+.vtg-share{display:block;width:100%;min-height:44px;margin-top:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#38d8f5,#8ceaf5);color:#06121d;font:800 14px Arial,sans-serif;cursor:pointer}
+</style>
+<script>
+/* Partage d'un défi validé : menu du téléphone, sinon copie du message */
+document.addEventListener("click",async function(e){
+  var b=e.target.closest&&e.target.closest(".vtg-share");if(!b)return;
+  var url=location.origin+location.pathname,n=Number(b.dataset.pts)||0;
+  var text="J’ai réussi le défi « "+b.dataset.share+" » sur ValThoGame"+(n?" (+"+n+(n>1?" points":" point")+")":"")+" ! Tu tentes ?";
+  try{
+    if(navigator.share){await navigator.share({title:"ValThoGame",text:text,url:url});return;}
+    await navigator.clipboard.writeText(text+" "+url);b.textContent="Message copié, colle-le à tes amis";
+  }catch(x){if(x&&x.name!=="AbortError")b.textContent="Partage impossible sur cet appareil";}
+});
 </script>
 </body>
 </html>
