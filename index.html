@@ -14186,19 +14186,14 @@ document.addEventListener("click",async function(e){
 <!-- ===== Mode appli (écran d'accueil) : remonter le menu du bas ===== -->
 <style>
 @media (max-width:760px){
-  html.vtg-app body .vtg-mobile-bottom-nav{bottom:max(44px, calc(env(safe-area-inset-bottom, 0px) + 14px)) !important}
-  html.vtg-app body{padding-bottom:calc(124px + env(safe-area-inset-bottom, 0px)) !important}
+  html.vtg-app body .vtg-mobile-bottom-nav{bottom:max(28px, calc(env(safe-area-inset-bottom, 0px) + 8px)) !important}
+  html.vtg-app body{padding-bottom:calc(108px + env(safe-area-inset-bottom, 0px)) !important}
 }
 </style>
 <script>
 (function(){
   var app = !!window.navigator.standalone || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
   if(app) document.documentElement.classList.add('vtg-app');
-  // REPÈRE DE TEST : à supprimer une fois le menu réglé
-  var t = document.createElement('div');
-  t.textContent = 'TEST 3 · appli : ' + (app ? 'oui' : 'non');
-  t.style.cssText = 'position:fixed;top:45%;left:8px;z-index:2147483647;background:#ff0;color:#000;font:bold 14px sans-serif;padding:6px 9px;pointer-events:none';
-  document.body.appendChild(t);
 })();
 </script>
 </body>
