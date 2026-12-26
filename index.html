@@ -5394,6 +5394,7 @@ if (mobileMenuButton && mainNav) {
       challenges.forEach(function(c){if(c.n.indexOf("{ville}")>-1){c.commune=true;c.tn=c.n;c.td=c.d;}});
       challenges=challenges.filter(function(c){return c.audience!=="seasonal";}).concat(saisoList);
       nameCommune();
+      loadPlan();
       if(last&&!$("dmStage").classList.contains("dm-hide"))show.apply(null,last);
     }).catch(function(e){console.warn("Défis non chargés",e)});
   }
@@ -5416,6 +5417,12 @@ if (mobileMenuButton && mainNav) {
   }
   function myCommuneIds(){
     return challenges.filter(function(c){return c.commune;}).map(function(c){return String(c.id);}).sort().slice(0,communePerDay);
+  }
+  /* Val Thorens : mêmes limites d'affichage que dans les communes (1, 3, 6 ou 10) */
+  function myValThoIds(){
+    return challenges.filter(function(c){return !c.commune&&c.audience!=="seasonal";})
+      .sort(function(a,b){return (a.p-b.p)||String(a.id).localeCompare(String(b.id));})
+      .slice(0,communePerDay).map(function(c){return String(c.id);});
   }
   function nameCommune(){
     if(!commune)return;
@@ -5577,7 +5584,7 @@ if (mobileMenuButton && mainNav) {
     if(!list.length){$("dmEmpty").textContent=isAway()?(commune?"Aucun défi pour "+commune.nom+" aujourd’hui.":"Recherche de ta commune… Les défis hors Val Thorens sont réservés aux communes françaises."):(searchTerm?"Aucun défi ne correspond à ta recherche.":"Aucun défi disponible pour le moment.");}
   }
   function applyChallengeFilters(){
-    var away=isAway(),mine=myCommuneIds(),base=challenges.filter(function(c){return away?(!!c.commune&&!!commune&&mine.indexOf(String(c.id))>-1):!c.commune;}).filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
+    var away=isAway(),mine=myCommuneIds(),vt=myValThoIds(),base=challenges.filter(function(c){return away?(!!c.commune&&!!commune&&mine.indexOf(String(c.id))>-1):(!c.commune&&(c.audience==="seasonal"||vt.indexOf(String(c.id))>-1));}).filter(function(c){return selectedAudience==="seasonal"?c.audience==="seasonal":c.audience!=="seasonal";});
     var term=searchTerm.toLocaleLowerCase("fr");
     var filtered=base.filter(function(c){return !term||(c.n+" "+c.d).toLocaleLowerCase("fr").includes(term);}).filter(function(c){return kindFilter==="all"||(kindFilter==="site"?c.kind==="site":c.kind!=="site");});
     filtered=filtered.slice().sort(function(a,b){return (awayOnly(a)?1:0)-(awayOnly(b)?1:0);});
@@ -5905,6 +5912,11 @@ if (mobileMenuButton && mainNav) {
     return c;
   }
   async function openProof(c){
+    if(!c.saiso&&!c.commune){
+      await loadPlan();
+      var known=challenges.some(function(x){return String(x.id)===String(c.id);});
+      if(known&&myValThoIds().indexOf(String(c.id))<0){if(window.vtgUpsell)window.vtgUpsell("limit");else toast("Ce défi n’est pas dans ta formule.");return;}
+    }
     if(c.saiso){
       var slot=Number(String(c.id).split("-")[1]);
       var read=async function(){var r=await supabaseClient.rpc("saiso_today");if(r.error)throw r.error;return r.data.team?r.data.defis[slot-1]:null;};
